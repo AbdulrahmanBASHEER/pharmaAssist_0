@@ -142,7 +142,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script>
 {
-const {useState,useEffect,useMemo,useRef} = React;
+const {useState,useEffect,useMemo,useRef,useContext} = React;
 const html = htm.bind(React.createElement);
 
 /* ---------- Demo data (illustrative, not verified medical information) ---------- */
@@ -172,18 +172,71 @@ const ALIAS = {acetaminophen:'paracetamol',tylenol:'paracetamol',advil:'ibuprofe
 const byId = Object.fromEntries(MEDS.map(m=>[m.id,m]));
 const base = m => m.uses ? m : byId[m.ref];
 
+/* ---------- Live API: used when the PharmaAssistant backend answers /api/health, demo data otherwise ----------
+   Served by the backend (http://localhost:8000/prototype/) it uses the same origin.
+   Elsewhere, point it at an API with ?api=http://localhost:8000, or force the demo data with ?demo. */
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const QS=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams()}})();
+const API_BASE=(QS.get('api')||'').replace(/\/+$/,'');
+const FORCE_DEMO=QS.has('demo');
+let TOKEN=store.get('pa.token');
+const setToken=t=>{TOKEN=t||null;store.set('pa.token',TOKEN)};
+async function api(path,{method='GET',body,auth=true}={}){
+ const headers={Accept:'application/json'};
+ if(body!==undefined)headers['Content-Type']='application/json';
+ if(auth&&TOKEN)headers.Authorization='Bearer '+TOKEN;
+ const r=await fetch(API_BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+ if(r.status===204)return null;
+ let data=null;try{data=await r.json()}catch(e){}
+ if(!r.ok){const d=data&&data.detail;const e=new Error(typeof d==='string'?d:Array.isArray(d)?d.map(x=>x.msg).join('. '):'Request failed ('+r.status+')');e.status=r.status;throw e}
+ return data}
+const Ctx=React.createContext({live:false,user:null,savedIds:[]});
+const useApp=()=>useContext(Ctx);
+const tc=s=>!s?'':s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s\-\/(])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):s;
+const PTYPE={'HUMAN OTC DRUG':'Over the counter','HUMAN PRESCRIPTION DRUG':'Prescription only'};
+const ptype=s=>PTYPE[s]||tc(s)||'Not stated';
+const fmtDate=d=>{if(!d)return '';const x=new Date(d.length===10?d+'T00:00:00':d);return isNaN(x)?d:x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const KIND={exact_name:'Exact',normalized_name:'Normalized name',brand_variant:'Brand variant',ingredient:'Same ingredient',similar_name:'Similar name'};
+const GROUPS=[['pregnancy','Pregnancy'],['children','Child'],['older_adults','Older adult'],['chronic','Chronic condition']];
+const GTITLE={pregnancy:'Pregnancy',children:'Children',older_adults:'Older adults',chronic:'Chronic conditions'};
+const GASK={pregnancy:'Pregnancy',children:'A child',older_adults:'An older adult',chronic:'A chronic condition'};
+const DISCL={en:'General information from the approved label, not medical advice. Confirm with your pharmacist or doctor.',ar:'معلومات عامة من النشرة المعتمدة وليست نصيحة طبية. تأكد دائمًا مع الصيدلي أو الطبيب.'};
+const ERR={429:'Too many requests in a minute. Wait a moment and try again.',503:'The medicine database is not reachable right now. Try again shortly.'};
+const errText=e=>ERR[e.status]||(e instanceof TypeError?'The PharmaAssistant API could not be reached.':e.message)||'Something went wrong. Try again.';
+const medName=x=>tc(x.name||x.display_name||x.generic_name)||'Unnamed product';
+function useApi(path,deps){
+ const [s,setS]=useState({data:null,error:null,loading:!!path});
+ useEffect(()=>{if(!path){setS({data:null,error:null,loading:false});return}let off=false;setS(x=>({...x,loading:true,error:null}));
+  api(path).then(data=>{if(!off)setS({data,error:null,loading:false})},error=>{if(!off)setS({data:null,error,loading:false})});return()=>{off=true}},[path,...(deps||[])]);
+ return s}
+function useSearchResults(q,live){
+ const demo=useMemo(()=>live?null:search(q),[q,live]);
+ const [st,setSt]=useState({res:[],dym:null,low:false,loading:false,error:null});
+ useEffect(()=>{if(!live)return;const nq=q.trim().slice(0,120);if(!nq){setSt({res:[],dym:null,low:false,loading:false,error:null});return}
+  let off=false;setSt(s=>({...s,loading:true}));
+  const id=setTimeout(()=>{api('/api/medicines/search?limit=30&q='+encodeURIComponent(nq),{auth:false}).then(d=>{if(off)return;
+   setSt({res:d.results.map(r=>({id:r.medicine_id,name:medName(r),generic:tc(r.generic_name),detail:[tc(r.generic_name),tc(r.route),r.manufacturer].filter(Boolean).join(', '),facet:tc(r.route)||'Not stated',L:r.level,kind:r.match_kind})),dym:d.did_you_mean,low:d.approximate_only,loading:false,error:null})},
+   e=>{if(!off)setSt({res:[],dym:null,low:false,loading:false,error:e})})},250);
+  return()=>{off=true;clearTimeout(id)}},[q,live]);
+ if(live)return st;
+ const res=demo.res.map(r=>({id:r.m.id,name:r.m.name,generic:r.m.generic,detail:`${r.m.generic}, ${r.m.strength}, ${r.m.form.toLowerCase()}, ${r.m.route.toLowerCase()}`,facet:r.m.form,L:r.L}));
+ return {res,dym:demo.dym,low:res.length>0&&res.every(r=>r.L>=3)&&norm(q).length<5,loading:false,error:null};
+}
+
 /* ---------- i18n ---------- */
 const T = {
  en:{nav:['Home','Assistant','Medications','Alternatives','Dashboard'],demo:'Prototype with demonstration data. Not medical advice; medication details are illustrative and unverified.',
   h1a:'AI medicine assistant',h1b:'for patients and carers',lead:'Ask about a medicine by brand or ingredient. PharmaAssistant explains its label in plain English or Arabic and shows the warnings that apply to you.',
   ph:'Search a brand, active ingredient, or ask a question',ask:'Ask a medication question',explore:'Search medicines',tryl:'Try',signin:'Sign in',
   general:'General information only. Never a diagnosis or prescription — confirm with your pharmacist or doctor.',newc:'New conversation',send:'Send',
-  composer:'Ask about a medication, ingredient or warning',lang:'العربية'},
+  composer:'Ask about a medication, ingredient or warning',lang:'العربية',
+  live:'Live data from the PharmaAssistant API: openFDA labels published for development testing, not yet reviewed by a pharmacist. General information only, never medical advice.'},
  ar:{nav:['الرئيسية','المساعد','الأدوية','البدائل','لوحتي'],demo:'نموذج أولي ببيانات تجريبية. ليس نصيحة طبية؛ معلومات الأدوية توضيحية وغير موثّقة.',
   h1a:'مساعد ذكي للأدوية',h1b:'للمرضى ومن يرعاهم',lead:'رفيقك الدوائي الذكي لمعلومات أوضح عن الأدوية، وبدائل محتملة، ووعي أكثر أمانًا.',
   ph:'ابحث باسم تجاري أو مادة فعالة، أو اطرح سؤالًا',ask:'اطرح سؤالًا عن دواء',explore:'ابحث عن دواء',tryl:'جرّب',signin:'تسجيل الدخول',
   general:'معلومات عامة فقط، وليست تشخيصًا أو وصفة طبية. تأكد دائمًا مع الصيدلي أو الطبيب.',newc:'محادثة جديدة',send:'إرسال',
-  composer:'اسأل عن دواء أو مادة فعالة أو تحذير',lang:'English'}
+  composer:'اسأل عن دواء أو مادة فعالة أو تحذير',lang:'English',
+  live:'بيانات حية من واجهة PharmaAssistant: نشرات openFDA منشورة لأغراض الاختبار ولم يراجعها صيدلي بعد. معلومات عامة فقط وليست نصيحة طبية.'}
 };
 
 /* ---------- Progressive search ---------- */
@@ -224,27 +277,38 @@ function answer(q){
 
 /* ---------- Shared UI ---------- */
 const Logo = ({light}) => html`<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill=${light?'#173A54':'#102B3F'}/><g transform="rotate(-45 16 16)"><rect x="7" y="12" width="18" height="8" rx="4" fill="#DDF5EE"/><path d="M16 12h5a4 4 0 0 1 0 8h-5z" fill="#00B3A4"/></g><circle cx="24" cy="8" r="2" fill="#00B3A4"/></svg>`;
-const Warn = ({k,w}) => html`<div role="alert" className=${'warn '+(w[0]==='red'?'w-red':'w-amb')}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style=${{flex:'none',marginTop:2}}><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg><div><strong>${{preg:'Pregnancy',child:'Children',old:'Older adults',chronic:'Chronic conditions'}[k]}: ${w[1]}</strong><div style=${{fontSize:14,marginTop:2}}>${w[2]}</div></div></div>`;
+const WarnIcon = html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style=${{flex:'none',marginTop:2}}><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>`;
+const LiveWarn = ({g,s}) => {const ex=(s&&s.excerpts)||[];const red=s&&s.level==='critical';
+ if(!ex.length) return html`<div className="card" style=${{padding:'14px 16px',fontSize:14}}><strong>${GTITLE[g]}</strong><div className="soft" style=${{marginTop:2}}>This label has no text specific to this group. Ask a pharmacist before use.</div></div>`;
+ return html`<div role=${red?'alert':undefined} className=${'warn '+(red?'w-red':'w-amb')}>${WarnIcon}<div><strong>${(s.title||GTITLE[g])+(red?': read before use':'')}</strong>${ex.map((e,i)=>html`<div key=${i} style=${{fontSize:14,marginTop:4}}>“${e.text}”</div>`)}</div></div>`};
+function Clamp({text,n=600}){const [o,setO]=useState(false);if(!text)return null;const long=text.length>n;
+ return html`<div style=${{whiteSpace:'pre-line'}}>${o||!long?text:text.slice(0,n).replace(/\s+\S*$/,'')+'…'}${long&&html` <button style=${{border:0,background:'none',padding:'0 2px',fontSize:13,fontWeight:600,color:'var(--link)',cursor:'pointer'}} onClick=${()=>setO(!o)}>${o?'Show less':'Show full text'}</button>`}</div>`}
+function Para({text}){return (text||'').split(/\n{2,}/).map((p,i)=>{const m=p.match(/^([^:\n\[]{2,40}):\s([\s\S]+)$/);const parts=(m?m[2]:p).split(/(\[\d+\])/);
+ return html`<p key=${i} style=${{margin:i?'10px 0 0':0,whiteSpace:'pre-line'}}>${m&&html`<strong style=${{color:'var(--ink)'}}>${m[1]}: </strong>`}${parts.map((s,j)=>/^\[\d+\]$/.test(s)?html`<sup key=${j} style=${{color:'var(--link)',fontWeight:700}}>${s}</sup>`:s)}</p>`})}
+const Loading = ({label='Loading the approved label…'}) => html`<div className="wrap page" aria-busy="true"><p className="muted">${label}</p><div className="skel" style=${{width:'50%',height:26}}></div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'72%'}}></div></div>`;
+const Missing = ({go,text}) => html`<div className="wrap page"><div className="card" style=${{maxWidth:640,borderStyle:'dashed'}}><strong>${text}</strong><div style=${{marginTop:12}}><button className="btn p" onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
+const Warn = ({k,w}) => html`<div role="alert" className=${'warn '+(w[0]==='red'?'w-red':'w-amb')}>${WarnIcon}<div><strong>${{preg:'Pregnancy',child:'Children',old:'Older adults',chronic:'Chronic conditions'}[k]}: ${w[1]}</strong><div style=${{fontSize:14,marginTop:2}}>${w[2]}</div></div></div>`;
 function Acc({items,open0}){const [o,setO]=useState(open0||{0:true});return items.map((it,i)=>html`<div className="acc" key=${i}><button aria-expanded=${!!o[i]} onClick=${()=>setO({...o,[i]:!o[i]})}><span className="dot" style=${{background:it[2]}}></span>${it[0]}<span style=${{marginInlineStart:'auto',color:'var(--mute)'}}>${o[i]?'−':'+'}</span></button>${o[i]&&html`<div className="body">${it[1]}</div>`}</div>`)}
 
 /* ---------- Pages ---------- */
 function Home({t,go,setQ,lang}){
  const [v,setV]=useState('');
- const sub=e=>{e.preventDefault();if(!v.trim())return;setQ(v);go('search')};
- const a=answer('Can I take Panadol with a cold remedy?');
+ const {live}=useApp();
+ const sub=e=>{e.preventDefault();if(!v.trim())return;if(/\?/.test(v)){go('assistant',{ask:v})}else{setQ(v);go('search')}};
+ const tries=live?['ibuprofn','What is Tylenol Extra Strength used for?','Is ibuprofen safe in pregnancy?']:['brufin 400','Alternatives to Augmentin','Is ibuprofen safe in pregnancy?'];
  return html`<div className="wrap">
  <section className="hero">
   <div><h1>${t.h1a}<br/>${t.h1b}</h1><p className="lead">${t.lead}</p>
    <div className="sbox"><form role="search" onSubmit=${sub}><label className="sr" htmlFor="hq">${t.ph}</label>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" className="muted"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="hq" value=${v} onInput=${e=>setV(e.target.value)} placeholder=${t.ph}/><button className="btn p">${t.ask}</button></form>
-    <div className="try"><span className="muted" style=${{fontSize:12,padding:'7px 4px'}}>${t.tryl}</span>${['brufin 400','Alternatives to Augmentin','Is ibuprofen safe in pregnancy?'].map(x=>html`<button key=${x} onClick=${()=>{if(/\?|alternativ/i.test(x)){go('assistant',{ask:x})}else{setQ(x);go('search')}}}>${x}</button>`)}</div></div>
+    <div className="try"><span className="muted" style=${{fontSize:12,padding:'7px 4px'}}>${t.tryl}</span>${tries.map(x=>html`<button key=${x} onClick=${()=>{if(/\?|alternativ/i.test(x)){go('assistant',{ask:x})}else{setQ(x);go('search')}}}>${x}</button>`)}</div></div>
    <div style=${{display:'flex',gap:12,marginTop:22,flexWrap:'wrap'}}><button className="btn p" onClick=${()=>go('assistant')}>${t.ask}</button><button className="btn s" onClick=${()=>go('search')}>${t.explore}</button></div>
    <p className="soft" style=${{fontSize:15,marginTop:14}}>Free, no account needed. Built on 4 official US drug data sets.</p></div>
   <div className="preview card" style=${{padding:0}} aria-label="Assistant preview">
-   <div style=${{display:'flex',alignItems:'center',gap:8,padding:'14px 18px',borderBottom:'1px solid var(--line)',fontSize:13}} className="muted"><span className="dot" style=${{background:'#008F83',width:8,height:8}}></span>Pharma Workspace<span className="chip c-amb" style=${{marginInlineStart:'auto'}}>Demo data</span></div>
-   <div style=${{padding:20,display:'flex',flexDirection:'column',gap:12}}><div className="u" style=${{fontSize:14}}>Can I take Panadol with a cold remedy?</div>
-    <div style=${{background:'var(--sunk)',borderRadius:16,padding:16,fontSize:14}}><strong>${a.title}</strong><div className="soft" style=${{marginTop:4}}>Many cold remedies also contain paracetamol. Check the label so you don't take it twice.</div><div style=${{display:'flex',gap:6,marginTop:10}}><span className="chip" style=${{border:'1px solid var(--line)'}}>DailyMed label</span><span className="chip" style=${{border:'1px solid var(--line)'}}>RxNorm</span></div></div>
+   <div style=${{display:'flex',alignItems:'center',gap:8,padding:'14px 18px',borderBottom:'1px solid var(--line)',fontSize:13}} className="muted"><span className="dot" style=${{background:'#008F83',width:8,height:8}}></span>Pharma Workspace<span className="chip c-amb" style=${{marginInlineStart:'auto'}}>${live?'Example':'Demo data'}</span></div>
+   <div style=${{padding:20,display:'flex',flexDirection:'column',gap:12}}><div className="u" style=${{fontSize:14}}>Can I take Tylenol with a cold remedy?</div>
+    <div style=${{background:'var(--sunk)',borderRadius:16,padding:16,fontSize:14}}><strong>Tylenol contains acetaminophen (paracetamol)</strong><div className="soft" style=${{marginTop:4}}>Many cold remedies also contain paracetamol. Check the label so you don't take it twice.</div><div style=${{display:'flex',gap:6,marginTop:10}}><span className="chip" style=${{border:'1px solid var(--line)'}}>DailyMed label</span><span className="chip" style=${{border:'1px solid var(--line)'}}>RxNorm</span></div></div>
     <${Warn} k="chronic" w=${byId.panadol.w.chronic}/></div></div>
  </section>
  <section className="bento" aria-label="Features">
@@ -257,29 +321,35 @@ function Home({t,go,setQ,lang}){
 }
 
 function Search({q,setQ,go}){
- const [focus,setFocus]=useState(false);const [forms,setForms]=useState({});
- const {res,dym}=useMemo(()=>search(q),[q]);
- const shown=res.filter(r=>!forms[r.m.form]);
- const allForms=[...new Set(res.map(r=>r.m.form))];
- const low = res.length>0 && res.every(r=>r.L>=3) && norm(q).length<5;
+ const {live}=useApp();
+ const [focus,setFocus]=useState(false);const [facets,setFacets]=useState({});
+ const {res,dym,low,loading,error}=useSearchResults(q,live);
+ const shown=res.filter(r=>!facets[r.facet]);
+ const allF=[...new Set(res.map(r=>r.facet))];
+ const lv=r=>live?[KIND[r.kind]||LV[r.L][0],LV[r.L][1],LV[r.L][2]]:LV[r.L];
+ const legend=live?[[1,'Exact or normalized name'],[2,'Similar name'],[3,'Same ingredient']]:[[1,'Exact or corrected'],[3,LV[3][0]],[4,LV[4][0]]];
+ const record=()=>{if(live&&TOKEN&&q.trim())api('/api/medicines/search?limit=1&q='+encodeURIComponent(q.trim().slice(0,120))).catch(()=>{})};
+ const open=id=>{record();go('details',{id})};
  return html`<div className="wrap page"><h1>Find a medication</h1><p className="soft" style=${{margin:'6px 0 20px'}}>Search by brand name, generic name or active ingredient. Misspellings are fine.</p>
- <div style=${{position:'relative',maxWidth:760}}><label className="sr" htmlFor="sq">Medication search</label>
-  <input id="sq" className="field" style=${{minHeight:56,fontSize:17,borderWidth:2,borderColor:'var(--act)'}} value=${q} placeholder="Try “brufin 400”, “paracetamol” or “augmentin”" autoComplete="off" onFocus=${()=>setFocus(true)} onBlur=${()=>setTimeout(()=>setFocus(false),150)} onInput=${e=>{setQ(e.target.value);setFocus(true)}}/>
-  ${focus&&q.length>1&&res.length>0&&html`<div className="ac" role="listbox" aria-label="Suggestions">${res.slice(0,5).map(r=>html`<button role="option" key=${r.m.id} onMouseDown=${()=>go('details',{id:r.m.id})}><span className=${'chip '+LV[r.L][1]}>L${r.L}</span><strong>${r.m.name}</strong><span className="muted" style=${{fontSize:13}}>${r.m.generic}</span></button>`)}</div>`}
- </div>
- ${dym&&html`<div className="card" style=${{marginTop:20,maxWidth:760,display:'flex',gap:10,alignItems:'center',padding:'14px 16px'}}><span className="chip c-mint">L2</span><span>Did you mean <button className="g" style=${{border:0,background:'none',padding:0,fontWeight:700,cursor:'pointer',fontSize:16}} onClick=${()=>setQ(dym)}>${dym}</button>? Showing corrected results for “${q}”.</span></div>`}
- ${low&&html`<div className="warn w-amb" style=${{marginTop:16,maxWidth:760}}><span><strong>Uncertain match.</strong> Low similarity for “${q}”. Confirm the exact name on your pack.</span></div>`}
- ${q&&!res.length&&html`<div className="card" style=${{marginTop:20,maxWidth:760,borderStyle:'dashed'}}><strong>No medication found for “${q}”</strong><p className="soft" style=${{margin:'6px 0 12px'}}>Check the spelling, try the active ingredient, or ask the assistant to explain.</p><button className="btn s" onClick=${()=>go('assistant',{ask:q})}>Ask the assistant</button></div>`}
- ${res.length>0&&html`<div className="sgrid"><aside className="card" aria-label="Filters"><strong>Dosage form</strong>${allForms.map(f=>html`<label key=${f} style=${{display:'flex',gap:10,alignItems:'center',minHeight:40,fontSize:14}}><input type="checkbox" checked=${!forms[f]} onChange=${()=>setForms({...forms,[f]:!forms[f]})} style=${{width:18,height:18,accentColor:'var(--act)'}}/>${f}</label>`)}
-   <div style=${{marginTop:12,fontSize:13,display:'flex',flexDirection:'column',gap:6}}>${[1,3,4].map(l=>html`<span key=${l}><span className="dot" style=${{display:'inline-block',background:LV[l][2],marginInlineEnd:8}}></span>${l===1?'Exact or corrected':LV[l][0]}</span>`)}</div></aside>
-  <section aria-label="Results"><div style=${{display:'flex',gap:12,alignItems:'baseline',marginBottom:12,flexWrap:'wrap'}}><h2 style=${{fontSize:18}}>${shown.length} results</h2><span className="muted" style=${{fontSize:13}}>Ranked by match level</span><span className="chip c-amb" style=${{marginInlineStart:'auto'}}>Demo data</span></div>
-   ${shown.map(r=>html`<button className="res" key=${r.m.id} onClick=${()=>go('details',{id:r.m.id})}><span className="bar" style=${{background:LV[r.L][2]}}></span><span style=${{flex:1}}><span style=${{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}><strong style=${{fontSize:17}}>${r.m.name}</strong><span className=${'chip '+LV[r.L][1]}>L${r.L} ${LV[r.L][0]}</span></span><span className="soft" style=${{display:'block',fontSize:14,marginTop:4}}>${r.m.generic}, ${r.m.strength}, ${r.m.form.toLowerCase()}, ${r.m.route.toLowerCase()}</span></span><span style=${{color:'var(--link)',fontWeight:600,fontSize:14}}>View</span></button>`)}
-   <div className="card" style=${{background:'var(--navy)',color:'#fff',border:0,display:'flex',gap:14,alignItems:'center',flexWrap:'wrap'}}><span className="chip" style=${{background:'rgba(255,255,255,.14)'}}>L5</span><span style=${{flex:'1 1 260px'}}><strong>Not sure which one fits?</strong> Ask the assistant to explain these results.</span><button className="btn" style=${{background:'#fff',color:'#102B3F'}} onClick=${()=>go('assistant',{ask:'Explain '+(res[0]?res[0].m.name:q)})}>Explain with AI</button></div>
+ <form role="search" style=${{position:'relative',maxWidth:760}} onSubmit=${e=>{e.preventDefault();record();setFocus(false)}}><label className="sr" htmlFor="sq">Medication search</label>
+  <input id="sq" className="field" style=${{minHeight:56,fontSize:17,borderWidth:2,borderColor:'var(--act)'}} value=${q} maxLength="120" placeholder=${live?'Try “ibuprofn”, “acetaminophen” or “metformin”':'Try “brufin 400”, “paracetamol” or “augmentin”'} autoComplete="off" onFocus=${()=>setFocus(true)} onBlur=${()=>setTimeout(()=>setFocus(false),150)} onInput=${e=>{setQ(e.target.value);setFocus(true)}}/>
+  ${focus&&q.length>1&&res.length>0&&html`<div className="ac" role="listbox" aria-label="Suggestions">${res.slice(0,5).map(r=>html`<button type="button" role="option" key=${r.id} onMouseDown=${()=>open(r.id)}><span className=${'chip '+lv(r)[1]}>L${r.L}</span><strong>${r.name}</strong><span className="muted" style=${{fontSize:13}}>${r.generic}</span></button>`)}</div>`}
+ </form>
+ ${dym&&html`<div className="card" style=${{marginTop:20,maxWidth:760,display:'flex',gap:10,alignItems:'center',padding:'14px 16px'}}><span className="chip c-mint">L2</span><span>Did you mean <button className="g" style=${{border:0,background:'none',padding:0,fontWeight:700,cursor:'pointer',fontSize:16}} onClick=${()=>setQ(dym)}>${dym}</button>? Showing ${live?'similar names':'corrected results'} for “${q}”.</span></div>`}
+ ${low&&html`<div className="warn w-amb" style=${{marginTop:16,maxWidth:760}}><span><strong>Uncertain match.</strong> ${live?`No approved name matched “${q}” exactly; these are similar names.`:`Low similarity for “${q}”.`} Confirm the exact name on your pack.</span></div>`}
+ ${error&&html`<div role="alert" className="warn w-red" style=${{marginTop:16,maxWidth:760}}><span><strong>Search failed.</strong> ${errText(error)}</span></div>`}
+ ${q.trim()&&!res.length&&!loading&&!error&&html`<div className="card" style=${{marginTop:20,maxWidth:760,borderStyle:'dashed'}}><strong>No medication found for “${q}”</strong><p className="soft" style=${{margin:'6px 0 12px'}}>Check the spelling, try the active ingredient, or ask the assistant to explain.</p><button className="btn s" onClick=${()=>go('assistant',{ask:q})}>Ask the assistant</button></div>`}
+ ${loading&&!res.length&&html`<div style=${{maxWidth:760,marginTop:20}} aria-busy="true"><div className="skel" style=${{width:'80%'}}></div><div className="skel" style=${{width:'64%'}}></div></div>`}
+ ${res.length>0&&html`<div className="sgrid"><aside className="card" aria-label="Filters"><strong>${live?'Route':'Dosage form'}</strong>${allF.map(f=>html`<label key=${f} style=${{display:'flex',gap:10,alignItems:'center',minHeight:40,fontSize:14}}><input type="checkbox" checked=${!facets[f]} onChange=${()=>setFacets({...facets,[f]:!facets[f]})} style=${{width:18,height:18,accentColor:'var(--act)'}}/>${f}</label>`)}
+   <div style=${{marginTop:12,fontSize:13,display:'flex',flexDirection:'column',gap:6}}>${legend.map(([l,label])=>html`<span key=${l}><span className="dot" style=${{display:'inline-block',background:LV[l][2],marginInlineEnd:8}}></span>${label}</span>`)}</div></aside>
+  <section aria-label="Results"><div style=${{display:'flex',gap:12,alignItems:'baseline',marginBottom:12,flexWrap:'wrap'}}><h2 style=${{fontSize:18}}>${shown.length} results</h2><span className="muted" style=${{fontSize:13}}>${loading?'Updating…':'Ranked by match level'}</span><span className=${'chip '+(live?'c-mint':'c-amb')} style=${{marginInlineStart:'auto'}}>${live?'Published openFDA labels':'Demo data'}</span></div>
+   ${shown.map(r=>html`<button className="res" key=${r.id} onClick=${()=>open(r.id)}><span className="bar" style=${{background:lv(r)[2]}}></span><span style=${{flex:1}}><span style=${{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}><strong style=${{fontSize:17}}>${r.name}</strong><span className=${'chip '+lv(r)[1]}>L${r.L} ${lv(r)[0]}</span></span><span className="soft" style=${{display:'block',fontSize:14,marginTop:4}}>${r.detail}</span></span><span style=${{color:'var(--link)',fontWeight:600,fontSize:14}}>View</span></button>`)}
+   <div className="card" style=${{background:'var(--navy)',color:'#fff',border:0,display:'flex',gap:14,alignItems:'center',flexWrap:'wrap'}}><span className="chip" style=${{background:'rgba(255,255,255,.14)'}}>L5</span><span style=${{flex:'1 1 260px'}}><strong>Not sure which one fits?</strong> Ask the assistant to explain these results.</span><button className="btn" style=${{background:'#fff',color:'#102B3F'}} onClick=${()=>go('assistant',live&&res[0]?{ask:'Tell me about '+res[0].name,mid:res[0].id}:{ask:'Explain '+(res[0]?res[0].name:q)})}>Explain with AI</button></div>
   </section></div>`}
  </div>`;
 }
 
-function Details({id,go,role,saved,setSaved}){
+function DemoDetails({id,go,role,saved,setSaved}){
  const m0=byId[id]||byId.brufen400; const m=base(m0); const [g,setG]=useState('preg');
  const isSaved=saved.includes(m.id);
  return html`<div className="wrap page"><nav aria-label="Breadcrumb" className="muted" style=${{fontSize:13,marginBottom:14}}><a href="#search">Search</a> / ${m.generic} / <span style=${{color:'var(--ink)'}}>${m.name}</span></nav>
@@ -303,7 +373,7 @@ function Details({id,go,role,saved,setSaved}){
   </aside></div></div>`;
 }
 
-function Alternatives({id,go}){
+function DemoAlternatives({id,go}){
  const m=base(byId[id]||byId.brufen400); const [view,setView]=useState('all');
  const cols=[{a:m,k:'ref'},...m.alts.map(([aid,k])=>({a:byId[aid],k}))].filter(c=>view==='all'||c.k==='ref'||(view==='verified'?c.k==='verified':c.k!=='verified'));
  const badge={ref:['Searched','c-navy'],verified:['✓ Verified equivalent','c-mint'],same:['≈ Same ingredient','c-blu'],possible:['Needs pharmacist','c-amb']};
@@ -318,7 +388,7 @@ function Alternatives({id,go}){
  <p className="muted" style=${{fontSize:12,marginTop:14}}>Equivalence codes and review statuses here are illustrative, not real verifications.</p></div>`;
 }
 
-function Assistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending,dark,setDark}){
+function DemoAssistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending,dark,setDark}){
  const [text,setText]=useState('');const [busy,setBusy]=useState(false);const [tab,setTab]=useState('overview');const [side,setSide]=useState(true);const [fb,setFb]=useState({});
  const chat=chats.find(c=>c.id===cur)||{id:cur,title:t.newc,msgs:[]};
  const endRef=useRef(null);
@@ -328,7 +398,7 @@ function Assistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending,dar
   const upd=c=>({...c,title:c.msgs.length?c.title:q.slice(0,40),msgs:[...c.msgs,{q}]});
   setChats(cs=>cs.some(c=>c.id===chat.id)?cs.map(c=>c.id===chat.id?upd(c):c):[upd(chat),...cs]);
   setTimeout(()=>{const a=answer(q);setChats(cs=>cs.map(c=>c.id===chat.id?{...c,msgs:c.msgs.map((x,i)=>i===c.msgs.length-1?{...x,a}:x)}:c));setBusy(false);setTab('overview')},900)};
- useEffect(()=>{if(pending){ask(pending);clearPending()}},[pending]);
+ useEffect(()=>{if(pending){ask(pending.q);clearPending()}},[pending]);
  useEffect(()=>{endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:'smooth'})},[chat.msgs.length,busy]);
  const newChat=()=>setCur('c'+Date.now());
  return html`<div className=${'ws'+(side?'':' nos')}>
@@ -379,30 +449,218 @@ function Ans({a,go,ask,fb,setFb}){
  <div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${[`What are common ${a.m.generic.toLowerCase()} side effects?`,`Alternatives to ${a.m.name}`,`Is ${a.m.name} safe for older adults?`].map(x=>html`<button key=${x} className="btn s" style=${{minHeight:36,fontSize:13,fontWeight:500}} onClick=${()=>ask(x)}>${x}</button>`)}</div></${React.Fragment}>`;
 }
 
+/* ---------- Live pages (PharmaAssistant API) ---------- */
+function LiveDetails({id,go}){
+ const {user,savedIds,toggleSave}=useApp();
+ const {data:d,error,loading}=useApi(id?'/api/medicines/'+id:null);
+ const alts=useApi(id?'/api/medicines/'+id+'/alternatives':null);
+ const [g,setG]=useState('pregnancy');
+ if(!id)return html`<${Missing} go=${go} text="Pick a medicine from the search results to see its label."/>`;
+ if(loading)return html`<${Loading}/>`;
+ if(error)return html`<${Missing} go=${go} text=${error.status===404||error.status===422?'This medicine is not in the approved catalogue, or its label was withdrawn.':errText(error)}/>`;
+ const s=d.summary,at=d.attributes||{},isSaved=savedIds.includes(d.medicine_id);
+ const items=[['Boxed warning',(d.sections.boxed_warning||[]).join('\n\n'),'#DC2626'],['General uses',s.uses,'#008F83'],['Dosage forms and strengths',s.dosage_forms,'#008F83'],['Side effects',s.side_effects,'#3B82C4'],['Do not use',s.contraindications,'#DC2626'],['Warnings',s.warnings,'#DC2626'],['Ask a doctor before use',s.ask_before_use,'#F59E0B'],['Stop use and ask a doctor',s.stop_use,'#F59E0B'],['Drug interactions',s.interactions,'#3B82C4']].filter(x=>x[1]).map(([l,txt,c])=>[l,html`<${Clamp} text=${txt}/>`,c]);
+ const al=alts.data,altList=al?[...al.verified.map(x=>({...x,k:'verified'})),...al.same_ingredient.map(x=>({...x,k:'same'}))]:[];
+ return html`<div className="wrap page"><nav aria-label="Breadcrumb" className="muted" style=${{fontSize:13,marginBottom:14}}><a href="#search">Search</a> / ${tc(s.generic_name)||'Medicine'} / <span style=${{color:'var(--ink)'}}>${s.name}</span></nav>
+ ${s.has_boxed_warning&&html`<div role="alert" className="warn w-red" style=${{marginBottom:12}}>${WarnIcon}<div><strong>This label carries a boxed warning.</strong><div style=${{fontSize:14,marginTop:2}}>It is the FDA's strongest warning. Read it below and talk to your doctor or pharmacist.</div></div></div>`}
+ <section className="card" style=${{padding:28}}><div style=${{display:'flex',gap:20,flexWrap:'wrap',alignItems:'center'}}>
+  <div style=${{flex:'1 1 360px'}}><div style=${{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}><span className="chip c-mint">✓ Published label</span><span className="chip" style=${{border:'1px solid var(--line)'}}>openFDA, version ${d.version}</span></div>
+   <h1 style=${{fontSize:'clamp(32px,4vw,44px)'}}>${s.name}</h1><p className="soft" style=${{margin:'6px 0 0',fontSize:17}}>Generic name: <strong style=${{color:'var(--ink)'}}>${tc(s.generic_name)||'Not stated'}</strong>, ${ptype(s.product_type).toLowerCase()}</p></div>
+  <div style=${{display:'flex',flexDirection:'column',gap:10,flex:'0 0 240px'}}><button className="btn p" onClick=${()=>go('assistant',{ask:'Tell me about '+s.name,mid:d.medicine_id})}>Ask AI about this medication</button>
+   <button className="btn s" aria-pressed=${isSaved} onClick=${()=>{if(!user){go('auth',{mode:'signup'});return}toggleSave(d.medicine_id,s.name)}}>${isSaved?'Saved':'Save medication'}</button></div></div>
+  <div className="facts">${[['Active ingredients',s.ingredients.map(tc).join(', ')||'Not stated'],['Route',s.routes.map(tc).join(', ')||'Not stated'],['Manufacturer',s.manufacturer||'Not stated'],['Product type',ptype(s.product_type)],['Label effective',fmtDate(d.effective_date)]].map(([k,v])=>html`<div key=${k}><small>${k}</small><strong>${v}</strong></div>`)}</div></section>
+ <div className="dgrid"><div style=${{display:'flex',flexDirection:'column',gap:12}}>
+  <section className="card"><h2 style=${{fontSize:16}}>Who is this for?</h2><p className="soft" style=${{margin:'4px 0 12px',fontSize:14}}>Pick one to bring the label's matching warning to the top. Nothing is saved.</p>
+   <div className="pills">${[['none','General'],...GROUPS].map(([k,l])=>html`<button key=${k} aria-pressed=${g===k} onClick=${()=>setG(k)}>${l}</button>`)}</div></section>
+  ${g!=='none'&&html`<${LiveWarn} g=${g} s=${s.safety[g]}/>`}
+  <section className="card" style=${{padding:0,overflow:'hidden'}}>${items.length?html`<${Acc} items=${items}/>`:html`<p className="soft" style=${{padding:16,margin:0}}>This label has no patient sections we can show.</p>`}</section>
+  <p className="muted" style=${{fontSize:13,margin:0}}>Text is quoted from the label. PharmaAssistant does not give personal dosage instructions; follow your pharmacist's advice.</p></div>
+  <aside style=${{display:'flex',flexDirection:'column',gap:12}}>
+   <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:10}}><h2 style=${{fontSize:16}}>Possible alternatives</h2><button className="btn g" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 8px'}} onClick=${()=>go('alternatives',{id:d.medicine_id})}>Compare</button></div>
+    ${alts.loading?html`<div className="skel" style=${{width:'80%'}}></div>`:altList.length?altList.slice(0,4).map(x=>html`<button key=${x.medicine_id} className="res" style=${{padding:'12px 14px',marginBottom:8,borderStyle:x.k==='verified'?'solid':'dashed',borderColor:x.k==='verified'?'#A7E3D5':'var(--line)'}} onClick=${()=>go('details',{id:x.medicine_id})}><span><strong>${medName(x)}</strong><span style=${{display:'block',fontSize:12,fontWeight:600,color:x.k==='verified'?'var(--mintInk)':'var(--bluInk)'}}>${x.k==='verified'?'Pharmacist-verified alternative':'Same ingredient, not verified'}</span><span className="muted" style=${{display:'block',fontSize:12}}>${x.manufacturer||''}</span></span></button>`):html`<p className="soft" style=${{fontSize:14,margin:0}}>No other approved product has the same active ingredients.</p>`}
+    ${altList.length>4&&html`<p className="muted" style=${{fontSize:13,margin:'4px 0 0'}}>${altList.length-4} more in the comparison.</p>`}</section>
+   <section className="card"><h2 style=${{fontSize:16,marginBottom:10}}>Source references</h2><ol style=${{margin:0,paddingInlineStart:18,fontSize:14,lineHeight:1.8}} className="soft">
+    <li><a href=${d.source_url} target="_blank" rel="noopener noreferrer">openFDA drug label</a>, version ${d.version}</li><li>Label effective ${fmtDate(d.effective_date)}</li>
+    ${(at.rxcui||[]).length>0&&html`<li>RxNorm RxCUI ${at.rxcui.join(', ')}</li>`}${(at.product_ndc||[]).length>0&&html`<li>NDC ${at.product_ndc.slice(0,3).join(', ')}</li>`}</ol>
+    <p className="muted" style=${{fontSize:13,margin:'10px 0 0'}}>Published to the catalogue ${fmtDate(d.published_at)}</p></section>
+  </aside></div></div>`;
+}
+
+function LiveAlternatives({id,go}){
+ const det=useApi(id?'/api/medicines/'+id:null),al=useApi(id?'/api/medicines/'+id+'/alternatives':null);const [view,setView]=useState('all');
+ if(!id)return html`<${Missing} go=${go} text="Open a medicine first, then compare its alternatives."/>`;
+ if(det.loading||al.loading)return html`<${Loading} label="Loading alternatives…"/>`;
+ if(det.error||al.error)return html`<${Missing} go=${go} text=${errText(det.error||al.error)}/>`;
+ const d=det.data,s=d.summary,A=al.data;
+ const col=(x,k)=>({id:x.medicine_id,name:medName(x),ing:(x.ingredients||[]).map(tc).join(' + ')||'Not stated',route:(x.routes||[]).map(tc).join(', ')||'Not stated',type:ptype(x.product_type),maker:x.manufacturer||'Not stated',date:fmtDate(x.effective_date),k});
+ const ref=col({...s,medicine_id:d.medicine_id,effective_date:d.effective_date},'ref');ref.name=s.name;
+ const all=[ref,...A.verified.map(x=>col(x,'verified')),...A.same_ingredient.slice(0,6).map(x=>col(x,'same'))];
+ const cols=all.filter(c=>view==='all'||c.k==='ref'||(view==='verified'?c.k==='verified':c.k!=='verified'));
+ const badge={ref:['Searched','c-navy'],verified:['✓ Verified alternative','c-mint'],same:['≈ Same ingredient','c-blu']};
+ const rel={ref:'Reference product',verified:'Verified by a pharmacist',same:'Same ingredient, not verified'};
+ const rows=[['Active ingredient','ing',1],['Route','route',1],['Product type','type',1],['Manufacturer','maker',0],['Label effective','date',0],['Relationship',null,0]];
+ return html`<div className="wrap page"><div style=${{display:'flex',gap:16,flexWrap:'wrap',alignItems:'flex-end',marginBottom:18}}><div style=${{flex:'1 1 420px'}}><h1>Alternatives for ${s.name}</h1><p className="soft" style=${{margin:'6px 0 0'}}>Side-by-side comparison from published labels. Only a pharmacist can confirm a substitution.</p></div>
+  <div className="tabs" role="radiogroup" aria-label="Show" style=${{minWidth:320}}>${[['all','All'],['verified','Verified only'],['possible','Needs confirmation']].map(([k,l])=>html`<button key=${k} role="radio" aria-checked=${view===k} aria-selected=${view===k} onClick=${()=>setView(k)}>${l}</button>`)}</div></div>
+ <div className="card" style=${{background:'var(--navy)',color:'#fff',border:0,marginBottom:18}}><strong>Never switch medicines without your pharmacist's approval.</strong> <span style=${{color:'#C7D5E0'}}>${A.note}</span></div>
+ ${all.length===1?html`<div className="card" style=${{borderStyle:'dashed'}}><strong>No other approved product shares these active ingredients.</strong><p className="soft" style=${{margin:'6px 0 0'}}>Ask your pharmacist about other options.</p></div>`:html`<div className="card scroll" style=${{padding:0}}><table className="cmp"><caption className="sr">Comparison of ${s.name} with alternatives</caption><thead><tr><th scope="col" className="muted" style=${{width:190,borderTop:0}}>Attribute</th>${cols.map(c=>html`<th scope="col" key=${c.id} style=${{borderTop:0}}><span className=${'chip '+badge[c.k][1]}>${badge[c.k][0]}</span><div style=${{fontSize:18,marginTop:10}}>${c.k==='ref'?c.name:html`<a href="#details" onClick=${e=>{e.preventDefault();go('details',{id:c.id})}}>${c.name}</a>`}</div></th>`)}</tr></thead>
+  <tbody>${rows.map(([l,key,flag])=>html`<tr key=${l}><th scope="row" className="soft">${l}</th>${cols.map(c=>{const v=key?c[key]:rel[c.k];const df=flag&&c.k!=='ref'&&v!==ref[key];return html`<td key=${c.id} style=${{background:df?'var(--amb)':'transparent',color:df?'var(--ambInk)':'inherit',fontWeight:df?700:500}}>${df?'≠ ':''}${v}</td>`})}</tr>`)}</tbody></table></div>`}
+ ${A.same_ingredient.length>6&&html`<p className="muted" style=${{fontSize:13,marginTop:10}}>Showing 6 of ${A.same_ingredient.length} same-ingredient products.</p>`}
+ <div style=${{display:'flex',gap:12,flexWrap:'wrap',marginTop:18}}><button className="btn p" onClick=${()=>go('assistant',{ask:'What are alternatives to '+s.name+'?',mid:d.medicine_id})}>Ask AI to explain the differences</button><button className="btn s" onClick=${()=>go('details',{id:d.medicine_id})}>Back to ${s.name}</button></div></div>`;
+}
+
+function LiveAns({a,q,go,ask,fb,setFb}){
+ const {user}=useApp();const [copied,setCopied]=useState(false);const [sent,setSent]=useState('');
+ if(a.status==='error')return html`<div role="alert" className="warn w-red"><span><strong>No answer this time.</strong> ${a.text}</span></div>`;
+ if(a.status==='urgent')return html`<div role="alert" className="warn w-red">${WarnIcon}<div style=${{fontSize:15}}><${Para} text=${a.text}/></div></div>`;
+ if(a.status==='no_match')return html`<div className="warn w-amb"><div><strong>No approved match.</strong> ${a.text}<div style=${{marginTop:10}}><button className="btn s" style=${{minHeight:36,fontSize:13}} onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
+ if(a.status==='needs_selection'||a.status==='needs_confirmation'){const pick=a.status==='needs_selection';
+  return html`<article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>${pick?'Several approved products match':'Closest approved names'}<span className=${'chip '+(pick?'c-blu':'c-amb')} style=${{marginInlineStart:'auto'}}>${pick?'Pick your product':'Low confidence'}</span></div>
+   <p className="soft" style=${{margin:'0 0 12px',fontSize:15}}>${a.text}</p>
+   <div style=${{display:'grid',gap:8}}>${(a.candidates||[]).slice(0,8).map(c=>html`<button key=${c.medicine_id} className="res" style=${{padding:'10px 14px',margin:0}} onClick=${()=>ask(medName(c)+(c.manufacturer?' ('+c.manufacturer+')':''),{send:q,mid:c.medicine_id})}><span style=${{flex:1}}><strong>${medName(c)}</strong><span className="soft" style=${{display:'block',fontSize:13}}>${[tc(c.generic_name),(c.routes||[]).map(tc).join(', '),c.manufacturer].filter(Boolean).join(', ')}</span></span><span style=${{color:'var(--link)',fontWeight:600,fontSize:14}}>Choose</span></button>`)}</div>
+   ${(a.candidates||[]).length>8&&html`<p className="muted" style=${{fontSize:13,margin:'8px 0 0'}}>${a.candidates.length-8} more matches. Add the strength or the maker to narrow it down.</p>`}</article>`}
+ const warns=(a.warnings||[]).filter(w=>w.excerpts&&w.excerpts.length),groups=(a.detected&&a.detected.groups)||[],src=a.sources||[];
+ const report=()=>{if(fb==='down')return;setFb('down');if(!user){setSent('guest');return}
+  api('/api/me/feedback',{method:'POST',body:{category:'answer_quality',message:'Reported from the assistant: please check this answer against the label.',message_id:a.message_id||undefined,medicine_id:a.medicine?a.medicine.medicine_id:undefined}}).then(()=>setSent('sent'),()=>setSent('failed'))};
+ return html`<${React.Fragment}>${groups.length>0&&html`<div role="alert" className=${'warn '+(warns.some(w=>w.level==='critical')?'w-red':'w-amb')}><span><strong>${groups.map(g=>GASK[g]).join(', ')} mentioned in your question.</strong> ${warns.length?'The label text that applies is included below.':'This label has no text specific to that.'} Please confirm with your doctor or pharmacist.</span></div>`}
+ <article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>Answered from ${src.length} label section${src.length===1?'':'s'}<span className="chip c-mint" style=${{marginInlineStart:'auto'}}>${{high:'High',medium:'Medium',low:'Low'}[a.confidence]||'Medium'} confidence</span><span className="chip" style=${{border:'1px solid var(--line)'}}>${a.mode==='llm'?'AI summary':'Label excerpts'}</span></div>
+  ${a.medicine&&html`<h2 style=${{fontSize:18,marginBottom:6}}>${medName(a.medicine)}${a.medicine.generic_name?html` <span className="muted" style=${{fontWeight:500,fontSize:15}}>${tc(a.medicine.generic_name)}</span>`:''}</h2>`}
+  <div className="soft" style=${{fontSize:15}}><${Para} text=${a.text}/></div>
+  ${src.length>0&&html`<div style=${{display:'flex',gap:6,flexWrap:'wrap',marginTop:12,fontSize:12}}>${src.map(s=>html`<a key=${s.n} className="chip" href=${s.source_url} target="_blank" rel="noopener noreferrer" title=${(s.text||'').slice(0,240)} style=${{border:'1px solid var(--line)',fontWeight:500,textDecoration:'none',color:'inherit'}}>[${s.n}] ${s.title}</a>`)}</div>`}
+  ${!(a.text||'').includes(a.disclaimer||DISCL.en)&&html`<p className="muted" style=${{fontSize:12,margin:'10px 0 0'}}>${a.disclaimer||DISCL.en}</p>`}
+  <div style=${{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:14,paddingTop:12,borderTop:'1px solid var(--line)'}}>
+   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} onClick=${()=>{try{navigator.clipboard.writeText(a.text).then(()=>setCopied(true),()=>setCopied(true))}catch(e){setCopied(true)}}}>${copied?'Copied':'Copy'}</button>
+   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='up'} onClick=${()=>setFb('up')}>${fb==='up'?'Thanks':'Helpful'}</button>
+   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='down'} onClick=${report}>${fb!=='down'?'Report answer':{sent:'Sent to a pharmacist',guest:'Sign in to send reports',failed:'Report not sent'}[sent]||'Sending…'}</button>
+   ${a.medicine&&html`<button className="btn" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 12px',fontSize:13,background:'var(--mint)',color:'var(--mintInk)'}} onClick=${()=>go('alternatives',{id:a.medicine.medicine_id})}>Explore possible alternatives</button>`}</div></article>
+ ${(a.follow_up||[]).length>0&&html`<div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${a.follow_up.map(x=>html`<button key=${x} className="btn s" style=${{minHeight:36,fontSize:13,fontWeight:500}} onClick=${()=>ask(x)}>${x}</button>`)}</div>`}</${React.Fragment}>`;
+}
+
+function storedTurns(messages,lang){const out=[];messages.forEach(m=>{if(m.role==='user')out.push({q:m.content});else{const a={...m.details,text:m.content,message_id:m.message_id,disclaimer:DISCL[lang]};if(out.length&&!out[out.length-1].a)out[out.length-1].a=a;else out.push({q:'',a})}});return out}
+
+function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending,dark,setDark}){
+ const {user}=useApp();
+ const [text,setText]=useState('');const [busy,setBusy]=useState(false);const [tab,setTab]=useState('overview');const [side,setSide]=useState(true);const [fb,setFb]=useState({});const [loadErr,setLoadErr]=useState('');
+ const chat=chats.find(c=>c.id===cur)||{id:cur,title:t.newc,msgs:[]};
+ const msgs=chat.msgs||[];
+ const endRef=useRef(null);
+ const lastA=[...msgs].reverse().find(x=>x.a&&x.a.medicine);
+ const med=lastA?lastA.a.medicine:null;
+ const det=useApi(med?'/api/medicines/'+med.medicine_id:null);
+ const alts=useApi(med&&tab==='alt'?'/api/medicines/'+med.medicine_id+'/alternatives':null);
+ useEffect(()=>{if(!chat.remote||chat.msgs)return;let off=false;setLoadErr('');
+  api('/api/me/conversations/'+chat.id).then(d=>{if(!off)setChats(cs=>cs.map(c=>c.id===chat.id?{...c,msgs:storedTurns(d.messages,lang)}:c))},e=>{if(!off)setLoadErr(errText(e))});
+  return()=>{off=true}},[chat.id,chat.remote,!!chat.msgs]);
+ const ask=(q,opt={})=>{const message=(opt.send||q).trim();if(!message||busy||(chat.remote&&!chat.msgs))return;setText('');setBusy(true);
+  const id=chat.id,prior=msgs.filter(x=>x.a&&x.a.text&&x.a.status!=='error');
+  const history=chat.remote?[]:prior.slice(-6).flatMap(x=>[...(x.q?[{role:'user',content:x.q.slice(0,4000)}]:[]),{role:'assistant',content:x.a.text.slice(0,3900)}]).slice(-12);
+  const upd=c=>({...c,title:(c.msgs&&c.msgs.length)?c.title:q.slice(0,60),msgs:[...(c.msgs||[]),{q}]});
+  setChats(cs=>cs.some(c=>c.id===id)?cs.map(c=>c.id===id?upd(c):c):[upd({...chat,msgs}),...cs]);
+  const body={message:message.slice(0,2000),language:lang,history};
+  if(chat.remote)body.conversation_id=id;
+  if(opt.mid)body.medicine_id=opt.mid;else if(med)body.context_medicine_id=med.medicine_id;
+  const finish=(a,newId)=>{setChats(cs=>cs.map(c=>{if(c.id!==id)return c;const m=c.msgs.slice();m[m.length-1]={...m[m.length-1],a};return newId?{...c,id:newId,remote:true,msgs:m}:{...c,msgs:m}}));if(newId)setCur(newId);setBusy(false);if(a.status==='answered')setTab('overview')};
+  api('/api/chat',{method:'POST',body}).then(a=>finish(a,!chat.remote&&a.conversation_id?a.conversation_id:null),e=>finish({status:'error',text:errText(e)}))};
+ useEffect(()=>{if(pending){ask(pending.q,{mid:pending.mid});clearPending()}},[pending]);
+ useEffect(()=>{endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:'smooth'})},[msgs.length,busy]);
+ const newChat=()=>setCur('c'+Date.now());
+ const remove=c=>{if(c.remote)api('/api/me/conversations/'+c.id,{method:'DELETE'}).catch(()=>{});setChats(cs=>cs.filter(x=>x.id!==c.id));if(c.id===cur)newChat()};
+ const sm=det.data&&det.data.summary;
+ const suggestions=['Is Tylenol Extra Strength safe in my second trimester?','Can I give ibuprofen to my child?','What are the side effects of metformin?','How much omeprazole should I take?'];
+ return html`<div className=${'ws'+(side?'':' nos')}>
+ ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}>‹</button></div>
+  <button className="btn p" onClick=${newChat}>+ ${t.newc}</button>
+  ${chats.map(c=>html`<div key=${c.id} style=${{display:'flex',gap:4,alignItems:'center'}}><button className=${'h'+(c.id===cur?' on':'')} style=${{flex:1,minWidth:0}} onClick=${()=>setCur(c.id)}>${c.title}</button><button className="btn g" style=${{minHeight:32,padding:'0 8px',fontSize:13}} aria-label=${'Delete '+c.title} onClick=${()=>remove(c)}>×</button></div>`)}
+  <div className="card" style=${{marginTop:'auto',padding:14,fontSize:13}}>${!user?html`<strong>Temporary guest session</strong><div className="soft" style=${{margin:'4px 0 10px'}}>Nothing is stored on the server. Create a free account to keep your chats.</div><button className="btn s" style=${{width:'100%'}} onClick=${()=>go('auth',{mode:'signup'})}>Create free account</button>`:user.save_history?html`<strong>Signed in as ${user.display_name}</strong><div className="soft">Chats are saved to your account.</div>`:html`<strong>History is off</strong><div className="soft">Chats are not saved. Turn history on in your dashboard.</div>`}</div></aside>`}
+ <section className="chat"><div style=${{display:'flex',alignItems:'center',gap:10,padding:'12px clamp(16px,3vw,32px)',borderBottom:'1px solid var(--line)',flexWrap:'wrap'}}>
+  ${!side&&html`<button className="btn s" style=${{minHeight:36,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}>☰</button>`}
+  <strong>${chat.title}</strong><span className="chip c-mint">Published labels</span>
+  <button className="btn s" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${dark} onClick=${()=>setDark(!dark)}>${dark?'Light mode':'Dark mode'}</button></div>
+  <div className="msgs" aria-live="polite">
+   ${loadErr&&html`<div role="alert" className="warn w-red"><span><strong>Couldn't open this conversation.</strong> ${loadErr}</span></div>`}
+   ${chat.remote&&!chat.msgs&&!loadErr&&html`<div className="ans" aria-label="Loading"><div className="muted" style=${{fontSize:13}}>Opening the conversation…</div><div className="skel" style=${{width:'80%'}}></div></div>`}
+   ${!msgs.length&&!busy&&!(chat.remote&&!chat.msgs)&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><div style=${{width:64,height:64,borderRadius:20,background:'var(--mint)',margin:'0 auto',display:'grid',placeItems:'center'}}><svg width="30" height="30" viewBox="0 0 24 24" fill="var(--link)" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></div><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
+    <div style=${{display:'flex',flexDirection:'column',gap:8,marginTop:16}}>${suggestions.map(x=>html`<button key=${x} className="btn s" style=${{justifyContent:'flex-start',textAlign:'start',fontWeight:500,padding:'10px 14px'}} onClick=${()=>ask(x)}>${x}</button>`)}</div></div>`}
+   ${msgs.map((x,i)=>html`<${React.Fragment} key=${i}>${x.q&&html`<div className="u">${x.q}</div>`}${x.a&&html`<${LiveAns} a=${x.a} q=${x.q} go=${go} ask=${ask} fb=${fb[chat.id+i]} setFb=${v=>setFb({...fb,[chat.id+i]:v})}/>`}</${React.Fragment}>`)}
+   ${busy&&html`<div className="ans" aria-label="Loading"><div className="muted" style=${{fontSize:13}}>Checking approved records…</div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'70%'}}></div><div className="skel" style=${{width:'45%'}}></div></div>`}
+   <div ref=${endRef}></div></div>
+  <div className="comp"><form onSubmit=${e=>{e.preventDefault();ask(text)}}><label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="2" maxLength="2000" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
+   <p className="muted" style=${{textAlign:'center',fontSize:12,margin:'8px 0 0'}}>${t.general}</p></div></section>
+ <aside className="panel" aria-label="Medication intelligence"><span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
+  ${!med?html`<div className="card" style=${{borderStyle:'dashed',textAlign:'center'}}><p className="soft" style=${{margin:0,fontSize:14}}>Ask about a medication and its label, warnings and sources appear here.</p></div>`:html`
+  <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div style=${{width:52,height:52,borderRadius:14,background:'var(--mint)',display:'grid',placeItems:'center',flex:'none'}}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/></svg></div><div><strong style=${{fontSize:20}}>${medName(med)}</strong><div className="soft" style=${{fontSize:13}}>${[tc(med.generic_name),(med.routes||[]).map(tc).join(', '),ptype(med.product_type).toLowerCase()].filter(Boolean).join(', ')}</div></div></div>
+   <div style=${{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}}><span className="chip c-mint">✓ Published label</span><span className="chip" style=${{border:'1px solid var(--line)'}}>Effective ${fmtDate(med.effective_date)}</span></div></div>
+  <div className="tabs" role="tablist" aria-label="Medication panel">${[['overview','Overview'],['safety','Safety'],['alt','Alternatives'],['src','Sources']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}</div>
+  ${det.loading&&tab!=='src'&&html`<div className="card"><div className="skel" style=${{width:'80%'}}></div><div className="skel" style=${{width:'60%'}}></div></div>`}
+  ${tab==='overview'&&sm&&html`<div className="card" style=${{fontSize:14}}><div className="facts" style=${{marginTop:0,gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}><div><small>Active ingredient</small><strong>${sm.ingredients.map(tc).join(', ')||'Not stated'}</strong></div><div><small>Maker</small><strong>${sm.manufacturer||'Not stated'}</strong></div></div><div className="soft" style=${{marginTop:12}}><${Clamp} text=${sm.uses||'The label does not list uses.'} n=${280}/></div></div>`}
+  ${tab==='safety'&&sm&&(GROUPS.some(([g])=>sm.safety[g].excerpts.length)?GROUPS.filter(([g])=>sm.safety[g].excerpts.length).map(([g])=>html`<${LiveWarn} key=${g} g=${g} s=${sm.safety[g]}/>`):html`<div className="card soft" style=${{fontSize:14}}>No pregnancy, child, older-adult or chronic-condition text on this label. Ask a pharmacist.</div>`)}
+  ${tab==='alt'&&(alts.loading?html`<div className="card"><div className="skel" style=${{width:'70%'}}></div></div>`:alts.data&&([...alts.data.verified.map(x=>({...x,k:'verified'})),...alts.data.same_ingredient.map(x=>({...x,k:'same'}))].slice(0,5).map(x=>html`<button key=${x.medicine_id} className="card" style=${{padding:14,textAlign:'start',cursor:'pointer',borderStyle:x.k==='verified'?'solid':'dashed'}} onClick=${()=>go('details',{id:x.medicine_id})}><strong>${medName(x)}</strong><div style=${{fontSize:13,fontWeight:600,color:x.k==='verified'?'var(--mintInk)':'var(--bluInk)'}}>${x.k==='verified'?'Verified alternative':'Same ingredient, not verified'}</div><div className="muted" style=${{fontSize:12}}>${x.manufacturer||''}</div></button>`)))}
+  ${tab==='alt'&&alts.data&&!alts.data.verified.length&&!alts.data.same_ingredient.length&&html`<div className="card soft" style=${{fontSize:14}}>No other approved product has the same active ingredients.</div>`}
+  ${tab==='src'&&html`<div className="card" style=${{fontSize:14,lineHeight:1.7}}>${(lastA.a.sources||[]).map(s=>html`<div key=${s.n}>[${s.n}] ${s.title}</div>`)}<a href=${med.source_url} target="_blank" rel="noopener noreferrer" style=${{display:'inline-block',marginTop:8,fontWeight:600}}>Open the label on openFDA</a></div>`}
+  <button className="btn s" onClick=${()=>go('details',{id:med.medicine_id})}>Open full medication page</button>
+  <button className="btn p" onClick=${()=>go('alternatives',{id:med.medicine_id})}>Explore possible alternatives</button>
+  <p className="muted" style=${{fontSize:12,margin:0}}>Never switch medicines without your pharmacist's approval.</p>`}
+ </aside></div>`;
+}
+
+function LiveDashboard({go,chats,setQ}){
+ const {user,setUser,signOut,savedIds,refreshSaved}=useApp();
+ const [tick,setTick]=useState(0);const [busy,setBusy]=useState(false);
+ const saved=useApi(user?'/api/me/saved-medicines':null,[savedIds.join(),tick]);
+ const notes=useApi(user?'/api/me/notifications':null,[savedIds.join(),tick]);
+ const searches=useApi(user?'/api/me/searches?limit=8':null,[tick]);
+ if(!user)return html`<div className="wrap page"><h1>Your dashboard</h1><div className="card" style=${{marginTop:20,background:'var(--navy)',color:'#fff',border:0,display:'flex',gap:20,flexWrap:'wrap',alignItems:'center'}}><div style=${{flex:'1 1 360px'}}><h2 style=${{fontSize:20}}>You're in a temporary guest session</h2><p style=${{color:'#C7D5E0',margin:'6px 0 0'}}>Search and chat freely; nothing is stored on the server. Create a free account to keep your conversations, searches and saved medicines.</p></div><button className="btn" style=${{background:'#fff',color:'#102B3F'}} onClick=${()=>go('auth',{mode:'signup'})}>Create free account</button></div></div>`;
+ const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ const ack=id=>api('/api/me/saved-medicines/'+id+'/acknowledge',{method:'POST'}).then(()=>setTick(x=>x+1),()=>{});
+ const clear=()=>api('/api/me/searches',{method:'DELETE'}).then(()=>setTick(x=>x+1),()=>{});
+ const setHistory=v=>{setBusy(true);api('/api/me',{method:'PATCH',body:{save_history:v}}).then(u=>{setUser(u);setBusy(false)},()=>setBusy(false))};
+ const stChip={current:null,label_updated:['Label updated','c-amb'],withdrawn:['Withdrawn','c-red']};
+ const list=(st,empty,render)=>st.loading?html`<div className="skel" style=${{width:'70%'}}></div>`:st.error?html`<p className="soft" style=${{fontSize:14}}>${errText(st.error)}</p>`:(st.data||[]).length?st.data.map(render):html`<p className="soft" style=${{fontSize:14,margin:0}}>${empty}</p>`;
+ return html`<div className="wrap page"><div style=${{display:'flex',gap:12,alignItems:'flex-end',flexWrap:'wrap'}}><div><p className="muted" style=${{margin:0}}>Free plan, ${user.email}</p><h1>${greet}, ${user.display_name.split(' ')[0]}</h1></div><button className="btn s" style=${{marginInlineStart:'auto'}} onClick=${()=>{signOut();go('home',{toast:'Signed out.'})}}>Sign out</button><button className="btn p" onClick=${()=>go('assistant',{fresh:true})}>New conversation</button></div>
+ <div className="dash">
+  <section className="card" style=${{gridColumn:'span 2'}}><h2 style=${{fontSize:16,marginBottom:8}}>Saved conversations</h2>${chats.length?chats.map(c=>html`<button key=${c.id} className="res" style=${{padding:'12px 14px',marginBottom:6}} onClick=${()=>go('assistant',{cur:c.id})}><span><strong>${c.title}</strong><span className="muted" style=${{display:'block',fontSize:13}}>${c.remote?'Saved to your account':'This tab only'}${c.count!=null&&!c.msgs?', '+Math.ceil(c.count/2)+' question'+(Math.ceil(c.count/2)===1?'':'s'):c.msgs?', '+c.msgs.length+' question'+(c.msgs.length===1?'':'s'):''}</span></span></button>`):html`<p className="soft">No conversations yet. <a href="#assistant">Ask your first question</a>.</p>`}</section>
+  <section className="card"><h2 style=${{fontSize:16,marginBottom:8}}>Saved medications</h2>${list(saved,'Save a medication from its page to see it here.',x=>html`<div key=${x.medicine_id} className="res" style=${{padding:'10px 12px',marginBottom:6,display:'flex',gap:8,alignItems:'center'}}><button style=${{flex:1,textAlign:'start',border:0,background:'none',padding:0,cursor:x.current?'pointer':'default',color:'inherit',font:'inherit'}} disabled=${!x.current} onClick=${()=>go('details',{id:x.medicine_id})}><strong>${x.current?medName(x.current):'Withdrawn label'}</strong></button>${stChip[x.status]&&html`<span className=${'chip '+stChip[x.status][1]}>${stChip[x.status][0]}</span>`}${x.status==='label_updated'&&html`<button className="btn g" style=${{minHeight:32,padding:'0 8px',fontSize:13}} onClick=${()=>ack(x.medicine_id)}>Mark read</button>`}</div>`)}</section>
+  <section className="card"><h2 style=${{fontSize:16,marginBottom:8}}>Notifications</h2>${list(notes,'Label updates for saved medicines and replies to your feedback appear here.',(n,i)=>html`<div key=${i} style=${{padding:'8px 0',borderBottom:'1px solid var(--line)',fontSize:14}}><strong>${n.title}</strong><div className="soft">${n.body}</div></div>`)}</section>
+  <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:8}}><h2 style=${{fontSize:16}}>Recent searches</h2>${(searches.data||[]).length>0&&html`<button className="btn g" style=${{marginInlineStart:'auto',minHeight:32,padding:'0 8px',fontSize:13}} onClick=${clear}>Clear</button>`}</div>${list(searches,'Searches you run while signed in appear here.',x=>html`<button key=${x.search_id} className="res" style=${{padding:'8px 12px',marginBottom:6}} onClick=${()=>{setQ(x.query);go('search')}}><span><strong>${x.query}</strong><span className="muted" style=${{display:'block',fontSize:12}}>${x.result_count} result${x.result_count===1?'':'s'}, ${fmtDate(x.searched_at)}</span></span></button>`)}</section>
+  <section className="card"><h2 style=${{fontSize:16,marginBottom:8}}>Privacy</h2><label style=${{display:'flex',gap:10,alignItems:'flex-start',fontSize:14}}><input type="checkbox" checked=${user.save_history} disabled=${busy} onChange=${e=>setHistory(e.target.checked)} style=${{width:18,height:18,marginTop:2,accentColor:'var(--act)'}}/><span>Save my chats and searches<span className="soft" style=${{display:'block',fontSize:13}}>When this is off, nothing new is stored. Existing history stays until you delete it.</span></span></label></section>
+ </div></div>`;
+}
+
+/* ---------- Mode switches ---------- */
+function Details(p){return useApp().live?html`<${LiveDetails} id=${p.id} go=${p.go}/>`:html`<${DemoDetails} ...${p}/>`}
+function Alternatives(p){return useApp().live?html`<${LiveAlternatives} id=${p.id} go=${p.go}/>`:html`<${DemoAlternatives} ...${p}/>`}
+function Assistant(p){return useApp().live?html`<${LiveAssistant} ...${p}/>`:html`<${DemoAssistant} ...${p}/>`}
+function Dashboard(p){return useApp().live?html`<${LiveDashboard} ...${p}/>`:html`<${DemoDashboard} ...${p}/>`}
+
 function Auth({mode,go,setRole,chats}){
- const [m,setM]=useState(mode||'login');const [err,setErr]=useState('');const [sent,setSent]=useState(false);
- const submit=e=>{e.preventDefault();const f=new FormData(e.target);
+ const {live,signIn,lang}=useApp();
+ const [m,setM]=useState(mode||'login');const [err,setErr]=useState('');const [sent,setSent]=useState(false);const [busy,setBusy]=useState(false);
+ const submit=async e=>{e.preventDefault();const f=new FormData(e.target);setErr('');
   if(m==='forgot'){setSent(true);return}
-  if(!/^\S+@\S+\.\S+$/.test(f.get('email')||'')){setErr('Enter a valid email address.');return}
-  if((f.get('pw')||'').length<8){setErr('Password must be at least 8 characters.');return}
+  const email=(f.get('email')||'').trim(),password=f.get('pw')||'';
+  if(!/^\S+@\S+\.\S+$/.test(email)){setErr('Enter a valid email address.');return}
+  if(password.length<8){setErr('Password must be at least 8 characters.');return}
   if(m==='signup'&&!f.get('agree')){setErr('Please confirm you understand this is general information.');return}
-  setRole('free');go('dashboard',{toast:m==='signup'?`Account created. ${chats.length} guest conversation${chats.length===1?'':'s'} saved.`:'Signed in.'})};
+  if(!live){setRole('free');go('dashboard',{toast:m==='signup'?`Account created. ${chats.length} guest conversation${chats.length===1?'':'s'} saved.`:'Signed in.'});return}
+  setBusy(true);
+  try{const r=await api(m==='signup'?'/api/auth/register':'/api/auth/login',{method:'POST',auth:false,body:m==='signup'?{email,password,display_name:((f.get('name')||'').trim()||email.split('@')[0]).slice(0,80),language:lang}:{email,password}});
+   setBusy(false);signIn(r);go('dashboard',{toast:m==='signup'?'Account created. You are signed in.':'Signed in.'})}
+  catch(x){setBusy(false);setErr(x.status===401?'That email and password don’t match an account.':x.status===409?'An account with this email already exists. Sign in instead.':errText(x))}};
  return html`<div className="wrap page" style=${{display:'grid',placeItems:'center'}}><div className="card" style=${{width:'100%',maxWidth:440,padding:32}}>
   <div className="tabs" role="tablist" style=${{marginBottom:24}}>${[['login','Sign in'],['signup','Create account'],['forgot','Reset password']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${m===k} onClick=${()=>{setM(k);setErr('');setSent(false)}}>${l}</button>`)}</div>
   <h1 style=${{fontSize:26}}>${{login:'Welcome back',signup:'Create your free account',forgot:'Reset your password'}[m]}</h1>
   <p className="soft" style=${{margin:'6px 0 20px'}}>${{login:'Sign in to see your saved history.',signup:'Your current guest conversations will be kept.',forgot:'We’ll email you a secure link. It expires in 30 minutes.'}[m]}</p>
   <form onSubmit=${submit} style=${{display:'flex',flexDirection:'column',gap:14}} noValidate>
-   ${m==='signup'&&html`<label style=${{fontWeight:600,fontSize:14}}>Full name<input name="name" className="field" style=${{marginTop:6}} defaultValue="Sara Khalil"/></label>`}
-   <label style=${{fontWeight:600,fontSize:14}}>Email<input name="email" type="email" className="field" style=${{marginTop:6}} placeholder="you@example.com"/></label>
-   ${m!=='forgot'&&html`<label style=${{fontWeight:600,fontSize:14}}>Password<input name="pw" type="password" className="field" style=${{marginTop:6}}/></label>`}
+   ${m==='signup'&&html`<label style=${{fontWeight:600,fontSize:14}}>Full name<input name="name" className="field" style=${{marginTop:6}} defaultValue=${live?'':'Sara Khalil'} autoComplete="name"/></label>`}
+   <label style=${{fontWeight:600,fontSize:14}}>Email<input name="email" type="email" className="field" style=${{marginTop:6}} placeholder="you@example.com" autoComplete="email"/></label>
+   ${m!=='forgot'&&html`<label style=${{fontWeight:600,fontSize:14}}>Password<input name="pw" type="password" className="field" style=${{marginTop:6}} autoComplete=${m==='signup'?'new-password':'current-password'}/></label>`}
    ${m==='signup'&&html`<label style=${{display:'flex',gap:10,fontSize:13,alignItems:'flex-start'}} className="soft"><input name="agree" type="checkbox" style=${{width:18,height:18,marginTop:2,accentColor:'var(--act)'}}/>I understand PharmaAssistant gives general information and doesn't replace my doctor or pharmacist.</label>`}
    ${err&&html`<div role="alert" className="warn w-red" style=${{padding:'10px 14px',fontSize:14}}>${err}</div>`}
-   ${sent&&html`<div role="status" className="chip c-mint" style=${{padding:'10px 14px',fontSize:14,whiteSpace:'normal'}}>If an account exists for that email, a reset link is on its way.</div>`}
-   <button className="btn p" style=${{minHeight:50}}>${{login:'Sign in',signup:'Create account',forgot:'Send reset link'}[m]}</button>
+   ${sent&&html`<div role="status" className="chip c-mint" style=${{padding:'10px 14px',fontSize:14,whiteSpace:'normal'}}>${live?'Password reset by email is not connected to the API yet. Ask the project team to reset your account.':'If an account exists for that email, a reset link is on its way.'}</div>`}
+   <button className="btn p" style=${{minHeight:50}} disabled=${busy}>${{login:'Sign in',signup:'Create account',forgot:'Send reset link'}[m]}</button>
    ${m==='login'&&html`<button type="button" className="btn s" onClick=${()=>go('assistant')}>Continue as guest</button>`}</form></div></div>`;
 }
 
-function Dashboard({role,go,chats,saved,setRole}){
+function DemoDashboard({role,go,chats,saved,setRole}){
  if(role==='guest') return html`<div className="wrap page"><h1>Your dashboard</h1><div className="card" style=${{marginTop:20,background:'var(--navy)',color:'#fff',border:0,display:'flex',gap:20,flexWrap:'wrap',alignItems:'center'}}><div style=${{flex:'1 1 360px'}}><h2 style=${{fontSize:20}}>You're in a temporary guest session</h2><p style=${{color:'#C7D5E0',margin:'6px 0 0'}}>Search and chat freely; nothing personal is stored and the session ends when you close the tab. Create a free account to keep your conversations, searches and saved medicines.</p></div><button className="btn" style=${{background:'#fff',color:'#102B3F'}} onClick=${()=>go('auth',{mode:'signup'})}>Create free account</button></div></div>`;
  return html`<div className="wrap page"><div style=${{display:'flex',gap:12,alignItems:'flex-end',flexWrap:'wrap'}}><div><p className="muted" style=${{margin:0}}>Free plan</p><h1>Good evening, Sara</h1></div><button className="btn s" style=${{marginInlineStart:'auto'}} onClick=${()=>{setRole('guest');go('home',{toast:'Signed out.'})}}>Sign out</button><button className="btn p" onClick=${()=>go('assistant',{fresh:true})}>New conversation</button></div>
  <div className="dash">
@@ -421,30 +679,44 @@ function App(){
  const [lang,setLang]=useState('en');const [role,setRole]=useState('guest');const [q,setQ]=useState('brufin 400');
  const [chats,setChats]=useState([]);const [cur,setCur]=useState('c0');const [saved,setSaved]=useState([]);const [pending,setPending]=useState(null);
  const [msg,setMsg]=useState('');const [dark,setDark]=useState(false);
+ const [live,setLive]=useState(null);const [lastId,setLastId]=useState(null);const [user,setUser]=useState(null);const [savedIds,setSavedIds]=useState([]);
  const t=T[lang];
  const toast=m=>{setMsg(m);clearTimeout(window.__tt);window.__tt=setTimeout(()=>setMsg(''),2800)};
- const go=(r,o={})=>{setP(o);if(o.ask)setPending(o.ask);if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;setRoute(r);window.scrollTo(0,0)};
+ const refreshSaved=()=>api('/api/me/saved-medicines').then(l=>setSavedIds(l.map(x=>x.medicine_id)),()=>{});
+ const loadUser=u=>{setUser(u);refreshSaved();
+  api('/api/me/conversations').then(list=>setChats(cs=>[...cs.filter(c=>!c.remote),...list.map(c=>({id:c.conversation_id,title:c.title,remote:true,msgs:null,count:c.message_count}))]),()=>{})};
+ const signIn=r=>{setToken(r.access_token);loadUser(r.user)};
+ const signOut=()=>{setToken(null);setUser(null);setSavedIds([]);setChats(cs=>cs.filter(c=>!c.remote));setCur('c'+Date.now())};
+ const toggleSave=(id,name)=>{const on=savedIds.includes(id);
+  api(on?'/api/me/saved-medicines/'+id:'/api/me/saved-medicines',on?{method:'DELETE'}:{method:'POST',body:{medicine_id:id}}).then(()=>{refreshSaved();toast(on?'Removed from saved medicines.':(name||'Medicine')+' saved.')},e=>toast(errText(e)))};
+ useEffect(()=>{if(FORCE_DEMO){setLive(false);return}
+  api('/api/health',{auth:false}).then(h=>{const ok=!!h&&h.status==='ok'&&h.published_medicines>0;setLive(ok);
+   if(ok){setQ(v=>v==='brufin 400'?'ibuprofn':v);if(TOKEN)api('/api/me').then(loadUser,e=>{if(e.status===401)setToken(null)})}},()=>setLive(false))},[]);
+ const go=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;setRoute(r);window.scrollTo(0,0)};
  useEffect(()=>{const f=()=>setRoute(rd());addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
  useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'},[lang]);
  useEffect(()=>{if(dark)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme},[dark]);
  const navR=['home','assistant','search','alternatives','dashboard'];
+ const isLive=!!live,effRole=isLive?(user?'free':'guest'):role;
+ const initials=isLive&&user?user.display_name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase():'SK';
+ const ctx={live:isLive,user,setUser,savedIds,toggleSave,refreshSaved,signIn,signOut,lang};
  let page;
  if(route==='home')page=html`<${Home} t=${t} go=${go} setQ=${setQ} lang=${lang}/>`;
  else if(route==='search')page=html`<${Search} q=${q} setQ=${setQ} go=${go}/>`;
- else if(route==='details')page=html`<${Details} id=${p.id} go=${go} role=${role} saved=${saved} setSaved=${setSaved}/>`;
- else if(route==='alternatives')page=html`<${Alternatives} id=${p.id} go=${go}/>`;
- else if(route==='assistant')page=html`<${Assistant} t=${t} go=${go} role=${role} chats=${chats} setChats=${setChats} cur=${cur} setCur=${setCur} pending=${pending} clearPending=${()=>setPending(null)} dark=${dark} setDark=${setDark}/>`;
+ else if(route==='details')page=html`<${Details} id=${p.id||lastId} go=${go} role=${effRole} saved=${saved} setSaved=${setSaved}/>`;
+ else if(route==='alternatives')page=html`<${Alternatives} id=${p.id||lastId} go=${go}/>`;
+ else if(route==='assistant')page=html`<${Assistant} t=${t} go=${go} lang=${lang} role=${effRole} chats=${chats} setChats=${setChats} cur=${cur} setCur=${setCur} pending=${pending} clearPending=${()=>setPending(null)} dark=${dark} setDark=${setDark}/>`;
  else if(route==='auth')page=html`<${Auth} key=${p.mode||'login'} mode=${p.mode} go=${go} setRole=${setRole} chats=${chats}/>`;
- else page=html`<${Dashboard} role=${role} go=${go} chats=${chats} saved=${saved} setRole=${setRole}/>`;
- return html`<${React.Fragment}><header className="top"><div className="wrap">
+ else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} setRole=${setRole} setQ=${setQ}/>`;
+ return html`<${Ctx.Provider} value=${ctx}><header className="top"><div className="wrap">
   <a className="logo" href="#home" onClick=${e=>{e.preventDefault();go('home')}}><${Logo}/><span>Pharma<b>Assistant</b></span></a>
   <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}>${t.nav[i]}</a>`)}</nav>
   <div className="tools"><button className="btn s" style=${{minHeight:40,padding:'0 12px',fontSize:14,fontFamily:lang==='en'?'"IBM Plex Sans Arabic",sans-serif':'Inter,sans-serif'}} onClick=${()=>setLang(lang==='en'?'ar':'en')}>${t.lang}</button>
-   ${role==='guest'?html`<button className="btn p" style=${{minHeight:40}} onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<button className="btn s" style=${{minHeight:40}} onClick=${()=>go('dashboard')} aria-label="Account">SK</button>`}</div></div>
-  <div className="demo">${t.demo}</div></header>
+   ${effRole==='guest'?html`<button className="btn p" style=${{minHeight:40}} onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<button className="btn s" style=${{minHeight:40}} onClick=${()=>go('dashboard')} aria-label="Account">${initials}</button>`}</div></div>
+  <div className="demo">${isLive?t.live:t.demo}</div></header>
  <main>${page}</main>
  ${route!=='assistant'&&html`<footer><div className="wrap" style=${{display:'flex',gap:24,flexWrap:'wrap'}}><span><strong style=${{color:'var(--ink)'}}>PharmaAssistant</strong>. Smarter medication information. Safer decisions.</span><span style=${{marginInlineStart:'auto'}}>Graduation project prototype, Arab American University</span></div></footer>`}
- ${msg&&html`<div className="toast" role="status">${msg}</div>`}</${React.Fragment}>`;
+ ${msg&&html`<div className="toast" role="status">${msg}</div>`}</${Ctx.Provider}>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 }

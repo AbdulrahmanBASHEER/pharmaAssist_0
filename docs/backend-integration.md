@@ -1,6 +1,10 @@
 # PharmaAssist backend integration
 
+The backend in [`backend/`](../backend/README.md) implements this contract: the routes suggested below, plus the assistant, accounts and staff review. This page describes the database side it relies on, for anyone building another client of the catalogue.
+
 ## Database access
+
+`database/backend_roles.sql` creates two ready-made roles: `pharma_backend` for the API (the grants below, plus the `app` schema and three private columns it reads) and `pharma_backend_staff` for the staff routes (the review views and the workflow functions). Run it as the migration owner and grant the roles to your service logins. The manual grants below are the catalogue-only minimum.
 
 Use a dedicated PostgreSQL login for the backend's catalogue reads. Provision the login and password in your deployment environment. Run these grants as the migration owner. Replace `app_backend_login` with your service's existing login role. Keep the migration and import connection string in the migration environment.
 
@@ -43,7 +47,7 @@ Search uses exact brand or generic names, normalized punctuation and spacing, co
 
 Medicine details include `label_id`, `version`, `market`, `effective_date`, `published_at`, and `source_url`. `attributes` is a JSON object of ordered string arrays with keys `brand_name`, `generic_name`, `substance_name`, `manufacturer_name`, `route`, `product_type`, `product_ndc`, and `rxcui`. `sections` is a JSON object of ordered text arrays keyed by source section. Example keys are `indications_and_usage`, `purpose`, `boxed_warning`, `warnings_and_cautions`, `contraindications`, `adverse_reactions`, `dosage_forms_and_strengths`, and `drug_interactions`. Display missing sections or empty arrays as unavailable. Keep the source and effective date beside the label content.
 
-Suggested HTTP routes are `GET /api/medicines/search?q=…`, `GET /api/medicines/{medicineId}`, `GET /api/medicines/{medicineId}/alternatives`, `GET /api/medicines/{medicineId}/offers`, and `GET /api/interactions?first=…&second=…`. The backend team can use its own routes with the same SQL contract. For a medicine ID absent from the approved view, return `404`. Return empty search results when the catalogue has no match. Display an unavailable state for absent interaction and inventory evidence. The `drug_interactions` section is source text from a single label. Pair-level results require evidence for the exact pair and label versions.
+The backend exposes `GET /api/medicines/search?q=…`, `GET /api/medicines/{medicineId}`, `GET /api/medicines/{medicineId}/alternatives`, `GET /api/medicines/{medicineId}/offers`, and `GET /api/interactions?first=…&second=…`. For a medicine ID absent from the approved view, return `404`. Return empty search results when the catalogue has no match. Display an unavailable state for absent interaction and inventory evidence. The `drug_interactions` section is source text from a single label. Pair-level results require evidence for the exact pair and label versions.
 
 ## Development preview
 
