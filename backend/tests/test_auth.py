@@ -50,7 +50,9 @@ def test_update_preferences_and_password(client, user):
     assert wrong.status_code == 403
     ok = client.post("/api/me/password", headers=headers,
                      json={"current_password": PASSWORD, "new_password": "new-password-123"})
-    assert ok.status_code == 204
+    assert ok.status_code == 200
+    assert client.get("/api/me", headers=headers).status_code == 401, "older sessions end"
+    assert client.get("/api/me", headers=auth_header(ok.json()["access_token"])).status_code == 200
     relogin = client.post("/api/auth/login", json={"email": "sara@test.example", "password": "new-password-123"})
     assert relogin.status_code == 200
 

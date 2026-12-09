@@ -20,6 +20,7 @@ GRANT USAGE ON SCHEMA pharma_api TO pharma_backend;
 GRANT SELECT ON pharma_api.medicines, pharma_api.alternatives, pharma_api.interactions,
     pharma_api.market_offers TO pharma_backend;
 GRANT EXECUTE ON FUNCTION pharma_api.search_medicines(text, integer) TO pharma_backend;
+GRANT SELECT ON pharma_api.name_aliases TO pharma_backend;
 
 -- The few private columns the API reads: active staff roles, set existence, and a version count.
 GRANT USAGE ON SCHEMA pharma TO pharma_backend;
@@ -27,7 +28,8 @@ GRANT SELECT (actor_id, staff_role, active) ON pharma.staff_members TO pharma_ba
 GRANT SELECT (set_id) ON pharma.label_sets TO pharma_backend;
 GRANT SELECT (label_id) ON pharma.label_versions TO pharma_backend;
 
--- Accounts, conversations, search history, saved medicines and feedback.
+-- Accounts, conversations, search history, saved medicines, feedback, password resets, the shared
+-- rate-limit store and the translation cache. Rerun this file after adding tables to `app`.
 GRANT USAGE ON SCHEMA app TO pharma_backend;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA app TO pharma_backend;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA app TO pharma_backend;
@@ -41,3 +43,11 @@ GRANT SELECT, INSERT, UPDATE ON pharma.staff_members TO pharma_backend_staff;
 GRANT EXECUTE ON FUNCTION pharma.review_label(uuid, text, text, text),
     pharma.publish_label(uuid, bigint, text, text),
     pharma.withdraw_label(uuid, text, text) TO pharma_backend_staff;
+
+-- Curated interactions and alternatives, and pharmacy offers (006_curation.sql).
+GRANT SELECT ON pharma.curation_proposals, pharma.label_versions, pharma.market_offers TO pharma_backend_staff;
+GRANT EXECUTE ON FUNCTION pharma.propose_curation(text, text, uuid, uuid, text, text, text),
+    pharma.decide_curation(text, bigint, boolean, text),
+    pharma.remove_curation(text, text, uuid, uuid),
+    pharma.record_offer(text, uuid, text, text, text, text, numeric, text, text, timestamptz),
+    pharma.remove_offer(text, bigint) TO pharma_backend_staff;

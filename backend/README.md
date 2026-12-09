@@ -1,6 +1,6 @@
 # PharmaAssist backend
 
-The HTTP API behind the PharmaAssist frontend. It is a Python FastAPI service that reads the PostgreSQL catalogue in `database/`, answers medicine questions from approved label text, and keeps accounts, conversations, search history, saved medicines and feedback.
+The HTTP API behind the PharmaAssist frontend. It is a Python FastAPI service that reads the PostgreSQL catalogue in `database/`, answers medicine questions from approved label text, compares two medicines, lists pharmacy availability, understands Arabic medicine names, and keeps accounts (with password reset by email), conversations, search history, saved medicines and feedback.
 
 ```
 frontend/website, frontend/prototype ──HTTP──▶ backend (FastAPI)
@@ -11,7 +11,7 @@ frontend/website, frontend/prototype ──HTTP──▶ backend (FastAPI)
 
 ## Run locally
 
-You need Python 3.10 or newer and the catalogue database from the [root README](../README.md) (`init.sql`, then `import_labels.py`). `init.sql` now also creates the `app` schema (`database/migrations/004_app.sql`).
+You need Python 3.10 or newer and the catalogue database from the [root README](../README.md) (`init.sql`, then `import_labels.py`). `init.sql` also runs the backend's migrations: `004_app.sql` (accounts and history), `005_app_security.sql` (password resets, rate limits, translation cache), `006_curation.sql` (reviewed interactions and alternatives, pharmacy offers) and `007_name_aliases.sql` (Arabic and regional medicine names). On a database built before these existed, run the missing files in order with `psql -f`.
 
 From the `backend/` folder, in Bash:
 
@@ -59,6 +59,11 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `CORS_ORIGINS` | localhost:8000 | Comma-separated origins allowed to call the API from another host |
 | `SERVE_FRONTEND` | `true` | Serve `frontend/website` at `/` and `frontend/prototype` at `/prototype` |
 | `CHAT_RATE_PER_MINUTE`, `AUTH_RATE_PER_MINUTE` | `20`, `10` | Per user or IP address |
+| `RATE_LIMIT_STORE` | `memory` | `database` shares the limits between every worker through `app.rate_limits` |
+| `APP_BASE_URL`, `RESET_TOKEN_MINUTES` | localhost:8000, `30` | Where reset links point, and how long they work |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`, `SMTP_SSL` | empty, `587` | Mail server for reset emails. Empty host: the email is written to the server log |
+| `TRANSLATION_PROVIDER`, `LIBRETRANSLATE_URL`, `LIBRETRANSLATE_API_KEY` | `auto`, empty | Machine translation of label text into Arabic (below) |
+| `OFFER_MAX_AGE_DAYS` | `30` | Older pharmacy offers are hidden |
 
 ## API
 
@@ -70,11 +75,14 @@ All routes are under `/api`. Signed-in routes take `Authorization: Bearer <acces
 | `GET /medicines/search?q=&limit=` | Ranked search: exact name, normalized name, brand variant, ingredient, then similar names. Returns `level` 1–3, `approximate_only` and `did_you_mean`. Saved to history when signed in |
 | `GET /medicines/{medicine_id}` | The published label: attributes, sections, and a patient `summary` with uses, warnings and safety excerpts for pregnancy, children, older adults and chronic conditions. `404` when not published |
 | `GET /medicines/{medicine_id}/alternatives` | Pharmacist-verified alternatives, plus other published products with the same active ingredients, marked unverified |
-| `GET /medicines/{medicine_id}/offers` | Pharmacy offers; `unavailable` until offer data exists |
-| `GET /interactions?first=&second=` | A reviewed interaction for the exact pair; `unavailable` when none is on record |
+| `GET /medicines/{medicine_id}/offers` | Pharmacy availability: the latest report from each pharmacy in the last `OFFER_MAX_AGE_DAYS`, in stock first, then cheapest. `status` is `listed` or `none` |
+| `GET /medicines/{medicine_id}/translation?language=ar` | Machine translation of the label summary and safety excerpts; `503` when no translation provider is set |
+| `GET /interactions?first=&second=` | Two-medicine check: pharmacist-reviewed records, shared active ingredients, and label passages that name the other medicine, its ingredient or its drug class. `status` is `reviewed`, `label_mentions` or `none_found` |
 | `POST /chat` | The assistant (below) |
 | `POST /auth/register`, `POST /auth/login` | Create an account or sign in; both return an access token and the user |
-| `GET`, `PATCH`, `DELETE /me`; `POST /me/password` | Profile, language, history and notification preferences, password change, account deletion (needs the password) |
+| `POST /auth/forgot-password` | Emails a reset link. Always answers `202` with the same text, so it never shows whether an account exists |
+| `POST /auth/reset-password` | Sets a new password with the link's token, signs out every other session and returns a new access token |
+| `GET`, `PATCH`, `DELETE /me`; `POST /me/password` | Profile, language, history and notification preferences, password change (returns a new token and signs out other sessions), account deletion (needs the password) |
 | `/me/conversations` | List, search (`q`), create, open, rename and delete saved conversations |
 | `/me/searches` | Search history: list, delete one, clear |
 | `/me/saved-medicines` | Save, list, remove; `status` is `current`, `label_updated` or `withdrawn`; `POST …/{id}/acknowledge` marks a label change as seen |
@@ -86,6 +94,8 @@ All routes are under `/api`. Signed-in routes take `Authorization: Bearer <acces
 | `GET /staff/publication-events` | Admin: publication history |
 | `PUT /staff/members` | Admin: grant, change or deactivate a staff role |
 | `GET /staff/feedback`, `PATCH /staff/feedback/{id}` | Staff: the feedback queue, status and reply |
+| `POST`, `GET /staff/curation`; `POST /staff/curation/{id}/decision`; `DELETE /staff/curation/{kind}/{first}/{second}` | A pharmacist proposes a reviewed interaction (with severity) or a verified alternative, with an https evidence link; a different admin approves or rejects it, or removes a live one |
+| `POST`, `GET /staff/offers`; `DELETE /staff/offers/{id}` | Staff record a pharmacy's price or stock with the page where it was seen; admins remove any offer, pharmacists their own |
 
 Errors use FastAPI's shape, `{"detail": "..."}`, with `401`, `403`, `404`, `409`, `422`, `429` (with `Retry-After`) and `503` when the database is unreachable.
 
@@ -100,11 +110,38 @@ Errors use FastAPI's shape, `{"detail": "..."}`, with `401`, `403`, `404`, `409`
 
 The response carries `status`, `text`, `confidence`, `medicine`, `candidates`, `warnings`, `sources` (with label version, source URL and effective date), `follow_up` suggestions, `detected` groups and intents, and a `disclaimer`. Guests are never stored; the browser sends recent turns in `history`. Signed-in users with history on get `conversation_id` and `message_id` back.
 
-The labels are US openFDA text in English. Arabic answers put Arabic headings and guidance around the quoted English text, or translate it fully when a language model is configured.
+Two-medicine questions ("Can I take Advil with warfarin?", "هل آخذ بنادول مع بروفين؟") are compared with the interaction check below. When a name matches several products, the answer is `needs_selection` with `pair_medicine_id` set to the medicine already identified; the client sends the picked product as `medicine_id` and `pair_medicine_id` as `with_medicine_id`. The response's `interaction` field holds the full check.
+
+The labels are US openFDA text in English. Arabic answers put Arabic headings and guidance around the label text. With a translation provider set, the quoted passages are machine-translated (`translated: true`, marked in the text); with a language model set, the model writes the whole answer in Arabic.
+
+## Two-medicine check
+
+`GET /api/interactions` and the assistant use the same check:
+
+1. **Pharmacist-reviewed records.** Pairs a pharmacist proposed and a different admin approved (`pharma.curated_interactions`), with severity, summary and evidence. They stay tied to the label versions that were reviewed, so a new label version needs a new review.
+2. **Shared active ingredients.** Two products with the same ingredient are flagged, with the labels' own "other products containing…" warnings.
+3. **Label passages.** Both labels' warning and interaction sections are searched for the other medicine's ingredient or brand name, and for the drug classes labels use instead of names (NSAIDs, blood thinners, MAO inhibitors, SSRIs, diuretics and others in `services/interactions.py`).
+
+Each passage comes with its label, section and source link. `none_found` says plainly that nothing found does not mean the pair is safe.
+
+## Pharmacy offers
+
+Offers are reports entered by staff through `POST /api/staff/offers` or `python -m app.cli import-offers --file offers.csv --by pharmacist@example.com`, each with the https page where the price or stock was seen. Nothing is invented: a medicine with no recent report shows "No pharmacy has reported this medicine". The CSV needs `medicine_id`, `pharmacy_name` and `source_url`, and can add `city`, `country_code`, `availability`, `price`, `currency` and `observed_at`. Reviewed pairs can be loaded the same way with `propose-curation` (columns `kind`, `first_medicine_id`, `second_medicine_id`, `severity`, `statement`, `evidence_url`); an admin still approves each one. These commands use `DATABASE_URL`, so run them with a login that may call the staff functions.
+
+## Arabic names and translation
+
+US labels only use US names, so `بروفين`, `باراسيتامول`, `paracetamol` or `Panadol` would find nothing. `pharma.name_aliases` (`007_name_aliases.sql`) maps 185 Arabic names, international names and regional brands to the catalogue's ingredients. Search and the assistant normalise Arabic letter forms, strip the article and allow small spelling slips, then search in English; the search response says what it did in `interpreted_as`. The names were written for this project from common pharmacy spellings: a pharmacist should check and extend the table.
+
+For the label text itself, set a translation provider. LibreTranslate is free and runs on your own server (`docker run -p 5000:5000 libretranslate/libretranslate`, then `LIBRETRANSLATE_URL=http://localhost:5000`); `TRANSLATION_PROVIDER=llm` uses the configured model instead. Translations are cached in `app.translations`, so each passage is translated once. The English label is always the reference.
+
+## Password reset
+
+`forgot-password` stores only a SHA-256 hash of a random token, valid once for `RESET_TOKEN_MINUTES`; asking again cancels the older link. The email (English or Arabic, by the account's language) links to `/prototype/#reset?token=…`; the token stays in the address fragment, so it never reaches server logs. Resetting or changing the password bumps the account's token version, which ends every session signed in before. Requests are limited per IP address and per email address.
 
 ## Security and privacy
 
 - Passwords are hashed with scrypt and a random salt. Login takes the same time whether or not the email exists.
+- Rate-limit hits are committed on their own connection, so failed logins count even though their request is rolled back.
 - Access tokens are signed JWTs (HS256) carrying only the user ID. Staff roles are read from `pharma.staff_members` on every request, so a removed role takes effect at once.
 - The API reads only published labels through `pharma_api`. Staff changes go through the database's `SECURITY DEFINER` workflow functions, which check the actor's role again.
 - Turning history off stops new conversations and searches from being stored. Deleting the account removes all of the user's data. Active staff must be removed from the staff list before deleting their account.
@@ -121,11 +158,11 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 .venv/bin/python -m pytest
 ```
 
-37 tests cover search ranking and misspellings, label details and safety excerpts, alternatives, accounts, every assistant status (including a mocked language model and its fallback), saved conversations, history settings, saved medicines and label-change notices, feedback ownership, and the staff review, publish and withdraw rules.
+67 tests cover search ranking and misspellings, Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
 
-## Not built yet
+## Still needs real-world input
 
-- Password reset by email. The prototype says so on the reset tab.
-- Pharmacy offers and drug-pair interactions return `unavailable` until verified data is loaded into `pharma.market_offers` and `pharma.curated_interactions`.
-- The rate limiter keeps its counts in memory, per process. Use a shared store such as Redis before running several workers.
-- Pharmacist and admin screens in the frontend. The staff API is ready for them.
+- Pharmacy offers and reviewed interactions are empty until pharmacies and pharmacists enter them. The routes, rules and imports are ready.
+- Reset emails need a mail server (`SMTP_HOST`); until then the link is in the server log.
+- Arabic translation of label text needs LibreTranslate or a language model.
+- Pharmacist and admin screens in the frontend, left out on purpose for now. Their work goes through `/docs` or the CLI.

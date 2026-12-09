@@ -4,7 +4,9 @@ The backend in [`backend/`](../backend/README.md) implements this contract: the 
 
 ## Database access
 
-`database/backend_roles.sql` creates two ready-made roles: `pharma_backend` for the API (the grants below, plus the `app` schema and three private columns it reads) and `pharma_backend_staff` for the staff routes (the review views and the workflow functions). Run it as the migration owner and grant the roles to your service logins. The manual grants below are the catalogue-only minimum.
+`database/backend_roles.sql` creates two ready-made roles: `pharma_backend` for the API (the grants below, plus the `app` schema and three private columns it reads) and `pharma_backend_staff` for the staff routes (the review views and the workflow functions). Run it as the migration owner and grant the roles to your service logins, and run it again after new migrations so it covers new tables and functions. The manual grants below are the catalogue-only minimum.
+
+Migration `006_curation.sql` adds the write path for curated data: `pharma.propose_curation` (an active pharmacist), `pharma.decide_curation` (a different active admin), `pharma.remove_curation`, `pharma.record_offer` and `pharma.remove_offer`, all `SECURITY DEFINER` with their own role checks. `pharma_api.market_offers` gains `offer_id` and `city`, and `pharma_api.name_aliases` exposes the Arabic and regional names from `007_name_aliases.sql`.
 
 Use a dedicated PostgreSQL login for the backend's catalogue reads. Provision the login and password in your deployment environment. Run these grants as the migration owner. Replace `app_backend_login` with your service's existing login role. Keep the migration and import connection string in the migration environment.
 

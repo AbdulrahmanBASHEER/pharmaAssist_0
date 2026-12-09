@@ -7,7 +7,7 @@ from ..security import Db, OptionalUser
 from ..services import assistant
 
 router = APIRouter(prefix="/api", tags=["assistant"])
-chat_limiter = RateLimiter(get_settings().chat_rate_per_minute)
+chat_limiter = RateLimiter("chat", get_settings().chat_rate_per_minute)
 
 
 def _owned_conversation(conn, conversation_id, user_id) -> dict:
@@ -47,7 +47,7 @@ def chat(body: ChatRequest, conn: Db, user: OptionalUser, request: Request):
 
     result = assistant.answer(
         conn, message=body.message.strip(), language=body.language, medicine_id=body.medicine_id,
-        context_medicine_id=context_medicine_id, history=history,
+        context_medicine_id=context_medicine_id, history=history, with_medicine_id=body.with_medicine_id,
     )
 
     if store:
@@ -67,6 +67,8 @@ def chat(body: ChatRequest, conn: Db, user: OptionalUser, request: Request):
         )
         details = {key: result[key] for key in ("status", "mode", "confidence", "candidates", "warnings",
                                                 "sources", "detected", "follow_up")}
+        details.update({key: result[key] for key in ("interaction", "pair_medicine_id", "translated")
+                        if result.get(key)})
         if medicine:
             details["medicine"] = medicine
         message_id = conn.execute(
