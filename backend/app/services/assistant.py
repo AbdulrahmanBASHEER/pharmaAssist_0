@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 from psycopg import Connection
 
-from . import catalogue, llm
+from . import catalogue, interactions, llm, translate
 
 GROUP_PATTERNS = {
     "pregnancy": re.compile(r"pregnan|trimester|expecting a baby|breast[- ]?feed|nursing|حامل|الحمل|حمل|رضاعة|مرضع", re.I),
@@ -40,6 +40,46 @@ DISCLAIMER = {
 }
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9•])")
+
+# Two-medicine questions ("Can I take Advil with Tylenol?", "هل آخذ بنادول مع بروفين؟")
+PAIR = re.compile(r"\bwith\b|\band\b|together|\bplus\b|combin|interact|\bmix|\bمع\b|معه|معها|تداخل|معا|معًا|سوا", re.I)
+PAIR_STRONG = re.compile(r"\bwith\b|together|interact|combin|\bmix|\bمع\b|معه|معها|تداخل|معا|معًا", re.I)
+CONTEXT_REF = re.compile(r"\b(it|this|that|them|these|those)\b|هذا|هذه|معه|معها|نفسه", re.I)
+
+_EN_QUOTE_NOTE = "(نص النشرة بالإنجليزية)"
+_MT_NOTE = "(ترجمة آلية لنص النشرة الإنجليزي)"
+SECTION_TITLES_AR = {
+    "boxed_warning": "التحذير المؤطر", "contraindications": "موانع الاستعمال", "do_not_use": "لا تستخدمه",
+    "drug_interactions": "التداخلات الدوائية", "warnings_and_cautions": "التحذيرات والاحتياطات",
+    "warnings": "التحذيرات", "ask_doctor_or_pharmacist": "اسأل الطبيب أو الصيدلي قبل الاستخدام",
+    "ask_doctor": "اسأل الطبيب قبل الاستخدام", "when_using": "أثناء الاستخدام", "stop_use": "أوقف الاستخدام واسأل الطبيب",
+}
+SEVERITY_AR = {"contraindicated": "ممنوع الجمع", "major": "شديد", "moderate": "متوسط", "minor": "خفيف"}
+
+
+class _Quotes:
+    """Collects quoted English label text in Arabic answers so it can be machine-translated in one
+    call. Without a translation provider the English quotes stay."""
+
+    def __init__(self, active: bool):
+        self.active = active
+        self.items: list[str] = []
+
+    def __call__(self, text: str | None) -> str | None:
+        if not self.active or not text:
+            return text
+        self.items.append(text)
+        return f"\x00{len(self.items) - 1}\x00"
+
+    def render(self, conn: Connection, text: str) -> tuple[str, bool]:
+        values, translated = self.items, False
+        if self.items and translate.provider() != "none":
+            try:
+                values, translated = translate.translate_texts(conn, self.items, "ar"), True
+            except translate.TranslationUnavailable:
+                pass
+        out = re.sub(r"\x00(\d+)\x00", lambda m: values[int(m.group(1))], text)
+        return (out.replace(_EN_QUOTE_NOTE, _MT_NOTE) if translated else out), translated
 
 
 def detect(text: str) -> tuple[list[str], list[str]]:
@@ -134,21 +174,23 @@ def _build_context(row: dict, summary: dict, groups: list[str], intents: list[st
     return sources
 
 
-def _fallback_answer(summary: dict, sources: list[dict], groups: list[str], intents: list[str],
-                     language: str) -> str:
-    """A deterministic answer quoting the approved label, used without a language model."""
+def _fallback_answer(conn: Connection, summary: dict, sources: list[dict], groups: list[str], intents: list[str],
+                     language: str) -> tuple[str, bool]:
+    """A deterministic answer quoting the approved label, used without a language model. Returns
+    (text, translated)."""
     by_section = {s["section"]: s for s in sources}
     name = summary["name"] or "This medicine"
     generic = summary["generic_name"]
     lines: list[str] = []
     ar = language == "ar"
+    q = _Quotes(ar)
 
     def cite(section: str) -> str:
         return f" [{by_section[section]['n']}]" if section in by_section else ""
 
     if ar:
         lines.append(f"{name}" + (f" ({generic})" if generic and generic.lower() != name.lower() else "")
-                     + ": هذا ما تقوله النشرة المعتمدة (نص النشرة بالإنجليزية).")
+                     + ": هذا ما تقوله النشرة المعتمدة " + _EN_QUOTE_NOTE + ".")
     else:
         lines.append(f"{name}" + (f" ({generic})" if generic and generic.lower() != name.lower() else "")
                      + ", from its approved label:")
@@ -156,7 +198,7 @@ def _fallback_answer(summary: dict, sources: list[dict], groups: list[str], inte
     uses_section = "indications_and_usage" if "indications_and_usage" in by_section else "purpose"
     uses = _first_sentences(summary["uses"])
     if uses:
-        lines.append(("الاستخدامات: " if ar else "Uses: ") + uses + cite(uses_section))
+        lines.append(("الاستخدامات: " if ar else "Uses: ") + q(uses) + cite(uses_section))
 
     group_titles = {
         "en": {"pregnancy": "Pregnancy", "children": "Children", "older_adults": "Older adults",
@@ -168,7 +210,7 @@ def _fallback_answer(summary: dict, sources: list[dict], groups: list[str], inte
         if excerpts:
             first = excerpts[0]
             n = next((s["n"] for s in sources if s["text"] == first["text"]), None)
-            lines.append(f"{group_titles[group]}: {first['text']}" + (f" [{n}]" if n else ""))
+            lines.append(f"{group_titles[group]}: {q(first['text'])}" + (f" [{n}]" if n else ""))
         else:
             lines.append(f"{group_titles[group]}: " + (
                 "لا تذكر النشرة المعتمدة معلومات خاصة بهذه الحالة. اسأل الصيدلي قبل الاستخدام." if ar else
@@ -179,15 +221,15 @@ def _fallback_answer(summary: dict, sources: list[dict], groups: list[str], inte
         forms = _first_sentences(summary["dosage_forms"], 1)
         lines.append(("لا أستطيع تحديد جرعة شخصية. اتبع النشرة واسأل الصيدلي عن الكمية المناسبة لك."
                       if ar else "I can't give a personal dose. Follow your leaflet and ask your pharmacist how much is right for you.")
-                     + ((" " + ("الأشكال والتراكيز في النشرة: " if ar else "The label lists: ") + forms + cite(forms_section))
+                     + ((" " + ("الأشكال والتراكيز في النشرة: " if ar else "The label lists: ") + q(forms) + cite(forms_section))
                         if forms else ""))
     if "side_effects" in intents:
         text = _first_sentences(summary["side_effects"], 2)
-        lines.append(("الآثار الجانبية: " if ar else "Side effects: ") + (text + cite("adverse_reactions") if text else (
+        lines.append(("الآثار الجانبية: " if ar else "Side effects: ") + (q(text) + cite("adverse_reactions") if text else (
             "غير متوفرة في النشرة المعتمدة." if ar else "not listed in the approved label.")))
     if "interactions" in intents:
         text = _first_sentences(summary["interactions"], 2)
-        lines.append(("التداخلات الدوائية: " if ar else "Drug interactions: ") + (text + cite("drug_interactions") if text else (
+        lines.append(("التداخلات الدوائية: " if ar else "Drug interactions: ") + (q(text) + cite("drug_interactions") if text else (
             "غير متوفرة في النشرة المعتمدة." if ar else "not listed in the approved label.")))
     if "alternatives" in intents:
         if "same_ingredient_products" in by_section:
@@ -201,12 +243,111 @@ def _fallback_answer(summary: dict, sources: list[dict], groups: list[str], inte
         text = _first_sentences(summary["contraindications"], 1)
         section = "contraindications" if "contraindications" in by_section else "do_not_use"
         if text:
-            lines.append(("لا تستخدمه إذا: " if ar else "Do not use: ") + text + cite(section))
+            lines.append(("لا تستخدمه إذا: " if ar else "Do not use: ") + q(text) + cite(section))
     if summary["has_boxed_warning"]:
         lines.append(("لهذا الدواء تحذير مؤطر (أعلى مستوى تحذير)." if ar else
                       "This medicine carries a boxed warning, the label's most serious warning.") + cite("boxed_warning"))
     lines.append(DISCLAIMER["ar" if ar else "en"])
-    return "\n\n".join(lines)
+    return q.render(conn, "\n\n".join(lines))
+
+
+def _pair_plan(conn: Connection, message: str, medicine_id: UUID | None, with_medicine_id: UUID | None,
+               context_medicine_id: UUID | None) -> dict | None:
+    """None unless the question is about two medicines. Then either a check of two identified
+    medicines, or the next name the person must pick a product for."""
+    if not (with_medicine_id or PAIR.search(message)):
+        return None
+    known = [i for i in (with_medicine_id, medicine_id) if i]
+    groups = catalogue.resolve_groups(conn, message)
+    remaining = [g for g in groups if not any(c["medicine_id"] in known for c in g["candidates"])]
+    if len(known) + len(remaining) < 2:
+        refers_back = (context_medicine_id and context_medicine_id not in known and PAIR_STRONG.search(message)
+                       and CONTEXT_REF.search(message)
+                       and not any(c["medicine_id"] == context_medicine_id for g in remaining for c in g["candidates"]))
+        if len(known) + len(remaining) == 1 and refers_back:
+            known.insert(0, context_medicine_id)
+        else:
+            return None
+    for group in list(remaining):
+        if len(known) >= 2:
+            break
+        if len(group["candidates"]) == 1:
+            known.append(group["candidates"][0]["medicine_id"])
+            remaining.remove(group)
+    if len(known) >= 2:
+        return {"plan": "check", "first": known[0], "second": known[1], "more": len(known) + len(remaining) > 2}
+    return {"plan": "select", "group": remaining[0], "known": known[0] if known else None}
+
+
+def _interaction_answer(conn: Connection, base: dict, plan: dict, message: str, language: str,
+                        history: list[dict]) -> dict:
+    check = interactions.check(conn, plan["first"], plan["second"])
+    a, b = check["first"], check["second"]
+    ar = language == "ar"
+    sources: list[dict] = []
+
+    def add(section: str, title: str, text: str, brief: dict) -> int:
+        sources.append({"n": len(sources) + 1, "section": section, "title": title, "text": text,
+                        "label_id": brief["label_id"], "source_url": brief["source_url"],
+                        "effective_date": brief["effective_date"]})
+        return len(sources)
+
+    reviewed_refs = [(r, add("reviewed_interaction", "Pharmacist-reviewed interaction",
+                             f"{r['severity'] or 'unrated'}: {r['summary']}", a)) for r in check["reviewed"]]
+    mention_refs = [(m, add(m["section"], f"{m['medicine_name']}: {m['title']}", m["text"],
+                            a if m["label_of"] == "first" else b)) for m in check["mentions"][:6]]
+
+    mode, translated = "llm", False
+    try:
+        facts = [f"Medicines compared: {a['name']} (ingredients: {', '.join(a['ingredients']) or 'not stated'}) and "
+                 f"{b['name']} (ingredients: {', '.join(b['ingredients']) or 'not stated'})."]
+        if check["duplicate_ingredients"]:
+            facts.append("Both contain: " + ", ".join(check["duplicate_ingredients"]) + ".")
+        if check["status"] == "none_found":
+            facts.append("Neither label mentions the other medicine, its ingredient or its drug class. Say so, and say "
+                         "that this does not prove they are safe together.")
+        context = "\n".join(facts) + "\n\n" + "\n\n".join(f"[{s['n']}] {s['title']}:\n{s['text']}" for s in sources)
+        text = llm.generate(language, context, history, message)
+    except llm.LLMUnavailable:
+        mode = "label_excerpt"
+        q = _Quotes(ar)
+        if ar:
+            lines = [f"قارنت النشرات المعتمدة لـ {a['name']} و{b['name']} " + _EN_QUOTE_NOTE + "."]
+            for r, n in reviewed_refs:
+                lines.append(f"تداخل راجعه صيدلي ({SEVERITY_AR.get(r['severity'], 'غير مصنف')}): {q(r['summary'])} [{n}]")
+            if check["duplicate_ingredients"]:
+                lines.append("كلاهما يحتوي على " + "، ".join(check["duplicate_ingredients"]) + ". تناولهما معًا يعني كمية "
+                             "إضافية من المادة نفسها، وقد يتجاوز ذلك الحد المذكور في النشرة.")
+            for m, n in mention_refs[:4]:
+                lines.append(f"نشرة {m['medicine_name']}، {SECTION_TITLES_AR.get(m['section'], m['title'])}: «{q(m['text'])}» [{n}]")
+            if check["status"] == "none_found":
+                lines.append("لا تذكر أي من النشرتين الدواء الآخر أو مادته الفعالة أو فئته الدوائية. هذا لا يعني أنهما آمنان معًا.")
+            lines.append("اسأل الصيدلي قبل تناولهما معًا.")
+            if plan["more"]:
+                lines.append("سؤالك يذكر أكثر من دواءين، فقارنت أول دواءين فقط. اسأل عن البقية بشكل منفصل.")
+        else:
+            lines = [f"I compared the approved labels of {a['name']} and {b['name']}."]
+            for r, n in reviewed_refs:
+                lines.append(f"Pharmacist-reviewed interaction ({r['severity'] or 'unrated'}): {r['summary']} [{n}]")
+            if check["duplicate_ingredients"]:
+                lines.append("Both contain " + ", ".join(check["duplicate_ingredients"]) + ". Taking them together adds up "
+                             "the same ingredient, which can go over the label's limit.")
+            for m, n in mention_refs[:4]:
+                lines.append(f"{m['medicine_name']} label, {m['title'].lower()}: “{m['text']}” [{n}]")
+            if check["status"] == "none_found":
+                lines.append("Neither label mentions the other medicine, its ingredient or its drug class. That does not "
+                             "prove they are safe together.")
+            lines.append("Ask your pharmacist before taking them together.")
+            if plan["more"]:
+                lines.append("Your question names more than two medicines, so I compared the first two. Ask about the "
+                             "others separately.")
+        lines.append(DISCLAIMER["ar" if ar else "en"])
+        text, translated = q.render(conn, "\n\n".join(lines))
+
+    follow = ([f"ما الآثار الجانبية لـ {a['name']}؟", f"ما الآثار الجانبية لـ {b['name']}؟"] if ar else
+              [f"What are the side effects of {a['name']}?", f"What are the side effects of {b['name']}?"])
+    return {**base, "status": "answered", "text": text, "mode": mode, "confidence": "high", "medicine": a,
+            "sources": sources, "interaction": check, "follow_up": follow, "translated": translated}
 
 
 def _candidate_view(conn: Connection, candidates: list[dict]) -> list[dict]:
@@ -219,7 +360,7 @@ def _candidate_view(conn: Connection, candidates: list[dict]) -> list[dict]:
 
 
 def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID | None,
-           context_medicine_id: UUID | None, history: list[dict]) -> dict:
+           context_medicine_id: UUID | None, history: list[dict], with_medicine_id: UUID | None = None) -> dict:
     groups, intents = detect(message)
     base = {"detected": {"groups": groups, "intents": intents}, "medicine": None, "candidates": [],
             "warnings": [], "sources": [], "disclaimer": DISCLAIMER[language]}
@@ -227,8 +368,25 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
     if URGENT.search(message):
         return {**base, **_urgent_answer(message, language)}
 
-    row, resolution = _resolve(conn, message, medicine_id, context_medicine_id)
     ar = language == "ar"
+    plan = _pair_plan(conn, message, medicine_id, with_medicine_id, context_medicine_id)
+    if plan and plan["plan"] == "check":
+        return _interaction_answer(conn, base, plan, message, language, history)
+    if plan:
+        group = plan["group"]
+        other = catalogue.get_medicine(conn, plan["known"]) if plan["known"] else None
+        other_name = catalogue.brief(other)["name"] if other else None
+        typed = group["alias"] or group["term"]
+        if ar:
+            text = (f"وجدت أكثر من منتج باسم «{typed}». اختر المنتج الموجود على علبتك"
+                    + (f" وسأتحقق منه مع {other_name}." if other_name else "، ثم أكمل مع الدواء الآخر."))
+        else:
+            text = (f"Several products match “{typed}”. Pick the one on your pack"
+                    + (f" and I'll check it with {other_name}." if other_name else ", then I'll check the other medicine."))
+        return {**base, "status": "needs_selection", "text": text, "mode": "clarification", "confidence": "medium",
+                "candidates": _candidate_view(conn, group["candidates"]), "pair_medicine_id": plan["known"]}
+
+    row, resolution = _resolve(conn, message, medicine_id, context_medicine_id)
     if row is None:
         how = resolution["how"]
         candidates = _candidate_view(conn, resolution.get("candidates", []))
@@ -255,14 +413,14 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
             catalogue.same_ingredient(conn, row, limit=8)
     sources = _build_context(row, summary, groups, intents, alternatives)
 
-    mode = "llm"
+    mode, translated = "llm", False
     try:
         context = "\n\n".join(f"[{s['n']}] {s['title']}:\n{s['text']}" for s in sources)
         context = f"Medicine: {summary['name']} (generic: {summary['generic_name']})\n\n" + context
         text = llm.generate(language, context, history, message)
     except llm.LLMUnavailable:
         mode = "label_excerpt"
-        text = _fallback_answer(summary, sources, groups, intents, language)
+        text, translated = _fallback_answer(conn, summary, sources, groups, intents, language)
 
     warnings = [{"group": g, **summary["safety"][g]} for g in groups]
     return {
@@ -277,6 +435,7 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
                      "effective_date": row["effective_date"]} for s in sources],
         "alternatives": alternatives,
         "follow_up": _follow_ups(summary, language),
+        "translated": translated,
     }
 
 

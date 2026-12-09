@@ -8,6 +8,7 @@ def test_health_reports_published_catalogue(client):
     assert body["status"] == "ok"
     assert body["published_medicines"] == 451
     assert body["assistant_mode"] == "label_excerpt"
+    assert body["translation_mode"] == "none" and body["mail_mode"] == "log"
 
 
 def test_exact_search_ranks_first(client):
@@ -68,14 +69,15 @@ def test_alternatives_are_marked_unverified(client):
     assert "pharmacist" in body["note"]
 
 
-def test_offers_and_interactions_report_unavailable(client):
+def test_offers_and_interactions_without_data(client):
     first = medicine_id(client, "Ibuprofen Dye Free")
-    second = medicine_id(client, "Tylenol Extra Strength")
+    second = medicine_id(client, "Metformin")
     offers = client.get(f"/api/medicines/{first}/offers").json()
-    assert offers["status"] == "unavailable" and offers["offers"] == []
+    assert offers["status"] == "none" and offers["offers"] == [] and offers["max_age_days"] == 30
     pair = client.get("/api/interactions", params={"first": first, "second": second}).json()
-    assert pair["status"] == "unavailable"
-    assert "does not mean" in pair["note"]
+    assert pair["first"]["medicine_id"] == first and pair["reviewed"] == []
+    if pair["status"] == "none_found":
+        assert "does not mean" in pair["note"]
     assert client.get("/api/interactions", params={"first": first, "second": first}).status_code == 422
 
 

@@ -9,15 +9,23 @@ router = APIRouter(prefix="/api", tags=["system"])
 
 @router.get("/health", summary="Service and catalogue status")
 def health(conn: Db):
+    settings = get_settings()
     counts = conn.execute(
         """SELECT (SELECT count(*) FROM pharma_api.medicines)::int AS published_medicines,
                   (SELECT count(*) FROM pharma.label_versions)::int AS label_versions,
-                  (SELECT max(published_at) FROM pharma_api.medicines) AS last_published_at"""
+                  (SELECT max(published_at) FROM pharma_api.medicines) AS last_published_at,
+                  (SELECT count(*) FROM pharma_api.interactions)::int AS reviewed_interactions,
+                  (SELECT count(*) FROM pharma_api.market_offers
+                    WHERE observed_at > now() - make_interval(days => %s))::int AS current_offers""",
+        (settings.offer_max_age_days,),
     ).fetchone()
     return {
         "status": "ok",
         "version": __version__,
         "database": "ok",
-        "assistant_mode": "llm" if get_settings().llm_enabled else "label_excerpt",
+        "assistant_mode": "llm" if settings.llm_enabled else "label_excerpt",
+        "translation_mode": settings.translation_mode,
+        "mail_mode": settings.mail_mode,
+        "rate_limit_store": settings.rate_limit_store,
         **counts,
     }

@@ -244,12 +244,22 @@ def same_ingredient(conn: Connection, medicine: dict, limit: int = 12) -> list[d
     return [{**brief(r), "relationship": "same_ingredient_unverified"} for r in rows]
 
 
-def offers(conn: Connection, medicine_id: UUID) -> list[dict]:
-    return conn.execute(
-        """SELECT pharmacy_name, country_code, availability, price, currency, source_url, observed_at
-           FROM pharma_api.market_offers WHERE medicine_id = %s ORDER BY observed_at DESC""",
-        (medicine_id,),
+def offers(conn: Connection, medicine_id: UUID, max_age_days: int) -> list[dict]:
+    """The latest report from each pharmacy within the age limit: in stock first, then cheapest."""
+    rows = conn.execute(
+        """SELECT DISTINCT ON (lower(pharmacy_name), coalesce(lower(city), ''))
+                  offer_id, pharmacy_name, city, country_code, availability, price, currency, source_url, observed_at
+           FROM pharma_api.market_offers
+           WHERE medicine_id = %s AND observed_at > now() - make_interval(days => %s)
+           ORDER BY lower(pharmacy_name), coalesce(lower(city), ''), observed_at DESC""",
+        (medicine_id, max_age_days),
     ).fetchall()
+    order = {"available": 0, "unknown": 1, None: 1, "unavailable": 2}
+    rows.sort(key=lambda r: (order.get(r["availability"], 1), r["price"] is None, r["price"] or 0,
+                             r["pharmacy_name"].lower()))
+    for row in rows:
+        row["price"] = float(row["price"]) if row["price"] is not None else None
+    return rows
 
 
 def interactions(conn: Connection, first: UUID, second: UUID) -> list[dict]:
@@ -262,34 +272,86 @@ def interactions(conn: Connection, first: UUID, second: UUID) -> list[dict]:
     ).fetchall()
 
 
-def resolve_in_text(conn: Connection, text: str, limit: int = 6) -> list[dict]:
-    """Find medicines named anywhere in a free-text question by trying its word n-grams."""
+_ORDER = ["exact_name", "normalized_name", "brand_variant", "ingredient", "similar_name"]
+
+
+def _question_terms(conn: Connection, text: str) -> list[dict]:
+    """Search terms from a question: its English word n-grams, plus the English targets of any Arabic
+    name, international name or regional brand it contains. Spans are positions in the word list."""
+    from . import names
+
     words = re.findall(r"[A-Za-z][A-Za-z0-9\-]{2,}", text)
-    words = [w for w in words if w.lower() not in _STOPWORDS]
-    terms: list[str] = []
+    keep = [w.lower() not in _STOPWORDS for w in words]
+    terms: list[dict] = []
+    for alias in names.terms_in_text(conn, text):
+        terms.append({"term": alias["target"], "span": (1000 + alias["start"], 1000 + alias["end"]),
+                      "alias": alias["typed"]})
+    seen = {t["term"].lower() for t in terms}
     for size in (3, 2, 1):
         for i in range(len(words) - size + 1):
+            if not all(keep[i:i + size]):   # a phrase never spans a stopword ("Advil with Tylenol")
+                continue
             term = " ".join(words[i:i + size])
-            if term.lower() not in (t.lower() for t in terms):
-                terms.append(term)
-    terms = terms[:24]
+            if term.lower() not in seen:
+                seen.add(term.lower())
+                terms.append({"term": term, "span": (i, i + size), "alias": None})
+    return terms[:28]
+
+
+def _term_rows(conn: Connection, terms: list[dict]) -> list[dict]:
     if not terms:
         return []
-    rows = conn.execute(
-        """SELECT DISTINCT ON (r.medicine_id)
-                  r.medicine_id, r.label_id, r.display_name, r.matched_name, r.match_kind, r.score, q.term
-           FROM unnest(%s::text[]) AS q(term)
-           CROSS JOIN LATERAL pharma_api.search_medicines(q.term, 8) AS r
-           ORDER BY r.medicine_id,
-                    array_position(ARRAY['exact_name','normalized_name','brand_variant','ingredient','similar_name'],
-                                   r.match_kind),
-                    r.score DESC, length(q.term) DESC""",
-        (terms,),
+    return conn.execute(
+        """SELECT q.idx::int - 1 AS idx, q.term, r.medicine_id, r.label_id, r.display_name, r.matched_name,
+                  r.match_kind, r.score
+           FROM unnest(%s::text[]) WITH ORDINALITY AS q(term, idx)
+           CROSS JOIN LATERAL pharma_api.search_medicines(q.term, 8) AS r""",
+        ([t["term"] for t in terms],),
     ).fetchall()
-    order = ["exact_name", "normalized_name", "brand_variant", "ingredient", "similar_name"]
-    rows.sort(key=lambda r: (order.index(r["match_kind"]), -float(r["score"]), -len(r["term"]),
-                             r["display_name"].lower()))
-    return rows[:limit]
+
+
+def resolve_in_text(conn: Connection, text: str, limit: int = 6) -> list[dict]:
+    """Find medicines named anywhere in a free-text question by trying its word n-grams."""
+    rows = _term_rows(conn, _question_terms(conn, text))
+    best: dict = {}
+    for row in rows:
+        key = (_ORDER.index(row["match_kind"]), -float(row["score"]), -len(row["term"]))
+        if row["medicine_id"] not in best or key < best[row["medicine_id"]][0]:
+            best[row["medicine_id"]] = (key, row)
+    ranked = sorted(best.values(), key=lambda item: (item[0], item[1]["display_name"].lower()))
+    return [row for _, row in ranked][:limit]
+
+
+def resolve_groups(conn: Connection, text: str) -> list[dict]:
+    """The separate medicine names in a question, for two-medicine questions. Each group is one name
+    (the longest, best-matching phrase) with the products it matches, in the order they appear."""
+    terms = _question_terms(conn, text)
+    rows = _term_rows(conn, terms)
+    by_term: dict[int, list[dict]] = {}
+    for row in rows:
+        by_term.setdefault(row["idx"], []).append(row)
+    options = []
+    for idx, matches in by_term.items():
+        kind = min((m["match_kind"] for m in matches), key=_ORDER.index)
+        if kind == "similar_name":
+            continue
+        chosen = sorted((m for m in matches if m["match_kind"] == kind), key=lambda m: -float(m["score"]))
+        start, end = terms[idx]["span"]
+        options.append({"term": terms[idx]["term"], "alias": terms[idx]["alias"], "kind": kind,
+                        "start": start, "end": end, "candidates": chosen})
+    options.sort(key=lambda g: (_ORDER.index(g["kind"]), -(g["end"] - g["start"]), -len(g["term"]), g["start"]))
+    groups, taken = [], set()
+    for option in options:
+        span = set(range(option["start"], option["end"]))
+        if span & taken:
+            continue
+        ids = {c["medicine_id"] for c in option["candidates"]}
+        if any(ids == {c["medicine_id"] for c in g["candidates"]} for g in groups):
+            continue
+        taken |= span
+        groups.append(option)
+    groups.sort(key=lambda g: g["start"])
+    return groups
 
 
 _STOPWORDS = {

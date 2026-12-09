@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,6 +36,27 @@ class Settings(BaseSettings):
 
     chat_rate_per_minute: int = 20
     auth_rate_per_minute: int = 10
+    rate_limit_store: Literal["memory", "database"] = "memory"
+
+    # Password reset email
+    app_base_url: str = "http://localhost:8000"
+    reset_token_minutes: int = Field(30, ge=5, le=24 * 60)
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "PharmaAssist <no-reply@pharmaassist.example>"
+    smtp_starttls: bool = True
+    smtp_ssl: bool = False
+    smtp_timeout_seconds: float = 15.0
+
+    # Machine translation of label text (Arabic answers and label pages)
+    translation_provider: Literal["auto", "none", "libretranslate", "llm"] = "auto"
+    libretranslate_url: str | None = None
+    libretranslate_api_key: str | None = None
+
+    # Pharmacy offers older than this are not shown
+    offer_max_age_days: int = Field(30, ge=1, le=365)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -46,6 +68,19 @@ class Settings(BaseSettings):
     @property
     def llm_enabled(self) -> bool:
         return bool(self.openai_api_key)
+
+    @property
+    def mail_mode(self) -> str:
+        return "smtp" if self.smtp_host else "log"
+
+    @property
+    def translation_mode(self) -> str:
+        provider = self.translation_provider
+        if provider == "auto":
+            return "libretranslate" if self.libretranslate_url else ("llm" if self.llm_enabled else "none")
+        if (provider == "libretranslate" and not self.libretranslate_url) or (provider == "llm" and not self.llm_enabled):
+            return "none"
+        return provider
 
 
 @lru_cache

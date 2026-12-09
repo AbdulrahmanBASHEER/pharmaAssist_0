@@ -7,11 +7,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from psycopg import Connection
-from psycopg.errors import InsufficientPrivilege, RaiseException
+from psycopg.errors import InsufficientPrivilege, IntegrityError, RaiseException
 
 from ..db import get_staff_db
-from ..schemas import (Feedback, FeedbackReplyRequest, NotesRequest, PublishRequest, ReviewQueueItem,
-                       ReviewRequest, StaffMemberRequest)
+from ..schemas import (CurationDecisionRequest, CurationProposal, CurationRequest, Feedback, FeedbackReplyRequest,
+                       NotesRequest, OfferRequest, PublishRequest, ReviewQueueItem, ReviewRequest,
+                       StaffMemberRequest, StaffOffer)
 from ..security import require_staff
 from ..services import catalogue
 
@@ -29,6 +30,9 @@ def _call(conn: Connection, sql: str, params: tuple):
         raise HTTPException(status.HTTP_403_FORBIDDEN, exc.diag.message_primary) from exc
     except RaiseException as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, exc.diag.message_primary) from exc
+    except IntegrityError as exc:
+        raise HTTPException(422,
+                            "The data breaks a database rule: " + (exc.diag.constraint_name or exc.diag.message_primary)) from exc
 
 
 @router.get("/review-queue", response_model=list[ReviewQueueItem])
@@ -140,3 +144,97 @@ def reply_feedback(feedback_id: int, body: FeedbackReplyRequest, staff: AnyStaff
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Feedback not found")
     return row
+
+
+# ---- curated interactions and alternatives: a pharmacist proposes, a different admin approves -----
+_PROPOSAL_SELECT = """
+    SELECT p.proposal_id, p.kind, a.set_id AS first_medicine_id,
+           coalesce(an.value, ag.value) AS first_name, b.set_id AS second_medicine_id,
+           coalesce(bn.value, bg.value) AS second_name, p.severity, p.statement, p.evidence_url, p.pharmacist_id,
+           p.proposed_at, p.status, p.admin_id, p.decided_at, p.decision_notes
+    FROM pharma.curation_proposals AS p
+    JOIN pharma.label_versions AS a ON a.label_id = p.first_label_id
+    JOIN pharma.label_versions AS b ON b.label_id = p.second_label_id
+    LEFT JOIN pharma.label_attributes AS an ON an.label_id = a.label_id AND an.attribute = 'brand_name' AND an.position = 0
+    LEFT JOIN pharma.label_attributes AS ag ON ag.label_id = a.label_id AND ag.attribute = 'generic_name' AND ag.position = 0
+    LEFT JOIN pharma.label_attributes AS bn ON bn.label_id = b.label_id AND bn.attribute = 'brand_name' AND bn.position = 0
+    LEFT JOIN pharma.label_attributes AS bg ON bg.label_id = b.label_id AND bg.attribute = 'generic_name' AND bg.position = 0
+"""
+
+
+@router.post("/curation", response_model=CurationProposal, status_code=status.HTTP_201_CREATED,
+             summary="Propose a reviewed interaction or alternative")
+def propose_curation(body: CurationRequest, staff: Pharmacist, conn: StaffDb):
+    """A pharmacist proposes a pair with a summary (interaction, with severity) or a rationale
+    (alternative), and an https evidence link. It goes live only after a different admin approves."""
+    if body.kind == "interaction" and body.severity is None:
+        raise HTTPException(422, "An interaction needs a severity")
+    row = _call(conn, "SELECT pharma.propose_curation(%s, %s, %s::uuid, %s::uuid, %s, %s, %s) AS proposal_id",
+                (str(staff["user_id"]), body.kind, body.first_medicine_id, body.second_medicine_id,
+                 body.severity, body.statement, body.evidence_url))
+    return conn.execute(_PROPOSAL_SELECT + " WHERE p.proposal_id = %s", (row["proposal_id"],)).fetchone()
+
+
+@router.get("/curation", response_model=list[CurationProposal])
+def list_curation(staff: AnyStaff, conn: StaffDb,
+                  status_filter: Annotated[Literal["pending", "approved", "rejected"] | None, Query(alias="status")] = "pending",
+                  limit: Annotated[int, Query(ge=1, le=200)] = 50):
+    where, params = ("WHERE p.status = %s", [status_filter]) if status_filter else ("", [])
+    return conn.execute(_PROPOSAL_SELECT + f" {where} ORDER BY p.proposed_at DESC LIMIT %s", (*params, limit)).fetchall()
+
+
+@router.post("/curation/{proposal_id}/decision", response_model=CurationProposal, summary="Approve or reject a proposal")
+def decide_curation(proposal_id: int, body: CurationDecisionRequest, staff: Admin, conn: StaffDb):
+    _call(conn, "SELECT pharma.decide_curation(%s, %s, %s, %s) AS result",
+          (str(staff["user_id"]), proposal_id, body.approve, body.notes))
+    return conn.execute(_PROPOSAL_SELECT + " WHERE p.proposal_id = %s", (proposal_id,)).fetchone()
+
+
+@router.delete("/curation/{kind}/{first_medicine_id}/{second_medicine_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_curation(kind: Literal["interaction", "alternative"], first_medicine_id: UUID, second_medicine_id: UUID,
+                    staff: Admin, conn: StaffDb):
+    row = _call(conn, "SELECT pharma.remove_curation(%s, %s, %s, %s) AS removed",
+                (str(staff["user_id"]), kind, first_medicine_id, second_medicine_id))
+    if not row["removed"]:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No live record for this pair")
+
+
+# ---- pharmacy offers -------------------------------------------------------------------------------
+_OFFER_SELECT = """SELECT offer_id, set_id AS medicine_id, pharmacy_name, city, country_code, availability, price,
+                          currency, source_url, observed_at, entered_by, created_at
+                   FROM pharma.market_offers"""
+
+
+@router.post("/offers", response_model=StaffOffer, status_code=status.HTTP_201_CREATED, summary="Record a pharmacy offer")
+def record_offer(body: OfferRequest, staff: AnyStaff, conn: StaffDb):
+    """Records the price or stock a pharmacy reported, with the https page where it was seen. Give
+    both price and currency, or neither."""
+    if (body.price is None) != (body.currency is None):
+        raise HTTPException(422, "Give both price and currency, or neither")
+    if body.price is None and body.availability is None:
+        raise HTTPException(422, "Give a price or an availability")
+    row = _call(conn, """SELECT pharma.record_offer(%s, %s::uuid, %s, %s, %s, %s, %s::numeric, %s, %s,
+                                                    coalesce(%s::timestamptz, clock_timestamp())) AS offer_id""",
+                (str(staff["user_id"]), body.medicine_id, body.pharmacy_name, body.city, body.country_code,
+                 body.availability, body.price, body.currency, body.source_url, body.observed_at))
+    offer = conn.execute(_OFFER_SELECT + " WHERE offer_id = %s", (row["offer_id"],)).fetchone()
+    offer["price"] = float(offer["price"]) if offer["price"] is not None else None
+    return offer
+
+
+@router.get("/offers", response_model=list[StaffOffer])
+def list_offers(staff: AnyStaff, conn: StaffDb, medicine_id: UUID | None = None,
+                limit: Annotated[int, Query(ge=1, le=500)] = 100):
+    where, params = ("WHERE set_id = %s", [medicine_id]) if medicine_id else ("", [])
+    rows = conn.execute(_OFFER_SELECT + f" {where} ORDER BY observed_at DESC LIMIT %s", (*params, limit)).fetchall()
+    for row in rows:
+        row["price"] = float(row["price"]) if row["price"] is not None else None
+    return rows
+
+
+@router.delete("/offers/{offer_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_offer(offer_id: int, staff: AnyStaff, conn: StaffDb):
+    """Admins can remove any offer; a pharmacist only the ones they entered."""
+    row = _call(conn, "SELECT pharma.remove_offer(%s, %s) AS removed", (str(staff["user_id"]), offer_id))
+    if not row["removed"]:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Offer not found, or entered by someone else")

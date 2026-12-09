@@ -4,4 +4,7 @@ BEGIN;
 \ir migrations/002_publication.sql
 \ir migrations/003_read_api.sql
 \ir migrations/004_app.sql
+\ir migrations/005_app_security.sql
+\ir migrations/006_curation.sql
+\ir migrations/007_name_aliases.sql
 COMMIT;

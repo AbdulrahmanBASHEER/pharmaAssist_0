@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
@@ -32,6 +33,12 @@ async def lifespan(_: FastAPI):
 
 
 def create_app() -> FastAPI:
+    logger = logging.getLogger("pharmaassist")
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
     settings = get_settings()
     app = FastAPI(title="PharmaAssist API", version=__version__, description=DESCRIPTION, lifespan=lifespan)
     app.add_middleware(

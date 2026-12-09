@@ -66,13 +66,27 @@ def db(app):
 @pytest.fixture()
 def client(app, db):
     db.execute("""DELETE FROM app.feedback; DELETE FROM app.messages; DELETE FROM app.conversations;
-                  DELETE FROM app.search_history; DELETE FROM app.saved_medicines;
+                  DELETE FROM app.search_history; DELETE FROM app.saved_medicines; DELETE FROM app.password_resets;
+                  DELETE FROM app.rate_limits; DELETE FROM app.translations; DELETE FROM pharma.market_offers;
+                  DELETE FROM pharma.curated_interactions; DELETE FROM pharma.curated_alternatives;
+                  DELETE FROM pharma.curation_proposals;
+                  DELETE FROM pharma.staff_members WHERE actor_id NOT IN (
+                      SELECT user_id::text FROM app.users WHERE email IN ('pharmacist@test.example', 'admin@test.example'));
                   DELETE FROM app.users WHERE email NOT IN ('pharmacist@test.example', 'admin@test.example')""")
+    from app.config import get_settings
     from app.routers import auth, chat
+    from app.services import names
     auth.auth_limiter.reset()
+    auth.reset_limiter.reset()
     chat.chat_limiter.reset()
+    names.clear_cache()
+    settings = get_settings()
+    saved = {k: getattr(settings, k) for k in ("rate_limit_store", "translation_provider", "libretranslate_url",
+                                                "smtp_host", "smtp_port", "smtp_starttls")}
     with TestClient(app) as test_client:
         yield test_client
+    for key, value in saved.items():
+        setattr(settings, key, value)
 
 
 def register(client, email="sara@test.example", name="Sara", language="en") -> dict:
@@ -106,6 +120,13 @@ def pharmacist(client) -> dict:
 @pytest.fixture()
 def admin(client) -> dict:
     return login(client, "admin@test.example")
+
+
+@pytest.fixture()
+def second_pharmacist(client, admin) -> dict:
+    data = register(client, email="pharm2@test.example", name="Second Pharmacist")
+    client.put("/api/staff/members", headers=admin, json={"email": "pharm2@test.example", "role": "pharmacist"})
+    return auth_header(data["access_token"])
 
 
 def medicine_id(client, name: str) -> str:

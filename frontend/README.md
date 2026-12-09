@@ -36,7 +36,10 @@ In the repository settings, open **Pages**, choose **Deploy from a branch**, pic
 - **Live mode.** On load the prototype calls `/api/health`. When the backend answers, search, medication details, alternatives, the assistant, sign-in and sign-up, saved conversations, saved medicines, notifications and search history all use the API, and the banner says the data is live. The access token is kept in `localStorage`.
 - To use an API on another host, open `prototype/index.html?api=http://localhost:8000` and add that page's origin to the backend's `CORS_ORIGINS`.
 - **Demo mode.** When no API answers, or with `?demo` in the address, the prototype uses the demonstration data written into the file, which is illustrative and unverified.
-- In live mode, a name shared by several products makes the assistant list them and ask which one is on the pack before it explains anything.
+- In live mode, a name shared by several products makes the assistant list them and ask which one is on the pack before it explains anything. Two-medicine questions ("Can I take Advil with warfarin?") ask for each product in turn, then compare the two labels.
+- Medication pages show pharmacy availability reported by staff and a "Check with another medicine" box. In Arabic, a button shows a machine translation of the label when the backend has a translation provider.
+- Search understands Arabic names and regional brands (`بنادول`, `بروفين`, `Panadol`) and says which English name it searched.
+- "Reset password" emails a link that opens `#reset?token=…`, where the person picks a new password. The dashboard can change the password too; both sign out other devices.
 - The search runs the five levels from the project report: exact name, spelling correction, active ingredient, possible alternatives, then an AI explanation.
 - The assistant detects pregnancy, children, older adults and chronic conditions in a question and shows the matching warnings. It refuses personal dosing questions, and urgent messages get emergency contacts instead of medicine content.
 - Pharmacist and admin screens are left out for now and will be added later.

@@ -3,10 +3,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
 
-from ..schemas import (AlternativesResponse, InteractionResponse, MedicineDetail, OffersResponse,
-                       SearchResponse)
+from ..config import get_settings
+from ..schemas import (AlternativesResponse, InteractionResponse, Language, MedicineDetail, OffersResponse,
+                       SearchResponse, TranslationResponse)
 from ..security import Db, OptionalUser
-from ..services import catalogue
+from ..services import catalogue, interactions, names, translate
 
 router = APIRouter(prefix="/api", tags=["catalogue"])
 
@@ -26,8 +27,25 @@ def search_medicines(
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
 ):
     """Exact names first, then normalized names and brand variants, ingredients, and spelling
-    suggestions. Signed-in users with history on get the search saved."""
-    results = catalogue.search(conn, q, limit)
+    suggestions. Arabic names (`بروفين`), international names (`paracetamol`) and regional brands
+    (`Panadol`) are searched by their English ingredient, shown in `interpreted_as`. Signed-in users
+    with history on get the search saved."""
+    interpreted = None
+    alias = names.interpret(conn, q)
+    if alias:
+        english, row = alias
+        results = catalogue.search(conn, english, limit) if english else []
+        if not results and english != row["target"]:
+            english = row["target"]
+            results = catalogue.search(conn, english, limit)
+        interpreted = {"query": english, "alias": row["typed"], "kind": row["kind"],
+                       "note": names.KIND_NOTE[row["kind"]]}
+        if not names.ARABIC.search(q):
+            exact = [r for r in catalogue.search(conn, q, limit) if r["match_kind"] == "exact_name"]
+            known = {r["medicine_id"] for r in results}
+            results = ([r for r in exact if r["medicine_id"] not in known] + results)[:limit]
+    else:
+        results = catalogue.search(conn, q, limit)
     approximate_only = bool(results) and all(r["match_kind"] == "similar_name" for r in results)
     search_id = None
     if user and user["save_history"]:
@@ -37,7 +55,7 @@ def search_medicines(
             (user["user_id"], q.strip(), len(results), results[0]["medicine_id"] if results else None),
         ).fetchone()["search_id"]
     return {
-        "query": q, "count": len(results), "results": results, "approximate_only": approximate_only,
+        "query": q, "interpreted_as": interpreted, "count": len(results), "results": results, "approximate_only": approximate_only,
         "did_you_mean": results[0]["matched_name"].title() if approximate_only else None, "search_id": search_id,
     }
 
@@ -62,24 +80,56 @@ def medicine_alternatives(conn: Db, medicine_id: UUID):
     }
 
 
-@router.get("/medicines/{medicine_id}/offers", response_model=OffersResponse)
+@router.get("/medicines/{medicine_id}/offers", response_model=OffersResponse, summary="Pharmacy availability")
 def medicine_offers(conn: Db, medicine_id: UUID):
+    """The latest report from each pharmacy in the last OFFER_MAX_AGE_DAYS days, entered by staff
+    with the page or source where the price or stock was seen."""
     _medicine_or_404(conn, medicine_id)
-    offers = catalogue.offers(conn, medicine_id)
-    return {"medicine_id": medicine_id, "status": "available" if offers else "unavailable", "offers": offers}
-
-
-@router.get("/interactions", response_model=InteractionResponse, summary="Reviewed interaction for a pair")
-def interaction(conn: Db, first: UUID, second: UUID):
-    if first == second:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose two different medicines")
-    _medicine_or_404(conn, first)
-    _medicine_or_404(conn, second)
-    found = catalogue.interactions(conn, first, second)
+    days = get_settings().offer_max_age_days
+    offers = catalogue.offers(conn, medicine_id, days)
     return {
-        "first_medicine_id": min(first, second), "second_medicine_id": max(first, second),
-        "status": "checked" if found else "unavailable", "interactions": found,
-        "note": "A reviewed interaction record exists for this pair." if found else
-                "No reviewed interaction information is available for this pair. That does not mean they are "
-                "safe together: ask your pharmacist.",
+        "medicine_id": medicine_id, "status": "listed" if offers else "none", "offers": offers, "max_age_days": days,
+        "note": (f"Reported in the last {days} days. Prices and stock change, so call the pharmacy before you go."
+                 if offers else f"No pharmacy has reported this medicine in the last {days} days."),
     }
+
+
+@router.get("/medicines/{medicine_id}/translation", response_model=TranslationResponse,
+            summary="Machine translation of the label summary")
+def medicine_translation(conn: Db, medicine_id: UUID, language: Language = "ar"):
+    """Translates the patient summary and safety excerpts with the configured translation provider.
+    The English label stays the reference. 503 when no provider is configured."""
+    if language == "en":
+        raise HTTPException(422, "The labels are already in English")
+    if translate.provider() == "none":
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "Translation is not configured. Set LIBRETRANSLATE_URL or OPENAI_API_KEY.")
+    row = _medicine_or_404(conn, medicine_id)
+    summary = catalogue.summarize(row)
+    keys = ["uses", "dosage_forms", "side_effects", "contraindications", "warnings", "ask_before_use",
+            "stop_use", "interactions"]
+    texts = [summary[k] or "" for k in keys]
+    safety_keys = [(g, i) for g, group in summary["safety"].items() for i, _ in enumerate(group["excerpts"])]
+    texts += [summary["safety"][g]["excerpts"][i]["text"] for g, i in safety_keys]
+    try:
+        translated = translate.translate_texts(conn, texts, language)
+    except translate.TranslationUnavailable as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "The translation service did not answer. Try again later.") from exc
+    fields = {k: (translated[i] if summary[k] else None) for i, k in enumerate(keys)}
+    safety: dict[str, list[str]] = {g: [] for g in summary["safety"]}
+    for (g, _), text in zip(safety_keys, translated[len(keys):]):
+        safety[g].append(text)
+    return {
+        "medicine_id": medicine_id, "label_id": row["label_id"], "language": language,
+        "provider": translate.provider(), "fields": fields, "safety": safety,
+        "note": "Machine translation of the approved English label. The English text is the reference; "
+                "check anything important with your pharmacist.",
+    }
+
+
+@router.get("/interactions", response_model=InteractionResponse, summary="Check two medicines together")
+def interaction(conn: Db, first: UUID, second: UUID):
+    """Pharmacist-reviewed records first, then passages in either approved label that name the other
+    medicine, its ingredient or its drug class, and shared active ingredients. Not a clinical
+    assessment: a `none_found` result does not mean the pair is safe."""
+    return interactions.check(conn, first, second)

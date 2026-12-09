@@ -3,6 +3,8 @@
     python -m app.cli create-user --email admin@example.com --name "Admin" --role admin
     python -m app.cli grant --email pharmacist@example.com --role pharmacist
     python -m app.cli dev-publish --pharmacist dev-pharmacist@example.com --admin dev-admin@example.com
+    python -m app.cli import-offers --file offers.csv --by pharmacist@example.com
+    python -m app.cli propose-curation --file interactions.csv --by pharmacist@example.com
 
 `dev-publish` is for development and demo databases only: it records an "accepted" review and a
 publication for the newest version of every imported label so the public API has content. It is
@@ -10,8 +12,10 @@ not a clinical review.
 """
 
 import argparse
+import csv
 import getpass
 import sys
+from datetime import datetime, timezone
 
 import psycopg
 from psycopg.rows import dict_row
@@ -91,6 +95,64 @@ def dev_publish(args) -> None:
     print(f"Published {published} label versions for development.")
 
 
+def _rows(path: str, required: set[str]):
+    with open(path, newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        missing = required - set(reader.fieldnames or [])
+        if missing:
+            sys.exit(f"{path} is missing columns: {', '.join(sorted(missing))}")
+        for line, row in enumerate(reader, start=2):
+            yield line, {k: (v or "").strip() for k, v in row.items() if k}
+
+
+def _staff_actor(conn, email: str) -> str:
+    user_id = _user_id(conn, email)
+    if not user_id:
+        sys.exit(f"No account for {email}")
+    return str(user_id)
+
+
+def import_offers(args) -> None:
+    """CSV columns: medicine_id, pharmacy_name, source_url, and optionally city, country_code (PS),
+    availability (available, unavailable, unknown), price, currency, observed_at (ISO 8601, default now)."""
+    count = 0
+    with _connect() as conn:
+        actor = _staff_actor(conn, args.by)
+        for line, row in _rows(args.file, {"medicine_id", "pharmacy_name", "source_url"}):
+            price = float(row["price"]) if row.get("price") else None
+            observed = row.get("observed_at") or datetime.now(timezone.utc).isoformat()
+            try:
+                with conn.transaction():
+                    conn.execute(
+                        "SELECT pharma.record_offer(%s, %s::uuid, %s, %s, %s, %s, %s::numeric, %s, %s, %s::timestamptz)",
+                        (actor, row["medicine_id"], row["pharmacy_name"], row.get("city") or None,
+                         row.get("country_code") or "PS", row.get("availability") or ("available" if price is None else None),
+                         price, row.get("currency") or None, row["source_url"], observed),
+                    )
+                count += 1
+            except psycopg.Error as exc:
+                print(f"line {line}: skipped, {exc.diag.message_primary or exc}", file=sys.stderr)
+    print(f"Recorded {count} offers.")
+
+
+def propose_curation(args) -> None:
+    """CSV columns: kind (interaction or alternative), first_medicine_id, second_medicine_id, statement,
+    evidence_url, and severity for interactions. Each row becomes a proposal for an admin to approve."""
+    count = 0
+    with _connect() as conn:
+        actor = _staff_actor(conn, args.by)
+        for line, row in _rows(args.file, {"kind", "first_medicine_id", "second_medicine_id", "statement", "evidence_url"}):
+            try:
+                with conn.transaction():
+                    conn.execute("SELECT pharma.propose_curation(%s, %s, %s::uuid, %s::uuid, %s, %s, %s)",
+                                 (actor, row["kind"], row["first_medicine_id"], row["second_medicine_id"],
+                                  row.get("severity") or None, row["statement"], row["evidence_url"]))
+                count += 1
+            except psycopg.Error as exc:
+                print(f"line {line}: skipped, {exc.diag.message_primary or exc}", file=sys.stderr)
+    print(f"Created {count} proposals. An admin approves them with POST /api/staff/curation/{{id}}/decision.")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="PharmaAssist administration")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -112,6 +174,16 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--pharmacist", required=True, help="Email of a pharmacist account")
     p.add_argument("--admin", required=True, help="Email of an admin account")
     p.set_defaults(func=dev_publish)
+
+    p = sub.add_parser("import-offers", help="Record pharmacy offers from a CSV file")
+    p.add_argument("--file", required=True)
+    p.add_argument("--by", required=True, help="Email of the staff member entering the offers")
+    p.set_defaults(func=import_offers)
+
+    p = sub.add_parser("propose-curation", help="Propose reviewed interactions or alternatives from a CSV file")
+    p.add_argument("--file", required=True)
+    p.add_argument("--by", required=True, help="Email of the proposing pharmacist")
+    p.set_defaults(func=propose_curation)
 
     args = parser.parse_args(argv)
     args.func(args)

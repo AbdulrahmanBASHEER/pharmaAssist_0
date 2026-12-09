@@ -42,29 +42,34 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
-def create_access_token(user_id: UUID) -> tuple[str, int]:
+def create_access_token(user_id: UUID, token_version: int = 0) -> tuple[str, int]:
     settings = get_settings()
     lifetime = settings.access_token_minutes * 60
     now = datetime.now(timezone.utc)
-    payload = {"sub": str(user_id), "iat": now, "exp": now + timedelta(seconds=lifetime)}
+    payload = {"sub": str(user_id), "ver": token_version, "iat": now, "exp": now + timedelta(seconds=lifetime)}
     token = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
     return token, lifetime
 
 
-def _decode(token: str) -> UUID:
+def _invalid_token() -> HTTPException:
+    return HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired token",
+                         headers={"WWW-Authenticate": "Bearer"})
+
+
+def _decode(token: str) -> tuple[UUID, int]:
     settings = get_settings()
     try:
-        payload = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
-        return UUID(payload["sub"])
-    except (jwt.PyJWTError, KeyError, ValueError) as exc:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired token",
-                            headers={"WWW-Authenticate": "Bearer"}) from exc
+        payload = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm],
+                             options={"require": ["sub", "iat", "exp"]})
+        return UUID(payload["sub"]), int(payload.get("ver", 0))
+    except (jwt.PyJWTError, KeyError, ValueError, TypeError) as exc:
+        raise _invalid_token() from exc
 
 
 def _load_user(conn: Connection, user_id: UUID) -> dict | None:
     return conn.execute(
         """SELECT u.user_id, u.email, u.display_name, u.language, u.save_history,
-                  u.notify_label_changes, u.notify_feedback_replies, u.created_at,
+                  u.notify_label_changes, u.notify_feedback_replies, u.created_at, u.token_version,
                   s.staff_role
            FROM app.users AS u
            LEFT JOIN pharma.staff_members AS s ON s.actor_id = u.user_id::text AND s.active
@@ -80,10 +85,13 @@ def optional_user(
     """The signed-in user, or None for a guest. A bad token is an error, not a guest."""
     if credentials is None:
         return None
-    user = _load_user(conn, _decode(credentials.credentials))
+    user_id, version = _decode(credentials.credentials)
+    user = _load_user(conn, user_id)
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account not found",
                             headers={"WWW-Authenticate": "Bearer"})
+    if user.pop("token_version") != version:
+        raise _invalid_token()  # signed in before the password was changed or reset
     return user
 
 

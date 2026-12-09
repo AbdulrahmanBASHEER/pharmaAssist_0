@@ -215,12 +215,12 @@ function useSearchResults(q,live){
  useEffect(()=>{if(!live)return;const nq=q.trim().slice(0,120);if(!nq){setSt({res:[],dym:null,low:false,loading:false,error:null});return}
   let off=false;setSt(s=>({...s,loading:true}));
   const id=setTimeout(()=>{api('/api/medicines/search?limit=30&q='+encodeURIComponent(nq),{auth:false}).then(d=>{if(off)return;
-   setSt({res:d.results.map(r=>({id:r.medicine_id,name:medName(r),generic:tc(r.generic_name),detail:[tc(r.generic_name),tc(r.route),r.manufacturer].filter(Boolean).join(', '),facet:tc(r.route)||'Not stated',L:r.level,kind:r.match_kind})),dym:d.did_you_mean,low:d.approximate_only,loading:false,error:null})},
+   setSt({interp:d.interpreted_as,res:d.results.map(r=>({id:r.medicine_id,name:medName(r),generic:tc(r.generic_name),detail:[tc(r.generic_name),tc(r.route),r.manufacturer].filter(Boolean).join(', '),facet:tc(r.route)||'Not stated',L:r.level,kind:r.match_kind})),dym:d.did_you_mean,low:d.approximate_only,loading:false,error:null})},
    e=>{if(!off)setSt({res:[],dym:null,low:false,loading:false,error:e})})},250);
   return()=>{off=true;clearTimeout(id)}},[q,live]);
  if(live)return st;
  const res=demo.res.map(r=>({id:r.m.id,name:r.m.name,generic:r.m.generic,detail:`${r.m.generic}, ${r.m.strength}, ${r.m.form.toLowerCase()}, ${r.m.route.toLowerCase()}`,facet:r.m.form,L:r.L}));
- return {res,dym:demo.dym,low:res.length>0&&res.every(r=>r.L>=3)&&norm(q).length<5,loading:false,error:null};
+ return {res,dym:demo.dym,low:res.length>0&&res.every(r=>r.L>=3)&&norm(q).length<5,loading:false,error:null,interp:null};
 }
 
 /* ---------- i18n ---------- */
@@ -323,7 +323,7 @@ function Home({t,go,setQ,lang}){
 function Search({q,setQ,go}){
  const {live}=useApp();
  const [focus,setFocus]=useState(false);const [facets,setFacets]=useState({});
- const {res,dym,low,loading,error}=useSearchResults(q,live);
+ const {res,dym,low,loading,error,interp}=useSearchResults(q,live);
  const shown=res.filter(r=>!facets[r.facet]);
  const allF=[...new Set(res.map(r=>r.facet))];
  const lv=r=>live?[KIND[r.kind]||LV[r.L][0],LV[r.L][1],LV[r.L][2]]:LV[r.L];
@@ -336,6 +336,7 @@ function Search({q,setQ,go}){
   ${focus&&q.length>1&&res.length>0&&html`<div className="ac" role="listbox" aria-label="Suggestions">${res.slice(0,5).map(r=>html`<button type="button" role="option" key=${r.id} onMouseDown=${()=>open(r.id)}><span className=${'chip '+lv(r)[1]}>L${r.L}</span><strong>${r.name}</strong><span className="muted" style=${{fontSize:13}}>${r.generic}</span></button>`)}</div>`}
  </form>
  ${dym&&html`<div className="card" style=${{marginTop:20,maxWidth:760,display:'flex',gap:10,alignItems:'center',padding:'14px 16px'}}><span className="chip c-mint">L2</span><span>Did you mean <button className="g" style=${{border:0,background:'none',padding:0,fontWeight:700,cursor:'pointer',fontSize:16}} onClick=${()=>setQ(dym)}>${dym}</button>? Showing ${live?'similar names':'corrected results'} for “${q}”.</span></div>`}
+ ${interp&&html`<div className="card" style=${{marginTop:20,maxWidth:760,padding:'14px 16px',fontSize:15}}>Showing results for <strong>${interp.query}</strong>, from “${interp.alias}”. <span className="soft">${interp.note}</span></div>`}
  ${low&&html`<div className="warn w-amb" style=${{marginTop:16,maxWidth:760}}><span><strong>Uncertain match.</strong> ${live?`No approved name matched “${q}” exactly; these are similar names.`:`Low similarity for “${q}”.`} Confirm the exact name on your pack.</span></div>`}
  ${error&&html`<div role="alert" className="warn w-red" style=${{marginTop:16,maxWidth:760}}><span><strong>Search failed.</strong> ${errText(error)}</span></div>`}
  ${q.trim()&&!res.length&&!loading&&!error&&html`<div className="card" style=${{marginTop:20,maxWidth:760,borderStyle:'dashed'}}><strong>No medication found for “${q}”</strong><p className="soft" style=${{margin:'6px 0 12px'}}>Check the spelling, try the active ingredient, or ask the assistant to explain.</p><button className="btn s" onClick=${()=>go('assistant',{ask:q})}>Ask the assistant</button></div>`}
@@ -450,16 +451,47 @@ function Ans({a,go,ask,fb,setFb}){
 }
 
 /* ---------- Live pages (PharmaAssistant API) ---------- */
+const PSTATE={reviewed:['Pharmacist-reviewed','c-mint'],label_mentions:['Found in the labels','c-amb'],none_found:['Nothing found in the labels','c-blu']};
+const SEV={contraindicated:'Do not combine',major:'Major',moderate:'Moderate',minor:'Minor'};
+const AVAIL={available:['In stock','c-mint'],unavailable:['Out of stock','c-red'],unknown:['Stock not confirmed','c-amb']};
+const fmtPrice=(v,c)=>{try{return new Intl.NumberFormat('en',{style:'currency',currency:c}).format(v)}catch(e){return v+' '+c}};
+const Skel=()=>html`<div aria-busy="true"><div className="skel" style=${{width:'80%'}}></div><div className="skel" style=${{width:'55%'}}></div></div>`;
+function PairResult({r,showMentions=true,limit=4}){
+ return html`<div style=${{display:'flex',flexDirection:'column',gap:10,fontSize:14}}>
+  <div style=${{display:'flex',gap:6,flexWrap:'wrap'}}><span className=${'chip '+PSTATE[r.status][1]}>${PSTATE[r.status][0]}</span><span className="chip" style=${{border:'1px solid var(--line)'}}>${medName(r.first)} + ${medName(r.second)}</span></div>
+  ${r.reviewed.map((x,i)=>html`<div key=${'r'+i} role="alert" className=${'warn '+(x.severity==='contraindicated'||x.severity==='major'?'w-red':'w-amb')}><span><strong>${SEV[x.severity]||'Reviewed'} interaction.</strong> ${x.summary} <a href=${x.evidence_url} target="_blank" rel="noopener noreferrer">Evidence</a></span></div>`)}
+  ${r.duplicate_ingredients.length>0&&html`<div role="alert" className="warn w-red"><span><strong>Both contain ${r.duplicate_ingredients.join(', ')}.</strong> Taking both adds up the same ingredient and can go over the label's limit.</span></div>`}
+  ${showMentions&&r.mentions.slice(0,limit).map((m,i)=>html`<div key=${'m'+i} style=${{borderInlineStart:'3px solid var(--line)',paddingInlineStart:10}}><div className="muted" style=${{fontSize:12,fontWeight:600}}>${tc(m.medicine_name)} label, ${m.title.toLowerCase()}${m.reason==='class'?', mentions '+m.drug_class:''}</div><div>“${m.text}”</div></div>`)}
+  ${showMentions&&r.mentions.length>limit&&html`<p className="muted" style=${{fontSize:12,margin:0}}>${r.mentions.length-limit} more passages in the labels.</p>`}
+  ${showMentions&&html`<p className="soft" style=${{fontSize:13,margin:0}}>${r.note}</p>`}</div>`}
+function OffersCard({id}){
+ const {data,loading,error}=useApi('/api/medicines/'+id+'/offers');
+ return html`<section className="card"><h2 style=${{fontSize:16,marginBottom:10}}>Pharmacy availability</h2>
+  ${loading?html`<${Skel}/>`:error?html`<p className="soft" style=${{fontSize:14,margin:0}}>${errText(error)}</p>`:data.offers.length?html`<div>${data.offers.slice(0,5).map(o=>{const av=AVAIL[o.availability||'unknown'];return html`<div key=${o.offer_id} style=${{padding:'10px 0',borderBottom:'1px solid var(--line)',fontSize:14}}><div style=${{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><strong>${o.pharmacy_name}</strong><span className=${'chip '+av[1]}>${av[0]}</span>${o.price!=null&&html`<strong style=${{marginInlineStart:'auto'}}>${fmtPrice(o.price,o.currency)}</strong>`}</div><div className="muted" style=${{fontSize:12,marginTop:2}}>${o.city?o.city+', ':''}checked ${fmtDate(o.observed_at)}, <a href=${o.source_url} target="_blank" rel="noopener noreferrer">source</a></div></div>`})}<p className="muted" style=${{fontSize:12,margin:'8px 0 0'}}>${data.note}</p></div>`:html`<p className="soft" style=${{fontSize:14,margin:0}}>${data.note}</p>`}</section>`}
+function PairCheck({id}){
+ const [q,setQ]=useState('');const [other,setOther]=useState(null);
+ const {res,loading}=useSearchResults(other?'':q,true);
+ const result=useApi(other?'/api/interactions?first='+id+'&second='+other.id:null);
+ const options=res.filter(r=>r.id!==id).slice(0,5);
+ return html`<section className="card"><h2 style=${{fontSize:16,marginBottom:4}}>Check with another medicine</h2><p className="soft" style=${{fontSize:13,margin:'0 0 10px'}}>See what both approved labels say about taking them together.</p>
+  ${!other?html`<div><label className="sr" htmlFor="pairq">Other medicine</label><input id="pairq" className="field" value=${q} maxLength="120" placeholder="Type a medicine name" autoComplete="off" onInput=${e=>setQ(e.target.value)}/>
+   ${q.trim().length>1&&html`<div style=${{marginTop:8,display:'grid',gap:6}}>${loading&&!options.length?html`<${Skel}/>`:options.length?options.map(r=>html`<button key=${r.id} className="res" style=${{padding:'8px 12px',margin:0}} onClick=${()=>setOther(r)}><span><strong>${r.name}</strong><span className="muted" style=${{display:'block',fontSize:12}}>${r.detail}</span></span></button>`):html`<p className="soft" style=${{fontSize:13,margin:0}}>No approved medicine matches “${q}”.</p>`}</div>`}</div>`
+  :html`<div><div style=${{display:'flex',alignItems:'center',gap:8,marginBottom:10}}><span style=${{fontSize:14}}>With <strong>${other.name}</strong></span><button className="btn g" style=${{marginInlineStart:'auto',minHeight:32,padding:'0 8px',fontSize:13}} onClick=${()=>{setOther(null);setQ('')}}>Change</button></div>
+   ${result.loading?html`<${Skel}/>`:result.error?html`<p className="soft" style=${{fontSize:14,margin:0}}>${errText(result.error)}</p>`:result.data&&html`<${PairResult} r=${result.data}/>`}</div>`}</section>`}
 function LiveDetails({id,go}){
- const {user,savedIds,toggleSave}=useApp();
+ const {user,savedIds,toggleSave,lang,health}=useApp();
  const {data:d,error,loading}=useApi(id?'/api/medicines/'+id:null);
  const alts=useApi(id?'/api/medicines/'+id+'/alternatives':null);
- const [g,setG]=useState('pregnancy');
+ const [g,setG]=useState('pregnancy');const [trOn,setTrOn]=useState(false);
+ const canTranslate=lang==='ar'&&health&&health.translation_mode&&health.translation_mode!=='none';
+ const trq=useApi(trOn&&id?'/api/medicines/'+id+'/translation?language=ar':null);
  if(!id)return html`<${Missing} go=${go} text="Pick a medicine from the search results to see its label."/>`;
  if(loading)return html`<${Loading}/>`;
  if(error)return html`<${Missing} go=${go} text=${error.status===404||error.status===422?'This medicine is not in the approved catalogue, or its label was withdrawn.':errText(error)}/>`;
  const s=d.summary,at=d.attributes||{},isSaved=savedIds.includes(d.medicine_id);
- const items=[['Boxed warning',(d.sections.boxed_warning||[]).join('\n\n'),'#DC2626'],['General uses',s.uses,'#008F83'],['Dosage forms and strengths',s.dosage_forms,'#008F83'],['Side effects',s.side_effects,'#3B82C4'],['Do not use',s.contraindications,'#DC2626'],['Warnings',s.warnings,'#DC2626'],['Ask a doctor before use',s.ask_before_use,'#F59E0B'],['Stop use and ask a doctor',s.stop_use,'#F59E0B'],['Drug interactions',s.interactions,'#3B82C4']].filter(x=>x[1]).map(([l,txt,c])=>[l,html`<${Clamp} text=${txt}/>`,c]);
+ const tr=trOn&&trq.data?trq.data:null;const TX=k=>(tr&&tr.fields[k])||s[k];
+ const items=[['Boxed warning',(d.sections.boxed_warning||[]).join('\n\n'),'#DC2626'],['General uses',TX('uses'),'#008F83'],['Dosage forms and strengths',TX('dosage_forms'),'#008F83'],['Side effects',TX('side_effects'),'#3B82C4'],['Do not use',TX('contraindications'),'#DC2626'],['Warnings',TX('warnings'),'#DC2626'],['Ask a doctor before use',TX('ask_before_use'),'#F59E0B'],['Stop use and ask a doctor',TX('stop_use'),'#F59E0B'],['Drug interactions',TX('interactions'),'#3B82C4']].filter(x=>x[1]).map(([l,txt,c])=>[l,html`<${Clamp} text=${txt}/>`,c]);
+ const safetyFor=k=>{const x=s.safety[k];return tr&&tr.safety[k]?{...x,excerpts:x.excerpts.map((e,i)=>({...e,text:tr.safety[k][i]||e.text}))}:x};
  const al=alts.data,altList=al?[...al.verified.map(x=>({...x,k:'verified'})),...al.same_ingredient.map(x=>({...x,k:'same'}))]:[];
  return html`<div className="wrap page"><nav aria-label="Breadcrumb" className="muted" style=${{fontSize:13,marginBottom:14}}><a href="#search">Search</a> / ${tc(s.generic_name)||'Medicine'} / <span style=${{color:'var(--ink)'}}>${s.name}</span></nav>
  ${s.has_boxed_warning&&html`<div role="alert" className="warn w-red" style=${{marginBottom:12}}>${WarnIcon}<div><strong>This label carries a boxed warning.</strong><div style=${{fontSize:14,marginTop:2}}>It is the FDA's strongest warning. Read it below and talk to your doctor or pharmacist.</div></div></div>`}
@@ -472,13 +504,16 @@ function LiveDetails({id,go}){
  <div className="dgrid"><div style=${{display:'flex',flexDirection:'column',gap:12}}>
   <section className="card"><h2 style=${{fontSize:16}}>Who is this for?</h2><p className="soft" style=${{margin:'4px 0 12px',fontSize:14}}>Pick one to bring the label's matching warning to the top. Nothing is saved.</p>
    <div className="pills">${[['none','General'],...GROUPS].map(([k,l])=>html`<button key=${k} aria-pressed=${g===k} onClick=${()=>setG(k)}>${l}</button>`)}</div></section>
-  ${g!=='none'&&html`<${LiveWarn} g=${g} s=${s.safety[g]}/>`}
-  <section className="card" style=${{padding:0,overflow:'hidden'}}>${items.length?html`<${Acc} items=${items}/>`:html`<p className="soft" style=${{padding:16,margin:0}}>This label has no patient sections we can show.</p>`}</section>
+  ${g!=='none'&&html`<${LiveWarn} g=${g} s=${safetyFor(g)}/>`}
+  ${canTranslate&&html`<div className="card" style=${{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',padding:'12px 16px'}}><span style=${{flex:'1 1 240px',fontSize:14}}>${tr?'النص أدناه ترجمة آلية للنشرة الإنجليزية المعتمدة. النص الإنجليزي هو المرجع.':trq.error?errText(trq.error):'نص النشرة بالإنجليزية. يمكنك عرض ترجمة آلية.'}</span><button className="btn s" style=${{minHeight:36,fontSize:13}} aria-pressed=${trOn} disabled=${trq.loading} onClick=${()=>setTrOn(!trOn)}>${trq.loading?'جارٍ الترجمة…':trOn?'عرض النص الإنجليزي':'ترجمة إلى العربية'}</button></div>`}
+  <section className="card" style=${{padding:0,overflow:'hidden'}}>${items.length?html`<${Acc} key=${tr?'ar':'en'} items=${items}/>`:html`<p className="soft" style=${{padding:16,margin:0}}>This label has no patient sections we can show.</p>`}</section>
   <p className="muted" style=${{fontSize:13,margin:0}}>Text is quoted from the label. PharmaAssistant does not give personal dosage instructions; follow your pharmacist's advice.</p></div>
   <aside style=${{display:'flex',flexDirection:'column',gap:12}}>
    <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:10}}><h2 style=${{fontSize:16}}>Possible alternatives</h2><button className="btn g" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 8px'}} onClick=${()=>go('alternatives',{id:d.medicine_id})}>Compare</button></div>
     ${alts.loading?html`<div className="skel" style=${{width:'80%'}}></div>`:altList.length?altList.slice(0,4).map(x=>html`<button key=${x.medicine_id} className="res" style=${{padding:'12px 14px',marginBottom:8,borderStyle:x.k==='verified'?'solid':'dashed',borderColor:x.k==='verified'?'#A7E3D5':'var(--line)'}} onClick=${()=>go('details',{id:x.medicine_id})}><span><strong>${medName(x)}</strong><span style=${{display:'block',fontSize:12,fontWeight:600,color:x.k==='verified'?'var(--mintInk)':'var(--bluInk)'}}>${x.k==='verified'?'Pharmacist-verified alternative':'Same ingredient, not verified'}</span><span className="muted" style=${{display:'block',fontSize:12}}>${x.manufacturer||''}</span></span></button>`):html`<p className="soft" style=${{fontSize:14,margin:0}}>No other approved product has the same active ingredients.</p>`}
     ${altList.length>4&&html`<p className="muted" style=${{fontSize:13,margin:'4px 0 0'}}>${altList.length-4} more in the comparison.</p>`}</section>
+   <${OffersCard} id=${d.medicine_id}/>
+   <${PairCheck} id=${d.medicine_id}/>
    <section className="card"><h2 style=${{fontSize:16,marginBottom:10}}>Source references</h2><ol style=${{margin:0,paddingInlineStart:18,fontSize:14,lineHeight:1.8}} className="soft">
     <li><a href=${d.source_url} target="_blank" rel="noopener noreferrer">openFDA drug label</a>, version ${d.version}</li><li>Label effective ${fmtDate(d.effective_date)}</li>
     ${(at.rxcui||[]).length>0&&html`<li>RxNorm RxCUI ${at.rxcui.join(', ')}</li>`}${(at.product_ndc||[]).length>0&&html`<li>NDC ${at.product_ndc.slice(0,3).join(', ')}</li>`}</ol>
@@ -516,14 +551,14 @@ function LiveAns({a,q,go,ask,fb,setFb}){
  if(a.status==='needs_selection'||a.status==='needs_confirmation'){const pick=a.status==='needs_selection';
   return html`<article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>${pick?'Several approved products match':'Closest approved names'}<span className=${'chip '+(pick?'c-blu':'c-amb')} style=${{marginInlineStart:'auto'}}>${pick?'Pick your product':'Low confidence'}</span></div>
    <p className="soft" style=${{margin:'0 0 12px',fontSize:15}}>${a.text}</p>
-   <div style=${{display:'grid',gap:8}}>${(a.candidates||[]).slice(0,8).map(c=>html`<button key=${c.medicine_id} className="res" style=${{padding:'10px 14px',margin:0}} onClick=${()=>ask(medName(c)+(c.manufacturer?' ('+c.manufacturer+')':''),{send:q,mid:c.medicine_id})}><span style=${{flex:1}}><strong>${medName(c)}</strong><span className="soft" style=${{display:'block',fontSize:13}}>${[tc(c.generic_name),(c.routes||[]).map(tc).join(', '),c.manufacturer].filter(Boolean).join(', ')}</span></span><span style=${{color:'var(--link)',fontWeight:600,fontSize:14}}>Choose</span></button>`)}</div>
+   <div style=${{display:'grid',gap:8}}>${(a.candidates||[]).slice(0,8).map(c=>html`<button key=${c.medicine_id} className="res" style=${{padding:'10px 14px',margin:0}} onClick=${()=>ask(medName(c)+(c.manufacturer?' ('+c.manufacturer+')':''),{send:q,mid:c.medicine_id,with:a.pair_medicine_id})}><span style=${{flex:1}}><strong>${medName(c)}</strong><span className="soft" style=${{display:'block',fontSize:13}}>${[tc(c.generic_name),(c.routes||[]).map(tc).join(', '),c.manufacturer].filter(Boolean).join(', ')}</span></span><span style=${{color:'var(--link)',fontWeight:600,fontSize:14}}>Choose</span></button>`)}</div>
    ${(a.candidates||[]).length>8&&html`<p className="muted" style=${{fontSize:13,margin:'8px 0 0'}}>${a.candidates.length-8} more matches. Add the strength or the maker to narrow it down.</p>`}</article>`}
  const warns=(a.warnings||[]).filter(w=>w.excerpts&&w.excerpts.length),groups=(a.detected&&a.detected.groups)||[],src=a.sources||[];
  const report=()=>{if(fb==='down')return;setFb('down');if(!user){setSent('guest');return}
   api('/api/me/feedback',{method:'POST',body:{category:'answer_quality',message:'Reported from the assistant: please check this answer against the label.',message_id:a.message_id||undefined,medicine_id:a.medicine?a.medicine.medicine_id:undefined}}).then(()=>setSent('sent'),()=>setSent('failed'))};
  return html`<${React.Fragment}>${groups.length>0&&html`<div role="alert" className=${'warn '+(warns.some(w=>w.level==='critical')?'w-red':'w-amb')}><span><strong>${groups.map(g=>GASK[g]).join(', ')} mentioned in your question.</strong> ${warns.length?'The label text that applies is included below.':'This label has no text specific to that.'} Please confirm with your doctor or pharmacist.</span></div>`}
- <article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>Answered from ${src.length} label section${src.length===1?'':'s'}<span className="chip c-mint" style=${{marginInlineStart:'auto'}}>${{high:'High',medium:'Medium',low:'Low'}[a.confidence]||'Medium'} confidence</span><span className="chip" style=${{border:'1px solid var(--line)'}}>${a.mode==='llm'?'AI summary':'Label excerpts'}</span></div>
-  ${a.medicine&&html`<h2 style=${{fontSize:18,marginBottom:6}}>${medName(a.medicine)}${a.medicine.generic_name?html` <span className="muted" style=${{fontWeight:500,fontSize:15}}>${tc(a.medicine.generic_name)}</span>`:''}</h2>`}
+ <article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>Answered from ${src.length} label section${src.length===1?'':'s'}<span className="chip c-mint" style=${{marginInlineStart:'auto'}}>${{high:'High',medium:'Medium',low:'Low'}[a.confidence]||'Medium'} confidence</span><span className="chip" style=${{border:'1px solid var(--line)'}}>${a.mode==='llm'?'AI summary':'Label excerpts'}</span>${a.translated&&html`<span className="chip c-blu">Machine translation</span>`}</div>
+  ${a.interaction?html`<div style=${{marginBottom:12}}><${PairResult} r=${a.interaction} showMentions=${false}/></div>`:a.medicine&&html`<h2 style=${{fontSize:18,marginBottom:6}}>${medName(a.medicine)}${a.medicine.generic_name?html` <span className="muted" style=${{fontWeight:500,fontSize:15}}>${tc(a.medicine.generic_name)}</span>`:''}</h2>`}
   <div className="soft" style=${{fontSize:15}}><${Para} text=${a.text}/></div>
   ${src.length>0&&html`<div style=${{display:'flex',gap:6,flexWrap:'wrap',marginTop:12,fontSize:12}}>${src.map(s=>html`<a key=${s.n} className="chip" href=${s.source_url} target="_blank" rel="noopener noreferrer" title=${(s.text||'').slice(0,240)} style=${{border:'1px solid var(--line)',fontWeight:500,textDecoration:'none',color:'inherit'}}>[${s.n}] ${s.title}</a>`)}</div>`}
   ${!(a.text||'').includes(a.disclaimer||DISCL.en)&&html`<p className="muted" style=${{fontSize:12,margin:'10px 0 0'}}>${a.disclaimer||DISCL.en}</p>`}
@@ -531,7 +566,7 @@ function LiveAns({a,q,go,ask,fb,setFb}){
    <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} onClick=${()=>{try{navigator.clipboard.writeText(a.text).then(()=>setCopied(true),()=>setCopied(true))}catch(e){setCopied(true)}}}>${copied?'Copied':'Copy'}</button>
    <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='up'} onClick=${()=>setFb('up')}>${fb==='up'?'Thanks':'Helpful'}</button>
    <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='down'} onClick=${report}>${fb!=='down'?'Report answer':{sent:'Sent to a pharmacist',guest:'Sign in to send reports',failed:'Report not sent'}[sent]||'Sending…'}</button>
-   ${a.medicine&&html`<button className="btn" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 12px',fontSize:13,background:'var(--mint)',color:'var(--mintInk)'}} onClick=${()=>go('alternatives',{id:a.medicine.medicine_id})}>Explore possible alternatives</button>`}</div></article>
+   ${a.medicine&&!a.interaction&&html`<button className="btn" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 12px',fontSize:13,background:'var(--mint)',color:'var(--mintInk)'}} onClick=${()=>go('alternatives',{id:a.medicine.medicine_id})}>Explore possible alternatives</button>`}</div></article>
  ${(a.follow_up||[]).length>0&&html`<div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${a.follow_up.map(x=>html`<button key=${x} className="btn s" style=${{minHeight:36,fontSize:13,fontWeight:500}} onClick=${()=>ask(x)}>${x}</button>`)}</div>`}</${React.Fragment}>`;
 }
 
@@ -558,6 +593,7 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
   const body={message:message.slice(0,2000),language:lang,history};
   if(chat.remote)body.conversation_id=id;
   if(opt.mid)body.medicine_id=opt.mid;else if(med)body.context_medicine_id=med.medicine_id;
+  if(opt.with)body.with_medicine_id=opt.with;
   const finish=(a,newId)=>{setChats(cs=>cs.map(c=>{if(c.id!==id)return c;const m=c.msgs.slice();m[m.length-1]={...m[m.length-1],a};return newId?{...c,id:newId,remote:true,msgs:m}:{...c,msgs:m}}));if(newId)setCur(newId);setBusy(false);if(a.status==='answered')setTab('overview')};
   api('/api/chat',{method:'POST',body}).then(a=>finish(a,!chat.remote&&a.conversation_id?a.conversation_id:null),e=>finish({status:'error',text:errText(e)}))};
  useEffect(()=>{if(pending){ask(pending.q,{mid:pending.mid});clearPending()}},[pending]);
@@ -565,7 +601,7 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
  const newChat=()=>setCur('c'+Date.now());
  const remove=c=>{if(c.remote)api('/api/me/conversations/'+c.id,{method:'DELETE'}).catch(()=>{});setChats(cs=>cs.filter(x=>x.id!==c.id));if(c.id===cur)newChat()};
  const sm=det.data&&det.data.summary;
- const suggestions=['Is Tylenol Extra Strength safe in my second trimester?','Can I give ibuprofen to my child?','What are the side effects of metformin?','How much omeprazole should I take?'];
+ const suggestions=lang==='ar'?['هل بنادول آمن أثناء الحمل؟','هل آخذ بروفين مع وارفارين؟','ما الآثار الجانبية لميتفورمين؟','ما استخدامات أموكسيسيلين؟']:['Is Tylenol Extra Strength safe in my second trimester?','Can I take Advil with warfarin?','What are the side effects of metformin?','How much omeprazole should I take?'];
  return html`<div className=${'ws'+(side?'':' nos')}>
  ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}>‹</button></div>
   <button className="btn p" onClick=${newChat}>+ ${t.newc}</button>
@@ -603,8 +639,8 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
 }
 
 function LiveDashboard({go,chats,setQ}){
- const {user,setUser,signOut,savedIds,refreshSaved}=useApp();
- const [tick,setTick]=useState(0);const [busy,setBusy]=useState(false);
+ const {user,setUser,signOut,signIn,savedIds,refreshSaved}=useApp();
+ const [tick,setTick]=useState(0);const [busy,setBusy]=useState(false);const [pwMsg,setPwMsg]=useState('');
  const saved=useApi(user?'/api/me/saved-medicines':null,[savedIds.join(),tick]);
  const notes=useApi(user?'/api/me/notifications':null,[savedIds.join(),tick]);
  const searches=useApi(user?'/api/me/searches?limit=8':null,[tick]);
@@ -612,6 +648,9 @@ function LiveDashboard({go,chats,setQ}){
  const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  const ack=id=>api('/api/me/saved-medicines/'+id+'/acknowledge',{method:'POST'}).then(()=>setTick(x=>x+1),()=>{});
  const clear=()=>api('/api/me/searches',{method:'DELETE'}).then(()=>setTick(x=>x+1),()=>{});
+ const changePw=e=>{e.preventDefault();const f=new FormData(e.target);const nw=f.get('new')||'';setPwMsg('');
+  if(nw.length<8){setPwMsg('The new password needs at least 8 characters.');return}
+  api('/api/me/password',{method:'POST',body:{current_password:f.get('current')||'',new_password:nw}}).then(r=>{e.target.reset();signIn(r);setPwMsg('Password changed. Other devices were signed out.')},x=>setPwMsg(x.status===403?'The current password is wrong.':errText(x)))};
  const setHistory=v=>{setBusy(true);api('/api/me',{method:'PATCH',body:{save_history:v}}).then(u=>{setUser(u);setBusy(false)},()=>setBusy(false))};
  const stChip={current:null,label_updated:['Label updated','c-amb'],withdrawn:['Withdrawn','c-red']};
  const list=(st,empty,render)=>st.loading?html`<div className="skel" style=${{width:'70%'}}></div>`:st.error?html`<p className="soft" style=${{fontSize:14}}>${errText(st.error)}</p>`:(st.data||[]).length?st.data.map(render):html`<p className="soft" style=${{fontSize:14,margin:0}}>${empty}</p>`;
@@ -622,6 +661,7 @@ function LiveDashboard({go,chats,setQ}){
   <section className="card"><h2 style=${{fontSize:16,marginBottom:8}}>Notifications</h2>${list(notes,'Label updates for saved medicines and replies to your feedback appear here.',(n,i)=>html`<div key=${i} style=${{padding:'8px 0',borderBottom:'1px solid var(--line)',fontSize:14}}><strong>${n.title}</strong><div className="soft">${n.body}</div></div>`)}</section>
   <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:8}}><h2 style=${{fontSize:16}}>Recent searches</h2>${(searches.data||[]).length>0&&html`<button className="btn g" style=${{marginInlineStart:'auto',minHeight:32,padding:'0 8px',fontSize:13}} onClick=${clear}>Clear</button>`}</div>${list(searches,'Searches you run while signed in appear here.',x=>html`<button key=${x.search_id} className="res" style=${{padding:'8px 12px',marginBottom:6}} onClick=${()=>{setQ(x.query);go('search')}}><span><strong>${x.query}</strong><span className="muted" style=${{display:'block',fontSize:12}}>${x.result_count} result${x.result_count===1?'':'s'}, ${fmtDate(x.searched_at)}</span></span></button>`)}</section>
   <section className="card"><h2 style=${{fontSize:16,marginBottom:8}}>Privacy</h2><label style=${{display:'flex',gap:10,alignItems:'flex-start',fontSize:14}}><input type="checkbox" checked=${user.save_history} disabled=${busy} onChange=${e=>setHistory(e.target.checked)} style=${{width:18,height:18,marginTop:2,accentColor:'var(--act)'}}/><span>Save my chats and searches<span className="soft" style=${{display:'block',fontSize:13}}>When this is off, nothing new is stored. Existing history stays until you delete it.</span></span></label></section>
+  <section className="card"><h2 style=${{fontSize:16,marginBottom:8}}>Password</h2><form onSubmit=${changePw} style=${{display:'flex',flexDirection:'column',gap:8}} noValidate><label className="sr" htmlFor="pwc">Current password</label><input id="pwc" name="current" type="password" className="field" placeholder="Current password" autoComplete="current-password"/><label className="sr" htmlFor="pwn">New password</label><input id="pwn" name="new" type="password" className="field" placeholder="New password, 8+ characters" autoComplete="new-password"/><button className="btn s">Change password</button></form>${pwMsg&&html`<p role="status" className="soft" style=${{fontSize:13,margin:'8px 0 0'}}>${pwMsg}</p>`}</section>
  </div></div>`;
 }
 
@@ -635,9 +675,10 @@ function Auth({mode,go,setRole,chats}){
  const {live,signIn,lang}=useApp();
  const [m,setM]=useState(mode||'login');const [err,setErr]=useState('');const [sent,setSent]=useState(false);const [busy,setBusy]=useState(false);
  const submit=async e=>{e.preventDefault();const f=new FormData(e.target);setErr('');
-  if(m==='forgot'){setSent(true);return}
   const email=(f.get('email')||'').trim(),password=f.get('pw')||'';
   if(!/^\S+@\S+\.\S+$/.test(email)){setErr('Enter a valid email address.');return}
+  if(m==='forgot'){if(!live){setSent(true);return}setBusy(true);
+   try{await api('/api/auth/forgot-password',{method:'POST',auth:false,body:{email}});setSent(true)}catch(x){setErr(errText(x))}setBusy(false);return}
   if(password.length<8){setErr('Password must be at least 8 characters.');return}
   if(m==='signup'&&!f.get('agree')){setErr('Please confirm you understand this is general information.');return}
   if(!live){setRole('free');go('dashboard',{toast:m==='signup'?`Account created. ${chats.length} guest conversation${chats.length===1?'':'s'} saved.`:'Signed in.'});return}
@@ -655,9 +696,30 @@ function Auth({mode,go,setRole,chats}){
    ${m!=='forgot'&&html`<label style=${{fontWeight:600,fontSize:14}}>Password<input name="pw" type="password" className="field" style=${{marginTop:6}} autoComplete=${m==='signup'?'new-password':'current-password'}/></label>`}
    ${m==='signup'&&html`<label style=${{display:'flex',gap:10,fontSize:13,alignItems:'flex-start'}} className="soft"><input name="agree" type="checkbox" style=${{width:18,height:18,marginTop:2,accentColor:'var(--act)'}}/>I understand PharmaAssistant gives general information and doesn't replace my doctor or pharmacist.</label>`}
    ${err&&html`<div role="alert" className="warn w-red" style=${{padding:'10px 14px',fontSize:14}}>${err}</div>`}
-   ${sent&&html`<div role="status" className="chip c-mint" style=${{padding:'10px 14px',fontSize:14,whiteSpace:'normal'}}>${live?'Password reset by email is not connected to the API yet. Ask the project team to reset your account.':'If an account exists for that email, a reset link is on its way.'}</div>`}
+   ${sent&&html`<div role="status" className="chip c-mint" style=${{padding:'10px 14px',fontSize:14,whiteSpace:'normal'}}>If an account exists for that email, a reset link is on its way. It works once, for 30 minutes. Check your spam folder if it doesn't arrive.</div>`}
    <button className="btn p" style=${{minHeight:50}} disabled=${busy}>${{login:'Sign in',signup:'Create account',forgot:'Send reset link'}[m]}</button>
    ${m==='login'&&html`<button type="button" className="btn s" onClick=${()=>go('assistant')}>Continue as guest</button>`}</form></div></div>`;
+}
+
+function Reset({go}){
+ const {live,signIn,checking}=useApp();
+ const token=(()=>{try{return new URLSearchParams(location.hash.split('?')[1]||'').get('token')||''}catch(e){return ''}})();
+ const [err,setErr]=useState('');const [busy,setBusy]=useState(false);
+ const submit=async e=>{e.preventDefault();const f=new FormData(e.target);const pw=f.get('pw')||'';setErr('');
+  if(pw.length<8){setErr('Password must be at least 8 characters.');return}
+  if(pw!==f.get('pw2')){setErr('The two passwords don’t match.');return}
+  setBusy(true);
+  try{const r=await api('/api/auth/reset-password',{method:'POST',auth:false,body:{token,new_password:pw}});signIn(r);go('dashboard',{toast:'Password changed. You are signed in; other sessions were signed out.'})}
+  catch(x){setBusy(false);setErr(x.status===400?'This reset link is invalid, already used or expired. Ask for a new one.':errText(x))}};
+ if(checking)return html`<${Loading} label="Checking the reset link…"/>`;
+ if(!live||token.length<20)return html`<div className="wrap page"><div className="card" style=${{maxWidth:520,borderStyle:'dashed'}}><strong>${live?'This reset link is incomplete.':'Password reset needs the PharmaAssistant API.'}</strong><p className="soft" style=${{margin:'6px 0 12px'}}>${live?'Open the link from the email again, or ask for a new one.':'Open the prototype from the running backend to reset a password.'}</p><button className="btn p" onClick=${()=>go('auth',{mode:'forgot'})}>Ask for a new link</button></div></div>`;
+ return html`<div className="wrap page" style=${{display:'grid',placeItems:'center'}}><div className="card" style=${{width:'100%',maxWidth:440,padding:32}}>
+  <h1 style=${{fontSize:26}}>Choose a new password</h1><p className="soft" style=${{margin:'6px 0 20px'}}>At least 8 characters. Every other device signed in to your account will be signed out.</p>
+  <form onSubmit=${submit} style=${{display:'flex',flexDirection:'column',gap:14}} noValidate>
+   <label style=${{fontWeight:600,fontSize:14}}>New password<input name="pw" type="password" className="field" style=${{marginTop:6}} autoComplete="new-password"/></label>
+   <label style=${{fontWeight:600,fontSize:14}}>Repeat the new password<input name="pw2" type="password" className="field" style=${{marginTop:6}} autoComplete="new-password"/></label>
+   ${err&&html`<div role="alert" className="warn w-red" style=${{padding:'10px 14px',fontSize:14}}>${err}</div>`}
+   <button className="btn p" style=${{minHeight:50}} disabled=${busy}>Save new password</button></form></div></div>`;
 }
 
 function DemoDashboard({role,go,chats,saved,setRole}){
@@ -672,14 +734,14 @@ function DemoDashboard({role,go,chats,saved,setRole}){
 }
 
 /* ---------- App shell ---------- */
-const ROUTES=['home','assistant','search','alternatives','dashboard','details','auth'];
+const ROUTES=['home','assistant','search','alternatives','dashboard','details','auth','reset'];
 function App(){
- const rd=()=>{const h=location.hash.slice(1);return ROUTES.includes(h)?h:'home'};
+ const rd=()=>{const h=location.hash.slice(1).split('?')[0];return ROUTES.includes(h)?h:'home'};
  const [route,setRoute]=useState(rd);const [p,setP]=useState({});
  const [lang,setLang]=useState('en');const [role,setRole]=useState('guest');const [q,setQ]=useState('brufin 400');
  const [chats,setChats]=useState([]);const [cur,setCur]=useState('c0');const [saved,setSaved]=useState([]);const [pending,setPending]=useState(null);
  const [msg,setMsg]=useState('');const [dark,setDark]=useState(false);
- const [live,setLive]=useState(null);const [lastId,setLastId]=useState(null);const [user,setUser]=useState(null);const [savedIds,setSavedIds]=useState([]);
+ const [live,setLive]=useState(null);const [health,setHealth]=useState(null);const [lastId,setLastId]=useState(null);const [user,setUser]=useState(null);const [savedIds,setSavedIds]=useState([]);
  const t=T[lang];
  const toast=m=>{setMsg(m);clearTimeout(window.__tt);window.__tt=setTimeout(()=>setMsg(''),2800)};
  const refreshSaved=()=>api('/api/me/saved-medicines').then(l=>setSavedIds(l.map(x=>x.medicine_id)),()=>{});
@@ -690,16 +752,16 @@ function App(){
  const toggleSave=(id,name)=>{const on=savedIds.includes(id);
   api(on?'/api/me/saved-medicines/'+id:'/api/me/saved-medicines',on?{method:'DELETE'}:{method:'POST',body:{medicine_id:id}}).then(()=>{refreshSaved();toast(on?'Removed from saved medicines.':(name||'Medicine')+' saved.')},e=>toast(errText(e)))};
  useEffect(()=>{if(FORCE_DEMO){setLive(false);return}
-  api('/api/health',{auth:false}).then(h=>{const ok=!!h&&h.status==='ok'&&h.published_medicines>0;setLive(ok);
+  api('/api/health',{auth:false}).then(h=>{const ok=!!h&&h.status==='ok'&&h.published_medicines>0;setHealth(h);setLive(ok);
    if(ok){setQ(v=>v==='brufin 400'?'ibuprofn':v);if(TOKEN)api('/api/me').then(loadUser,e=>{if(e.status===401)setToken(null)})}},()=>setLive(false))},[]);
- const go=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;setRoute(r);window.scrollTo(0,0)};
+ const go=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;if(r!=='reset'&&location.hash.includes('token='))location.hash=r;setRoute(r);window.scrollTo(0,0)};
  useEffect(()=>{const f=()=>setRoute(rd());addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
  useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'},[lang]);
  useEffect(()=>{if(dark)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme},[dark]);
  const navR=['home','assistant','search','alternatives','dashboard'];
  const isLive=!!live,effRole=isLive?(user?'free':'guest'):role;
  const initials=isLive&&user?user.display_name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase():'SK';
- const ctx={live:isLive,user,setUser,savedIds,toggleSave,refreshSaved,signIn,signOut,lang};
+ const ctx={live:isLive,checking:live===null,health,user,setUser,savedIds,toggleSave,refreshSaved,signIn,signOut,lang};
  let page;
  if(route==='home')page=html`<${Home} t=${t} go=${go} setQ=${setQ} lang=${lang}/>`;
  else if(route==='search')page=html`<${Search} q=${q} setQ=${setQ} go=${go}/>`;
@@ -707,6 +769,7 @@ function App(){
  else if(route==='alternatives')page=html`<${Alternatives} id=${p.id||lastId} go=${go}/>`;
  else if(route==='assistant')page=html`<${Assistant} t=${t} go=${go} lang=${lang} role=${effRole} chats=${chats} setChats=${setChats} cur=${cur} setCur=${setCur} pending=${pending} clearPending=${()=>setPending(null)} dark=${dark} setDark=${setDark}/>`;
  else if(route==='auth')page=html`<${Auth} key=${p.mode||'login'} mode=${p.mode} go=${go} setRole=${setRole} chats=${chats}/>`;
+ else if(route==='reset')page=html`<${Reset} go=${go}/>`;
  else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} setRole=${setRole} setQ=${setQ}/>`;
  return html`<${Ctx.Provider} value=${ctx}><header className="top"><div className="wrap">
   <a className="logo" href="#home" onClick=${e=>{e.preventDefault();go('home')}}><${Logo}/><span>Pharma<b>Assistant</b></span></a>

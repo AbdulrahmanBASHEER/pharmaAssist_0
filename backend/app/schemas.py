@@ -22,8 +22,17 @@ class SearchResult(BaseModel):
     manufacturer: str | None
 
 
+class SearchInterpretation(BaseModel):
+    query: str = Field(description="The English search that was run")
+    alias: str = Field(description="The name the person typed")
+    kind: Literal["ingredient_name", "international_name", "regional_brand"]
+    note: str
+
+
 class SearchResponse(BaseModel):
     query: str
+    interpreted_as: SearchInterpretation | None = Field(
+        None, description="Set when an Arabic name, international name or regional brand was matched")
     count: int
     results: list[SearchResult]
     approximate_only: bool = Field(description="True when every result is a spelling suggestion")
@@ -103,9 +112,11 @@ class AlternativesResponse(BaseModel):
 
 
 class Offer(BaseModel):
+    offer_id: int
     pharmacy_name: str
+    city: str | None
     country_code: str
-    availability: str | None
+    availability: Literal["available", "unavailable", "unknown"] | None
     price: float | None
     currency: str | None
     source_url: str
@@ -114,11 +125,13 @@ class Offer(BaseModel):
 
 class OffersResponse(BaseModel):
     medicine_id: UUID
-    status: Literal["available", "unavailable"]
+    status: Literal["listed", "none"]
     offers: list[Offer]
+    max_age_days: int
+    note: str
 
 
-class InteractionItem(BaseModel):
+class ReviewedInteraction(BaseModel):
     first_medicine_id: UUID
     second_medicine_id: UUID
     evidence_url: str
@@ -127,11 +140,37 @@ class InteractionItem(BaseModel):
     reviewed_at: datetime
 
 
+class LabelMention(BaseModel):
+    label_of: Literal["first", "second"]
+    medicine_id: UUID
+    medicine_name: str | None
+    section: str
+    title: str
+    text: str
+    matched: str
+    reason: Literal["name", "class", "duplicate"]
+    drug_class: str | None = None
+    label_id: UUID
+    source_url: str
+
+
 class InteractionResponse(BaseModel):
-    first_medicine_id: UUID
-    second_medicine_id: UUID
-    status: Literal["checked", "unavailable"]
-    interactions: list[InteractionItem]
+    first: MedicineBrief
+    second: MedicineBrief
+    status: Literal["reviewed", "label_mentions", "none_found"]
+    reviewed: list[ReviewedInteraction]
+    duplicate_ingredients: list[str]
+    mentions: list[LabelMention]
+    note: str
+
+
+class TranslationResponse(BaseModel):
+    medicine_id: UUID
+    label_id: UUID
+    language: Language
+    provider: str
+    fields: dict[str, str | None]
+    safety: dict[str, list[str]]
     note: str
 
 
@@ -141,6 +180,19 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     display_name: str = Field(min_length=1, max_length=80)
     language: Language = "en"
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class MessageResponse(BaseModel):
+    detail: str
 
 
 class LoginRequest(BaseModel):
@@ -197,6 +249,8 @@ class ChatRequest(BaseModel):
     medicine_id: UUID | None = Field(None, description="A product the person picked from the candidates")
     context_medicine_id: UUID | None = Field(
         None, description="The medicine of the previous answer, used when the question names none")
+    with_medicine_id: UUID | None = Field(
+        None, description="Two-medicine questions: the other medicine, from the previous answer's pair_medicine_id")
     history: list[HistoryTurn] = Field(default_factory=list, max_length=12,
                                        description="Guests: recent turns kept by the browser only")
 
@@ -228,6 +282,10 @@ class ChatResponse(BaseModel):
     follow_up: list[str] = []
     detected: dict[str, list[str]]
     disclaimer: str
+    interaction: InteractionResponse | None = Field(None, description="Set when two medicines were compared")
+    pair_medicine_id: UUID | None = Field(
+        None, description="With needs_selection in a two-medicine question: the medicine already identified")
+    translated: bool = Field(False, description="True when quoted label text was machine-translated")
     conversation_id: UUID | None = None
     message_id: int | None = None
 
@@ -354,3 +412,55 @@ class StaffMemberRequest(BaseModel):
 class FeedbackReplyRequest(BaseModel):
     status: Literal["open", "in_review", "resolved"]
     staff_response: str | None = Field(None, max_length=2000)
+
+
+class CurationRequest(BaseModel):
+    kind: Literal["interaction", "alternative"]
+    first_medicine_id: UUID = Field(description="For an alternative: the medicine being replaced")
+    second_medicine_id: UUID = Field(description="For an alternative: the alternative")
+    severity: Literal["contraindicated", "major", "moderate", "minor"] | None = Field(
+        None, description="Required for an interaction")
+    statement: str = Field(min_length=1, max_length=2000, description="Interaction summary or substitution rationale")
+    evidence_url: str = Field(pattern=r"^https://", max_length=500)
+
+
+class CurationDecisionRequest(BaseModel):
+    approve: bool
+    notes: str | None = Field(None, max_length=2000)
+
+
+class CurationProposal(BaseModel):
+    proposal_id: int
+    kind: str
+    first_medicine_id: UUID
+    first_name: str | None
+    second_medicine_id: UUID
+    second_name: str | None
+    severity: str | None
+    statement: str
+    evidence_url: str
+    pharmacist_id: str
+    proposed_at: datetime
+    status: Literal["pending", "approved", "rejected"]
+    admin_id: str | None
+    decided_at: datetime | None
+    decision_notes: str | None
+
+
+class OfferRequest(BaseModel):
+    medicine_id: UUID
+    pharmacy_name: str = Field(min_length=1, max_length=120)
+    city: str | None = Field(None, max_length=80)
+    country_code: str = Field("PS", pattern=r"^[A-Za-z]{2}$")
+    availability: Literal["available", "unavailable", "unknown"] | None = "available"
+    price: float | None = Field(None, ge=0, le=1_000_000)
+    currency: str | None = Field(None, pattern=r"^[A-Za-z]{3}$")
+    source_url: str = Field(pattern=r"^https://", max_length=500,
+                            description="Where the price or stock was seen, such as the pharmacy's page")
+    observed_at: datetime | None = Field(None, description="Defaults to now")
+
+
+class StaffOffer(Offer):
+    medicine_id: UUID
+    entered_by: str | None
+    created_at: datetime
