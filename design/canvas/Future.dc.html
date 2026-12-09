@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Future Features</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>body{margin:0}*{box-sizing:border-box}button{font-family:inherit}</style>
+</helmet>
+<div style="width: 1440px; height: 1040px; background: #F5F7FA; font-family: Inter, sans-serif; color: #102B3F; padding: 64px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 20px">
+<div style="grid-column: span 12; display: flex; align-items: center; gap: 16px; flex-wrap: wrap"><span style="font-size: 13px; font-weight: 600; color: #007A70">15 Future features</span><h1 style="margin: 0; font-size: 32px; letter-spacing: -0.02em">Concepts beyond the current scope</h1><span style="font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 1.5px dashed #3B82C4; color: #1E4E79; background: #EEF5FB">Future concept: not implemented, simulated data</span></div>
+
+<section style="grid-column: span 7; background: #fff; border: 1.5px dashed #BFD8EE; border-radius: 24px; padding: 24px">
+<div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 18px">Buyer, local availability &amp; price comparison</h2><span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #EEF5FB; color: #1E4E79">Buyer role</span></div>
+<p style="margin: 6px 0 16px; font-size: 14px; color: #3D5366">Requires pharmacy partnerships and live inventory APIs. Pharmacies and prices below are fictional.</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 14px; border: 1px solid #E2E8EE; border-radius: 16px; padding: 14px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #F5F7FA; display: grid; place-items: center; font-weight: 700; color: #3D5366">A</div><div style="flex: 1"><strong>Example Pharmacy A</strong><div style="font-size: 13px; color: #5B6B7A">0.8 km, reported in stock (simulated)</div></div><div style="font-weight: 700">[PRICE]</div><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #CBD5DF; border-radius: 10px; background: #fff; font-weight: 600; color: #102B3F">Request order</button></div>
+<div style="display: flex; align-items: center; gap: 14px; border: 1px solid #E2E8EE; border-radius: 16px; padding: 14px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #F5F7FA; display: grid; place-items: center; font-weight: 700; color: #3D5366">B</div><div style="flex: 1"><strong>Example Pharmacy B</strong><div style="font-size: 13px; color: #5B6B7A">2.1 km, low stock (simulated)</div></div><div style="font-weight: 700">[PRICE]</div><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #CBD5DF; border-radius: 10px; background: #fff; font-weight: 600; color: #102B3F">Request order</button></div>
+<div style="display: flex; align-items: center; gap: 14px; border: 1px solid #FDE68A; background: #FFFBEB; border-radius: 16px; padding: 14px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #fff; display: grid; place-items: center; font-weight: 700; color: #92400E">C</div><div style="flex: 1"><strong>Example Pharmacy C</strong><div style="font-size: 13px; color: #78350F">Out of stock — set an availability alert</div></div><button type="button" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #007A70; font-weight: 600; color: #fff">Alert me</button></div>
+</div>
+<p style="margin: 14px 0 0; font-size: 12px; color: #5B6B7A">Order requests stay requests — the pharmacist confirms the product and any substitution.</p>
+</section>
+
+<section style="grid-column: span 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="background: #fff; border: 1.5px dashed #BFD8EE; border-radius: 20px; padding: 20px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1E4E79" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"></path></svg><h3 style="margin: 10px 0 4px; font-size: 16px">Barcode scanning</h3><p style="margin: 0; font-size: 13px; color: #3D5366; line-height: 1.5">Scan a pack to open its record.</p></div>
+<div style="background: #fff; border: 1.5px dashed #BFD8EE; border-radius: 20px; padding: 20px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1E4E79" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"></rect><circle cx="12" cy="13" r="3.5"></circle><path d="M8 6l1.5-2h5L16 6"></path></svg><h3 style="margin: 10px 0 4px; font-size: 16px">Medicine image scan</h3><p style="margin: 0; font-size: 13px; color: #3D5366; line-height: 1.5">Identify a box or leaflet from a photo.</p></div>
+<div style="background: #fff; border: 1.5px dashed #BFD8EE; border-radius: 20px; padding: 20px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1E4E79" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="12" r="5"></circle><circle cx="16" cy="12" r="5"></circle></svg><h3 style="margin: 10px 0 4px; font-size: 16px">Interaction checking</h3><p style="margin: 0; font-size: 13px; color: #3D5366; line-height: 1.5">Flag known interactions between saved medicines.</p></div>
+<div style="background: #fff; border: 1.5px dashed #BFD8EE; border-radius: 20px; padding: 20px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1E4E79" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2M5 3 2 6M19 3l3 3"></path></svg><h3 style="margin: 10px 0 4px; font-size: 16px">Medication reminders</h3><p style="margin: 0; font-size: 13px; color: #3D5366; line-height: 1.5">User-set reminders — never system-generated doses.</p></div>
+</section>
+
+<section style="grid-column: span 12; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px">
+<h2 style="margin: 0 0 14px; font-size: 18px">Scope at a glance</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-size: 14px; line-height: 1.7">
+<div><div style="font-size: 12px; font-weight: 700; color: #00574F; margin-bottom: 6px">Core project requirements</div>Search by name, General drug info, AI chatbot, Alternatives, Warnings, Saved conversations, Progressive search, Guest and registered roles</div>
+<div><div style="font-size: 12px; font-weight: 700; color: #1E4E79; margin-bottom: 6px">Optional tier in the document</div>Premium account: advanced history &amp; folders, availability alerts, priority feedback. Safety information is never paywalled.</div>
+<div><div style="font-size: 12px; font-weight: 700; color: #92400E; margin-bottom: 6px">Future work, document §5.2</div>Employee and admin dashboards, data governance workflow, buyer role, local availability, prices, order requests, multilingual search, image &amp; barcode scan, interaction checking, reminders, pharmacy integration.</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

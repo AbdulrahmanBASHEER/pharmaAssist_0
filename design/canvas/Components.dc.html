@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Component Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>body{margin:0}*{box-sizing:border-box}button{font-family:inherit}</style>
+</helmet>
+<div style="width: 1440px; height: 1640px; background: #F5F7FA; font-family: Inter, sans-serif; color: #102B3F; padding: 64px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 20px">
+<div style="grid-column: span 12; display: flex; align-items: baseline; gap: 16px"><span style="font-size: 13px; font-weight: 600; color: #007A70">03 Component library</span><h1 style="margin: 0; font-size: 32px; letter-spacing: -0.02em">Building blocks &amp; states</h1></div>
+
+<section style="grid-column: span 6; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px">
+<h2 style="margin: 0 0 16px; font-size: 13px; color: #5B6B7A">Button, primary / secondary / ghost / danger × states</h2>
+<div style="display: grid; grid-template-columns: 80px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; font-size: 11px; color: #5B6B7A">
+<span></span><span>Default</span><span>Hover</span><span>Focus</span><span>Disabled</span>
+<span>Primary</span><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: #007A70; color: #fff; font-weight: 600">Ask</button><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: #00655D; color: #fff; font-weight: 600">Ask</button><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: #007A70; color: #fff; font-weight: 600; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #102B3F">Ask</button><button type="button" disabled style="height: 44px; border: 0; border-radius: 12px; background: #E2E8EE; color: #8A9BAA; font-weight: 600">Ask</button>
+<span>Secondary</span><button type="button" style="height: 44px; border: 1px solid #CBD5DF; border-radius: 12px; background: #fff; color: #102B3F; font-weight: 600">Save</button><button type="button" style="height: 44px; border: 1px solid #102B3F; border-radius: 12px; background: #F5F7FA; color: #102B3F; font-weight: 600">Save</button><button type="button" style="height: 44px; border: 1px solid #CBD5DF; border-radius: 12px; background: #fff; color: #102B3F; font-weight: 600; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #102B3F">Save</button><button type="button" disabled style="height: 44px; border: 1px solid #E2E8EE; border-radius: 12px; background: #fff; color: #8A9BAA; font-weight: 600">Save</button>
+<span>Ghost</span><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: transparent; color: #007A70; font-weight: 600">Compare</button><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: #DDF5EE; color: #00574F; font-weight: 600">Compare</button><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: transparent; color: #007A70; font-weight: 600; box-shadow: 0 0 0 2px #102B3F">Compare</button><button type="button" disabled style="height: 44px; border: 0; border-radius: 12px; background: transparent; color: #8A9BAA; font-weight: 600">Compare</button>
+<span>Danger</span><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: #DC2626; color: #fff; font-weight: 600">Delete</button><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: #B91C1C; color: #fff; font-weight: 600">Delete</button><button type="button" style="height: 44px; border: 0; border-radius: 12px; background: #DC2626; color: #fff; font-weight: 600; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #102B3F">Delete</button><button type="button" disabled style="height: 44px; border: 0; border-radius: 12px; background: #F3D4D4; color: #A26969; font-weight: 600">Delete</button>
+</div>
+</section>
+
+<section style="grid-column: span 6; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 13px; color: #5B6B7A">Inputs &amp; search</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<label style="font-size: 13px; font-weight: 600">Email<input value="sara@example.com" style="display: block; width: 100%; margin-top: 6px; height: 44px; border: 1px solid #CBD5DF; border-radius: 12px; padding: 0 12px; font: 400 14px Inter"></label>
+<label style="font-size: 13px; font-weight: 600">Focus<input value="Ibupro" style="display: block; width: 100%; margin-top: 6px; height: 44px; border: 2px solid #007A70; box-shadow: 0 0 0 4px rgba(0,143,131,.15); border-radius: 12px; padding: 0 12px; font: 400 14px Inter; outline: none"></label>
+<label style="font-size: 13px; font-weight: 600; color: #B91C1C">Error<input value="sara@" aria-invalid="true" style="display: block; width: 100%; margin-top: 6px; height: 44px; border: 2px solid #DC2626; border-radius: 12px; padding: 0 12px; font: 400 14px Inter"><span style="display: block; font-weight: 500; font-size: 12px; margin-top: 4px">Enter a valid email</span></label>
+</div>
+<div style="background: #fff; border: 1px solid #D5DEE6; border-radius: 16px; padding: 6px 6px 6px 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 12px 32px -12px rgba(16,43,63,.18)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="flex: 1; color: #5B6B7A; font-size: 15px">Search a brand, ingredient, or ask…</span>
+<span style="font-size: 12px; color: #5B6B7A; border: 1px solid #E2E8EE; border-radius: 6px; padding: 2px 6px">/</span>
+<button type="button" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #007A70; color: #fff; font-weight: 600">Search</button>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #DDF5EE; color: #00574F">L1, Exact</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #DDF5EE; color: #00574F">L2, Corrected</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #E3F0FA; color: #1E4E79">L3, Same ingredient</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #FFFBEB; color: #92400E">L4, Possible alternative</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #102B3F; color: #fff">L5, AI explanation</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A">Demo data</span>
+</div>
+</section>
+
+<section style="grid-column: span 4; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px">
+<h2 style="margin: 0 0 16px; font-size: 13px; color: #5B6B7A">Medication card</h2>
+<div style="border: 1px solid #E2E8EE; border-radius: 20px; padding: 18px">
+<div style="display: flex; gap: 12px; align-items: center"><div style="width: 44px; height: 44px; border-radius: 12px; background: #DDF5EE; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#007A70" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"></rect></svg></div><div><div style="font-weight: 700">Panadol</div><div style="font-size: 13px; color: #5B6B7A">Paracetamol 500 mg, Tablet</div></div></div>
+<div style="display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap"><span style="font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: #DDF5EE; color: #00574F">✓ Reviewed</span><span style="font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: #FFFBEB; color: #92400E">2 warnings</span></div>
+<div style="display: flex; gap: 8px; margin-top: 14px"><button type="button" style="flex: 1; height: 40px; border: 1px solid #CBD5DF; border-radius: 10px; background: #fff; font-weight: 600; color: #102B3F">Details</button><button type="button" style="flex: 1; height: 40px; border: 0; border-radius: 10px; background: #DDF5EE; font-weight: 600; color: #00574F">Alternatives</button></div>
+</div>
+</section>
+
+<section style="grid-column: span 4; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0 0 6px; font-size: 13px; color: #5B6B7A">Chat messages</h2>
+<div style="align-self: flex-end; background: #102B3F; color: #fff; padding: 10px 14px; border-radius: 14px 14px 4px 14px; font-size: 14px">What is Panadol used for?</div>
+<div style="background: #F5F7FA; padding: 12px 14px; border-radius: 4px 14px 14px 14px; font-size: 14px; line-height: 1.5">Panadol contains <strong>paracetamol</strong>, used for mild pain and fever.<sup style="color: #007A70">[1]</sup></div>
+<div style="display: flex; gap: 6px"><span style="font-size: 11px; padding: 3px 7px; border-radius: 6px; border: 1px solid #E2E8EE">Copy</span><span style="font-size: 11px; padding: 3px 7px; border-radius: 6px; border: 1px solid #E2E8EE">Helpful</span><span style="font-size: 11px; padding: 3px 7px; border-radius: 6px; border: 1px solid #E2E8EE">Report</span></div>
+</section>
+
+<section style="grid-column: span 4; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0 0 6px; font-size: 13px; color: #5B6B7A">Warning banners</h2>
+<div style="border-radius: 12px; padding: 12px 14px; background: #EEF5FB; border: 1px solid #BFD8EE; font-size: 13px; color: #1E3A55"><strong>Info</strong> — Store below 25°C.</div>
+<div style="border-radius: 12px; padding: 12px 14px; background: #FFFBEB; border: 1px solid #FDE68A; font-size: 13px; color: #78350F"><strong>Caution</strong> — Older adults: ask a pharmacist.</div>
+<div style="border-radius: 12px; padding: 12px 14px; background: #FEF2F2; border: 1px solid #FECACA; font-size: 13px; color: #7F1D1D"><strong>Critical</strong> — Avoid in late pregnancy.</div>
+<div style="border-radius: 12px; padding: 12px 14px; background: #102B3F; font-size: 13px; color: #fff"><strong>Disclaimer</strong> — General info, not medical advice.</div>
+</section>
+
+<section style="grid-column: span 4; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px">
+<h2 style="margin: 0 0 16px; font-size: 13px; color: #5B6B7A">AI states</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="background: #F5F7FA; border-radius: 14px; padding: 14px"><div style="font-size: 11px; font-weight: 600; color: #5B6B7A; margin-bottom: 8px">Checking approved records…</div><div style="height: 10px; border-radius: 6px; background: #E2E8EE; width: 90%"></div><div style="height: 10px; border-radius: 6px; background: #E2E8EE; width: 70%; margin-top: 8px"></div><div style="height: 10px; border-radius: 6px; background: #E2E8EE; width: 50%; margin-top: 8px"></div></div>
+<div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 14px; padding: 14px; font-size: 13px; color: #78350F"><strong>Low confidence.</strong> I found limited approved data for “Bru 4”. Please confirm the product name or ask a pharmacist.</div>
+<div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 14px; padding: 14px; font-size: 13px; color: #7F1D1D; display: flex; align-items: center; gap: 10px"><span style="flex: 1"><strong>Couldn't answer.</strong> Connection lost.</span><button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #FECACA; border-radius: 8px; background: #fff; color: #7F1D1D; font-weight: 600">Retry</button></div>
+</div>
+</section>
+
+<section style="grid-column: span 4; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px">
+<h2 style="margin: 0 0 16px; font-size: 13px; color: #5B6B7A">Empty state, new conversation</h2>
+<div style="text-align: center; padding: 12px 8px">
+<div style="width: 64px; height: 64px; border-radius: 20px; background: #DDF5EE; margin: 0 auto; display: grid; place-items: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="#007A70" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"></path></svg></div>
+<div style="font-weight: 700; margin-top: 12px">What would you like to understand?</div>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 14px">
+<span style="font-size: 13px; padding: 9px 12px; border-radius: 10px; border: 1px solid #E2E8EE">Explain my medicine leaflet</span>
+<span style="font-size: 13px; padding: 9px 12px; border-radius: 10px; border: 1px solid #E2E8EE">Find an alternative that's in stock</span>
+<span style="font-size: 13px; padding: 9px 12px; border-radius: 10px; border: 1px solid #E2E8EE">Is it safe for my child?</span>
+</div>
+</div>
+</section>
+
+<section style="grid-column: span 4; display: flex; flex-direction: column; gap: 20px">
+<div style="background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px">
+<h2 style="margin: 0 0 14px; font-size: 13px; color: #5B6B7A">Tabs, tooltip, toggle</h2>
+<div style="display: flex; gap: 4px; background: #E2E8EE; padding: 4px; border-radius: 12px"><span style="flex: 1; text-align: center; padding: 8px; border-radius: 9px; background: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(16,43,63,.12)">Overview</span><span style="flex: 1; text-align: center; padding: 8px; font-size: 13px; font-weight: 600; color: #5B6B7A">Safety</span><span style="flex: 1; text-align: center; padding: 8px; font-size: 13px; font-weight: 600; color: #5B6B7A">Sources</span></div>
+<div style="display: flex; align-items: center; gap: 16px; margin-top: 16px">
+<span style="position: relative; display: inline-block; background: #102B3F; color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 8px">TE code AB = rated equivalent</span>
+<span style="width: 44px; height: 26px; border-radius: 999px; background: #007A70; position: relative; display: inline-block"><span style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff"></span></span>
+</div>
+</div>
+<div style="background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px">
+<h2 style="margin: 0 0 14px; font-size: 13px; color: #5B6B7A">Skeleton loader</h2>
+<div style="display: flex; gap: 12px; align-items: center"><div style="width: 44px; height: 44px; border-radius: 12px; background: #EEF2F5"></div><div style="flex: 1"><div style="height: 12px; border-radius: 6px; background: #EEF2F5; width: 60%"></div><div style="height: 10px; border-radius: 6px; background: #EEF2F5; width: 85%; margin-top: 8px"></div></div></div>
+</div>
+</section>
+
+<section style="grid-column: span 7; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px; padding: 24px">
+<h2 style="margin: 0 0 14px; font-size: 13px; color: #5B6B7A">Data table, review queue row</h2>
+<table style="width: 100%; border-collapse: collapse; font-size: 13px">
+<thead><tr style="text-align: left; color: #5B6B7A"><th style="padding: 10px 8px; font-weight: 600; border-bottom: 1px solid #E2E8EE">Record</th><th style="padding: 10px 8px; font-weight: 600; border-bottom: 1px solid #E2E8EE">Source</th><th style="padding: 10px 8px; font-weight: 600; border-bottom: 1px solid #E2E8EE">Issue</th><th style="padding: 10px 8px; font-weight: 600; border-bottom: 1px solid #E2E8EE">Status</th></tr></thead>
+<tbody>
+<tr><td style="padding: 12px 8px; border-bottom: 1px solid #EEF2F5; font-weight: 600">Augmentin 1 g</td><td style="padding: 12px 8px; border-bottom: 1px solid #EEF2F5">DailyMed</td><td style="padding: 12px 8px; border-bottom: 1px solid #EEF2F5">Warning text changed</td><td style="padding: 12px 8px; border-bottom: 1px solid #EEF2F5"><span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #FFFBEB; color: #92400E">Pending review</span></td></tr>
+<tr><td style="padding: 12px 8px; font-weight: 600">Fenbid 400</td><td style="padding: 12px 8px">Local data</td><td style="padding: 12px 8px">New alternative link</td><td style="padding: 12px 8px"><span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #DDF5EE; color: #00574F">Approved</span></td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="grid-column: span 5; background: rgba(16,43,63,.55); border-radius: 24px; padding: 24px; display: grid; place-items: center">
+<div role="dialog" aria-modal="true" aria-labelledby="m-h" style="background: #fff; border-radius: 24px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 24px 60px -24px rgba(0,0,0,.4)">
+<h3 id="m-h" style="margin: 0; font-size: 18px">Delete this conversation?</h3>
+<p style="margin: 8px 0 18px; font-size: 14px; color: #3D5366; line-height: 1.5">It will be removed from your history permanently.</p>
+<div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #CBD5DF; border-radius: 12px; background: #fff; font-weight: 600; color: #102B3F">Cancel</button><button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #DC2626; color: #fff; font-weight: 600">Delete</button></div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

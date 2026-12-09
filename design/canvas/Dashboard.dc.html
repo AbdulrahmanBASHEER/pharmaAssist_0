@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>User Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#007A70;text-decoration:none}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #102B3F; background: #F5F7FA; min-height: 1000px; display: flex; flex-wrap: wrap">
+<nav aria-label="Account" style="flex: 0 0 248px; background: #fff; border-right: 1px solid #E2E8EE; padding: 20px 16px; display: flex; flex-direction: column; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; color: #102B3F; font-weight: 700; padding: 0 8px 20px"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102B3F"></rect><g transform="rotate(-45 16 16)"><rect x="7" y="12" width="18" height="8" rx="4" fill="#DDF5EE"></rect><path d="M16 12h5a4 4 0 0 1 0 8h-5z" fill="#00B3A4"></path></g><circle cx="24" cy="8" r="2" fill="#00B3A4"></circle></svg><span>Pharma<span style="color: #007A70">Assistant</span></span></a>
+<a href="Dashboard.dc.html" style="padding: 11px 12px; border-radius: 10px; background: #EEF3F6; color: #102B3F; font-weight: 600; font-size: 14px">Overview</a>
+<a href="Workspace.dc.html" style="padding: 11px 12px; border-radius: 10px; color: #3D5366; font-size: 14px">Conversations</a>
+<a href="Search.dc.html" style="padding: 11px 12px; border-radius: 10px; color: #3D5366; font-size: 14px">Search history</a>
+<a href="Details.dc.html" style="padding: 11px 12px; border-radius: 10px; color: #3D5366; font-size: 14px">Saved medications</a>
+<a href="#" style="padding: 11px 12px; border-radius: 10px; color: #3D5366; font-size: 14px">Notifications</a>
+<a href="#" style="padding: 11px 12px; border-radius: 10px; color: #3D5366; font-size: 14px">Feedback</a>
+<a href="Settings.dc.html" style="padding: 11px 12px; border-radius: 10px; color: #3D5366; font-size: 14px">Settings</a>
+<div style="margin-top: auto; padding: 12px; border-radius: 14px; background: #F5F7FA; font-size: 12px; color: #3D5366; line-height: 1.5">Preview role<div role="radiogroup" aria-label="Preview role" style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px">
+<sc-for list="{{ roles }}" as="r" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ r.on }}" onClick="{{ r.pick }}" style="height: 36px; border-radius: 9px; border: 1px solid {{ r.line }}; background: {{ r.bg }}; color: {{ r.fg }}; font-weight: 600; font-size: 13px">{{ r.label }}</button></sc-for>
+</div></div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px 48px">
+<div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px">
+<div><p style="margin: 0; font-size: 14px; color: #5B6B7A">{{ greetSub }}</p><h1 style="margin: 4px 0 0; font-size: 30px; letter-spacing: -0.02em">{{ greet }}</h1></div>
+<span style="font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: {{ planBg }}; color: {{ planFg }}">{{ planLabel }}</span>
+<a href="Workspace.dc.html" style="margin-left: auto; height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 12px; background: #007A70; color: #fff; font-weight: 600">New conversation</a>
+</div>
+
+<sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+<div style="background: #102B3F; color: #fff; border-radius: 20px; padding: 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 20px">
+<div style="flex: 1 1 360px"><div style="font-weight: 700; font-size: 18px">You're in a temporary guest session</div><p style="margin: 6px 0 0; color: #C7D5E0; font-size: 14px; line-height: 1.55">Search and chat freely. Nothing personal is stored, and this session ends when you close the tab. Create a free account to keep your conversations.</p></div>
+<a href="Auth.dc.html" style="height: 48px; padding: 0 20px; display: flex; align-items: center; border-radius: 12px; background: #fff; color: #102B3F; font-weight: 600">Create free account</a>
+</div>
+</sc-if>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<section style="grid-column: span 2; background: #fff; border: 1px solid #E2E8EE; border-radius: 20px; padding: 20px">
+<div style="display: flex; align-items: center; margin-bottom: 12px"><h2 style="margin: 0; font-size: 16px">Saved conversations</h2><a href="Workspace.dc.html" style="margin-left: auto; font-size: 13px; font-weight: 600">View all</a></div>
+<sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}"><div style="padding: 24px; text-align: center; border: 1px dashed #CBD5DF; border-radius: 14px; font-size: 14px; color: #5B6B7A">Sign in to save conversations</div></sc-if>
+<sc-if value="{{ notGuest }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column">
+<a href="Workspace.dc.html" style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #EEF2F5; color: #102B3F"><span style="flex: 1"><strong style="font-size: 14px">Brufen 400 in pregnancy</strong><span style="display: block; font-size: 13px; color: #5B6B7A">Today, 6 messages</span></span><span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #FEF2F2; color: #B91C1C; align-self: center">Safety</span></a>
+<a href="Workspace.dc.html" style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #EEF2F5; color: #102B3F"><span style="flex: 1"><strong style="font-size: 14px">Panadol with cold remedies</strong><span style="display: block; font-size: 13px; color: #5B6B7A">Today, 4 messages</span></span></a>
+<a href="Workspace.dc.html" style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #EEF2F5; color: #102B3F"><span style="flex: 1"><strong style="font-size: 14px">Augmentin vs generic</strong><span style="display: block; font-size: 13px; color: #5B6B7A">Tue, 9 messages</span></span><sc-if value="{{ isPremium }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #EEF5FB; color: #1E4E79; align-self: center">Folder: Family</span></sc-if></a>
+</div>
+</sc-if>
+</section>
+
+<section style="background: #fff; border: 1px solid #E2E8EE; border-radius: 20px; padding: 20px">
+<h2 style="margin: 0 0 12px; font-size: 16px">Saved medications</h2>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<a href="Details.dc.html" style="padding: 10px 12px; border-radius: 12px; background: #F5F7FA; color: #102B3F"><strong>Brufen 400</strong><span style="display: block; font-size: 12px; color: #5B6B7A">Ibuprofen</span></a>
+<a href="Details.dc.html" style="padding: 10px 12px; border-radius: 12px; background: #F5F7FA; color: #102B3F"><strong>Panadol</strong><span style="display: block; font-size: 12px; color: #5B6B7A">Paracetamol</span></a>
+</div>
+</section>
+
+<section style="background: #fff; border: 1px solid #E2E8EE; border-radius: 20px; padding: 20px">
+<h2 style="margin: 0 0 12px; font-size: 16px">Recent searches</h2>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #F5F7FA">brufin 400</span><span style="font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #F5F7FA">paracetamol</span><span style="font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #F5F7FA">augmentin 1g</span><span style="font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #F5F7FA">omeprazole</span>
+</div>
+<button type="button" style="margin-top: 14px; height: 36px; padding: 0 12px; border: 1px solid #E2E8EE; border-radius: 10px; background: #fff; color: #3D5366; font-size: 13px">Clear history</button>
+</section>
+
+<section style="grid-column: span 2; background: #fff; border: 1px solid #E2E8EE; border-radius: 20px; padding: 20px">
+<div style="display: flex; align-items: center; margin-bottom: 12px"><h2 style="margin: 0; font-size: 16px">Availability alerts</h2><span style="margin-left: 8px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #EEF5FB; color: #1E4E79">Premium, future</span></div>
+<sc-if value="{{ isPremium }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid #E2E8EE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F59E0B"></span><span style="flex: 1"><strong>Augmentin 1 g</strong> — watching 3 local pharmacies</span><span style="font-size: 12px; color: #5B6B7A">Simulated</span></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid #E2E8EE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #008F83"></span><span style="flex: 1"><strong>Brufen 400</strong> — reported available (demo)</span><span style="font-size: 12px; color: #5B6B7A">Simulated</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ notPremium }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 14px; background: #F5F7FA; flex-wrap: wrap"><div style="flex: 1 1 260px; font-size: 14px; color: #3D5366; line-height: 1.5">Get notified when an out-of-stock medicine is reported available nearby. Safety information is always free.</div><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #CBD5DF; border-radius: 10px; background: #fff; font-weight: 600; color: #102B3F">Learn about Premium</button></div>
+</sc-if>
+</section>
+
+<section style="background: #fff; border: 1px solid #E2E8EE; border-radius: 20px; padding: 20px">
+<h2 style="margin: 0 0 12px; font-size: 16px">Notifications</h2>
+<div style="font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; gap: 10px">
+<div><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #DC2626; margin-right: 8px"></span>Label update: new warning added to a saved medication.</div>
+<div><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #008F83; margin-right: 8px"></span>Your feedback #218 was reviewed by a pharmacist.</div>
+</div>
+</section>
+
+<section style="background: #fff; border: 1px solid #E2E8EE; border-radius: 20px; padding: 20px">
+<h2 style="margin: 0 0 12px; font-size: 16px">Feedback</h2>
+<div style="font-size: 13px; color: #3D5366; line-height: 1.6">#218, Missing side effect — <strong style="color: #00574F">Resolved</strong><br>#231, Wrong local brand — <strong style="color: #92400E">In review</strong></div>
+<sc-if value="{{ isPremium }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px; font-size: 12px; font-weight: 600; color: #1E4E79">Priority handling enabled</div></sc-if>
+</section>
+</div>
+
+<div style="margin-top: 24px; overflow-x: auto; background: #fff; border: 1px solid #E2E8EE; border-radius: 20px">
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px">
+<caption style="text-align: left; padding: 16px 20px 4px; font-weight: 700; font-size: 16px">What each account can do</caption>
+<thead><tr style="color: #5B6B7A; text-align: left"><th scope="col" style="padding: 10px 20px; font-weight: 600">Feature</th><th scope="col" style="padding: 10px; font-weight: 600">Guest</th><th scope="col" style="padding: 10px; font-weight: 600">Free</th><th scope="col" style="padding: 10px; font-weight: 600">Premium <span style="font-weight: 500">(future)</span></th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; padding: 10px 20px; border-top: 1px solid #EEF2F5; font-weight: 500">Search, AI chat, all safety warnings</th><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #00574F; font-weight: 700">✓</td><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #00574F; font-weight: 700">✓</td><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #00574F; font-weight: 700">✓</td></tr>
+<tr><th scope="row" style="text-align: left; padding: 10px 20px; border-top: 1px solid #EEF2F5; font-weight: 500">Saved chats, search history, saved meds, feedback</th><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #5B6B7A">—</td><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #00574F; font-weight: 700">✓</td><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #00574F; font-weight: 700">✓</td></tr>
+<tr><th scope="row" style="text-align: left; padding: 10px 20px; border-top: 1px solid #EEF2F5; font-weight: 500">Folders, availability alerts, priority feedback</th><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #5B6B7A">—</td><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #5B6B7A">—</td><td style="border-top: 1px solid #EEF2F5; padding: 10px; color: #00574F; font-weight: 700">✓</td></tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { role: 'free' }; }
+renderVals() {
+const r = this.state.role;
+const roles = [['guest','Guest'],['free','Free'],['premium','Premium']].map(([id,label]) => { const on = r===id; return { label, on, bg: on ? '#102B3F' : '#fff', fg: on ? '#fff' : '#102B3F', line: on ? '#102B3F' : '#CBD5DF', pick: () => this.setState({ role: id }) }; });
+const P = { guest:['Guest session','#F5F7FA','#3D5366','Welcome','Browsing as a guest'], free:['Free plan','#DDF5EE','#00574F','Good evening, Sara','Sunday, 6 December'], premium:['Premium, future tier','#EEF5FB','#1E4E79','Good evening, Sara','Sunday, 6 December'] }[r];
+return { roles, isGuest: r==='guest', notGuest: r!=='guest', isPremium: r==='premium', notPremium: r!=='premium', planLabel: P[0], planBg: P[1], planFg: P[2], greet: P[3], greetSub: P[4] };
+}
+}
+</script>
+</body>
+</html>
