@@ -1,0 +1,356 @@
+from datetime import date, datetime
+from typing import Any, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, EmailStr, Field
+
+Language = Literal["en", "ar"]
+
+
+# ---- catalogue ----------------------------------------------------------------------------
+class SearchResult(BaseModel):
+    medicine_id: UUID
+    label_id: UUID
+    display_name: str
+    matched_name: str
+    match_kind: Literal["exact_name", "normalized_name", "brand_variant", "ingredient", "similar_name"]
+    level: int = Field(description="Progressive search level: 1 exact, 2 corrected or normalized, 3 ingredient")
+    score: float
+    generic_name: str | None
+    route: str | None
+    product_type: str | None
+    manufacturer: str | None
+
+
+class SearchResponse(BaseModel):
+    query: str
+    count: int
+    results: list[SearchResult]
+    approximate_only: bool = Field(description="True when every result is a spelling suggestion")
+    did_you_mean: str | None
+    search_id: int | None = Field(None, description="Saved search, for signed-in users with history on")
+
+
+class MedicineBrief(BaseModel):
+    medicine_id: UUID
+    label_id: UUID
+    name: str | None
+    generic_name: str | None
+    ingredients: list[str]
+    routes: list[str]
+    product_type: str | None
+    manufacturer: str | None
+    effective_date: date
+    source_url: str
+
+
+class SafetyExcerpt(BaseModel):
+    section: str
+    text: str
+
+
+class SafetyGroup(BaseModel):
+    title: str
+    level: Literal["critical", "caution"] | None
+    excerpts: list[SafetyExcerpt]
+
+
+class MedicineSummary(BaseModel):
+    name: str | None
+    generic_name: str | None
+    ingredients: list[str]
+    manufacturer: str | None
+    routes: list[str]
+    product_type: str | None
+    uses: str | None
+    dosage_forms: str | None
+    side_effects: str | None
+    contraindications: str | None
+    warnings: str | None
+    ask_before_use: str | None
+    stop_use: str | None
+    interactions: str | None
+    has_boxed_warning: bool
+    safety: dict[str, SafetyGroup]
+    available_sections: list[str]
+
+
+class MedicineDetail(BaseModel):
+    medicine_id: UUID
+    label_id: UUID
+    version: int
+    market: str
+    effective_date: date
+    published_at: datetime
+    source_url: str
+    attributes: dict[str, list[str]]
+    sections: dict[str, list[str]]
+    summary: MedicineSummary
+
+
+class AlternativeItem(MedicineBrief):
+    relationship: Literal["verified_alternative", "same_ingredient_unverified"]
+    evidence_url: str | None = None
+    rationale: str | None = None
+    reviewed_at: datetime | None = None
+
+
+class AlternativesResponse(BaseModel):
+    medicine_id: UUID
+    verified: list[AlternativeItem]
+    same_ingredient: list[AlternativeItem]
+    note: str
+
+
+class Offer(BaseModel):
+    pharmacy_name: str
+    country_code: str
+    availability: str | None
+    price: float | None
+    currency: str | None
+    source_url: str
+    observed_at: datetime
+
+
+class OffersResponse(BaseModel):
+    medicine_id: UUID
+    status: Literal["available", "unavailable"]
+    offers: list[Offer]
+
+
+class InteractionItem(BaseModel):
+    first_medicine_id: UUID
+    second_medicine_id: UUID
+    evidence_url: str
+    summary: str
+    severity: str | None
+    reviewed_at: datetime
+
+
+class InteractionResponse(BaseModel):
+    first_medicine_id: UUID
+    second_medicine_id: UUID
+    status: Literal["checked", "unavailable"]
+    interactions: list[InteractionItem]
+    note: str
+
+
+# ---- accounts -----------------------------------------------------------------------------
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    display_name: str = Field(min_length=1, max_length=80)
+    language: Language = "en"
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+
+class User(BaseModel):
+    user_id: UUID
+    email: str
+    display_name: str
+    language: Language
+    save_history: bool
+    notify_label_changes: bool
+    notify_feedback_replies: bool
+    staff_role: Literal["pharmacist", "admin"] | None
+    created_at: datetime
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+    user: User
+
+
+class UpdateUserRequest(BaseModel):
+    display_name: str | None = Field(None, min_length=1, max_length=80)
+    language: Language | None = None
+    save_history: bool | None = None
+    notify_label_changes: bool | None = None
+    notify_feedback_replies: bool | None = None
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
+# ---- chat ---------------------------------------------------------------------------------
+class HistoryTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    language: Language = "en"
+    conversation_id: UUID | None = Field(None, description="Signed-in users: continue a saved conversation")
+    medicine_id: UUID | None = Field(None, description="A product the person picked from the candidates")
+    context_medicine_id: UUID | None = Field(
+        None, description="The medicine of the previous answer, used when the question names none")
+    history: list[HistoryTurn] = Field(default_factory=list, max_length=12,
+                                       description="Guests: recent turns kept by the browser only")
+
+
+class ChatSource(BaseModel):
+    n: int
+    section: str
+    title: str
+    text: str
+    label_id: UUID
+    source_url: str
+    effective_date: date
+
+
+class ChatWarning(SafetyGroup):
+    group: str
+
+
+class ChatResponse(BaseModel):
+    status: Literal["answered", "needs_selection", "needs_confirmation", "no_match", "urgent"]
+    text: str
+    mode: Literal["llm", "label_excerpt", "clarification", "safety"]
+    confidence: Literal["high", "medium", "low"]
+    medicine: MedicineBrief | None
+    candidates: list[dict[str, Any]]
+    warnings: list[ChatWarning]
+    sources: list[ChatSource]
+    alternatives: list[AlternativeItem] = []
+    follow_up: list[str] = []
+    detected: dict[str, list[str]]
+    disclaimer: str
+    conversation_id: UUID | None = None
+    message_id: int | None = None
+
+
+# ---- personal data ------------------------------------------------------------------------
+class ConversationSummary(BaseModel):
+    conversation_id: UUID
+    title: str
+    created_at: datetime
+    updated_at: datetime
+    message_count: int
+    last_medicine_id: UUID | None
+
+
+class Message(BaseModel):
+    message_id: int
+    role: Literal["user", "assistant"]
+    content: str
+    medicine_id: UUID | None
+    label_id: UUID | None
+    details: dict[str, Any]
+    created_at: datetime
+
+
+class ConversationDetail(ConversationSummary):
+    messages: list[Message]
+
+
+class CreateConversationRequest(BaseModel):
+    title: str = Field("New conversation", min_length=1, max_length=120)
+
+
+class RenameConversationRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+
+
+class SearchHistoryItem(BaseModel):
+    search_id: int
+    query: str
+    result_count: int
+    top_medicine_id: UUID | None
+    searched_at: datetime
+
+
+class SavedMedicine(BaseModel):
+    medicine_id: UUID
+    saved_label_id: UUID
+    saved_at: datetime
+    current: MedicineBrief | None
+    status: Literal["current", "label_updated", "withdrawn"]
+
+
+class SaveMedicineRequest(BaseModel):
+    medicine_id: UUID
+
+
+class Notification(BaseModel):
+    kind: Literal["label_updated", "label_withdrawn", "feedback_reply"]
+    title: str
+    body: str
+    medicine_id: UUID | None = None
+    feedback_id: int | None = None
+    created_at: datetime | None = None
+
+
+class FeedbackRequest(BaseModel):
+    category: Literal["incorrect_information", "missing_information", "answer_quality", "search_result", "other"]
+    message: str = Field(min_length=1, max_length=2000)
+    medicine_id: UUID | None = None
+    search_id: int | None = None
+    message_id: int | None = None
+
+
+class Feedback(BaseModel):
+    feedback_id: int
+    category: str
+    message: str
+    medicine_id: UUID | None
+    search_id: int | None
+    message_id: int | None
+    status: Literal["open", "in_review", "resolved"]
+    staff_response: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+# ---- staff --------------------------------------------------------------------------------
+class ReviewQueueItem(BaseModel):
+    batch_id: int
+    dataset_key: str
+    source_order: int
+    medicine_id: UUID
+    label_id: UUID
+    version: int
+    effective_date: date
+    market: str
+    review_id: int | None
+    decision: str | None
+    reviewed_at: datetime | None
+    review_status: str
+    display_name: str | None
+
+
+class ReviewRequest(BaseModel):
+    decision: Literal["accepted", "needs_changes", "rejected"]
+    notes: str = Field(min_length=1, max_length=2000)
+
+
+class PublishRequest(BaseModel):
+    review_id: int
+    notes: str = Field(min_length=1, max_length=2000)
+
+
+class NotesRequest(BaseModel):
+    notes: str = Field(min_length=1, max_length=2000)
+
+
+class StaffMemberRequest(BaseModel):
+    email: EmailStr
+    role: Literal["pharmacist", "admin"]
+    active: bool = True
+
+
+class FeedbackReplyRequest(BaseModel):
+    status: Literal["open", "in_review", "resolved"]
+    staff_response: str | None = Field(None, max_length=2000)

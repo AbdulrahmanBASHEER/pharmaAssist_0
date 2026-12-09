@@ -11,7 +11,9 @@ The website's buttons open the prototype.
 
 ## Run locally
 
-From the repository root:
+With the backend running (see [backend/README.md](../backend/README.md)), open http://localhost:8000/ and http://localhost:8000/prototype/. The prototype then uses the live API.
+
+Without the backend, from the repository root:
 
 ```bash
 python -m http.server 8000
@@ -31,9 +33,12 @@ In the repository settings, open **Pages**, choose **Deploy from a branch**, pic
 ## Prototype notes
 
 - One file, `prototype/index.html`. It uses React 18 and `htm` from public CDNs (cdnjs and jsdelivr), so it needs an internet connection.
-- All medication data in the prototype is demonstration data written into the file. It is not connected to the PostgreSQL catalogue yet; see `docs/backend-integration.md` for the API the backend will expose.
+- **Live mode.** On load the prototype calls `/api/health`. When the backend answers, search, medication details, alternatives, the assistant, sign-in and sign-up, saved conversations, saved medicines, notifications and search history all use the API, and the banner says the data is live. The access token is kept in `localStorage`.
+- To use an API on another host, open `prototype/index.html?api=http://localhost:8000` and add that page's origin to the backend's `CORS_ORIGINS`.
+- **Demo mode.** When no API answers, or with `?demo` in the address, the prototype uses the demonstration data written into the file, which is illustrative and unverified.
+- In live mode, a name shared by several products makes the assistant list them and ask which one is on the pack before it explains anything.
 - The search runs the five levels from the project report: exact name, spelling correction, active ingredient, possible alternatives, then an AI explanation.
-- The assistant detects pregnancy, children, older adults and chronic conditions in a question and shows the matching warnings. It refuses personal dosing questions.
+- The assistant detects pregnancy, children, older adults and chronic conditions in a question and shows the matching warnings. It refuses personal dosing questions, and urgent messages get emergency contacts instead of medicine content.
 - Pharmacist and admin screens are left out for now and will be added later.
 
 ## Website notes
