@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alternatives Explorer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#007A70;text-decoration:none}a:hover{color:#005F57}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #102B3F; background: #F5F7FA; min-height: 1200px">
+<header style="background: #fff; border-bottom: 1px solid #E2E8EE">
+<nav aria-label="Main" style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; color: #102B3F; font-weight: 700"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102B3F"></rect><g transform="rotate(-45 16 16)"><rect x="7" y="12" width="18" height="8" rx="4" fill="#DDF5EE"></rect><path d="M16 12h5a4 4 0 0 1 0 8h-5z" fill="#00B3A4"></path></g><circle cx="24" cy="8" r="2" fill="#00B3A4"></circle></svg><span>Pharma<span style="color: #007A70">Assistant</span></span></a>
+<div style="display: flex; gap: 22px; font-size: 14px; font-weight: 500"><a href="Workspace.dc.html" style="color: #3D5366">Assistant</a><a href="Search.dc.html" style="color: #3D5366">Medications</a><a href="Alternatives.dc.html" style="color: #102B3F; font-weight: 600">Alternatives</a></div>
+</nav>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-bottom: 20px">
+<div style="flex: 1 1 480px"><h1 style="margin: 0; font-size: 32px; letter-spacing: -0.02em">Alternatives for <span style="color: #007A70">Brufen 400</span></h1>
+<p style="margin: 6px 0 0; color: #3D5366">Side-by-side comparison. Only a pharmacist can confirm a substitution.</p></div>
+<div role="radiogroup" aria-label="Show" style="display: flex; background: #E2E8EE; padding: 4px; border-radius: 12px; gap: 4px">
+<sc-for list="{{ views }}" as="v" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ v.on }}" onClick="{{ v.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: {{ v.bg }}; color: {{ v.fg }}; font-weight: 600; font-size: 13px">{{ v.label }}</button></sc-for>
+</div>
+</div>
+
+<div role="note" style="display: flex; gap: 12px; align-items: center; background: #102B3F; color: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 20px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FE3D6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"></path><path d="m9 12 2 2 4-4"></path></svg>
+<div style="font-size: 14px; line-height: 1.5"><strong>Never switch medicines without your pharmacist's approval.</strong> <span style="color: #C7D5E0">“Verified equivalent” means official therapeutic-equivalence data exists — it still needs a pharmacist to dispense.</span></div>
+</div>
+
+<div style="overflow-x: auto; background: #fff; border: 1px solid #E2E8EE; border-radius: 24px">
+<table style="width: 100%; min-width: 960px; border-collapse: separate; border-spacing: 0; font-size: 14px">
+<caption style="position: absolute; left: -9999px">Comparison of Brufen 400 with possible alternatives</caption>
+<thead>
+<tr>
+<th scope="col" style="width: 200px; text-align: left; padding: 20px; font-size: 12px; color: #5B6B7A; font-weight: 600; vertical-align: bottom">Attribute</th>
+<sc-for list="{{ cols }}" as="c" hint-placeholder-count="4">
+<th scope="col" style="text-align: left; padding: 20px 16px; vertical-align: top; border-left: 1px solid #EEF2F5; background: {{ c.head }}">
+<div style="display: inline-flex; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: {{ c.badgeBg }}; color: {{ c.badgeFg }}; border: 1px {{ c.badgeStyle }} {{ c.badgeLine }}">{{ c.badge }}</div>
+<div style="font-size: 18px; font-weight: 700; margin-top: 10px">{{ c.name }}</div>
+<div style="font-size: 13px; color: #5B6B7A; font-weight: 500; margin-top: 2px">{{ c.maker }}</div>
+</th>
+</sc-for>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<tr>
+<th scope="row" style="text-align: left; padding: 14px 20px; border-top: 1px solid #EEF2F5; font-weight: 600; color: #3D5366">{{ r.label }}</th>
+<sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="4">
+<td style="padding: 14px 16px; border-top: 1px solid #EEF2F5; border-left: 1px solid #EEF2F5; background: {{ x.bg }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-weight: {{ x.w }}; color: {{ x.fg }}"><span aria-hidden="true" style="font-weight: 700">{{ x.mark }}</span>{{ x.v }}</span></td>
+</sc-for>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+
+<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px">
+<div style="background: #F2FBF8; border: 1px solid #A7E3D5; border-radius: 18px; padding: 18px"><div style="font-weight: 700; color: #00574F">✓ Verified equivalent</div><p style="margin: 6px 0 0; font-size: 14px; color: #24453F; line-height: 1.55">Same ingredient, strength, form and route, with an official TE rating (e.g. Orange Book “AB”).</p></div>
+<div style="background: #EEF5FB; border: 1px solid #BFD8EE; border-radius: 18px; padding: 18px"><div style="font-weight: 700; color: #1E4E79">≈ Same ingredient</div><p style="margin: 6px 0 0; font-size: 14px; color: #1E3A55; line-height: 1.55">Matches ingredient and strength, but no equivalence rating is on record.</p></div>
+<div style="background: #FFFBEB; border: 1px dashed #F59E0B; border-radius: 18px; padding: 18px"><div style="font-weight: 700; color: #92400E">! Possible alternative</div><p style="margin: 6px 0 0; font-size: 14px; color: #78350F; line-height: 1.55">Differs in strength, form or route. Needs professional confirmation.</p></div>
+</div>
+<div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap">
+<a href="Workspace.dc.html" style="height: 48px; padding: 0 20px; display: flex; align-items: center; border-radius: 12px; background: #007A70; color: #fff; font-weight: 600">Ask AI to explain the differences</a>
+<a href="Details.dc.html" style="height: 48px; padding: 0 20px; display: flex; align-items: center; border-radius: 12px; background: #fff; border: 1px solid #CBD5DF; color: #102B3F; font-weight: 600">Back to Brufen 400</a>
+</div>
+<p style="margin: 16px 0 0; font-size: 12px; color: #5B6B7A">Demonstration data. Equivalence codes and review statuses shown here are illustrative and not real verifications.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { view: 'all' }; }
+renderVals() {
+const C = [
+{ k:'ref', name:'Brufen 400', maker:'Reference product', badge:'Searched', badgeBg:'#102B3F', badgeFg:'#fff', badgeLine:'#102B3F', badgeStyle:'solid', head:'#F5F7FA',
+  v:['Ibuprofen','400 mg','Film-coated tablet','Oral','Standard NSAID warnings','DailyMed, RxNorm','Reviewed','Reference'] },
+{ k:'ver', name:'Ibuprofen 400', maker:'Generic', badge:'✓ Verified equivalent', badgeBg:'#DDF5EE', badgeFg:'#00574F', badgeLine:'#A7E3D5', badgeStyle:'solid', head:'#F2FBF8',
+  v:['Ibuprofen','400 mg','Tablet','Oral','Same as reference','Orange Book','Reviewed','AB rated (demo)'], s:['ok','ok','ok','ok','ok','','ok','ok'] },
+{ k:'same', name:'Fenbid 400', maker:'Local brand', badge:'≈ Same ingredient', badgeBg:'#EEF5FB', badgeFg:'#1E4E79', badgeLine:'#BFD8EE', badgeStyle:'solid', head:'#fff',
+  v:['Ibuprofen','400 mg','Tablet','Oral','Same as reference','Local pharmacy data','Pending review','Not on record'], s:['ok','ok','ok','ok','ok','','warn','warn'] },
+{ k:'poss', name:'Advil Liqui-Gels', maker:'Brand', badge:'Needs pharmacist', badgeBg:'#FFFBEB', badgeFg:'#92400E', badgeLine:'#F59E0B', badgeStyle:'dashed', head:'#FFFDF5',
+  v:['Ibuprofen','200 mg','Liquid-filled capsule','Oral','Strength differs — count differs','DailyMed','Reviewed','Not equivalent'], s:['ok','diff','diff','ok','diff','','ok','diff'] }
+];
+const L = ['Active ingredient','Strength','Dosage form','Route','Safety considerations','Source','Pharmacist review','Therapeutic equivalence'];
+const show = { all: ['ref','ver','same','poss'], verified: ['ref','ver'], possible: ['ref','same','poss'] }[this.state.view];
+const cols = C.filter(c => show.includes(c.k));
+const sty = { ok:['#00574F','✓',600,'transparent'], warn:['#1E4E79','•',600,'transparent'], diff:['#92400E','≠',700,'#FFFBEB'] };
+const rows = L.map((label,i) => ({ label, cells: cols.map(c => { const s = c.s ? sty[c.s[i]] : null; return s ? { v:c.v[i], fg:s[0], mark:s[1], w:s[2], bg:s[3] } : { v:c.v[i], fg:'#102B3F', mark:'', w:500, bg:'transparent' }; }) }));
+const views = [['all','All'],['verified','Verified only'],['possible','Needs confirmation']].map(([id,label]) => { const on = this.state.view===id; return { label, on, bg: on ? '#fff' : 'transparent', fg: on ? '#102B3F' : '#3D5366', pick: () => this.setState({ view: id }) }; });
+return { cols, rows, views };
+}
+}
+</script>
+</body>
+</html>

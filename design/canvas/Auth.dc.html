@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Authentication</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#007A70;text-decoration:none}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #102B3F; min-height: 900px; display: flex; flex-wrap: wrap; background: #fff">
+<aside style="flex: 1 1 480px; background: #102B3F; color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 18px"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#173A54"></rect><g transform="rotate(-45 16 16)"><rect x="7" y="12" width="18" height="8" rx="4" fill="#DDF5EE"></rect><path d="M16 12h5a4 4 0 0 1 0 8h-5z" fill="#00B3A4"></path></g><circle cx="24" cy="8" r="2" fill="#00B3A4"></circle></svg><span>Pharma<span style="color: #5FD4C6">Assistant</span></span></a>
+<div>
+<h1 style="margin: 0; font-size: 44px; line-height: 1.08; letter-spacing: -0.03em">Keep every answer<br>you've found.</h1>
+<p style="margin: 16px 0 0; font-size: 17px; line-height: 1.6; color: #C7D5E0; max-width: 420px">A free account saves your conversations, searches and medications — so you never have to ask twice.</p>
+<div style="margin-top: 28px; display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 8px; background: rgba(95,212,198,.2); color: #5FD4C6; display: grid; place-items: center; font-size: 13px; font-weight: 700">✓</span>Saved conversations &amp; search history</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 8px; background: rgba(95,212,198,.2); color: #5FD4C6; display: grid; place-items: center; font-size: 13px; font-weight: 700">✓</span>Label-change notifications for saved medicines</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 8px; background: rgba(95,212,198,.2); color: #5FD4C6; display: grid; place-items: center; font-size: 13px; font-weight: 700">✓</span>Delete everything, any time</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #8FA6B8">Passwords are hashed. We never sell your data.</p>
+</aside>
+
+<main style="flex: 1 1 520px; display: flex; align-items: center; justify-content: center; padding: 48px 24px">
+<div style="width: 100%; max-width: 400px">
+<div role="tablist" aria-label="Screen" style="display: flex; gap: 4px; background: #F5F7FA; padding: 4px; border-radius: 12px; margin-bottom: 32px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="flex: 1; height: 34px; border: 0; border-radius: 9px; font-size: 12px; font-weight: 600; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button></sc-for>
+</div>
+
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; font-size: 28px; letter-spacing: -0.02em">Welcome back</h2>
+<p style="margin: 6px 0 24px; color: #3D5366">Sign in to see your saved history.</p>
+<form style="display: flex; flex-direction: column; gap: 16px">
+<label style="font-size: 14px; font-weight: 600">Email<input type="email" value="sara@example.com" style="display: block; width: 100%; margin-top: 6px; height: 48px; border: 1px solid #CBD5DF; border-radius: 12px; padding: 0 14px; font: 400 15px Inter"></label>
+<label style="font-size: 14px; font-weight: 600"><span style="display: flex">Password<a href="#" onClick="{{ goForgot }}" style="margin-left: auto; font-weight: 600; font-size: 13px">Forgot password?</a></span><input type="password" value="••••••••••" style="display: block; width: 100%; margin-top: 6px; height: 48px; border: 1px solid #CBD5DF; border-radius: 12px; padding: 0 14px; font: 400 15px Inter"></label>
+<a href="Dashboard.dc.html" style="height: 50px; border-radius: 12px; background: #007A70; color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center">Sign in</a>
+<a href="Workspace.dc.html" style="height: 48px; border-radius: 12px; border: 1px solid #CBD5DF; color: #102B3F; font-weight: 600; display: flex; align-items: center; justify-content: center">Continue as guest</a>
+</form>
+<p style="margin: 20px 0 0; font-size: 14px; color: #3D5366">New here? <a href="#" onClick="{{ goSignup }}" style="font-weight: 600">Create a free account</a></p>
+</sc-if>
+
+<sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0; font-size: 28px; letter-spacing: -0.02em">Create your free account</h2>
+<p style="margin: 6px 0 24px; color: #3D5366">Your current guest conversation will be saved.</p>
+<form style="display: flex; flex-direction: column; gap: 14px">
+<label style="font-size: 14px; font-weight: 600">Full name<input value="Sara Khalil" style="display: block; width: 100%; margin-top: 6px; height: 48px; border: 1px solid #CBD5DF; border-radius: 12px; padding: 0 14px; font: 400 15px Inter"></label>
+<label style="font-size: 14px; font-weight: 600">Email<input type="email" value="sara@example.com" style="display: block; width: 100%; margin-top: 6px; height: 48px; border: 1px solid #CBD5DF; border-radius: 12px; padding: 0 14px; font: 400 15px Inter"></label>
+<label style="font-size: 14px; font-weight: 600">Password<input type="password" value="••••••••••" style="display: block; width: 100%; margin-top: 6px; height: 48px; border: 2px solid #007A70; border-radius: 12px; padding: 0 14px; font: 400 15px Inter"></label>
+<div style="display: flex; gap: 4px"><span style="flex: 1; height: 4px; border-radius: 4px; background: #008F83"></span><span style="flex: 1; height: 4px; border-radius: 4px; background: #008F83"></span><span style="flex: 1; height: 4px; border-radius: 4px; background: #008F83"></span><span style="flex: 1; height: 4px; border-radius: 4px; background: #E2E8EE"></span></div>
+<span style="font-size: 12px; color: #00574F; font-weight: 600; margin-top: -8px">Strong password</span>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #3D5366; line-height: 1.5"><input type="checkbox" checked style="width: 18px; height: 18px; margin-top: 2px; accent-color: #007A70">I understand PharmaAssistant gives general information and doesn't replace my doctor or pharmacist.</label>
+<a href="Dashboard.dc.html" style="height: 50px; border-radius: 12px; background: #007A70; color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center">Create account</a>
+</form>
+</sc-if>
+
+<sc-if value="{{ isForgot }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0; font-size: 28px; letter-spacing: -0.02em">Reset your password</h2>
+<p style="margin: 6px 0 24px; color: #3D5366">We'll email you a secure link. It expires in 30 minutes.</p>
+<label style="font-size: 14px; font-weight: 600">Email<input type="email" value="sara@example.com" style="display: block; width: 100%; margin-top: 6px; height: 48px; border: 1px solid #CBD5DF; border-radius: 12px; padding: 0 14px; font: 400 15px Inter"></label>
+<button type="button" onClick="{{ goReset }}" style="margin-top: 16px; width: 100%; height: 50px; border: 0; border-radius: 12px; background: #007A70; color: #fff; font-weight: 600; font-size: 15px">Send reset link</button>
+<div role="status" style="margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #DDF5EE; color: #00574F; font-size: 14px">If an account exists for that email, a link is on its way.</div>
+</sc-if>
+
+<sc-if value="{{ isReset }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0; font-size: 28px; letter-spacing: -0.02em">Choose a new password</h2>
+<p style="margin: 6px 0 24px; color: #3D5366">At least 10 characters, including a number.</p>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<label style="font-size: 14px; font-weight: 600">New password<input type="password" value="••••••••••••" style="display: block; width: 100%; margin-top: 6px; height: 48px; border: 1px solid #CBD5DF; border-radius: 12px; padding: 0 14px; font: 400 15px Inter"></label>
+<label style="font-size: 14px; font-weight: 600; color: #B91C1C">Confirm password<input type="password" value="•••••••" aria-invalid="true" style="display: block; width: 100%; margin-top: 6px; height: 48px; border: 2px solid #DC2626; border-radius: 12px; padding: 0 14px; font: 400 15px Inter"><span style="display: block; font-size: 12px; font-weight: 500; margin-top: 4px">Passwords don't match</span></label>
+<a href="#" onClick="{{ goLogin }}" style="height: 50px; border-radius: 12px; background: #007A70; color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center">Update password</a>
+</div>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { s: 'login' }; }
+renderVals() {
+const s = this.state.s; const go = (x) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ s: x }); };
+const tabs = [['login','Login'],['signup','Sign up'],['forgot','Forgot'],['reset','Reset']].map(([id,label]) => { const on = s===id; return { label, on, bg: on ? '#fff' : 'transparent', fg: on ? '#102B3F' : '#5B6B7A', pick: go(id) }; });
+return { tabs, isLogin: s==='login', isSignup: s==='signup', isForgot: s==='forgot', isReset: s==='reset', goForgot: go('forgot'), goSignup: go('signup'), goReset: go('reset'), goLogin: go('login') };
+}
+}
+</script>
+</body>
+</html>

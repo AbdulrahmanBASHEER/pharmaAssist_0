@@ -33,5 +33,15 @@ The 458 memberships refer to 452 distinct label versions and 451 stable label se
 
 The initial import places all entries in the review queue. Use the internal preview to build against the reference batch in development. Public catalogue results become available after a pharmacist accepts a label version and an admin publishes it. The inputs provide US label text and identifiers. The curated alternatives, drug-pair interaction, and market offer tables start empty because those inputs require separate evidence.
 
+## Frontend and design
+
+- `frontend/website/`: the public landing page.
+- `frontend/prototype/`: a clickable React prototype of the app (assistant, search, medication details, alternatives, sign-in, dashboard), in English and Arabic.
+- `design/canvas/`: the source of the product design canvas (brand, design system, desktop, tablet and mobile screens).
+
+Both frontends are static. Serve the repository root with `python -m http.server 8000` and open `http://localhost:8000/frontend/website/`. See [frontend/README.md](frontend/README.md) and [design/README.md](design/README.md).
+
 - [Backend integration and review workflow](docs/backend-integration.md)
 - [Requirements from the project report](docs/report-mapping.md)
+- [Frontend](frontend/README.md)
+- [Design](design/README.md)

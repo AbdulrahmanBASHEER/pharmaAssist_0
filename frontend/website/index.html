@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PharmaAssistant: AI medicine assistant for patients and carers</title>
+<meta name="description" content="Ask about any medicine by brand or ingredient and get its label explained in plain English or Arabic, with the warnings that apply to you and possible alternatives.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PharmaAssistant: AI medicine assistant for patients and carers">
+<meta property="og:description" content="Medicine labels explained in plain English or Arabic, with warnings and possible alternatives.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<!-- <link rel="canonical" href="https://[client domain]/"> : the client's domain is not known yet -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- type: the brief sets Inter (English) and IBM Plex Sans Arabic (Arabic); they replace the dealt Albert Sans -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f5f7fa; --p-ink: #102b3f; --p-muted: #5d6e7e;
+  --p-accent: #007a70; --p-accent-ink: #ffffff; --p-action: #007a70; --p-action-ink: #ffffff;
+  --p-inv-bg: #102b3f; --p-inv-surface: #1f384b; --p-inv-ink: #ffffff; --p-inv-muted: #9da8b2;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #102b3f; --p-inv-action: #ffffff; --p-inv-action-ink: #102b3f;
+  --font-display: "Albert Sans", system-ui, sans-serif;
+  --font-text: "Albert Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+}
+/* the brief's typefaces over the dealt pairing (brief wins on type) */
+:root { --font-display: "Inter", system-ui, sans-serif; --font-text: "Inter", system-ui, sans-serif; }
+:lang(ar), [dir="rtl"] { font-family: "IBM Plex Sans Arabic", "Inter", sans-serif; }
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="assets/ui/search/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/diff-review/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
+<style>
+  /* the client's logo beside the name */
+  .nav__logo svg, .footer .nav__logo svg { width: 28px; height: 28px; flex: none; }
+  /* hero window (inside the visual): the kit's demo window rules, in the brand's ink */
+  .d-win { background: #fff; color: #102b3f; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text); box-shadow: 0 0 0 1px rgb(16 43 63 / .08), 0 30px 70px -30px rgb(16 43 63 / .45); }
+  .d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(16 43 63 / .08); font-size: 13px; color: #4f6273; }
+  .d-win__bar b { color: #102b3f; font-weight: 500; }
+  .d-win__dots { display: flex; gap: 6px; } .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dce3e9; }
+  .d-win__body { display: grid; grid-template-columns: 160px 1fr; min-height: 420px; }
+  .d-side { padding: 14px 10px; border-right: 1px solid rgb(16 43 63 / .08); display: grid; align-content: start; gap: 2px; font-size: 13px; color: #42566a; }
+  .d-side > span { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 7px; white-space: nowrap; }
+  .d-side > span.is-on { background: rgb(16 43 63 / .06); color: #102b3f; font-weight: 500; }
+  .d-side > span i { width: 14px; height: 14px; border-radius: 4px; background: currentColor; opacity: .3; flex: none; }
+  .d-side .d-side__label { color: #5d6e7e; height: 26px; margin-top: 8px; }
+  .d-main { padding: 16px 18px; padding-right: var(--ly-cut-room); display: grid; align-content: start; gap: 12px; min-width: 0; }
+  .d-main__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .d-main__head h4 { font: 600 16px/1.2 var(--font-text); margin: 0; color: inherit; }
+  .d-main__head small { display: block; font-size: 13px; color: #5d6e7e; font-weight: 400; margin-top: 2px; }
+  .d-btn { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: #102b3f; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .d-tabs { display: flex; gap: 4px; font-size: 13px; } .d-tabs span { padding: 4px 10px; border-radius: 99px; color: #4f6273; } .d-tabs span.is-on { background: rgb(16 43 63 / .07); color: #102b3f; font-weight: 500; }
+  .d-rows { display: grid; border-top: 1px solid rgb(16 43 63 / .08); }
+  .d-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 104px; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid rgb(16 43 63 / .08); font-size: 13px; }
+  .d-thumb { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; }
+  .d-thumb svg { width: 18px; height: 18px; }
+  .d-row b { display: block; font-weight: 500; color: #102b3f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-row small { color: #5d6e7e; font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-chip { justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 13px; font-weight: 500; background: #ddf5ee; color: #00574f; white-space: nowrap; }
+  .d-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .d-chip--low { background: #fdf0dc; color: #8a5300; }
+  .d-chip--out { background: #fde8e8; color: #a3201b; }
+  .d-card { background: #fff; color: #102b3f; border-radius: 12px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); box-shadow: 0 0 0 1px rgb(16 43 63 / .08), 0 18px 40px -18px rgb(16 43 63 / .4); }
+  .d-card h5 { margin: 0 0 4px; font: 600 14px/1.3 var(--font-text); }
+  .d-card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+  .d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #33485b; border-top: 1px solid rgb(16 43 63 / .07); }
+  .d-note__line:first-of-type { border-top: 0; }
+  .d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #ddf5ee; color: #00574f; font-style: normal; font-size: 13px; font-weight: 600; }
+  .d-note__line i.warn { background: #fde8e8; color: #a3201b; }
+  .d-note__line b { font-weight: 500; color: #102b3f; }
+  @media (max-width: 639px) { .d-win__body { grid-template-columns: 1fr; } .d-side { display: none; } }
+  /* the app frame (sections-library.md, app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  #features .panel { --p-h: 300px; }
+  @media (max-width: 639px) { #features .panel { --p-h: 164px; } #features .ui-chat__day { display: none; } #features .stage { --fade-h: 40px; } }
+  #limits { overflow: clip; }
+  #limits .mo-la__sub { color: var(--ink); }
+  .faq__frame { --ratio: 0; height: 280px; margin-top: var(--s-6); }
+  .closing .close__word { line-height: 1; }
+  @media (max-width: 639px) { .hero__art .d-tabs, .hero__art .d-main__head small, .hero__art .d-row:nth-child(n+3) { display: none; } }
+  @media (max-width: 359px) { #checks { --hm: 2; } }
+  @media (max-width: 639px) { .faq__frame { height: 400px; } #accounts .span-5 { padding-bottom: var(--s-6); } }
+  @media (max-width: 359px) { .faq__frame { display: none; } }
+  /* Inter sets wider than the dealt face: the collage h1 keeps three lines at its 48-character stress length */
+  .hero--collage h1 { font-size: clamp(36px, 3.75vw, 54px); }
+  .closing .close__word { font-size: clamp(36px, 10.2vw, 148px); white-space: nowrap; }
+  @media (max-width: 639px) { .closing .close__word { font-size: 10.2vw; } }
+  .split-facts { display: grid; gap: var(--s-3); margin: var(--s-5) 0 var(--s-5); padding: 0; list-style: none; }
+</style>
+</head>
+<body>
+<!-- type: software (AI medication information assistant)
+     deal: hero collage (the Pharma Workspace window cut by its frame, one result card that loops), palette: the brief's own
+     colours through start.mjs brand (white ground, Deep Navy #102B3F ink, Teal 700 #007A70 action: the white of a pharmacy
+     counter, the navy of a printed label, the teal of a pharmacy's sign, darkened from #008F83 to pass 4.5:1), type dealt
+     albert, replaced by the brief's Inter and IBM Plex Sans Arabic, nav nav-centre, close close-word, footer footer-statement,
+     rhythm dark-band, buttons tonal, mark ring (replaced: the client has its own capsule logo), ground sky.
+     effect: grain-gradient in the hero frame (the one effect); moments: letters-assemble (#limits, its own statement
+     section: the limit of the product said once, large), line-carries-colour (#sources, the dark band: the move to the
+     data the answers stand on). Beats: hero, #limits, #sources, each with a calm section between.
+     voice: plain-clinical: exact, unhurried, no reassurance words; "you" for the reader, the product named as the subject;
+     sentences 8 to 18 words; no humour; house words: label, warning, ingredient, pharmacist, record.
+     Screens: hero 1, #workspace 1, #features 2, #limits 1, #checks 1, #sources 1, #accounts 1, #questions 1, footer 1. -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102B3F"/><g transform="rotate(-45 16 16)"><rect x="7" y="12" width="18" height="8" rx="4" fill="#DDF5EE"/><path d="M16 12h5a4 4 0 0 1 0 8h-5z" fill="#00B3A4"/></g><circle cx="24" cy="8" r="2" fill="#00B3A4"/></svg>PharmaAssistant</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#workspace">Workspace <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Ask</p>
+              <a href="#workspace">Workspace<span>Answers beside the medicine record</span></a>
+              <a href="#features">Search<span>Brand names, ingredients, misspellings</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Check</p>
+              <a href="#features">Warnings<span>Pregnancy, children, older adults</span></a>
+              <a href="#features">Alternatives<span>Ingredient, strength and form compared</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#limits">Safety</a></div>
+      <div class="nav__item"><a class="nav__link" href="#sources">Sources</a></div>
+      <div class="nav__item"><a class="nav__link" href="#accounts">Accounts</a></div>
+      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="../prototype/index.html#auth">Sign in</a>
+      <a class="btn btn--primary" href="../prototype/index.html#assistant">Ask a medication question</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">AI medicine assistant for patients and carers</h1>
+        <p class="hero__lead">Ask about a medicine by brand or ingredient. PharmaAssistant explains its label in plain English or Arabic and shows the warnings that apply to you.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="../prototype/index.html#assistant">Ask a medication question<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="../prototype/index.html#search">Search medicines</a></div>
+        <p class="hero__proof">Free, no account needed. Built on 4 official US drug data sets.</p>
+      </div>
+      <div class="hero__art span-6 start-7" data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label="The PharmaAssistant workspace open on Brufen 400, with a pregnancy warning, two cautions and two alternatives, and a card confirming the answer was checked">
+        <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>PharmaAssistant / <b>Workspace</b></span></div>
+          <div class="d-win__body">
+            <div class="d-side">
+              <span><i></i>Today</span><span class="is-on"><i></i>Medicines</span><span><i></i>Conversations</span><span><i></i>Saved</span>
+              <span class="d-side__label">History</span><span><i></i>Brufen in pregnancy</span><span><i></i>Panadol and colds</span>
+            </div>
+            <div class="d-main">
+              <div class="d-main__head"><h4>Brufen 400<small>Ibuprofen 400 mg, film-coated tablet</small></h4><span class="d-btn">Compare</span></div>
+              <div class="d-tabs"><span class="is-on">Safety 3</span><span>Alternatives 2</span><span>Sources 4</span></div>
+              <div class="d-rows">
+                <div class="d-row"><span class="d-thumb" style="background:#fde8e8"><svg viewBox="0 0 24 24" fill="none" stroke="#a3201b" stroke-width="2" stroke-linecap="round"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg></span><div><b>Pregnancy</b><small>Avoid from week 20</small></div><span class="d-chip d-chip--out">Warning</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#fdf0dc"><svg viewBox="0 0 24 24" fill="none" stroke="#8a5300" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></span><div><b>Older adults</b><small>Higher risk of stomach bleeding</small></div><span class="d-chip d-chip--low">Caution</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#fdf0dc"><svg viewBox="0 0 24 24" fill="none" stroke="#8a5300" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></span><div><b>Chronic conditions</b><small>Kidney, heart or ulcer history</small></div><span class="d-chip d-chip--low">Caution</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#ddf5ee"><svg viewBox="0 0 24 24" fill="none" stroke="#00574f" stroke-width="2" stroke-linecap="round"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg></span><div><b>Ibuprofen 400, generic</b><small>Same ingredient and strength</small></div><span class="d-chip">Equivalent</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#fdf0dc"><svg viewBox="0 0 24 24" fill="none" stroke="#8a5300" stroke-width="2" stroke-linecap="round"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg></span><div><b>Advil Liqui-Gels 200</b><small>Different strength and form</small></div><span class="d-chip d-chip--low">Ask first</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#eef3f6"><svg viewBox="0 0 24 24" fill="none" stroke="#33485b" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/></svg></span><div><b>DailyMed label</b><small>Updated 12 March 2026</small></div><span class="d-chip">Reviewed</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
+          <div class="d-card__row"><h5>Answer checked</h5><span class="d-chip" data-step data-step-at="4">Ready</span></div>
+          <div class="d-note__line" data-step><i class="warn">!</i><span><b>Pregnancy</b> found in your question</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>Matched to the <b>NSAID label</b></span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>Record <b>reviewed by a pharmacist</b></span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="workspace" aria-labelledby="workspace-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="workspace-h">Each answer sits beside its medicine record</h2>
+        <p class="span-6 start-7">Pick a conversation on the left. The answer on the right quotes the label it came from and puts the warning your question raised at the top. <a class="link" href="#checks">See how records are checked</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The PharmaAssistant conversation list beside an open answer about Brufen 400 in pregnancy, with its DailyMed and RxNorm sources" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Asked" data-work="Checking" data-done="Answered">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">PharmaAssistant <i>/</i> <b>Conversations</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>All<em>9</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h8v11l-4-2.5-4 2.5z"/></svg>Saved<em>4</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Pharmacist<em>1</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Answered</span>
+                <span class="ui-win__label">Topics</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Pregnancy</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Children</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Medicine</span><span>Question</span><span>Status</span><span>Age</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">BR</span><span class="ui-win__who">Brufen 400</span><span class="ui-win__sub">Safe in my second trimester?</span><span class="ui-win__st" data-st>Asked</span><span class="ui-win__age">now</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">PA</span><span class="ui-win__who">Panadol</span><span class="ui-win__sub">With a cold and flu remedy?</span><span class="ui-win__st" data-st>Asked</span><span class="ui-win__age">4m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">AU</span><span class="ui-win__who">Augmentin 1 g</span><span class="ui-win__sub">Out of stock, what else?</span><span class="ui-win__st" data-st>Asked</span><span class="ui-win__age">9m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">VE</span><span class="ui-win__who">Ventolin</span><span class="ui-win__sub">Side effects for my son</span><span class="ui-win__st is-you" data-st>Pharmacist</span><span class="ui-win__age">16m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">OM</span><span class="ui-win__who">Omeprazole 20</span><span class="ui-win__sub">Taking it every day</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">22m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FE</span><span class="ui-win__who">Fenbid 400</span><span class="ui-win__sub">Same as Brufen?</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">31m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">AM</span><span class="ui-win__who">Amoxicillin 500</span><span class="ui-win__sub">With food or without?</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">1h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">LO</span><span class="ui-win__who">Losec 20</span><span class="ui-win__sub">Same as omeprazole?</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">2h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">PX</span><span class="ui-win__who">Panadol Extra</span><span class="ui-win__sub">How much caffeine is in it?</span><span class="ui-win__st is-done" data-st>Answered</span><span class="ui-win__age">3h</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-chat" data-ui="chat">
+            <div class="ui-head">
+              <span class="ui-agent" aria-hidden="true"></span>
+              <div class="ui-title">PharmaAssistant</div>
+              <span class="ui-chat__online">Approved data</span>
+              <span class="ui-spacer"></span>
+            </div>
+            <div class="ui-chat__body">
+              <div class="ui-chat__day">Today, 18:02</div>
+              <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">Is Brufen 400 safe in my second trimester? It is for back pain.</span></div>
+              <div class="ui-msg ui-msg--bot" data-chat-a>
+                <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                <span class="ui-msg__col">
+                  <span class="ui-chat__answer">Brufen contains <b>ibuprofen</b>, an NSAID. Its label says to avoid it from <b>20 weeks of pregnancy</b> unless your doctor advises it. Please ask your pharmacist or doctor before taking it.</span>
+                  <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>DailyMed, NSAID label</span><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>RxNorm, ibuprofen</span></span>
+                </span>
+              </div>
+              <div class="ui-msg ui-msg--me"><span class="ui-msg__text">What could I ask my doctor about instead?</span></div>
+              <div class="ui-msg ui-msg--bot">
+                <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                <span class="ui-msg__col"><span class="ui-chat__answer">Paracetamol is often used in pregnancy when needed. Your doctor or midwife should confirm what suits you and how much to take.</span>
+                <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>DailyMed, paracetamol label</span></span></span>
+              </div>
+              <div class="ui-msg ui-msg--me"><span class="ui-msg__text">Thank you, I will ask at my appointment.</span></div>
+            </div>
+            <div class="ui-chat__input"><span class="ui-chat__ph">Ask a follow-up</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">What PharmaAssistant checks. <span class="muted">Every answer comes from an approved record.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>Finds misspelled medicine names</h3>
+            <p>Type “brufin” and it offers Brufen 400 first, then products with the same active ingredient.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:56px;--ay-sm:24px" data-ui-loop>
+                <div class="ui ui-panel ui-search" data-ui="search">
+                  <div class="ui-search__field">
+                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                    <span class="ui-search__q"><span data-search-q>brufin 400</span><i class="ui-search__caret"></i></span>
+                    <kbd class="ui-search__kbd">/</kbd>
+                  </div>
+                  <div class="ui-search__group">Did you mean Brufen?</div>
+                  <ul class="ui-search__list" data-search-list>
+                    <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2" y="5.5" width="12" height="5" rx="2.5" transform="rotate(-35 8 8)"/></svg></span><span class="ui-search__t"><b>Brufen</b> 400</span><span class="ui-search__m">Corrected</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2" y="5.5" width="12" height="5" rx="2.5" transform="rotate(-35 8 8)"/></svg></span><span class="ui-search__t">Ibuprofen <b>400</b>, generic</span><span class="ui-search__m">Same ingredient</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2" y="5.5" width="12" height="5" rx="2.5" transform="rotate(-35 8 8)"/></svg></span><span class="ui-search__t">Advil Liqui-Gels 200</span><span class="ui-search__m">Alternative</span></li>
+                  </ul>
+                  <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>Puts medicine warnings first</h3>
+            <p>Mention pregnancy, a child, an older parent or a long-term condition, and the matching warning leads the answer.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+                <div class="ui ui-notify" data-ui="notify">
+                  <ul class="ui-notify__list" data-notify-list>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 2 1.5 13.5h13z"/><path d="M8 6.5v3M8 11.5h.01"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Pregnancy warning<time>now</time></span><span class="ui-note__body">Brufen 400: avoid from 20 weeks</span></span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5" r="2"/><path d="M5 14v-3.5L4 8.5l2-1.5h4l2 1.5-1 2V14"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Children<time>2m</time></span><span class="ui-note__body">Use a children’s product, not tablets</span></span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v3M8 10.5h.01"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Long-term conditions<time>5m</time></span><span class="ui-note__body">Kidney or ulcer history: ask first</span></span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>Compares possible alternatives</h3>
+            <p>Each option shows its ingredient, strength and form. Only a pharmacist confirms a switch.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:calc(100% - 200px);--ay-sm:calc(100% - 180px)">
+                <div class="ui ui-panel ui-checks" data-ui="checklist">
+                  <div class="ui-checks__head">
+                    <div class="ui-title">Brufen 400 and Ibuprofen 400</div>
+                    <span class="ui-spacer"></span>
+                    <div class="ui-meta" data-checks-count>3 of 4</div>
+                  </div>
+                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.75"></i></div>
+                  <ul class="ui-checks__list">
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Same active ingredient</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Same strength, 400 mg</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Same form and route</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Pharmacist confirms the switch</span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>Answers in Arabic, right to left</h3>
+            <p>Switch the language and the questions, answers and layout change to Arabic in IBM Plex Sans Arabic.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+                <div class="ui ui-panel ui-chat" data-ui="chat">
+                  <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">PharmaAssistant</div><span class="ui-chat__online">العربية</span><span class="ui-spacer"></span></div>
+                  <div class="ui-chat__body" dir="rtl" lang="ar">
+                    <div class="ui-chat__day">اليوم، 18:10</div>
+                    <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">هل يمكنني أخذ بانادول مع دواء للزكام؟</span></div>
+                    <div class="ui-msg ui-msg--bot" data-chat-a>
+                      <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                      <span class="ui-msg__col">
+                        <span class="ui-chat__answer">كثير من أدوية الزكام تحتوي على <b>الباراسيتامول</b> أيضًا. اقرأ النشرة حتى لا تأخذه مرتين.</span>
+                        <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>DailyMed</span></span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="ui-chat__input" dir="rtl" lang="ar"><span class="ui-chat__ph">اسأل عن دواء</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="limits" data-moment="letters-assemble" aria-labelledby="limits-h">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="limits-h">Never a prescription</h2>
+      <div class="grid grid--top" style="margin-top: var(--s-7)">
+        <p class="mo-la__sub span-5">PharmaAssistant explains general label information and sends you to a pharmacist whenever a warning applies.</p>
+        <ul class="rows span-6 start-7">
+          <li><span class="rows__name">No diagnosis</span><p>It explains what a label says, never what you have.</p></li>
+          <li><span class="rows__name">No personal dose</span><p>Amounts come from your leaflet and your pharmacist.</p></li>
+          <li><span class="rows__name">No switch without a pharmacist</span><p>Alternatives are shown for you to discuss at the counter.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="checks" aria-labelledby="checks-h">
+    <div class="wrap">
+      <div class="grid fill">
+        <div class="span-5">
+          <h2 id="checks-h">Pharmacists review every medicine record first</h2>
+          <p class="t-lead" style="margin-top: var(--s-5)">New label data lands in staging first. It is cleaned, matched to RxNorm names and approved by a pharmacist before anyone can read it.</p>
+          <ul class="split-facts">
+            <li>Raw imports are never published.</li>
+            <li>Every record shows its review date.</li>
+            <li>Each release keeps a version to roll back to.</li>
+          </ul>
+          <a class="link" href="#sources">See the data sources</a>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="A pharmacist reviewing a change to the Augmentin warning text from DailyMed, with the old line removed, the new lines added and an Approve button">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:480px;--ax:max(32px, 50% - 240px);--ay:40px;--ay-sm:24px" data-ui-loop>
+            <div class="ui ui-panel ui-diff" data-ui="diff-review" aria-hidden="true">
+              <div class="ui-diff__head">
+                <svg class="ui-icon ui-diff__fold" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg>
+                <span class="ui-diff__repo">DailyMed</span><i class="ui-diff__slash" aria-hidden="true">/</i>
+                <span class="ui-diff__path"><span class="ui-diff__dir">augmentin-1g/</span><b>warnings</b></span>
+                <span class="ui-spacer"></span>
+                <span class="ui-diff__stat"><b class="is-add"><span class="ui-diff__was">+2</span><span class="ui-diff__now">+3</span></b><b class="is-del"><span class="ui-diff__was">&minus;1</span><span class="ui-diff__now">&minus;2</span></b><span class="ui-diff__bar" aria-hidden="true"><i class="is-add"></i><i class="is-add"></i><i class="is-add"></i><i class="is-del"></i><i class="is-del"></i></span></span>
+              </div>
+              <div class="ui-diff__hunk"><span>Batch 2026-11-14</span> <em class="ui-diff__sig">Warnings and precautions</em></div>
+              <div class="ui-diff__lines">
+                <div class="ui-diff__ln"><i>12</i><i>12</i><span class="ui-diff__code" data-i="0">Do not use with a penicillin allergy.</span></div>
+                <div class="ui-diff__ln is-del"><i>13</i><i></i><span class="ui-diff__code" data-i="0">May cause diarrhoea. <mark class="ui-diff__w">Stop if severe.</mark></span></div>
+                <div class="ui-diff__ln is-add"><i></i><i>13</i><span class="ui-diff__code" data-i="0">May cause diarrhoea. <mark class="ui-diff__w">See a doctor if it is severe,</mark></span></div>
+                <div class="ui-diff__ln is-add"><i></i><i>14</i><span class="ui-diff__code" data-i="0"><mark class="ui-diff__w">watery or bloody.</mark></span></div>
+                <div class="ui-diff__ln is-target" data-diff-target><i>14</i><i>15</i><span class="ui-diff__code" data-i="0">Ask first with <mark class="ui-diff__w">liver problems</mark>.</span></div>
+                <div class="ui-diff__sug" data-diff-sug><div class="ui-diff__ln is-add"><i></i><i>15</i><span class="ui-diff__code" data-i="0">Ask first with <mark class="ui-diff__w">liver problems or past jaundice</mark>.</span></div></div>
+                <div class="ui-diff__thread">
+                  <div class="ui-diff__by">
+                    <span class="ui-avatar" data-tone="4">Rx</span>
+                    <span class="ui-diff__name">Pharmacist</span>
+                    <span class="ui-diff__time">2m</span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-diff__act" data-diff-act>
+                      <button class="ui-btn ui-btn--sm ui-diff__apply" type="button" tabindex="-1" data-diff-apply><span class="ui-diff__lbl">Approve change</span><i class="ui-diff__spin" aria-hidden="true"></i></button>
+                      <span class="ui-chip ui-diff__done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8.4 2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Approved</span>
+                    </span>
+                  </div>
+                  <div class="ui-diff__msg">Matches the current label. Add jaundice, as the source does.</div>
+                </div>
+                <div class="ui-diff__ln"><i>15</i><i>16</i><span class="ui-diff__code" data-i="0">Finish the course you were given.</span></div>
+                <div class="ui-diff__ln"><i>16</i><i>17</i><span class="ui-diff__code" data-i="0">Take at the start of a meal.</span></div>
+                <div class="ui-diff__ln"><i>17</i><i>18</i><span class="ui-diff__code" data-i="0">Store below 25 °C.</span></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="sources" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="sources-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="sources-h">Built on 5 official drug data sources</h2>
+        <p class="span-6 start-7">Labels and warnings come from the US National Library of Medicine and the FDA, names from RxNorm, and local brand names from pharmacy records.</p>
+      </div>
+      <div class="frame fill" style="margin-top: var(--s-7)">
+        <div class="dg" data-diagram='{"layout":"fanin","alt":"DailyMed, openFDA, RxNorm, the FDA Orange Book and local pharmacy data flow into one approved database that PharmaAssistant answers from.","sources":[{"label":"DailyMed","icon":"ui:file-text","sub":"Labels, warnings"},{"label":"openFDA","icon":"ui:database","sub":"Recalls, shortages"},{"label":"RxNorm","icon":"ui:book-open","sub":"Names, ingredients"},{"label":"Orange Book","icon":"ui:badge-check","sub":"Equivalence codes"},{"label":"Local pharmacy data","icon":"ui:store","sub":"Local brands"}],"target":{"label":"Approved database","icon":"ui:shield-check"},"then":{"label":"PharmaAssistant","icon":"ui:bot","meta":"answers"}}'></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="accounts" style="--hm: 2" aria-labelledby="accounts-h">
+    <div class="wrap">
+      <div class="grid fill">
+        <div class="span-5">
+          <h2 id="accounts-h">Accounts and plans</h2>
+          <p class="t-lead" style="margin-top: var(--s-5)">Guests and account holders see every warning and source. An account only adds memory.</p>
+          <ul class="rows" style="margin: var(--s-6) 0 var(--s-5)">
+            <li><span class="rows__name">Guest</span><p>Search, answers and every warning. Nothing is kept.</p><span class="rows__value">Free</span></li>
+            <li><span class="rows__name">Free account</span><p>Saved conversations, history and label notices.</p><span class="rows__value">Free</span></li>
+            <li><span class="rows__name">Premium</span><p>Stock alerts and folders. Safety stays free.</p><span class="rows__value">Planned</span></li>
+          </ul>
+          <a class="link" href="../prototype/index.html#auth">Create a free account</a>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="The settings of a free account: saved conversations, search history, saved medicines and label notices switched on, stock alerts planned">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(32px, 50% - 210px);--ay:56px;--ay-sm:24px">
+            <div class="ui ui-panel ui-toggles" data-ui="toggles" aria-hidden="true">
+              <div class="ui-head">
+                <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                <div class="ui-title">What your account keeps</div>
+                <span class="ui-spacer"></span>
+                <div class="ui-meta" data-tg-count>4 of 5 on</div>
+              </div>
+              <ul class="ui-toggles__list">
+                <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Saved conversations</span><span class="ui-tg__sub">Delete any of them at any time</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" tabindex="-1" aria-label="Saved conversations"><i></i></button></li>
+                <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Search history</span><span class="ui-tg__sub">Your recent medicine searches</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" tabindex="-1" aria-label="Search history"><i></i></button></li>
+                <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Saved medicines</span><span class="ui-tg__sub">Brufen 400, Panadol</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" tabindex="-1" aria-label="Saved medicines"><i></i></button></li>
+                <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Label change notices</span><span class="ui-tg__sub">When a saved medicine’s warning changes</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" tabindex="-1" aria-label="Label change notices"><i></i></button></li>
+                <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Stock alerts</span><span class="ui-tg__sub">Planned for the premium tier</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" tabindex="-1" aria-label="Stock alerts"><i></i></button></li>
+              </ul>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="questions" style="--hm: 2" aria-labelledby="questions-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5 stack-4">
+          <h2 id="questions-h">Questions</h2>
+          <p>What people ask before their first question.</p>
+          <a class="link" href="mailto:hello@pharmaassistant.example">Email the project team</a>
+          <div class="frame frame--lit faq__frame" role="img" aria-label="PharmaAssistant declining to give a personal dose and pointing to the leaflet and a pharmacist">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:32px;--ay-sm:16px">
+              <div class="ui ui-panel ui-chat" data-ui="chat" aria-hidden="true">
+                <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">PharmaAssistant</div><span class="ui-chat__online">Approved data</span><span class="ui-spacer"></span></div>
+                <div class="ui-chat__body">
+                  <div class="ui-msg ui-msg--me"><span class="ui-msg__text">How many Panadol can I take tonight?</span></div>
+                  <div class="ui-msg ui-msg--bot"><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__answer">I can’t give a personal dose. Your leaflet lists the most you can take in 24 hours, and a pharmacist can check it for you.</span></span></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>What dose of my medicine should I take?</h3><p>PharmaAssistant cannot tell you. It explains what the label says and asks you to follow your leaflet and your pharmacist.</p></div>
+          <div class="faq__item"><h3>Where does the information come from?</h3><p>DailyMed, openFDA, RxNorm, the FDA Orange Book and local pharmacy records, each reviewed before it is published.</p></div>
+          <div class="faq__item"><h3>Can I switch to an alternative medicine?</h3><p>Only with your pharmacist’s approval. Even a verified equivalent needs a pharmacist to dispense it.</p></div>
+          <div class="faq__item"><h3>Is my conversation stored?</h3><p>Not as a guest. With a free account your chats are saved to it, and you can delete them at any time.</p></div>
+          <div class="faq__item"><h3>Is this a finished product?</h3><p>It is a university graduation project. The prototype runs on a small test database, not on live pharmacy stock.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Ask your first medication question</h2><p class="t-lead">Free, in English or Arabic, with no account needed.</p></div>
+        <a class="btn btn--primary" href="../prototype/index.html#assistant">Ask a medication question<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">PharmaAssistant</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#102B3F"/><g transform="rotate(-45 16 16)"><rect x="7" y="12" width="18" height="8" rx="4" fill="#DDF5EE"/><path d="M16 12h5a4 4 0 0 1 0 8h-5z" fill="#00B3A4"/></g><circle cx="24" cy="8" r="2" fill="#00B3A4"/></svg>PharmaAssistant</a>
+          <p class="footer__lede">Medicine labels explained from approved drug data. A graduation project, Faculty of IT, Arab American University.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#workspace">Workspace</a></li><li><a href="#features">Checks</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Safety</h3><ul><li><a href="#limits">Limits</a></li><li><a href="#checks">Review</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Data</h3><ul><li><a href="#sources">Sources</a></li><li><a href="#accounts">Accounts</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#questions">Questions</a></li><li><a href="mailto:hello@pharmaassistant.example">Email</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 PharmaAssistant</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="../prototype/index.html#assistant">Ask a medication question</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+</body>
+</html>
