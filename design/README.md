@@ -1,5 +1,14 @@
 # PharmaAssist design
 
+## Brand canvas
+
+`brand-canvas/` holds the source of the brand identity canvas: 19 artboards on three pages (identity, product, applications). The identity itself, with its guidelines and every asset, is in [`brand/`](../brand/README.md). Where the product canvas below differs from it (logo, type, palette values), the brand identity wins.
+
+Live canvas: https://claude.ai/artifact/EL927iug97bHGxnFChLJVz
+Design system: https://claude.ai/artifact/2JKj9XhAfpReier63A8jHS
+
+## Product canvas
+
 `canvas/` holds the source of the product design canvas: one `.dc.html` file per screen, plus `canvas.json`, which places the screens on the canvas.
 
 These files run inside the Claude Design canvas, which supplies their runtime (`support.js`). Opened directly in a browser they will not render. The live canvas is here:

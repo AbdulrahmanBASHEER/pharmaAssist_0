@@ -1,0 +1,262 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T18:11:01Z"
+ },
+ "title": "PharmaAssistant brand identity",
+ "launch": {
+  "view": "canvas",
+  "page": "identity"
+ },
+ "pages": [
+  {
+   "id": "identity",
+   "name": "Identity"
+  },
+  {
+   "id": "product",
+   "name": "Product"
+  },
+  {
+   "id": "applications",
+   "name": "Applications"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "identity",
+   "title": "Brand idea and symbol"
+  },
+  "Logo-versions.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1340,
+   "page": "identity",
+   "title": "Logo versions"
+  },
+  "Logo-rules.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 980,
+   "page": "identity",
+   "title": "Using the logo"
+  },
+  "App-icon.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 980,
+   "page": "identity",
+   "title": "App icon and favicon"
+  },
+  "Colour.dc.html": {
+   "x": 0,
+   "y": 1760,
+   "w": 1440,
+   "h": 1240,
+   "page": "identity",
+   "title": "Colour"
+  },
+  "Typography.dc.html": {
+   "x": 1520,
+   "y": 1760,
+   "w": 1440,
+   "h": 1500,
+   "page": "identity",
+   "title": "Typography"
+  },
+  "Iconography.dc.html": {
+   "x": 3040,
+   "y": 1760,
+   "w": 1440,
+   "h": 1060,
+   "page": "identity",
+   "title": "Iconography"
+  },
+  "Components-light.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1620,
+   "page": "product",
+   "title": "Interface, light"
+  },
+  "Components-dark.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1620,
+   "page": "product",
+   "title": "Interface, dark"
+  },
+  "Phone-home-en.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 390,
+   "h": 844,
+   "page": "product",
+   "title": "Home, English"
+  },
+  "Phone-answer-en-dark.dc.html": {
+   "x": 470,
+   "y": 2040,
+   "w": 390,
+   "h": 844,
+   "page": "product",
+   "title": "Answer, English, dark"
+  },
+  "Phone-answer-ar.dc.html": {
+   "x": 940,
+   "y": 2040,
+   "w": 390,
+   "h": 844,
+   "page": "product",
+   "title": "Answer, Arabic"
+  },
+  "Phone-check-ar-dark.dc.html": {
+   "x": 1410,
+   "y": 2040,
+   "w": 390,
+   "h": 844,
+   "page": "product",
+   "title": "Interaction check, Arabic, dark"
+  },
+  "Website.dc.html": {
+   "x": 1880,
+   "y": 2040,
+   "w": 1440,
+   "h": 1300,
+   "page": "product",
+   "title": "Website home page",
+   "expand": "fill"
+  },
+  "Social-en.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1080,
+   "h": 1080,
+   "page": "applications",
+   "title": "Social post, English"
+  },
+  "Social-ar.dc.html": {
+   "x": 1160,
+   "y": 0,
+   "w": 1080,
+   "h": 1080,
+   "page": "applications",
+   "title": "Social post, Arabic"
+  },
+  "Slide-title.dc.html": {
+   "x": 2320,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "page": "applications",
+   "title": "Slide title"
+  },
+  "Business-card.dc.html": {
+   "x": 0,
+   "y": 1500,
+   "w": 1200,
+   "h": 620,
+   "page": "applications",
+   "title": "Business card"
+  },
+  "Letterhead.dc.html": {
+   "x": 1280,
+   "y": 1500,
+   "w": 794,
+   "h": 1123,
+   "page": "applications",
+   "title": "Letterhead, A4",
+   "paper": "a4"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Logo-versions.dc.html",
+  "Logo-rules.dc.html",
+  "App-icon.dc.html",
+  "Colour.dc.html",
+  "Typography.dc.html",
+  "Iconography.dc.html",
+  "Components-light.dc.html",
+  "Components-dark.dc.html",
+  "Phone-home-en.dc.html",
+  "Phone-answer-en-dark.dc.html",
+  "Phone-answer-ar.dc.html",
+  "Phone-check-ar-dark.dc.html",
+  "Website.dc.html",
+  "Social-en.dc.html",
+  "Social-ar.dc.html",
+  "Slide-title.dc.html",
+  "Business-card.dc.html",
+  "Letterhead.dc.html"
+ ],
+ "notes": {
+  "t-logo": {
+   "x": 0,
+   "y": -300,
+   "text": "Logo and symbol",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "identity"
+  },
+  "t-foundations": {
+   "x": 0,
+   "y": 1460,
+   "text": "Colour, type and icons",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "identity"
+  },
+  "t-interface": {
+   "x": 0,
+   "y": -300,
+   "text": "Interface in both themes",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "product"
+  },
+  "t-screens": {
+   "x": 0,
+   "y": 1740,
+   "text": "Phone screens and website",
+   "kind": "title1",
+   "maxW": 3320,
+   "page": "product"
+  },
+  "t-apps": {
+   "x": 0,
+   "y": -300,
+   "text": "Social and presentation",
+   "kind": "title1",
+   "maxW": 4240,
+   "page": "applications"
+  },
+  "t-print": {
+   "x": 0,
+   "y": 1200,
+   "text": "Print",
+   "kind": "title1",
+   "maxW": 2074,
+   "page": "applications"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "PharmaAssistant",
+   "namespace": "pharmaassistant",
+   "artifact": "https://claude.ai/artifact/2JKj9XhAfpReier63A8jHS",
+   "version": "1796925556-8cdf",
+   "copiedAt": "2026-12-10T18:11:01Z"
+  }
+ ]
+}
