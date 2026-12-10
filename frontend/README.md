@@ -47,4 +47,4 @@ In the repository settings, open **Pages**, choose **Deploy from a branch**, pic
 ## Website notes
 
 - `website/assets/` holds the CSS and JavaScript the page loads, taken from the TasteSkill design kit.
-- Fonts: Inter and IBM Plex Sans Arabic from Google Fonts.
+- Fonts: Instrument Sans, IBM Plex Sans Arabic and IBM Plex Mono from Google Fonts, as the brand identity sets them (see `brand/README.md`).
