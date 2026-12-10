@@ -192,7 +192,7 @@
         <h1 id="hero-h">AI medicine assistant for patients and carers</h1>
         <p class="hero__lead">Ask about a medicine by brand or ingredient. PharmaAssistant explains its label in plain English or Arabic and shows the warnings that apply to you.</p>
         <div class="btn-row"><a class="btn btn--primary" href="../prototype/index.html#assistant">Ask a medication question<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="../prototype/index.html#search">Search medicines</a></div>
-        <p class="hero__proof">Free, no account needed. Built on 4 official US drug data sets.</p>
+        <p class="hero__proof">No account needed. Built on 4 official US drug data sets.</p>
       </div>
       <div class="hero__art span-6 start-7" data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label="The PharmaAssistant workspace open on Brufen 400, with a pregnancy warning, two cautions and two alternatives, and a card confirming the answer was checked">
         <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
@@ -482,16 +482,15 @@
     <div class="wrap">
       <div class="grid fill">
         <div class="span-5">
-          <h2 id="accounts-h">Accounts and plans</h2>
-          <p class="t-lead" style="margin-top: var(--s-5)">Guests and account holders see every warning and source. An account only adds memory.</p>
+          <h2 id="accounts-h">Accounts and privacy</h2>
+          <p class="t-lead" style="margin-top: var(--s-5)">Guests and registered users see every warning and source. An account only adds memory.</p>
           <ul class="rows" style="margin: var(--s-6) 0 var(--s-5)">
-            <li><span class="rows__name">Guest</span><p>Search, answers and every warning. Nothing is kept.</p><span class="rows__value">Free</span></li>
-            <li><span class="rows__name">Free account</span><p>Saved conversations, history and label notices.</p><span class="rows__value">Free</span></li>
-            <li><span class="rows__name">Premium</span><p>Stock alerts and folders. Safety stays free.</p><span class="rows__value">Planned</span></li>
+            <li><span class="rows__name">Guest</span><p>Search, answers and every warning. Nothing is kept.</p><span class="rows__value">No sign-up</span></li>
+            <li><span class="rows__name">Account</span><p>Saved conversations, search history, saved medicines and label notices.</p><span class="rows__value">Email sign-up</span></li>
           </ul>
-          <a class="link" href="../prototype/index.html#auth">Create a free account</a>
+          <a class="link" href="../prototype/index.html#auth">Create an account</a>
         </div>
-        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="The settings of a free account: saved conversations, search history, saved medicines and label notices switched on, stock alerts planned">
+        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="The settings of an account: saved conversations, search history, saved medicines and label notices switched on, feedback replies switched off">
           <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(32px, 50% - 210px);--ay:56px;--ay-sm:24px">
             <div class="ui ui-panel ui-toggles" data-ui="toggles" aria-hidden="true">
               <div class="ui-head">
@@ -505,7 +504,7 @@
                 <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Search history</span><span class="ui-tg__sub">Your recent medicine searches</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" tabindex="-1" aria-label="Search history"><i></i></button></li>
                 <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Saved medicines</span><span class="ui-tg__sub">Brufen 400, Panadol</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" tabindex="-1" aria-label="Saved medicines"><i></i></button></li>
                 <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Label change notices</span><span class="ui-tg__sub">When a saved medicine’s warning changes</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" tabindex="-1" aria-label="Label change notices"><i></i></button></li>
-                <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Stock alerts</span><span class="ui-tg__sub">Planned for the premium tier</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" tabindex="-1" aria-label="Stock alerts"><i></i></button></li>
+                <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Feedback replies</span><span class="ui-tg__sub">When a pharmacist answers your report</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" tabindex="-1" aria-label="Feedback replies"><i></i></button></li>
               </ul>
             </div>
           </div></div>
@@ -537,7 +536,7 @@
           <div class="faq__item"><h3>What dose of my medicine should I take?</h3><p>PharmaAssistant cannot tell you. It explains what the label says and asks you to follow your leaflet and your pharmacist.</p></div>
           <div class="faq__item"><h3>Where does the information come from?</h3><p>DailyMed, openFDA, RxNorm, the FDA Orange Book and local pharmacy records, each reviewed before it is published.</p></div>
           <div class="faq__item"><h3>Can I switch to an alternative medicine?</h3><p>Only with your pharmacist’s approval. Even a verified equivalent needs a pharmacist to dispense it.</p></div>
-          <div class="faq__item"><h3>Is my conversation stored?</h3><p>Not as a guest. With a free account your chats are saved to it, and you can delete them at any time.</p></div>
+          <div class="faq__item"><h3>Is my conversation stored?</h3><p>Not as a guest. With an account your chats are saved to it, and you can delete them at any time.</p></div>
           <div class="faq__item"><h3>Is this a finished product?</h3><p>It is a university graduation project. The prototype runs on a small test database, not on live pharmacy stock.</p></div>
         </div>
       </div>
@@ -549,7 +548,7 @@
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
-        <div><h2 id="close-h">Ask your first medication question</h2><p class="t-lead">Free, in English or Arabic, with no account needed.</p></div>
+        <div><h2 id="close-h">Ask your first medication question</h2><p class="t-lead">In English or Arabic, with no account needed.</p></div>
         <a class="btn btn--primary" href="../prototype/index.html#assistant">Ask a medication question<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
       <p class="close__word" aria-hidden="true">PharmaAssistant</p>
