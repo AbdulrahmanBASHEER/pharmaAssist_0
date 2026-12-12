@@ -116,8 +116,11 @@ Four robot illustrations give the main pages their own character inside one iden
 | Assistant | thinking, with a speech bubble | blinks, tilts its head, the dots bounce; the same dots are the typing indicator |
 | Medicine search | holding a magnifier | sweeps once on arrival, and keeps sweeping only while a search runs |
 | Alternatives | holding a caution sign, beside the pharmacist-approval band | the sign nudges twice towards the warning |
+| Home | presenting a medicine box whose leaflet carries the fold, on a flat leaflet panel with a top rule and folded corner | rises in on arrival, floats gently, blinks and lifts the box once; floating and blinking pause while the search field is focused or the hero is scrolled away |
 
-Props face the content: robots on the right of a page are mirrored, and in Arabic the mirroring swaps. Under reduced motion they stand still. The robots are the client's own art, so they keep their gradients and the assistant's violet bubble; the rest of the interface stays flat.
+Props face the content: robots on the right of a page are mirrored, and in Arabic the mirroring swaps.
+
+The Home search is one field that says where Enter goes: a medicine name opens Search, a question (a question mark, a question word, alternatives, or four words or more) opens the Assistant, and the button's label and icon change to match. The glass peeks when the field is focused and moves while you type. Suggestions carry the icon of where they lead: a capsule for a medicine record, the speech leaf for the assistant. Under reduced motion they stand still. The robots are the client's own art, so they keep their gradients and the assistant's violet bubble; the rest of the interface stays flat.
 
 ## Layout and components
 
