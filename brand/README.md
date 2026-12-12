@@ -87,11 +87,42 @@ The folded corner is the identity's one recurring shape in the interface. It app
 - Use them at 20px in UI and 16px in chips; they take `currentColor`.
 - Safety icons always come with words. Caution uses the triangle, critical uses the octagon, so the two differ in shape as well as colour.
 - No emoji, no filled illustration-style icons, no medical clichés.
+- Four more interface icons join the set for the app: safety check (a shield with a check), gear, success check and error cross.
+
+### Icon motion
+
+Each icon has one gesture, tied to what it means, and none of them loops on its own:
+
+| Icon | Moves when |
+|---|---|
+| Search | the glass moves only while a search runs |
+| Medication (capsule) | it turns when its result row is pointed at |
+| Alternatives | the two arrows trade places on hover |
+| Warning | one attention beat on arrival; the warning text never moves |
+| Notification | the bell swings once when something new is there |
+| Favourite | the bookmark fills and pops when a medicine is saved |
+| Safety check | the check draws once a label check has passed |
+| Gear | it turns a quarter while its section is in use |
+| Success, error | drawn in the toast |
+| Loading | the symbol's fold turns while a page loads |
+
+## Page illustrations
+
+Four robot illustrations give the main pages their own character inside one identity. They are inline SVG, so their parts (head, eyes, arms, sign, magnifier, dots) animate on their own.
+
+| Page | Robot | Gesture |
+|---|---|---|
+| Dashboard | waving, beside the greeting | waves twice on arrival, again on hover |
+| Assistant | thinking, with a speech bubble | blinks, tilts its head, the dots bounce; the same dots are the typing indicator |
+| Medicine search | holding a magnifier | sweeps once on arrival, and keeps sweeping only while a search runs |
+| Alternatives | holding a caution sign, beside the pharmacist-approval band | the sign nudges twice towards the warning |
+
+Props face the content: robots on the right of a page are mirrored, and in Arabic the mirroring swaps. Under reduced motion they stand still. The robots are the client's own art, so they keep their gradients and the assistant's violet bubble; the rest of the interface stays flat.
 
 ## Layout and components
 
 - Spacing on a 4px base: `space-1` 4 to `space-16` 64. Cards use `space-5` padding, `space-4` on phones.
-- Radii: `radius-s` 8 for controls, `radius-m` 12 for cards and alerts, `radius-l` 16 for panels and dialogs, `radius-pill` for pills and tabs, the stem's shape.
+- Radii: `radius-s` 6 for controls, `radius-m` 10 for cards and alerts, `radius-l` 14 for panels and dialogs, `radius-pill` for pills, the stem's shape. Tabs and the main navigation use an underline, not a pill.
 - Borders before shadows: cards sit on a `line` border; `shadow-pop` is only for menus and dialogs.
 - Touch targets are at least 44px (`touch-min`).
 - Components: Logo, Button, TextField, SearchField, Chip, SafetyAlert, SourceChip, LabelExcerpt, AnswerCard, ResultRow, OfferRow, Tabs, Switch, AppBar. Each has a live preview and its own guidelines.
@@ -121,7 +152,7 @@ Plain words, short sentences, the label's own wording when it matters.
 - AA contrast in both themes (see Colour); colour is never the only signal.
 - Visible 2px `focus` ring, offset 2px, on everything interactive.
 - Right-to-left: the layout, arrows, the search icon and the fold mirror; the logo symbol, numbers and medicine names do not.
-- Motion is short (150ms) and stops under reduced motion.
+- Motion is short (150ms hovers, 220ms states) and every animation stops under reduced motion, leaving its end state visible.
 
 ## Applications
 

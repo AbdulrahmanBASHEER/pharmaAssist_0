@@ -56,7 +56,7 @@
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
 <link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
 <style>
   /* the client's logo beside the name */
@@ -135,6 +135,24 @@
   .closing .close__word { font-size: clamp(36px, 10.2vw, 148px); white-space: nowrap; }
   @media (max-width: 639px) { .closing .close__word { font-size: 10.2vw; } }
   .split-facts { display: grid; gap: var(--s-3); margin: var(--s-5) 0 var(--s-5); padding: 0; list-style: none; }
+
+/* REDESIGN, December 2026: the clinical leaflet on the site too.
+   Flat brand grounds instead of meshes and grain; display type at 600 with tighter tracking;
+   the four checks on four quiet tints so they read as four different things, not one tile four times;
+   the closing set in type, without the giant wordmark. */
+:root { --display-weight: 600; --display-tracking: -0.028em; --display-tracking-xl: -0.036em; }
+html[data-ground] { --ground-bg: #e7eef3; --ground-surface: #f4f7f9; --ground-ink: #102b3f; --ground-muted: #3d5366; --ground-accent: #007a70; }
+:root .panel:not([data-fx], .panel--device) { background-image: none !important; background-color: var(--ground-bg) !important; }
+.panel::before { background: none; }
+.hero__art { background-color: #e3eef7; }
+#features .grid > .card:nth-child(1) .panel { --ground-bg: #e3eef7; }
+#features .grid > .card:nth-child(2) .panel { --ground-bg: #fbf3e1; }
+#features .grid > .card:nth-child(3) .panel { --ground-bg: #ddf5ee; }
+#features .grid > .card:nth-child(4) .panel { --ground-bg: #ecf1f5; }
+#checks .frame--lit, #accounts .frame--lit { background: #ecf1f5; }
+.faq__frame.frame--lit { background: #ddf5ee; }
+.hero h1, .section-head h2, #limits-h { text-wrap: balance; }
+.mo-wh__text { max-width: 30ch; }
 </style>
 </head>
 <body>
@@ -142,10 +160,10 @@
      deal: hero collage (the Pharma Workspace window cut by its frame, one result card that loops), palette: the brief's own
      colours through start.mjs brand (white ground, Deep Navy #102B3F ink, Teal 700 #007A70 action: the white of a pharmacy
      counter, the navy of a printed label, the teal of a pharmacy's sign, darkened from #008F83 to pass 4.5:1), type dealt
-     albert, replaced by the identity's Instrument Sans and IBM Plex Sans Arabic, nav nav-centre, close close-word, footer footer-statement,
+     albert, replaced by the identity's Instrument Sans and IBM Plex Sans Arabic, nav nav-centre, close close-type (was close-word; the giant wordmark left with the 2026-12 redesign), footer footer-statement,
      rhythm dark-band, buttons tonal, mark ring (replaced: the client has its own capsule logo), ground sky.
-     effect: grain-gradient in the hero frame (the one effect); moments: letters-assemble (#limits, its own statement
-     section: the limit of the product said once, large), line-carries-colour (#sources, the dark band: the move to the
+     effect: none since the 2026-12 redesign (flat brand grounds; the brief asks for no gradients); moments: word-highlight (#limits,
+     the limit of the product read word by word, replacing letters-assemble), line-carries-colour (#sources, the dark band: the move to the
      data the answers stand on). Beats: hero, #limits, #sources, each with a calm section between.
      voice: plain-clinical: exact, unhurried, no reassurance words; "you" for the reader, the product named as the subject;
      sentences 8 to 18 words; no humour; house words: label, warning, ingredient, pharmacist, record.
@@ -196,7 +214,7 @@
         <div class="btn-row"><a class="btn btn--primary" href="../prototype/index.html#assistant">Ask a medication question<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="../prototype/index.html#search">Search medicines</a></div>
         <p class="hero__proof">No account needed. Built on 4 official US drug data sets.</p>
       </div>
-      <div class="hero__art span-6 start-7" data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label="The PharmaAssistant workspace open on Brufen 400, with a pregnancy warning, two cautions and two alternatives, and a card confirming the answer was checked">
+      <div class="hero__art span-6 start-7" role="img" aria-label="The PharmaAssistant workspace open on Brufen 400, with a pregnancy warning, two cautions and two alternatives, and a card confirming the answer was checked">
         <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
           <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>PharmaAssistant / <b>Workspace</b></span></div>
           <div class="d-win__body">
@@ -399,11 +417,11 @@
     </div>
   </section>
 
-  <section class="section" id="limits" data-moment="letters-assemble" aria-labelledby="limits-h">
+  <section class="section statement" id="limits" data-moment="word-highlight" aria-labelledby="limits-h">
     <div class="wrap">
-      <h2 class="mo-la__type" id="limits-h">Never a prescription</h2>
+      <h2 class="t-label" id="limits-h">Never a prescription</h2>
+      <p class="mo-wh__text">PharmaAssistant explains general label information and sends you to a pharmacist whenever <strong>a warning applies</strong>.</p>
       <div class="grid grid--top" style="margin-top: var(--s-7)">
-        <p class="mo-la__sub span-5">PharmaAssistant explains general label information and sends you to a pharmacist whenever a warning applies.</p>
         <ul class="rows span-6 start-7">
           <li><span class="rows__name">No diagnosis</span><p>It explains what a label says, never what you have.</p></li>
           <li><span class="rows__name">No personal dose</span><p>Amounts come from your leaflet and your pharmacist.</p></li>
@@ -548,12 +566,11 @@
 
 <footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
   <div class="wrap">
-    <div class="closing__cta close--word">
+    <div class="closing__cta close--type">
       <div class="section-head--split">
         <div><h2 id="close-h">Ask your first medication question</h2><p class="t-lead">In English or Arabic, with no account needed.</p></div>
         <a class="btn btn--primary" href="../prototype/index.html#assistant">Ask a medication question<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
-      <p class="close__word" aria-hidden="true">PharmaAssistant</p>
     </div>
     <div class="closing__links">
       <div class="grid">
