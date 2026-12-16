@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     libretranslate_url: str | None = None
     libretranslate_api_key: str | None = None
 
+    # Photo search: ocr (Tesseract), none, or package.module:name for your own model (docs/photo-search.md)
+    image_recognizer: str = "ocr"
+    image_max_bytes: int = Field(8 * 1024 * 1024, ge=100_000, le=40 * 1024 * 1024)
+    image_rate_per_minute: int = 20
+
     # Pharmacy offers older than this are not shown
     offer_max_age_days: int = Field(30, ge=1, le=365)
 

@@ -23,6 +23,7 @@ os.environ["OPENAI_API_KEY"] = ""
 os.environ["SERVE_FRONTEND"] = "true"
 os.environ["CHAT_RATE_PER_MINUTE"] = "1000"
 os.environ["AUTH_RATE_PER_MINUTE"] = "1000"
+os.environ["IMAGE_RATE_PER_MINUTE"] = "1000"
 
 import psycopg  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

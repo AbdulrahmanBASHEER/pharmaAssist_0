@@ -64,6 +64,8 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`, `SMTP_SSL` | empty, `587` | Mail server for reset emails. Empty host: the email is written to the server log |
 | `TRANSLATION_PROVIDER`, `LIBRETRANSLATE_URL`, `LIBRETRANSLATE_API_KEY` | `auto`, empty | Machine translation of label text into Arabic (below) |
 | `OFFER_MAX_AGE_DAYS` | `30` | Older pharmacy offers are hidden |
+| `IMAGE_RECOGNIZER` | `ocr` | What reads photos for search by photo: `ocr` (Tesseract), `none`, or `package.module:Name` for your own model ([docs/photo-search.md](../docs/photo-search.md)) |
+| `IMAGE_MAX_BYTES`, `IMAGE_RATE_PER_MINUTE` | 8 MB, `20` | Largest photo, and photos per minute per IP address |
 
 ## API
 
@@ -73,6 +75,7 @@ All routes are under `/api`. Signed-in routes take `Authorization: Bearer <acces
 | --- | --- |
 | `GET /health` | Service status, database status, assistant mode and published label count |
 | `GET /medicines/search?q=&limit=` | Ranked search: exact name, normalized name, brand variant, ingredient, then similar names. Returns `level` 1–3, `approximate_only` and `did_you_mean`. Saved to history when signed in |
+| `POST /medicines/search-by-image` | Search by photo: send a JPEG, PNG or WebP of the box as the body. Returns what was read, the best catalogue search (`query`) and its results; `503` when photo search is not set up ([docs/photo-search.md](../docs/photo-search.md)) |
 | `GET /medicines/{medicine_id}` | The published label: attributes, sections, and a patient `summary` with uses, warnings and safety excerpts for pregnancy, children, older adults and chronic conditions. `404` when not published |
 | `GET /medicines/{medicine_id}/alternatives` | Pharmacist-verified alternatives, plus other published products with the same active ingredients, marked unverified |
 | `GET /medicines/{medicine_id}/offers` | Pharmacy availability: the latest report from each pharmacy in the last `OFFER_MAX_AGE_DAYS`, in stock first, then cheapest. `status` is `listed` or `none` |
@@ -158,11 +161,12 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 .venv/bin/python -m pytest
 ```
 
-67 tests cover search ranking and misspellings, Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
+78 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, and real Tesseract OCR when installed), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
 
 ## Still needs real-world input
 
 - Pharmacy offers and reviewed interactions are empty until pharmacies and pharmacists enter them. The routes, rules and imports are ready.
 - Reset emails need a mail server (`SMTP_HOST`); until then the link is in the server log.
 - Arabic translation of label text needs LibreTranslate or a language model.
+- Search by photo reads the box with Tesseract OCR until the team's own model is plugged in through `IMAGE_RECOGNIZER` ([docs/photo-search.md](../docs/photo-search.md)). Without Tesseract on the server it reports that it isn't set up.
 - Pharmacist and admin screens in the frontend, left out on purpose for now. Their work goes through `/docs` or the CLI.

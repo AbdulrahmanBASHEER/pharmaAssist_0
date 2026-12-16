@@ -43,7 +43,7 @@ The initial import places all entries in the review queue. Use the internal prev
 
 ## Backend
 
-`backend/` is a Python FastAPI service. It searches and serves published labels (including by Arabic and regional names), runs the assistant (answers grounded in numbered label excerpts, with an optional language model and translation), compares two medicines, lists pharmacy availability, and keeps accounts with password reset by email, conversations, search history, saved medicines with label-change notices, and feedback. Pharmacists review labels, interactions and alternatives, and admins publish them, through its staff routes. It also serves the frontend, so one command runs the whole app:
+`backend/` is a Python FastAPI service. It searches and serves published labels (including by Arabic and regional names, and from a photo of the box: [docs/photo-search.md](docs/photo-search.md)), runs the assistant (answers grounded in numbered label excerpts, with an optional language model and translation), compares two medicines, lists pharmacy availability, and keeps accounts with password reset by email, conversations, search history, saved medicines with label-change notices, and feedback. Pharmacists review labels, interactions and alternatives, and admins publish them, through its staff routes. It also serves the frontend, so one command runs the whole app:
 
 ```bash
 cd backend
@@ -57,7 +57,7 @@ Then open http://localhost:8000/prototype/. Setup, publishing labels, the API ro
 ## Frontend and design
 
 - `frontend/website/`: the public landing page.
-- `frontend/prototype/`: a clickable React prototype of the app (assistant, search, medication details, alternatives, sign-in, dashboard), in English and Arabic.
+- `frontend/prototype/`: a clickable React prototype of the app (assistant, search by name or by photo of the box, medication details, alternatives, sign-in, dashboard), in English and Arabic.
 - `design/canvas/`: the source of the product design canvas (design system, desktop, tablet and mobile screens).
 - `brand/`: the brand identity, its guidelines and every asset; `design/brand-canvas/` is the source of the brand canvas. See [brand/README.md](brand/README.md).
 
