@@ -192,5 +192,5 @@ The SVGs open in Figma, Illustrator or Sketch as editable vectors; import `token
 ## Where the identity is used
 
 - `frontend/website/`: the landing page (logo, favicon, Instrument Sans and IBM Plex Sans Arabic, the palette and the icon set).
-- `frontend/prototype/`: the app prototype (tokens for both themes, the logo, the fold on label sources).
+- `frontend/prototype/`: the app prototype (tokens for both themes, the logo, the fold on label sources). Since December 2026 it follows Visual Concept 02: dark navy by default with mint highlights, a light mode that maps every concept colour through `light-dark()`, a centred sign-in card, and a dashboard with summary cards and panels. The theme switch sits in the Assistant's chat header.
 - `design/brand-canvas/`: the brand canvas source: the symbol and its construction, logo versions and rules, app icon, colour, type, icons, the interface in both themes, phone screens in English and Arabic, the website, social posts, a business card, a letterhead and a slide title.
