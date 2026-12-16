@@ -38,7 +38,7 @@ OCR is a baseline. It works well on a flat, sharp photo of the front of the box 
 2. `pip install -r backend/requirements-photo.txt` (onnxruntime, numpy, Pillow).
 3. Set `IMAGE_RECOGNIZER=app.services.photo_models:ClassifierWithOcr` and restart. Health shows `box-classifier+ocr`.
 
-For each photo the classifier names the pack when it is at least `PHOTO_MIN_CONFIDENCE` sure (0.5). `labels.json` gives each pack the names to search, brand first and then active ingredient, so `Brufen` finds ibuprofen even though the US catalogue has no Brufen. Tesseract reads the print of every photo as well, so a pack the classifier was never trained on is still found by its text. The page shows how sure the classifier was. `PHOTO_MODEL_DIR` points at another model folder, and `app.services.photo_models:BoxClassifier` uses the classifier alone.
+For each photo the classifier names the pack when it is at least `PHOTO_MIN_CONFIDENCE` sure (0.5). `backend/models/pack_names.json` gives each of the 150 packs the names to search, active ingredients first, so `Brufen` finds ibuprofen even though the US catalogue has no Brufen. It overrides the names in `labels.json`, so a wrong name is fixed by editing that file and restarting the API, without retraining (`model/PACK_NAMES.md` has the same list with sources, for review). Tesseract reads the print of every photo as well, so a pack the classifier was never trained on is still found by its text. The page shows how sure the classifier was. `PHOTO_MODEL_DIR` points at another model folder, and `app.services.photo_models:BoxClassifier` uses the classifier alone.
 
 A classifier only recognises packs it has seen. To add one, give it a folder of 20 or more phone photos in step 2b of the notebook and train again.
 

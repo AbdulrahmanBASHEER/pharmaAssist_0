@@ -1,6 +1,6 @@
 # The photo search model
 
-`train_box_classifier.ipynb` trains the classifier behind **Search by photo** in Google Colab and exports `model.onnx` and `labels.json` for `backend/models/box-classifier/`.
+`train_box_classifier.ipynb` trains the classifier behind **Search by photo** in Google Colab and exports `model.onnx` and `labels.json` for `backend/models/box-classifier/`. The names each pack is searched by come from `backend/models/pack_names.json` (reviewed in `PACK_NAMES.md`), not from the notebook, so they can be corrected without training again.
 
 1. Open the notebook in Colab: File → Upload notebook, or open it from GitHub with File → Open notebook → GitHub.
 2. Runtime → Change runtime type → T4 GPU, then Runtime → Run all.

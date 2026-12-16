@@ -10,6 +10,7 @@ np = pytest.importorskip("numpy")
 Image = pytest.importorskip("PIL.Image")
 
 from app.services.image_search import NotConfigured, RecognizerFailed  # noqa: E402
+from app.services import photo_models  # noqa: E402
 from app.services.photo_models import BoxClassifier  # noqa: E402
 
 CLASSES = [{"label": "Adol 24 caplets", "names": ["Adol", "Acetaminophen"]},
@@ -33,6 +34,12 @@ def photo(w=640, h=480):
     buf = io.BytesIO()
     Image.new("RGB", (w, h), (200, 30, 40)).save(buf, "JPEG")
     return buf.getvalue()
+
+
+@pytest.fixture(autouse=True)
+def no_shipped_names(monkeypatch, tmp_path_factory):
+    """These tests check labels.json alone; test_pack_names.py covers the shipped names file."""
+    monkeypatch.setattr(photo_models, "PACK_NAMES", tmp_path_factory.mktemp("none") / "pack_names.json")
 
 
 @pytest.fixture
@@ -70,3 +77,15 @@ def test_wrong_model_or_photo(folder, tmp_path_factory):
         BoxClassifier(tmp_path_factory.mktemp("empty"))
     with pytest.raises(NotConfigured):
         BoxClassifier(folder)   # labels but no model.onnx
+
+
+def test_names_file_beside_the_model_wins(folder, monkeypatch):
+    shipped = folder / "shipped.json"
+    shipped.write_text(json.dumps({"packs": {"Brufen 30 tablets": {"names": ["Ibuprofen", "Brufen"]}}}))
+    monkeypatch.setattr(photo_models, "PACK_NAMES", shipped)
+    (folder / "pack_names.json").write_text(json.dumps({"packs": {
+        "Cataflam 20 tablets": {"names": ["Diclofenac potassium"]}}}))
+    model = BoxClassifier(folder, session=Session([0.0, 6.0, 1.0]))
+    assert [c.name for c in model.names(photo())] == ["Ibuprofen", "Brufen"]
+    assert model.classes[2]["names"] == ["Diclofenac potassium"]
+    assert model.classes[0]["names"] == ["Adol", "Acetaminophen"]   # not listed: labels.json stays

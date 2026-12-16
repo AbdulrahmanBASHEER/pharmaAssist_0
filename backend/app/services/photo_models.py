@@ -14,9 +14,10 @@ training notebook in ``model/`` exports:
 - ``labels.json``: ``{"input": {"size": 224, "mean": [...], "std": [...]},
   "classes": [{"label": "Brufen 30 tablets", "names": ["Brufen", "Ibuprofen"]}, ...]}``
 
-``names`` are what the search tries in the catalogue, in order: the brand as printed, then the
-active ingredient, so a regional brand that is missing from the US catalogue still finds its
-ingredient. Needs ``pip install -r requirements-photo.txt`` (onnxruntime, numpy, Pillow).
+``names`` are what the search tries in the catalogue, in order. ``backend/models/pack_names.json``
+(or a ``pack_names.json`` beside the model, which wins) overrides them per pack with the active
+ingredients first, so a regional brand that is missing from the US catalogue still finds its
+medicine. Fix a name there; no retraining is needed. Needs ``pip install -r requirements-photo.txt`` (onnxruntime, numpy, Pillow).
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from __future__ import annotations
 import io
 import json
 import logging
+import re
 from pathlib import Path
 
 from ..config import get_settings
@@ -32,6 +34,57 @@ from .image_search import Candidate, NotConfigured, Recognition, RecognizerFaile
 logger = logging.getLogger("pharmaassist")
 
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "models" / "box-classifier"
+PACK_NAMES = DEFAULT_DIR.parent / "pack_names.json"
+
+_FORM_WORDS = {"tablets", "tablet", "tabs", "caplets", "capsules", "capsule", "syrup", "cream", "ointment", "gel",
+               "sachets", "sachet", "vial", "vials", "ampoules", "drops", "spray", "solution", "suspension", "oral",
+               "mouth", "wash", "elixir", "lotion", "nan", "usp", "film", "coated", "tape", "emulgel", "powder"}
+
+
+def _key(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def brand_of(label: str) -> str:
+    """The brand part of a pack label: the words before the first number or dosage form."""
+    words = []
+    for word in label.split():
+        if re.search(r"\d", word) or word.lower() in _FORM_WORDS:
+            break
+        words.append(word)
+    return " ".join(words) or label.split()[0]
+
+
+def load_pack_names(*files: Path) -> tuple[dict, dict]:
+    """Search names per pack label and per brand, from the pack_names.json files that exist.
+    Later files win."""
+    by_label, by_brand = {}, {}
+    for file in files:
+        if not file or not Path(file).is_file():
+            continue
+        try:
+            packs = json.loads(Path(file).read_text(encoding="utf-8")).get("packs", {})
+        except (ValueError, AttributeError) as exc:
+            logger.warning("Photo search: %s is not valid JSON (%s); ignoring it", file, exc)
+            continue
+        for label, entry in packs.items():
+            names = [n for n in (entry.get("names") or []) if isinstance(n, str) and n.strip()]
+            if not names:
+                continue
+            by_label[_key(label)] = names
+            by_brand.setdefault(_key(entry.get("brand") or brand_of(label)), names)
+    return by_label, by_brand
+
+
+def apply_pack_names(classes: list[dict], by_label: dict, by_brand: dict) -> int:
+    """Give each class the names listed for its label, or else for its brand. Returns how many changed."""
+    changed = 0
+    for entry in classes:
+        names = by_label.get(_key(entry["label"])) or by_brand.get(_key(brand_of(entry["label"])))
+        if names:
+            entry["names"] = list(names)
+            changed += 1
+    return changed
 
 
 class BoxClassifier:
@@ -45,6 +98,8 @@ class BoxClassifier:
             raise NotConfigured(f"No labels.json in {folder}. Train the model with model/train_box_classifier.ipynb")
         meta = json.loads(labels_file.read_text(encoding="utf-8"))
         self.classes = meta["classes"]
+        changed = apply_pack_names(self.classes, *load_pack_names(PACK_NAMES, folder / "pack_names.json"))
+        logger.info("Photo search: %d of %d packs take their names from pack_names.json", changed, len(self.classes))
         spec = meta.get("input", {})
         self.size = int(spec.get("size", 224))
         self.mean = spec.get("mean", [0.485, 0.456, 0.406])
