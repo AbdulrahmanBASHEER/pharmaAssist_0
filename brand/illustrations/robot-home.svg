@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 30 350 330" role="img" aria-labelledby="title">
+<title id="title">PharmaAssistant robot holding a medicine box</title>
+<defs><linearGradient id="shell" x2=".8" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5E3E8"/></linearGradient><linearGradient id="visor" x2="0" y2="1"><stop stop-color="#294956"/><stop offset="1" stop-color="#102A36"/></linearGradient></defs>
+<ellipse id="shadow" cx="205" cy="345" rx="106" ry="11" fill="#173B46" opacity=".1"/>
+<g id="robot">
+<g id="body"><rect x="150" y="275" width="43" height="59" rx="19" fill="url(#shell)" stroke="#A8BEC4" stroke-width="2"/><rect x="213" y="275" width="43" height="59" rx="19" fill="url(#shell)" stroke="#A8BEC4" stroke-width="2"/><rect x="139" y="193" width="130" height="115" rx="42" fill="url(#shell)" stroke="#A8BEC4" stroke-width="2"/><path d="M180 195 l24 40 24 -40" fill="#159D91"/><path d="M204 235 v62" stroke="#A8BEC4" stroke-width="2"/><rect x="224" y="250" width="29" height="27" rx="7" fill="#E0F3F0"/><path d="M238 256 v15 M231 263 h14" stroke="#159D91" stroke-width="5" stroke-linecap="round"/></g>
+<g id="left-arm"><path d="M145 220 Q111 245 122 281" fill="none" stroke="#A8BEC4" stroke-width="35" stroke-linecap="round"/><path d="M145 220 Q111 245 122 281" fill="none" stroke="url(#shell)" stroke-width="27" stroke-linecap="round"/><circle cx="122" cy="281" r="17" fill="url(#shell)" stroke="#A8BEC4" stroke-width="2"/></g>
+<g id="head"><rect x="186" y="171" width="36" height="29" rx="12" fill="#159D91"/><rect x="101" y="55" width="206" height="130" rx="61" fill="url(#shell)" stroke="#A8BEC4" stroke-width="2"/><rect x="91" y="96" width="25" height="48" rx="12" fill="#159D91"/><rect x="292" y="96" width="25" height="48" rx="12" fill="#159D91"/><rect x="123" y="77" width="162" height="90" rx="42" fill="url(#visor)"/><g id="eyes" fill="none" stroke="#76F5E5" stroke-width="8" stroke-linecap="round"><path d="M151 119 q14 -23 28 0"/><path d="M229 119 q14 -23 28 0"/></g><path id="mouth" d="M190 138 q14 12 28 0" fill="none" stroke="#76F5E5" stroke-width="5" stroke-linecap="round"/><path d="M161 63 h86" stroke="#159D91" stroke-width="5" stroke-linecap="round"/></g>
+<g id="right-arm">
+ <g id="medicine" transform="translate(8 10) rotate(-9 334 214)">
+  <g id="leaflet"><path d="M312 140 h30 l9 9 v30 h-39 z" fill="#FFFFFF" stroke="#A8BEC4" stroke-width="2" stroke-linejoin="round"/><path d="M342 140 v9 h9 z" fill="#8CD9CB" stroke="#A8BEC4" stroke-width="2" stroke-linejoin="round"/><path d="M319 152 h16 M319 159 h22" stroke="#A8BEC4" stroke-width="2.5" stroke-linecap="round"/></g>
+  <rect x="300" y="160" width="68" height="96" rx="9" fill="#FFFFFF" stroke="#A8BEC4" stroke-width="2"/>
+  <path d="M300 178 v-9 a9 9 0 0 1 9 -9 h50 a9 9 0 0 1 9 9 v9 z" fill="#159D91"/>
+  <g id="capsule" transform="rotate(-35 334 212)"><path d="M334 203 h-11 a9 9 0 0 0 0 18 h11 z" fill="#159D91"/><path d="M334 203 h11 a9 9 0 0 1 0 18 h-11 z" fill="#E0F3F0" stroke="#159D91" stroke-width="2.5"/></g>
+  <path d="M314 238 h40 M314 246 h26" stroke="#C9D8DE" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <path d="M258 225 Q304 268 312 246" fill="none" stroke="#A8BEC4" stroke-width="35" stroke-linecap="round"/><path d="M258 225 Q304 268 312 246" fill="none" stroke="url(#shell)" stroke-width="27" stroke-linecap="round"/><circle cx="312" cy="246" r="17" fill="url(#shell)" stroke="#A8BEC4" stroke-width="2"/>
+</g>
+</g>
+</svg>

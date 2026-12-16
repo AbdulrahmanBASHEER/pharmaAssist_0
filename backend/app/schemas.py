@@ -40,6 +40,21 @@ class SearchResponse(BaseModel):
     search_id: int | None = Field(None, description="Saved search, for signed-in users with history on")
 
 
+class ImageCandidate(BaseModel):
+    name: str
+    confidence: float | None = Field(None, description="The model's confidence, 0 to 1, when it gives one")
+
+
+class ImageSearchResponse(BaseModel):
+    recognizer: str = Field(description="What read the photo: ocr, or the name of the plugged-in model")
+    read_text: str | None = Field(None, description="Text read from the box, biggest print first (OCR)")
+    candidates: list[ImageCandidate] = Field(description="Product names the model recognised, best first")
+    query: str | None = Field(None, description="The catalogue search the photo led to; null when nothing was found")
+    alternatives: list[str] = Field(description="Other names from the photo that also find medicines")
+    count: int
+    results: list[SearchResult]
+
+
 class MedicineBrief(BaseModel):
     medicine_id: UUID
     label_id: UUID

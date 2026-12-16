@@ -1,15 +1,18 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi.concurrency import run_in_threadpool
 
 from ..config import get_settings
-from ..schemas import (AlternativesResponse, InteractionResponse, Language, MedicineDetail, OffersResponse,
-                       SearchResponse, TranslationResponse)
+from ..ratelimit import RateLimiter, client_key
+from ..schemas import (AlternativesResponse, ImageSearchResponse, InteractionResponse, Language, MedicineDetail,
+                       OffersResponse, SearchResponse, TranslationResponse)
 from ..security import Db, OptionalUser
-from ..services import catalogue, interactions, names, translate
+from ..services import catalogue, image_search, interactions, names, translate
 
 router = APIRouter(prefix="/api", tags=["catalogue"])
+image_limiter = RateLimiter("image", get_settings().image_rate_per_minute)
 
 
 def _medicine_or_404(conn, medicine_id: UUID) -> dict:
@@ -58,6 +61,36 @@ def search_medicines(
         "query": q, "interpreted_as": interpreted, "count": len(results), "results": results, "approximate_only": approximate_only,
         "did_you_mean": results[0]["matched_name"].title() if approximate_only else None, "search_id": search_id,
     }
+
+
+@router.post("/medicines/search-by-image", response_model=ImageSearchResponse, summary="Search from a photo of the box",
+             openapi_extra={"requestBody": {"required": True, "content": {
+                 t: {"schema": {"type": "string", "format": "binary"}} for t in sorted(image_search.IMAGE_TYPES)}}})
+async def search_by_image(request: Request, conn: Db, limit: Annotated[int, Query(ge=1, le=50)] = 20):
+    """Send the photo itself as the request body, with `Content-Type: image/jpeg`, `image/png` or
+    `image/webp`. The recognizer set by `IMAGE_RECOGNIZER` reads the box (Tesseract OCR by default,
+    or your own model), and what it reads is searched in the approved catalogue. `query` is the
+    search to show; run `/medicines/search?q=` with it for the full result list. The photo is not
+    stored. 503 means photo search is not set up on this server."""
+    image_limiter.check(client_key(request))
+    content_type = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+    if content_type not in image_search.IMAGE_TYPES:
+        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Send a JPEG, PNG or WebP photo")
+    max_bytes = get_settings().image_max_bytes
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > max_bytes:
+        raise HTTPException(413, f"The photo is over {max_bytes // 1_000_000} MB")
+    image = await request.body()
+    if len(image) > max_bytes:
+        raise HTTPException(413, f"The photo is over {max_bytes // 1_000_000} MB")
+    if not image:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "The request has no photo")
+    try:
+        return await run_in_threadpool(image_search.search, conn, image, content_type, limit)
+    except image_search.NotConfigured as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Photo search is not set up on this server") from exc
+    except image_search.RecognizerFailed as exc:
+        raise HTTPException(422, "This photo could not be read. Try a sharper photo of the front of the box.") from exc
 
 
 @router.get("/medicines/{medicine_id}", response_model=MedicineDetail, summary="Approved label for a medicine")

@@ -4,6 +4,17 @@ PharmaAssistant explains medicines from their approved labels, in English and Ar
 
 **Tagline:** Every answer from the approved label. / كل إجابة من النشرة المعتمدة.
 
+
+## Logo (December 2026)
+
+The robot-head logo supplied in December 2026 replaces the earlier stem-and-leaflet mark in the app header, the footer, the loader, the website and both favicons.
+
+- `logo/pharmaassistant-logo-2026-dark-ground.svg` is the file as supplied (#F1F8F7 and #59D7C7), for dark grounds.
+- `logo/pharmaassistant-logo-2026-light-ground.svg` swaps those two colours for ink #102B3F and brand teal #008F83, for light grounds. The app does the same switch automatically with the theme.
+- `logo/pharmaassistant-icon-2026-*.svg` is the robot head alone; `logo/pharmaassistant-app-icon-2026.svg` puts it on the navy tile used as the favicon.
+- In Arabic the header shows the robot head beside the Arabic wordmark, فارما in ink and أسيستنت in teal, echoing the two-tone English wordmark.
+- The older mark's files stay in `logo/` for reference only.
+
 ## Brand idea: the leaflet, explained
 
 | | |
@@ -116,8 +127,11 @@ Four robot illustrations give the main pages their own character inside one iden
 | Assistant | thinking, with a speech bubble | blinks, tilts its head, the dots bounce; the same dots are the typing indicator |
 | Medicine search | holding a magnifier | sweeps once on arrival, and keeps sweeping only while a search runs |
 | Alternatives | holding a caution sign, beside the pharmacist-approval band | the sign nudges twice towards the warning |
+| Home | presenting a medicine box whose leaflet carries the fold, on a flat leaflet panel with a top rule and folded corner | rises in on arrival, floats gently, blinks and lifts the box once; floating and blinking pause while the search field is focused or the hero is scrolled away |
 
-Props face the content: robots on the right of a page are mirrored, and in Arabic the mirroring swaps. Under reduced motion they stand still. The robots are the client's own art, so they keep their gradients and the assistant's violet bubble; the rest of the interface stays flat.
+Props face the content: robots on the right of a page are mirrored, and in Arabic the mirroring swaps.
+
+The Home search is one field that says where Enter goes: a medicine name opens Search, a question (a question mark, a question word, alternatives, or four words or more) opens the Assistant, and the button's label and icon change to match. The glass peeks when the field is focused and moves while you type. Suggestions carry the icon of where they lead: a capsule for a medicine record, the speech leaf for the assistant. Under reduced motion they stand still. The robots are the client's own art, so they keep their gradients and the assistant's violet bubble; the rest of the interface stays flat.
 
 ## Layout and components
 
@@ -153,6 +167,9 @@ Plain words, short sentences, the label's own wording when it matters.
 - Visible 2px `focus` ring, offset 2px, on everything interactive.
 - Right-to-left: the layout, arrows, the search icon and the fold mirror; the logo symbol, numbers and medicine names do not.
 - Motion is short (150ms hovers, 220ms states) and every animation stops under reduced motion, leaving its end state visible.
+- The prototype loads Framer Motion 11.18.2 from jsDelivr as an optional layer. When it loads, it drives page transitions, the sliding underline under the navigation and tabs, the label accordion, toasts and the search-result reveal, and it follows the reduced-motion setting. If the script is blocked or offline, the same moments fall back to the CSS layer.
+- Every control is at least 44px tall, and every control (buttons, fields, suggestion and profile buttons) uses the 6px corner. Pill shapes are only for status labels, which can't be clicked.
+- Icons replace text symbols: a plus for new items, chevrons for collapse and expand, a cross for delete.
 
 ## Applications
 
@@ -175,5 +192,5 @@ The SVGs open in Figma, Illustrator or Sketch as editable vectors; import `token
 ## Where the identity is used
 
 - `frontend/website/`: the landing page (logo, favicon, Instrument Sans and IBM Plex Sans Arabic, the palette and the icon set).
-- `frontend/prototype/`: the app prototype (tokens for both themes, the logo, the fold on label sources).
+- `frontend/prototype/`: the app prototype (tokens for both themes, the logo, the fold on label sources). Since December 2026 it follows Visual Concept 02: dark navy by default with mint highlights, a light mode that maps every concept colour through `light-dark()`, a centred sign-in card, and a dashboard with summary cards and panels. The theme switch sits in the Assistant's chat header.
 - `design/brand-canvas/`: the brand canvas source: the symbol and its construction, logo versions and rules, app icon, colour, type, icons, the interface in both themes, phone screens in English and Arabic, the website, social posts, a business card, a letterhead and a slide title.

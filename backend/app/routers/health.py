@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from .. import __version__
 from ..config import get_settings
 from ..security import Db
+from ..services import image_search
 
 router = APIRouter(prefix="/api", tags=["system"])
 
@@ -27,5 +28,6 @@ def health(conn: Db):
         "translation_mode": settings.translation_mode,
         "mail_mode": settings.mail_mode,
         "rate_limit_store": settings.rate_limit_store,
+        "photo_search": image_search.recognizer_status(),
         **counts,
     }

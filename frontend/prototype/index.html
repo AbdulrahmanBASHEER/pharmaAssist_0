@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PharmaAssistant Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2210%22 fill=%22%23102B3F%22/%3E%3Cg transform=%22translate%281.6 1.5%29 scale%280.93%29%22%3E%3Crect x=%229%22 y=%226%22 width=%228%22 height=%2236%22 rx=%224%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M20 6H31.5L39 13.5V22A9 9 0 0 1 30 31H20Z%22 fill=%22%232FBFA8%22/%3E%3Cpath d=%22M31.5 6V11.5A2 2 0 0 0 33.5 13.5H39Z%22 fill=%22%23102B3F%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2210%22 fill=%22%23102B3F%22/%3E%3Csvg x=%223%22 y=%223%22 width=%2242%22 height=%2242%22 viewBox=%222 -1 96 96%22%3E%3Cg transform=%22translate(2 2) scale(.72)%22%3E%3Cg stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M63 25V13%22 stroke=%22%23F1F8F7%22 stroke-width=%227%22/%3E%3Ccircle cx=%2263%22 cy=%2210%22 r=%227.5%22 fill=%22%23F1F8F7%22/%3E%3Crect x=%229%22 y=%2251%22 width=%2213%22 height=%2230%22 rx=%227%22 fill=%22%23F1F8F7%22/%3E%3Crect x=%22104%22 y=%2251%22 width=%2213%22 height=%2230%22 rx=%227%22 fill=%22%23F1F8F7%22/%3E%3Cpath d=%22M76 103H47C29 103 19 91 19 74V60C19 42 32 31 50 31H77C95 31 107 43 107 60V75%22 fill=%22none%22 stroke=%22%23F1F8F7%22 stroke-width=%2212%22/%3E%3Crect x=%2237%22 y=%2254%22 width=%2212%22 height=%2221%22 rx=%226%22 fill=%22%2359D7C7%22/%3E%3Crect x=%2277%22 y=%2254%22 width=%2212%22 height=%2221%22 rx=%226%22 fill=%22%2359D7C7%22/%3E%3Cpath d=%22M54 84Q63 91 72 84%22 stroke=%22%2359D7C7%22 stroke-width=%224.5%22 fill=%22none%22/%3E%3Cg transform=%22translate(98 97) rotate(45)%22%3E%3Cpath d=%22M-11 -3V-14A11 11 0 0 1 11 -14V-3Z%22 fill=%22%2359D7C7%22/%3E%3Cpath d=%22M-11 2H11V14A11 11 0 0 1 -11 14Z%22 fill=%22%23F1F8F7%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E%3C/svg%3E">
 <meta name="theme-color" content="#102B3F">
 <style>
 /* IDENTITY: PharmaAssistant brand v1, the leaflet explained (design system: Logos, tokens, components).
@@ -84,7 +84,7 @@ code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
 .bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:24px 0 72px}
 .bento .big{grid-column:span 2;grid-row:span 2;background:var(--navy);color:#fff;border:0;display:flex;flex-direction:column;justify-content:space-between;min-height:300px}
 .bento h3{font-size:19px;margin-bottom:6px}.bento p{margin:0;font-size:14px;color:var(--soft)}.bento .big p{color:#C5D3DE}
-.lv{display:flex;gap:10px;align-items:center;font-size:14px;padding:4px 0}.lv i{font-style:normal;width:24px;height:24px;border-radius:6px;background:var(--mint);color:var(--mintInk);font-weight:700;font-size:12px;display:grid;place-items:center}
+.lv{display:flex;gap:10px;align-items:center;font-size:14px;padding:4px 0}.lv i{font-style:normal;width:24px;height:24px;border-radius:6px;background:var(--mint);color:var(--mintInk);font-weight:600;font-size:12px;display:grid;place-items:center}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.bento{grid-template-columns:1fr}.bento .big{grid-column:auto}}
 </style>
@@ -365,12 +365,276 @@ section:hover .ic-gear,section:focus-within .ic-gear{transform:rotate(90deg)}
 /* reduced motion: everything rests, nothing stays half drawn */
 @media (prefers-reduced-motion:reduce){.ic-shield .chk,.toast .ic path{stroke-dashoffset:0}}
 </style>
+<style>
+/* header on phones: the logo keeps its full row height, and the two buttons slim down so the Arabic labels fit beside it */
+.top .wrap>.logo{min-height:60px;display:inline-flex;align-items:center}
+@media(max-width:620px){.top .wrap{column-gap:6px}.tools{gap:4px}.top .tools .btn{padding-inline:10px}}
+/* HOME, December 2026: the counter. The words and the search on one side; on the other, the robot
+   presents a medicine on a leaflet panel with the brand's folded corner. Flat grounds, no gradients. */
+.hx{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,80px);align-items:center;padding:clamp(36px,5.5vw,80px) 0 clamp(48px,6vw,96px)}
+.hx-copy{display:flex;flex-direction:column;justify-content:center;min-width:0;container-type:inline-size}
+.hx h1{margin:0;font-size:clamp(38px,3.9vw,56px);line-height:1.01;letter-spacing:-.038em;font-weight:600;animation:rise 480ms var(--ease) both}
+[dir=rtl] .hx h1{letter-spacing:0;line-height:1.3;font-size:clamp(34px,3.6vw,52px)}
+.hx .lead{margin:20px 0 0;font-size:clamp(17px,1.4vw,19px);line-height:1.6;color:var(--soft);max-width:31em;animation:rise 480ms var(--ease) 60ms both}
+/* search: one field that says where it will take you */
+.hs{position:relative;display:flex;align-items:center;gap:6px;margin-top:32px;padding:6px;padding-inline-start:54px;background:var(--surf);border:1.5px solid var(--line2);border-radius:var(--r-m);transition:border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease);animation:rise 480ms var(--ease) 120ms both}
+.hs:hover{border-color:var(--ink)}
+.hs.is-focus{border-color:var(--act);box-shadow:0 0 0 4px color-mix(in srgb,var(--act) 16%,transparent)}
+.hs-ic{position:absolute;inset-inline-start:18px;top:50%;margin-top:-11px;line-height:0;color:var(--mute);transition:color var(--fast) var(--ease)}
+.hs.is-focus .hs-ic{color:var(--act)}
+.hs.is-focus .hs-ic .ic{animation:peek 560ms var(--ease) 1}
+.hs-ic.is-busy .ic{animation:seek 1.1s var(--ease) infinite}
+@keyframes peek{35%{transform:rotate(-16deg) scale(1.1)}70%{transform:rotate(6deg)}}
+.hs input{flex:1;min-width:0;min-height:54px;border:0;outline:0;background:transparent;font:inherit;font-size:17px;color:var(--ink)}
+.hs input::placeholder{color:var(--mute)}
+.hs-clear{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--mute);border-radius:var(--r-s);cursor:pointer;transition:color var(--fast),background-color var(--fast)}
+.hs-clear:hover{color:var(--ink);background:var(--sunk)}
+.hs-go{flex:none;min-height:54px;gap:10px;padding-inline:20px}
+.hs-go .ic{animation:pop 320ms var(--ease)}
+.hs-hint{margin:10px 2px 0;font-size:13.5px;color:var(--mute);animation:rise 480ms var(--ease) 150ms both}
+.hs-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:24px;animation:rise 480ms var(--ease) 180ms both}
+.hs-tryl{flex-basis:100%;font-size:13px;color:var(--mute)}
+.hs-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:var(--r-s);font:inherit;font-size:14px;text-align:start;cursor:pointer;transition:border-color var(--fast) var(--ease),transform 120ms var(--ease)}
+.hs-chip .ic{color:var(--brand)}
+.hs-chip:hover{border-color:var(--ink)}
+.hs-chip:active{transform:translateY(1px)}
+.hs-chip .ic-capsule{transition:transform 320ms var(--ease)}
+.hs-chip:hover .ic-capsule,.hs-chip:focus-visible .ic-capsule{transform:rotate(-28deg)}
+.hs-chip:hover .ic-assistant{animation:bob 500ms var(--ease) 1}
+.hs-note{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--soft);animation:rise 480ms var(--ease) 210ms both}
+.hs-browse{min-height:44px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+.hs-browse:hover{text-decoration-thickness:2px}
+/* the art: a flat leaflet panel, top rule and folded corner, the robot standing on its foot */
+.hx-art{position:relative;margin:0;aspect-ratio:1/1.06;display:flex;align-items:flex-end;justify-content:center;background:var(--blu);border-top:3px solid var(--rule);border-radius:0 0 var(--r-l) var(--r-l);clip-path:polygon(0 0,calc(100% - 52px) 0,100% 52px,100% 100%,0 100%);overflow:hidden;animation:rise 560ms var(--ease) 100ms both}
+.hx-art::after{content:"";position:absolute;top:-3px;inset-inline-end:0;width:52px;height:55px;background:var(--fold);clip-path:polygon(0 0,0 100%,100% 100%)}
+[dir=rtl] .hx-art{clip-path:polygon(52px 0,100% 0,100% 100%,0 100%,0 52px)}
+[dir=rtl] .hx-art::after{clip-path:polygon(100% 0,100% 100%,0 100%)}
+.hx-robot{width:100%;line-height:0;margin-bottom:-1%;animation:hx-arrive 760ms var(--ease) 240ms both}
+.hx-robot svg{display:block;width:100%;height:auto;overflow:visible;transform:scaleX(-1)}
+[dir=rtl] .hx-robot svg{transform:none}
+.hx-robot :is(.rbh-robot,.rbh-shadow,.rbh-eyes,.rbh-rarm){transform-box:view-box}
+.hx-robot .rbh-robot{animation:hx-float 6.8s ease-in-out 1.1s infinite}
+.hx-robot .rbh-shadow{transform-origin:205px 345px;animation:hx-shadow 6.8s ease-in-out 1.1s infinite}
+.hx-robot .rbh-eyes{transform-origin:204px 112px;animation:blink 5.6s ease-in-out 1.8s infinite}
+.hx-robot .rbh-rarm{transform-origin:258px 225px;animation:hx-present 1s var(--ease) 1s 1}
+.hx-art:hover .rbh-rarm{animation:hx-present-again 1s var(--ease) 1}
+.hx-art.is-still :is(.rbh-robot,.rbh-shadow,.rbh-eyes){animation-play-state:paused}
+@keyframes hx-arrive{from{opacity:0;transform:translateY(32px)}}
+@keyframes hx-float{50%{transform:translateY(-8px)}}
+@keyframes hx-shadow{50%{transform:scaleX(.9)}}
+@keyframes hx-present{40%{transform:rotate(-8deg)}75%{transform:rotate(1deg)}}
+@keyframes hx-present-again{40%{transform:rotate(-8deg)}75%{transform:rotate(1deg)}}
+/* below the hero: one example answer beside its explanation, then the four promises in a row */
+.hsample{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,5vw,80px);align-items:center;padding:clamp(56px,7vw,104px) 0;border-top:1px solid var(--line)}
+.hsample .feats-lead h2{font-size:clamp(26px,2.6vw,36px);line-height:1.12}
+.feats4{padding:0 0 clamp(64px,8vw,112px)}
+.feats4 .feats-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+@media(max-width:1100px){.feats4 .feats-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 32px}}
+/* when the words column is narrow (tablets, phones), the button takes its own row so the field keeps room to type */
+@container (max-width:540px){.hs{flex-wrap:wrap;padding:6px;padding-inline-start:46px}.hs-ic{top:34px;inset-inline-start:14px}.hs-go{flex:1 1 calc(100% + 40px);min-width:0;margin-inline-start:-40px}}
+@media(max-width:900px){
+ .hx{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:20px}
+ .hx-art{order:-1;aspect-ratio:auto;height:clamp(220px,50vw,340px);clip-path:polygon(0 0,calc(100% - 36px) 0,100% 36px,100% 100%,0 100%)}
+ [dir=rtl] .hx-art{clip-path:polygon(36px 0,100% 0,100% 100%,0 100%,0 36px)}
+ .hx-art::after{width:36px;height:39px}
+ .hx-robot{width:auto;height:94%}
+ .hx-robot svg{width:auto;height:100%}
+ .hsample{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px){
+ .hx h1{font-size:clamp(34px,9.4vw,42px)}
+ [dir=rtl] .hx h1{font-size:clamp(30px,8.4vw,38px)}
+ .feats4 .feats-list{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<style>
+/* POLISH, December 2026: one type weight for emphasis, one page-title size, one corner for every control,
+   44px targets, icons instead of text symbols, the fold back on its corner. */
+strong,b,th{font-weight:600}
+.chip{font-size:13px}
+.hs-hint{font-size:13px}
+.page h1,.dhead h1{font-size:clamp(30px,3.2vw,44px)!important;line-height:1.08;letter-spacing:-.03em}
+[dir=rtl] .page h1,[dir=rtl] .dhead h1{letter-spacing:0;line-height:1.3}
+h1.ct{margin:0;font-size:15px;line-height:1.3;letter-spacing:-.01em}
+.pills button{border-radius:var(--r-s);min-height:44px}
+/* the chosen profile inverts in both themes, so it stays clear in dark mode too */
+.pills button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surf)}
+nav[aria-label=Breadcrumb] a,th a{display:inline-block;padding-block:12px;margin-block:-12px}
+.label.fold::after{top:-3px;right:-1px}
+[dir=rtl] .label.fold::after{right:auto;left:-1px}
+.dgrid>:is(div,aside)>section.card.fold:not(.label){clip-path:none}
+.dgrid>:is(div,aside)>section.card.fold:not(.label)::after{display:none}
+[dir=rtl] .ic-chevl{transform:scaleX(-1)}
+.btn .ic-plus{margin-inline-start:-2px}
+.acc-ic{margin-inline-start:auto;color:var(--mute);line-height:0;transition:transform var(--base) var(--ease)}
+.acc>button[aria-expanded=true] .acc-ic{transform:rotate(180deg)}
+.acc-wrap{overflow:hidden}
+@media(max-width:620px){.dhead>div>div:last-child{flex:1 1 100%!important;min-width:0!important}.dhead>div>div:last-child .btn{width:100%}}
+/* the sliding underline: CSS draws it without Framer Motion, Framer Motion slides it between items */
+.nav a{--ul-s:12px}
+.nav a::after{inset-inline:var(--ul-s) 12px}
+.nav-ul{position:absolute;inset-inline:var(--ul-s) 12px;bottom:-1px;height:2px;border-radius:2px;background:var(--act)}
+@media(max-width:1000px){.top .nav a:first-child{--ul-s:0px}}
+.tabs button{position:relative}
+.tab-ul{position:absolute;inset-inline:0;bottom:0;height:2px;background:var(--act)}
+[data-fm] .nav a::after{display:none}
+[data-fm] .tabs button[aria-selected=true]{box-shadow:none}
+[data-fm] main.view,[data-fm] .acc .body{animation:none}
+[data-fm] .toast{animation:none;transform:none}
+@media (prefers-reduced-motion:reduce){.acc-ic{transition:none}}
+/* in Arabic, English text (medicine names, label excerpts, demo questions) keeps its own direction, so a question mark stays at its end */
+[dir=rtl] main :is(h1,h2,h3,p,li,button,td,th,label,.u){unicode-bidi:plaintext}
+</style>
+<style>
+/* LOGO, December 2026: the client's robot-head logo. Drawn for dark grounds; on light grounds its light
+   parts read as ink and its mint as brand teal, so it stays legible in both themes. */
+:root{--logoA:light-dark(#102B3F,#F1F8F7);--logoB:light-dark(#008F83,#59D7C7)}
+.lg2 .la{fill:var(--logoA)}.lg2 .lsa{stroke:var(--logoA)}.lg2 .lb{fill:var(--logoB)}.lg2 .lsb{stroke:var(--logoB)}
+.logo .lg2-full{height:34px;width:auto}
+.logo .lg2-icon{height:34px;width:34px}
+.lg-ar .lg-a{color:var(--logoA)}.lg-ar .lg-b{color:var(--logoB)}
+footer .fm .lg2{flex:none}
+.loader.lg2{width:26px;height:26px}
+.loader .cap{transform-box:fill-box;transform-origin:50% 50%;animation:cap-rock 1.2s var(--ease) infinite}
+.loader .ant{animation:ant-pulse 1.2s ease-in-out infinite}
+@keyframes cap-rock{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@keyframes ant-pulse{50%{opacity:.35}}
+@media(max-width:620px){.logo .lg2-full{height:30px}.logo .lg2-icon{height:26px;width:26px}.top .logo{gap:8px}.lg-ar{font-size:19px}}
+</style>
+
+<style>
+/* light mode: every colour below is light-dark(light, supplied dark), so dark mode is unchanged */
+/* VISUAL CONCEPT 02 — December 2026.
+   Matches the approved reference screens: deep navy canvas, mint highlights, a friendly pharmacist robot,
+   and sparse page-specific medical watermarks around the edges. Existing routes and behaviour are preserved. */
+:root[data-theme=dark]{
+ --bg:#0B2230;--surf:#132F3F;--side:#102A39;--sunk:#0D2635;
+ --ink:#F2F8F7;--soft:#C7D5DA;--mute:#91A8B2;--line:#294959;--line2:#416272;
+ --act:#59D7C7;--actHover:#72E3D3;--actInk:#09212E;--link:#63DECE;--navy:#173746;
+ --brand:#59D7C7;--mint:#153E3B;--mintInk:#70E0D0;--blu:#102C3C;--rule:#F2F8F7;
+}
+body{background:light-dark(#F5F7FA,#0B2230)}
+.top{background:light-dark(rgba(255,255,255,.96),rgba(11,34,48,.96));backdrop-filter:blur(14px);border-color:light-dark(#DCE4EA,#294959)}
+.top .wrap{min-height:76px;max-width:1480px}.logo .lg2-full{height:42px}
+.nav{margin-inline:auto}.nav a{font-size:16px;font-weight:600;padding-inline:18px}.nav a::after,.nav-ul{height:4px;bottom:-1px}
+.demo{background:light-dark(#ECF1F5,#0D2635);color:light-dark(#3D5366,#C7D5DA);border-color:light-dark(#DCE4EA,#294959);font-size:14px;padding-block:8px}
+.wrap{max-width:1420px}.page{min-height:calc(100vh - 118px);padding-top:42px}
+.btn{border-radius:10px}.p{background:light-dark(#007A70,#59D7C7);color:light-dark(#FFFFFF,#09212E)}.s{background:light-dark(#FFFFFF,#132F3F);border-color:light-dark(#6F8293,#4A6B79)}
+.card{background:light-dark(#FFFFFF,#132F3F);border-color:light-dark(#DCE4EA,#315362);box-shadow:0 18px 44px rgba(0,0,0,.10)}
+main.view{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - 118px)}
+main.view::before,main.view::after{content:"";position:absolute;z-index:-1;pointer-events:none;opacity:.11;background-repeat:no-repeat;background-size:contain}
+main.view::before{width:180px;height:180px;right:-28px;top:70px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2359D7C7' stroke-width='5'%3E%3Crect x='25' y='50' width='70' height='30' rx='15' transform='rotate(-45 60 65)'/%3E%3Cpath d='M43 82 78 47'/%3E%3C/g%3E%3C/svg%3E")}
+main.view::after{width:310px;height:310px;right:-98px;bottom:-90px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2359D7C7' stroke-width='6'%3E%3Crect x='22' y='58' width='116' height='48' rx='24' transform='rotate(-45 80 82)'/%3E%3Cpath d='M54 110 108 55'/%3E%3C/g%3E%3C/svg%3E")}
+
+/* Home */
+.home-view{position:relative}.home-view::before{content:"+";position:absolute;left:-20px;bottom:36%;font-size:54px;color:light-dark(#007A70,#59D7C7);opacity:.1;font-weight:300}
+.hx{min-height:660px;padding:56px 0 72px;grid-template-columns:minmax(0,1.12fr) minmax(420px,.88fr);gap:52px}
+.hx h1{font-size:clamp(48px,5.2vw,76px);line-height:1.03;max-width:760px}.hx .lead{font-size:21px;max-width:690px}
+.hx-art{aspect-ratio:1/1;background:transparent;border:0;border-radius:0;clip-path:none;overflow:visible;align-items:center}
+.hx-art::after{display:none}[dir=rtl] .hx-art{clip-path:none}.hx-robot{width:112%;margin:0;filter:drop-shadow(0 22px 32px rgba(0,0,0,.16))}
+.hs{margin-top:30px;max-width:760px;background:light-dark(#FFFFFF,#F3F8F8);border:0;box-shadow:0 0 0 1.5px light-dark(#6F8293,transparent),0 12px 32px rgba(0,0,0,.14)}
+.hs input{color:#102B3F}.hs input::placeholder{color:#607783}.hs-ic,.hs-clear{color:#526B76}
+.hs-hint,.hs-try,.hs-note{max-width:760px}.hs-chip{background:light-dark(#FFFFFF,#132F3F);border-color:light-dark(#DCE4EA,#355768)}
+.hsample{border-top-color:light-dark(#DCE4EA,#294959)}.preview{border-color:light-dark(#DCE4EA,#315362)}
+
+/* Medications */
+.search-view{position:relative}.search-view .phead{align-items:center}.search-view .phead>div{flex:1}.search-view .phead .robot{width:clamp(150px,15vw,220px)}
+.search-view h1{font-size:clamp(42px,5vw,66px)!important}.search-view .phead p{font-size:20px}
+.med-searchbar{display:flex;gap:12px;align-items:stretch;max-width:1100px;margin-top:8px;position:relative;z-index:3}
+.med-searchbar .field{height:64px;background:light-dark(#FFFFFF,#F3F8F8);color:#102B3F;border:0;box-shadow:inset 0 0 0 1px light-dark(#6F8293,transparent);padding-inline-start:52px}.med-searchbar .sfi{top:22px;color:#102B3F}
+.med-search-btn{min-width:180px;font-size:18px}.search-view .sgrid{grid-template-columns:220px minmax(0,1fr);max-width:1280px}
+.search-view .res{background:light-dark(#FFFFFF,#153445);border:1px solid light-dark(#DCE4EA,#315362);border-radius:12px;margin-bottom:14px;padding:20px}.search-view .res:hover{background:light-dark(#ECF1F5,#193C4D)}
+
+/* Assistant */
+.assistant-view{position:relative;background:transparent;min-height:calc(100vh - 118px);max-width:1540px;margin:0 auto;border-inline:1px solid light-dark(#DCE4EA,#294959)}
+.assistant-view::after{content:"?";position:absolute;right:2%;bottom:4%;font-size:72px;font-weight:700;color:light-dark(#007A70,#59D7C7);opacity:.1;pointer-events:none}
+.assistant-view .hist,.assistant-view .panel,.assistant-view .chat{background:light-dark(#FFFFFF,rgba(16,42,57,.94))}
+.assistant-view .chat{background:light-dark(#F5F7FA,rgba(11,34,48,.76))}
+.assistant-view .msgs{max-width:900px}.assistant-view .ans{background:light-dark(#FFFFFF,#153445)}.assistant-view .comp form{background:light-dark(#FFFFFF,#132F3F)}
+.assistant-view .rb-assist{width:150px}
+
+/* Alternatives */
+.alternatives-view{position:relative}.alternatives-view h1{font-size:clamp(42px,5vw,66px)!important}.alternatives-view>div:first-child p{font-size:20px}
+.alternatives-view .altwarn{margin:28px 0 24px}.alternatives-view .altwarn>.card{background:#183948!important;border:1px solid #436372!important;padding:24px}
+.alternatives-view .altwarn .robot{width:180px}.alternatives-view .scroll{background:light-dark(#FFFFFF,#132F3F);border-color:light-dark(#DCE4EA,#315362)}
+.alternatives-view table.cmp th,.alternatives-view table.cmp td{padding:18px}.alternatives-view table.cmp thead{background:light-dark(#ECF1F5,#183948)}
+
+/* Dashboard */
+.dashboard-view{position:relative}.dash-hero{display:grid;grid-template-columns:minmax(0,1fr) 260px;align-items:center;gap:28px;background:light-dark(#E3EEF7,#173746);border:1px solid light-dark(#DCE4EA,#315362);border-radius:18px;padding:30px 36px;overflow:hidden}
+.dash-hero h1{font-size:clamp(38px,4.5vw,60px)!important}.dash-hero p.soft{font-size:18px;margin:10px 0 22px;max-width:720px}.dash-hero .robot{width:240px;align-self:end;margin-bottom:-34px}
+.dash-actions{display:flex;gap:12px;flex-wrap:wrap}.guest-strip{margin-top:16px;display:flex;align-items:center;gap:16px;justify-content:space-between;background:light-dark(#ECF1F5,#102C3C);border:1px solid light-dark(#DCE4EA,#315362);border-radius:12px;padding:12px 16px;color:light-dark(#3D5366,#C7D5DA)}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}.summary-card{display:flex;align-items:center;gap:18px;text-align:start;background:light-dark(#FFFFFF,#153445);border:1px solid light-dark(#DCE4EA,#315362);color:light-dark(#102B3F,#F2F8F7);border-radius:14px;padding:22px;cursor:pointer}.summary-card:hover{background:light-dark(#ECF1F5,#193C4D)}.summary-icon{width:58px;height:58px;border-radius:12px;background:light-dark(#007A70,#59D7C7);color:light-dark(#FFFFFF,#09212E);display:grid;place-items:center}.summary-card small{display:block;color:light-dark(#3D5366,#C7D5DA);font-size:15px}.summary-card strong{display:block;font-size:34px;line-height:1;margin-top:2px}
+.dashboard-panels{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}.dash-panel{background:light-dark(#FFFFFF,#132F3F);border:1px solid light-dark(#DCE4EA,#315362);border-radius:14px;padding:18px 24px}.panel-title{display:flex;align-items:center;border-bottom:1px solid light-dark(#6F8293,#416272);padding-bottom:12px}.panel-title h2{display:flex;align-items:center;gap:10px;font-size:20px}.panel-title .btn{margin-inline-start:auto}.activity-row,.empty-row{width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:16px 4px;border:0;border-bottom:1px solid light-dark(#DCE4EA,#315362);background:transparent;color:light-dark(#102B3F,#F2F8F7)}.activity-row{cursor:pointer}.activity-row:hover{background:light-dark(#E3EEF7,#173746)}.activity-row>svg,.empty-row>svg{color:light-dark(#007A70,#59D7C7)}.activity-row span,.empty-row span{display:flex;flex-direction:column}.activity-row small,.empty-row small{color:light-dark(#4F6273,#91A8B2);font-size:13px;margin-top:2px}.dash-signout{margin-top:20px}
+
+/* Account access — familiar sign-in first, account creation underneath. */
+.auth-view{min-height:calc(100vh - 118px);display:grid;place-items:center;padding:48px max(4vw,16px);position:relative}
+.auth-view::before{content:"";position:absolute;width:250px;height:250px;left:-80px;bottom:-70px;opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2359D7C7' stroke-width='6'%3E%3Crect x='22' y='58' width='116' height='48' rx='24' transform='rotate(-45 80 82)'/%3E%3Cpath d='M54 110 108 55'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+.auth-shell{width:100%;max-width:470px}.auth-brand{display:flex;justify-content:center;margin-bottom:24px}.auth-brand .lg2-full{height:48px;width:auto}
+.auth-card{background:light-dark(#FFFFFF,#132F3F);border:1px solid light-dark(#DCE4EA,#315362);border-radius:18px;padding:34px;box-shadow:0 28px 70px rgba(0,0,0,.25)}
+.auth-head{text-align:center;margin-bottom:26px}.auth-head h1{font-size:30px!important;letter-spacing:-.025em}.auth-head p{margin:8px auto 0;color:light-dark(#3D5366,#A9BDC5);max-width:34ch}
+.auth-form{display:flex;flex-direction:column;gap:17px}.auth-label{font-size:14px;font-weight:600;color:light-dark(#102B3F,#EAF4F3)}.auth-label .field{margin-top:7px;background:light-dark(#ECF1F5,#0D2635);border-color:light-dark(#6F8293,#416272);min-height:52px}.auth-label .field::placeholder{color:light-dark(#4F6273,#718C97)}.auth-label .field:focus{border-color:light-dark(#007A70,#59D7C7)}
+.auth-row{display:flex;align-items:center;gap:14px;justify-content:space-between}.auth-check{display:flex;align-items:center;gap:8px;color:light-dark(#3D5366,#B8C9CF);font-size:14px}.auth-check input{width:17px;height:17px;accent-color:light-dark(#007A70,#59D7C7)}.auth-link{border:0;background:none;padding:6px 0;color:light-dark(#007A70,#63DECE);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.auth-primary,.auth-secondary{width:100%;min-height:52px;font-size:16px}.auth-divider{display:flex;align-items:center;gap:12px;color:light-dark(#4F6273,#8299A3);font-size:13px;margin:23px 0}.auth-divider::before,.auth-divider::after{content:"";height:1px;background:light-dark(#DCE4EA,#315362);flex:1}
+.auth-secondary{background:transparent;border-color:light-dark(#6F8293,#5A7885)}.auth-secondary:hover{background:light-dark(#E3EEF7,#173746)}.auth-foot{text-align:center;color:light-dark(#3D5366,#9FB4BC);font-size:14px;margin:22px 0 0}.auth-foot .auth-link{margin-inline-start:4px}.guest-link{display:block;margin:18px auto 0}
+.auth-error{margin:0;padding:11px 13px;font-size:14px}.auth-success{padding:12px 14px;font-size:14px;white-space:normal;line-height:1.5}
+
+@media(max-width:1000px){.top .wrap{min-height:64px}.nav{margin-inline:0}.hx{grid-template-columns:1fr;min-height:auto}.hx-art{order:-1;height:330px}.hx-robot{width:auto;height:115%}.summary-grid{grid-template-columns:1fr}.dashboard-panels{grid-template-columns:1fr}.dash-hero{grid-template-columns:1fr 180px}.dash-hero .robot{width:180px}}
+@media(max-width:680px){.logo .lg2-full{height:30px}.hx{padding-top:28px}.hx h1{font-size:42px}.hx .lead{font-size:17px}.hx-art{height:250px}.med-searchbar{flex-direction:column}.med-search-btn{width:100%;min-height:54px}.search-view .phead .robot{width:110px}.search-view h1,.alternatives-view h1{font-size:36px!important}.dash-hero{grid-template-columns:1fr;padding:24px}.dash-hero .robot{display:none}.guest-strip{align-items:flex-start;flex-direction:column}.guest-strip .btn{width:100%}.summary-card{padding:16px}.dashboard-panels{gap:14px}.assistant-view{border:0}.auth-view{padding-block:28px}.auth-card{padding:25px 20px}.auth-brand .lg2-full{height:38px}.auth-row{align-items:flex-start;flex-direction:column;gap:4px}}
+</style>
+<style>
+/* live app only: dashboard rows with their own actions, the account panels, and form fields */
+.activity-row.has-actions{cursor:default}.activity-row.has-actions:hover{background:transparent}
+.row-link{flex:1;min-width:0;display:flex;flex-direction:column;text-align:start;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}
+.row-link:disabled{cursor:default}.row-link strong{overflow-wrap:anywhere}
+.activity-row .chip{display:inline-flex;flex-direction:row;flex:none}
+.dash-panel .field{background:light-dark(#F5F7FA,#0D2635);border-color:light-dark(#6F8293,#416272);min-height:48px}
+.dash-panel .field:focus{border-color:light-dark(#007A70,#59D7C7)}
+.dash-form{display:flex;flex-direction:column;gap:10px;padding-top:16px}
+.dash-check{display:flex;gap:12px;align-items:flex-start;padding-top:16px;font-size:15px}
+.dash-check input{width:18px;height:18px;margin-top:3px;accent-color:light-dark(#007A70,#59D7C7)}
+.dash-check small{display:block;color:light-dark(#4F6273,#91A8B2);font-size:13px;margin-top:2px}
+.panel-note{font-size:13px;margin:10px 0 0;color:light-dark(#4F6273,#91A8B2)}
+.dash-more{display:block;margin-top:10px}
+.auth-brand .lg2-icon{height:44px;width:44px}.auth-brand .lg-ar{font-size:24px}
+[dir=rtl] main :is(.guest-strip>span,.activity-row small,.activity-row strong,.empty-row small,.empty-row strong,.summary-card small,.auth-check,.auth-divider span){unicode-bidi:plaintext}
+</style>
+<style>
+/* Search by photo */
+.med-photo-btn{min-width:196px;font-size:16px;gap:8px}
+.med-searchbar.is-drop{outline:2px dashed light-dark(#007A70,#59D7C7);outline-offset:8px;border-radius:16px}
+.photo-card{display:flex;gap:16px;align-items:flex-start;margin-top:20px;max-width:760px;padding:14px 16px;position:relative}
+.photo-thumb{width:76px;height:76px;flex:none;border-radius:10px;object-fit:cover;display:grid;place-items:center;border:1px solid var(--line);background:var(--sunk);color:var(--mute)}
+.photo-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-inline-end:40px}
+.photo-body>strong{font-size:16px;overflow-wrap:anywhere}
+.photo-body .soft{font-size:14px}
+.photo-x{position:absolute;inset-inline-end:6px;top:6px;width:44px;height:44px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+.photo-x:hover{background:var(--sunk)}.photo-x:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.photo-alts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}
+.photo-alts .chip{border:0;cursor:pointer;min-height:32px;font:inherit;font-weight:600}
+.photo-read{margin-top:6px;font-size:13px}
+.photo-read summary{cursor:pointer;color:var(--link);font-weight:600;min-height:32px;display:flex;align-items:center}
+.photo-read pre{white-space:pre-wrap;font:inherit;margin:4px 0 0;max-height:168px;overflow:auto;color:var(--soft)}
+.photo-note{font-size:12.5px;margin-top:4px}
+.photo-card.is-reading .photo-body::after{content:"";height:3px;border-radius:3px;margin-top:10px;background:linear-gradient(90deg,transparent,light-dark(#007A70,#59D7C7),transparent) no-repeat;background-size:40% 100%;animation:photoscan 1.1s ease-in-out infinite}
+@keyframes photoscan{from{background-position:-60% 0}to{background-position:160% 0}}
+@media (prefers-reduced-motion:reduce){.photo-card.is-reading .photo-body::after{animation:none;background:light-dark(#007A70,#59D7C7);opacity:.35}}
+.photo-card.is-error .photo-thumb,.photo-card.is-none .photo-thumb{opacity:.85}
+[dir=rtl] main :is(.photo-body>strong,.photo-body>.soft,.photo-alts>.muted,.photo-note,.photo-read summary,.photo-read pre){unicode-bidi:plaintext}
+@media(max-width:900px){.search-view .sgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.med-photo-btn{width:100%;min-height:54px}.photo-thumb{width:60px;height:60px}.med-searchbar>div{flex:0 0 auto!important}.search-view .phead>div{min-width:min-content}.search-view .phead .robot{flex-shrink:1;min-width:0}}
+</style>
+
+
+
 
 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<!-- Framer Motion (optional): page transitions, the sliding nav and tab underline, the accordion, toasts and list reveals.
+     If it fails to load, the app keeps its CSS motion. -->
+<script src="https://cdn.jsdelivr.net/npm/framer-motion@11.18.2/dist/framer-motion.js"></script>
 <script>
 {
 const {useState,useEffect,useMemo,useRef,useContext} = React;
@@ -410,8 +674,9 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s
 const QS=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams()}})();
 const API_BASE=(QS.get('api')||'').replace(/\/+$/,'');
 const FORCE_DEMO=QS.has('demo');
-let TOKEN=store.get('pa.token');
-const setToken=t=>{TOKEN=t||null;store.set('pa.token',TOKEN)};
+const tabStore={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+let KEEP=!!store.get('pa.token');let TOKEN=store.get('pa.token')||tabStore.get('pa.token');
+const setToken=(t,keep=KEEP)=>{TOKEN=t||null;KEEP=keep;store.set('pa.token',keep?TOKEN:null);tabStore.set('pa.token',keep?null:TOKEN)};
 async function api(path,{method='GET',body,auth=true}={}){
  const headers={Accept:'application/json'};
  if(body!==undefined)headers['Content-Type']='application/json';
@@ -458,13 +723,13 @@ function useSearchResults(q,live){
 const T = {
  en:{nav:['Home','Assistant','Medications','Alternatives','Dashboard'],demo:'Prototype with demonstration data. Not medical advice; medication details are illustrative and unverified.',
   h1a:'AI medicine assistant',h1b:'for patients and carers',lead:'Ask about a medicine by brand or ingredient. PharmaAssistant explains its label in plain English or Arabic and shows the warnings that apply to you.',
-  ph:'Search a brand, active ingredient, or ask a question',ask:'Ask a medication question',explore:'Search medicines',tryl:'Try',signin:'Sign in',
+  ph:'Search a brand, active ingredient, or ask a question',ask:'Ask a medication question',explore:'Search medicines',tryl:'Try',hph:'A medicine name or a question',askBtn:'Ask the assistant',findBtn:'Search medicines',clear:'Clear search',hint:'A medicine name opens its record. A question goes to the assistant.',trust:'No account needed. Built on 4 official US drug data sets.',browse:'Browse the medicine list',signin:'Sign in',
   general:'General information only. Never a diagnosis or prescription — confirm with your pharmacist or doctor.',newc:'New conversation',send:'Send',
   composer:'Ask about a medication, ingredient or warning',lang:'العربية',
   live:'Live data from the PharmaAssistant API: openFDA labels published for development testing, not yet reviewed by a pharmacist. General information only, never medical advice.'},
  ar:{nav:['الرئيسية','المساعد','الأدوية','البدائل','لوحتي'],demo:'نموذج أولي ببيانات تجريبية. ليس نصيحة طبية؛ معلومات الأدوية توضيحية وغير موثّقة.',
   h1a:'مساعد ذكي للأدوية',h1b:'للمرضى ومن يرعاهم',lead:'رفيقك الدوائي الذكي لمعلومات أوضح عن الأدوية، وبدائل محتملة، ووعي أكثر أمانًا.',
-  ph:'ابحث باسم تجاري أو مادة فعالة، أو اطرح سؤالًا',ask:'اطرح سؤالًا عن دواء',explore:'ابحث عن دواء',tryl:'جرّب',signin:'تسجيل الدخول',
+  ph:'ابحث باسم تجاري أو مادة فعالة، أو اطرح سؤالًا',ask:'اطرح سؤالًا عن دواء',explore:'ابحث عن دواء',tryl:'جرّب',hph:'اسم دواء أو سؤال',askBtn:'اسأل المساعد',findBtn:'ابحث عن دواء',clear:'مسح البحث',hint:'اسم الدواء يفتح سجله، والسؤال يذهب إلى المساعد.',trust:'لا حاجة إلى حساب. مبني على 4 مصادر رسمية أمريكية لبيانات الأدوية.',browse:'تصفح قائمة الأدوية',signin:'تسجيل الدخول',
   general:'معلومات عامة فقط، وليست تشخيصًا أو وصفة طبية. تأكد دائمًا مع الصيدلي أو الطبيب.',newc:'محادثة جديدة',send:'إرسال',
   composer:'اسأل عن دواء أو مادة فعالة أو تحذير',lang:'English',
   live:'بيانات حية من واجهة PharmaAssistant: نشرات openFDA منشورة لأغراض الاختبار ولم يراجعها صيدلي بعد. معلومات عامة فقط وليست نصيحة طبية.'}
@@ -510,15 +775,24 @@ function answer(q){
 const WORDMARK='M1.75 0V-25.2H13.72Q16.52 -25.2 18.53 -24.22Q20.55 -23.24 21.65 -21.49Q22.75 -19.74 22.75 -17.4Q22.75 -15.05 21.63 -13.27Q20.51 -11.48 18.5 -10.48Q16.49 -9.49 13.72 -9.49H6.02V-13.62H13.44Q15.3 -13.62 16.33 -14.65Q17.36 -15.68 17.36 -17.36Q17.36 -19.04 16.33 -20.05Q15.3 -21.07 13.44 -21.07H7.14V0ZM25.2 0V-25.2H30.45V0ZM37.62 0V-11.06Q37.62 -12.53 36.87 -13.27Q36.12 -14 34.69 -14Q33.46 -14 32.5 -13.44Q31.54 -12.88 30.99 -11.9Q30.45 -10.92 30.45 -9.59L30 -13.9Q30.87 -15.86 32.57 -17.03Q34.27 -18.2 36.75 -18.2Q39.73 -18.2 41.3 -16.54Q42.88 -14.88 42.88 -12.08V0ZM57.23 0Q57.02 -0.77 56.93 -1.65Q56.84 -2.52 56.84 -3.68H56.7V-12.11Q56.7 -13.2 55.98 -13.81Q55.27 -14.42 53.87 -14.42Q52.54 -14.42 51.75 -13.97Q50.96 -13.51 50.72 -12.64H45.71Q46.06 -15.05 48.2 -16.62Q50.33 -18.2 54.04 -18.2Q57.89 -18.2 59.92 -16.49Q61.95 -14.77 61.95 -11.55V-3.68Q61.95 -2.8 62.07 -1.91Q62.2 -1.02 62.48 0ZM51 0.35Q48.34 0.35 46.76 -1Q45.19 -2.35 45.19 -4.59Q45.19 -7.07 47.06 -8.59Q48.93 -10.12 52.29 -10.57L57.51 -11.31V-8.26L53.17 -7.6Q51.77 -7.39 51.1 -6.83Q50.44 -6.27 50.44 -5.29Q50.44 -4.41 51.07 -3.96Q51.7 -3.5 52.75 -3.5Q54.39 -3.5 55.55 -4.39Q56.7 -5.29 56.7 -6.48L57.19 -3.68Q56.42 -1.68 54.85 -0.67Q53.27 0.35 51 0.35ZM65.56 0V-17.85H70.7V-13.65H70.81V0ZM70.81 -9.31 70.35 -13.55Q70.98 -15.82 72.42 -17.01Q73.85 -18.2 75.99 -18.2Q76.65 -18.2 76.97 -18.06V-13.16Q76.79 -13.23 76.48 -13.25Q76.16 -13.27 75.71 -13.27Q73.19 -13.27 72 -12.37Q70.81 -11.48 70.81 -9.31ZM79.06 0V-17.85H84.21V-13.65H84.31V0ZM91.07 0V-11.34Q91.07 -12.71 90.35 -13.35Q89.64 -14 88.34 -14Q87.22 -14 86.29 -13.49Q85.37 -12.99 84.84 -12.06Q84.31 -11.13 84.31 -9.87L83.86 -13.9Q84.73 -15.86 86.4 -17.03Q88.06 -18.2 90.41 -18.2Q93.21 -18.2 94.76 -16.62Q96.32 -15.05 96.32 -12.67V0ZM103.08 0V-11.34Q103.08 -12.71 102.36 -13.35Q101.64 -14 100.34 -14Q99.23 -14 98.3 -13.49Q97.37 -12.99 96.84 -12.06Q96.32 -11.13 96.32 -9.87L95.52 -13.9Q96.39 -15.86 98.12 -17.03Q99.86 -18.2 102.31 -18.2Q105.21 -18.2 106.77 -16.57Q108.33 -14.95 108.33 -12.32V0ZM122.68 0Q122.47 -0.77 122.38 -1.65Q122.29 -2.52 122.29 -3.68H122.15V-12.11Q122.15 -13.2 121.43 -13.81Q120.72 -14.42 119.31 -14.42Q117.98 -14.42 117.2 -13.97Q116.41 -13.51 116.17 -12.64H111.16Q111.51 -15.05 113.65 -16.62Q115.78 -18.2 119.49 -18.2Q123.34 -18.2 125.37 -16.49Q127.4 -14.77 127.4 -11.55V-3.68Q127.4 -2.8 127.52 -1.91Q127.65 -1.02 127.93 0ZM116.45 0.35Q113.78 0.35 112.21 -1Q110.64 -2.35 110.64 -4.59Q110.64 -7.07 112.51 -8.59Q114.38 -10.12 117.74 -10.57L122.96 -11.31V-8.26L118.62 -7.6Q117.22 -7.39 116.55 -6.83Q115.89 -6.27 115.89 -5.29Q115.89 -4.41 116.52 -3.96Q117.15 -3.5 118.2 -3.5Q119.84 -3.5 121 -4.39Q122.15 -5.29 122.15 -6.48L122.64 -3.68Q121.87 -1.68 120.3 -0.67Q118.72 0.35 116.45 0.35ZM128.87 0 137.9 -25.2H142.52L134.22 0ZM147.35 0 139.09 -25.2H143.92L152.95 0ZM133.63 -9.77H147.77V-5.57H133.63ZM162.02 0.35Q158.1 0.35 155.79 -1.23Q153.48 -2.8 153.27 -5.57H157.96Q158.13 -4.38 159.16 -3.76Q160.2 -3.15 162.02 -3.15Q163.66 -3.15 164.41 -3.62Q165.17 -4.1 165.17 -4.97Q165.17 -5.64 164.73 -6Q164.29 -6.37 163.14 -6.62L160.27 -7.21Q157.08 -7.88 155.58 -9.22Q154.07 -10.57 154.07 -12.71Q154.07 -15.3 156.06 -16.75Q158.06 -18.2 161.63 -18.2Q165.17 -18.2 167.27 -16.78Q169.37 -15.37 169.58 -12.85H164.89Q164.75 -13.76 163.91 -14.23Q163.07 -14.7 161.53 -14.7Q160.12 -14.7 159.44 -14.3Q158.76 -13.9 158.76 -13.16Q158.76 -12.53 159.32 -12.16Q159.88 -11.8 161.18 -11.52L164.4 -10.85Q167.09 -10.29 168.47 -8.77Q169.86 -7.25 169.86 -5.18Q169.86 -2.56 167.81 -1.1Q165.76 0.35 162.02 0.35ZM179.52 0.35Q175.6 0.35 173.29 -1.23Q170.98 -2.8 170.77 -5.57H175.46Q175.63 -4.38 176.66 -3.76Q177.7 -3.15 179.52 -3.15Q181.16 -3.15 181.91 -3.62Q182.67 -4.1 182.67 -4.97Q182.67 -5.64 182.23 -6Q181.79 -6.37 180.64 -6.62L177.77 -7.21Q174.58 -7.88 173.08 -9.22Q171.57 -10.57 171.57 -12.71Q171.57 -15.3 173.56 -16.75Q175.56 -18.2 179.13 -18.2Q182.67 -18.2 184.77 -16.78Q186.87 -15.37 187.08 -12.85H182.39Q182.25 -13.76 181.41 -14.23Q180.57 -14.7 179.03 -14.7Q177.62 -14.7 176.94 -14.3Q176.26 -13.9 176.26 -13.16Q176.26 -12.53 176.82 -12.16Q177.38 -11.8 178.68 -11.52L181.9 -10.85Q184.59 -10.29 185.97 -8.77Q187.36 -7.25 187.36 -5.18Q187.36 -2.56 185.31 -1.1Q183.26 0.35 179.52 0.35ZM189.53 0V-17.85H194.78V0ZM189.35 -20.23V-25.9H194.95V-20.23ZM205.66 0.35Q201.74 0.35 199.43 -1.23Q197.12 -2.8 196.91 -5.57H201.6Q201.78 -4.38 202.81 -3.76Q203.84 -3.15 205.66 -3.15Q207.31 -3.15 208.06 -3.62Q208.81 -4.1 208.81 -4.97Q208.81 -5.64 208.37 -6Q207.94 -6.37 206.78 -6.62L203.91 -7.21Q200.73 -7.88 199.22 -9.22Q197.72 -10.57 197.72 -12.71Q197.72 -15.3 199.71 -16.75Q201.71 -18.2 205.28 -18.2Q208.81 -18.2 210.91 -16.78Q213.01 -15.37 213.22 -12.85H208.53Q208.39 -13.76 207.55 -14.23Q206.71 -14.7 205.17 -14.7Q203.77 -14.7 203.09 -14.3Q202.41 -13.9 202.41 -13.16Q202.41 -12.53 202.97 -12.16Q203.53 -11.8 204.82 -11.52L208.04 -10.85Q210.74 -10.29 212.12 -8.77Q213.5 -7.25 213.5 -5.18Q213.5 -2.56 211.45 -1.1Q209.41 0.35 205.66 0.35ZM224.07 0.39Q220.64 0.39 218.98 -1.28Q217.32 -2.94 217.32 -6.34V-21.84L222.57 -23.8V-6.16Q222.57 -4.97 223.23 -4.38Q223.9 -3.78 225.3 -3.78Q225.82 -3.78 226.28 -3.89Q226.73 -3.99 227.19 -4.13V-0.14Q226.73 0.11 225.91 0.24Q225.09 0.39 224.07 0.39ZM213.99 -13.86V-17.85H227.19V-13.86ZM240.8 0Q240.59 -0.77 240.5 -1.65Q240.42 -2.52 240.42 -3.68H240.28V-12.11Q240.28 -13.2 239.56 -13.81Q238.84 -14.42 237.44 -14.42Q236.11 -14.42 235.32 -13.97Q234.54 -13.51 234.29 -12.64H229.29Q229.64 -15.05 231.77 -16.62Q233.91 -18.2 237.62 -18.2Q241.47 -18.2 243.5 -16.49Q245.53 -14.77 245.53 -11.55V-3.68Q245.53 -2.8 245.65 -1.91Q245.77 -1.02 246.05 0ZM234.57 0.35Q231.91 0.35 230.34 -1Q228.76 -2.35 228.76 -4.59Q228.76 -7.07 230.63 -8.59Q232.51 -10.12 235.87 -10.57L241.08 -11.31V-8.26L236.74 -7.6Q235.34 -7.39 234.68 -6.83Q234.01 -6.27 234.01 -5.29Q234.01 -4.41 234.64 -3.96Q235.27 -3.5 236.32 -3.5Q237.97 -3.5 239.12 -4.39Q240.28 -5.29 240.28 -6.48L240.77 -3.68Q240 -1.68 238.42 -0.67Q236.85 0.35 234.57 0.35ZM249.13 0V-17.85H254.28V-13.65H254.38V0ZM261.56 0V-11.06Q261.56 -12.53 260.8 -13.27Q260.05 -14 258.62 -14Q257.39 -14 256.43 -13.44Q255.47 -12.88 254.92 -11.9Q254.38 -10.92 254.38 -9.59L253.93 -13.9Q254.8 -15.86 256.5 -17.03Q258.2 -18.2 260.68 -18.2Q263.66 -18.2 265.23 -16.54Q266.81 -14.88 266.81 -12.08V0ZM278.08 0.39Q274.65 0.39 272.98 -1.28Q271.32 -2.94 271.32 -6.34V-21.84L276.57 -23.8V-6.16Q276.57 -4.97 277.24 -4.38Q277.9 -3.78 279.3 -3.78Q279.83 -3.78 280.28 -3.89Q280.74 -3.99 281.19 -4.13V-0.14Q280.74 0.11 279.91 0.24Q279.09 0.39 278.08 0.39ZM268 -13.86V-17.85H281.19V-13.86Z';
 const SYM=html`<rect className="lg-stem" x="9" y="6" width="8" height="36" rx="4"/><path className="lg-sheet" d="M20 6H31.5L39 13.5V22A9 9 0 0 1 30 31H20Z"/><path className="lg-fold" d="M31.5 6V11.5A2 2 0 0 0 33.5 13.5H39Z"/>`;
 const RB={"dash": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"77 41 367 320\" focusable=\"false\">\n<defs><linearGradient id=\"rb-dash-shell\" x2=\".8\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#D5E3E8\"/></linearGradient><linearGradient id=\"rb-dash-visor\" x2=\"0\" y2=\"1\"><stop stop-color=\"#294956\"/><stop offset=\"1\" stop-color=\"#102A36\"/></linearGradient></defs>\n<ellipse cx=\"205\" cy=\"339\" rx=\"111\" ry=\"12\" fill=\"#173B46\" opacity=\".09\"/>\n<g class=\"rb-body\"><rect x=\"150\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rb-dash-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"213\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rb-dash-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"139\" y=\"193\" width=\"130\" height=\"115\" rx=\"42\" fill=\"url(#rb-dash-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><path d=\"M180 195 l24 40 24 -40\" fill=\"#159D91\"/><path d=\"M204 235 v62\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"224\" y=\"250\" width=\"29\" height=\"27\" rx=\"7\" fill=\"#E0F3F0\"/><path d=\"M238 256 v15 M231 263 h14\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>\n<g class=\"rb-larm\"><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"url(#rb-dash-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"122\" cy=\"281\" r=\"17\" fill=\"url(#rb-dash-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g>\n<g class=\"rb-head\"><rect x=\"186\" y=\"171\" width=\"36\" height=\"29\" rx=\"12\" fill=\"#159D91\"/><rect x=\"101\" y=\"55\" width=\"206\" height=\"130\" rx=\"61\" fill=\"url(#rb-dash-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"91\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"292\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"123\" y=\"77\" width=\"162\" height=\"90\" rx=\"42\" fill=\"url(#rb-dash-visor)\"/><g class=\"rb-eyes\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M151 119 q14 -23 28 0\"/><path d=\"M229 119 q14 -23 28 0\"/></g><path class=\"rb-mouth\" d=\"M190 138 q14 12 28 0\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M161 63 h86\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>\n<g class=\"rb-rarm\"><path d=\"M258 225 Q285 250 310 195\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M258 225 Q285 250 310 195\" fill=\"none\" stroke=\"url(#rb-dash-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"310\" cy=\"195\" r=\"17\" fill=\"url(#rb-dash-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g><g class=\"rb-welcome\"><path d=\"M310 190 Q350 155 380 180\" fill=\"none\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M335 150 l10 -15 M360 158 l18 -8\" stroke=\"#159D91\" stroke-width=\"4\" stroke-linecap=\"round\"/></g></svg>", "assist": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"77 41 367 320\" focusable=\"false\">\n<defs><linearGradient id=\"rb-assist-shell\" x2=\".8\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#D5E3E8\"/></linearGradient><linearGradient id=\"rb-assist-visor\" x2=\"0\" y2=\"1\"><stop stop-color=\"#294956\"/><stop offset=\"1\" stop-color=\"#102A36\"/></linearGradient></defs>\n<ellipse cx=\"205\" cy=\"339\" rx=\"111\" ry=\"12\" fill=\"#173B46\" opacity=\".09\"/>\n<g class=\"rb-body\"><rect x=\"150\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rb-assist-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"213\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rb-assist-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"139\" y=\"193\" width=\"130\" height=\"115\" rx=\"42\" fill=\"url(#rb-assist-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><path d=\"M180 195 l24 40 24 -40\" fill=\"#159D91\"/><path d=\"M204 235 v62\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"224\" y=\"250\" width=\"29\" height=\"27\" rx=\"7\" fill=\"#E0F3F0\"/><path d=\"M238 256 v15 M231 263 h14\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>\n<g class=\"rb-larm\"><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"url(#rb-assist-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"122\" cy=\"281\" r=\"17\" fill=\"url(#rb-assist-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g>\n<g class=\"rb-head\"><rect x=\"186\" y=\"171\" width=\"36\" height=\"29\" rx=\"12\" fill=\"#159D91\"/><rect x=\"101\" y=\"55\" width=\"206\" height=\"130\" rx=\"61\" fill=\"url(#rb-assist-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"91\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"292\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"123\" y=\"77\" width=\"162\" height=\"90\" rx=\"42\" fill=\"url(#rb-assist-visor)\"/><g class=\"rb-eyes\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M151 119 q14 -23 28 0\"/><path d=\"M229 119 q14 -23 28 0\"/></g><path class=\"rb-mouth\" d=\"M190 138 q14 12 28 0\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M161 63 h86\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>\n<g class=\"rb-rarm\"><path d=\"M258 225 Q290 255 235 171\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M258 225 Q290 255 235 171\" fill=\"none\" stroke=\"url(#rb-assist-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"235\" cy=\"171\" r=\"16\" fill=\"url(#rb-assist-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g><g class=\"rb-think\"><rect x=\"300\" y=\"75\" width=\"130\" height=\"66\" rx=\"24\" fill=\"#EAE6FF\"/><path d=\"M320 135 l-8 20 30 -17\" fill=\"#EAE6FF\"/><g class=\"rb-dots\" fill=\"#7467CF\"><circle cx=\"330\" cy=\"108\" r=\"6\"/><circle cx=\"365\" cy=\"108\" r=\"6\"/><circle cx=\"400\" cy=\"108\" r=\"6\"/></g></g></svg>", "search": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"77 41 367 320\" focusable=\"false\">\n<defs><linearGradient id=\"rb-search-shell\" x2=\".8\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#D5E3E8\"/></linearGradient><linearGradient id=\"rb-search-visor\" x2=\"0\" y2=\"1\"><stop stop-color=\"#294956\"/><stop offset=\"1\" stop-color=\"#102A36\"/></linearGradient></defs>\n<ellipse cx=\"205\" cy=\"339\" rx=\"111\" ry=\"12\" fill=\"#173B46\" opacity=\".09\"/>\n<g class=\"rb-body\"><rect x=\"150\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rb-search-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"213\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rb-search-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"139\" y=\"193\" width=\"130\" height=\"115\" rx=\"42\" fill=\"url(#rb-search-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><path d=\"M180 195 l24 40 24 -40\" fill=\"#159D91\"/><path d=\"M204 235 v62\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"224\" y=\"250\" width=\"29\" height=\"27\" rx=\"7\" fill=\"#E0F3F0\"/><path d=\"M238 256 v15 M231 263 h14\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>\n<g class=\"rb-larm\"><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"url(#rb-search-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"122\" cy=\"281\" r=\"17\" fill=\"url(#rb-search-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g>\n<g class=\"rb-head\"><rect x=\"186\" y=\"171\" width=\"36\" height=\"29\" rx=\"12\" fill=\"#159D91\"/><rect x=\"101\" y=\"55\" width=\"206\" height=\"130\" rx=\"61\" fill=\"url(#rb-search-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"91\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"292\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"123\" y=\"77\" width=\"162\" height=\"90\" rx=\"42\" fill=\"url(#rb-search-visor)\"/><g class=\"rb-eyes\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M151 119 q14 -23 28 0\"/><path d=\"M229 119 q14 -23 28 0\"/></g><path class=\"rb-mouth\" d=\"M190 138 q14 12 28 0\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M161 63 h86\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>\n<g class=\"rb-rarm\"><path d=\"M258 225 Q285 250 310 195\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M258 225 Q285 250 310 195\" fill=\"none\" stroke=\"url(#rb-search-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"310\" cy=\"195\" r=\"17\" fill=\"url(#rb-search-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g><g class=\"rb-mag\"><path d=\"M350 208 l44 50\" stroke=\"#17665F\" stroke-width=\"16\" stroke-linecap=\"round\"/><circle cx=\"325\" cy=\"180\" r=\"40\" fill=\"#D9F8F4\" fill-opacity=\".85\" stroke=\"#159D91\" stroke-width=\"10\"/><path d=\"M302 174 q4 -16 20 -18\" fill=\"none\" stroke=\"white\" stroke-width=\"5\" stroke-linecap=\"round\"/></g></svg>", "alt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"77 41 367 320\" focusable=\"false\">\n<defs><linearGradient id=\"rb-alt-shell\" x2=\".8\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#D5E3E8\"/></linearGradient><linearGradient id=\"rb-alt-visor\" x2=\"0\" y2=\"1\"><stop stop-color=\"#294956\"/><stop offset=\"1\" stop-color=\"#102A36\"/></linearGradient></defs>\n<ellipse cx=\"205\" cy=\"339\" rx=\"111\" ry=\"12\" fill=\"#173B46\" opacity=\".09\"/>\n<g class=\"rb-body\"><rect x=\"150\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rb-alt-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"213\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rb-alt-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"139\" y=\"193\" width=\"130\" height=\"115\" rx=\"42\" fill=\"url(#rb-alt-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><path d=\"M180 195 l24 40 24 -40\" fill=\"#159D91\"/><path d=\"M204 235 v62\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"224\" y=\"250\" width=\"29\" height=\"27\" rx=\"7\" fill=\"#E0F3F0\"/><path d=\"M238 256 v15 M231 263 h14\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>\n<g class=\"rb-larm\"><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"url(#rb-alt-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"122\" cy=\"281\" r=\"17\" fill=\"url(#rb-alt-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g>\n<g class=\"rb-head\"><rect x=\"186\" y=\"171\" width=\"36\" height=\"29\" rx=\"12\" fill=\"#159D91\"/><rect x=\"101\" y=\"55\" width=\"206\" height=\"130\" rx=\"61\" fill=\"url(#rb-alt-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"91\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"292\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"123\" y=\"77\" width=\"162\" height=\"90\" rx=\"42\" fill=\"url(#rb-alt-visor)\"/><g class=\"rb-eyes\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M151 119 q14 -23 28 0\"/><path d=\"M229 119 q14 -23 28 0\"/></g><path class=\"rb-mouth\" d=\"M190 138 q14 12 28 0\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M161 63 h86\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>\n<g class=\"rb-rarm\"><path d=\"M258 225 Q285 250 310 195\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M258 225 Q285 250 310 195\" fill=\"none\" stroke=\"url(#rb-alt-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"310\" cy=\"195\" r=\"17\" fill=\"url(#rb-alt-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g><g class=\"rb-sign\"><path d=\"M365 218 v65\" stroke=\"#80591F\" stroke-width=\"9\"/><path d=\"M365 105 Q371 105 376 115 L425 205 Q430 218 415 218 H315 Q300 218 305 205 L354 115 Q359 105 365 105Z\" fill=\"#FFF0C7\" stroke=\"#D58B25\" stroke-width=\"7\"/><path d=\"M365 143 v33\" stroke=\"#80591F\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"365\" cy=\"192\" r=\"5\" fill=\"#80591F\"/></g></svg>"};
-const IC={"search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.4 15.4 20 20\"/>", "assistant": "<path d=\"M14 3H6.5A2.5 2.5 0 0 0 4 5.5V16a2 2 0 0 0 2 2h1v3l4-3h5a2 2 0 0 0 2-2V7z\"/><path d=\"M14 3v3a1 1 0 0 0 1 1h3\"/><path d=\"M8 10.5h6M8 14h4\"/>", "capsule": "<rect x=\"2.6\" y=\"8.6\" width=\"18.8\" height=\"6.8\" rx=\"3.4\" transform=\"rotate(-45 12 12)\"/><path d=\"M9.6 9.6l4.8 4.8\"/>", "alternatives": "<path d=\"M4 8h14\"/><path d=\"M15 5l3 3-3 3\"/><path d=\"M20 16H6\"/><path d=\"M9 13l-3 3 3 3\"/>", "save": "<path d=\"M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z\"/>", "history": "<path d=\"M4.2 12A7.8 7.8 0 1 0 6.5 6.5\"/><path d=\"M4 3.8v3.9h3.9\"/><path d=\"M12 8v4.4l3 2\"/>", "leaflet": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M9 12.5h6M9 16h4\"/>", "bell": "<path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/>", "shield": "<path d=\"M12 3.2l7 2.8v5.6c0 4.3-2.9 7.9-7 9.2-4.1-1.3-7-4.9-7-9.2V6z\"/><path class=\"chk\" d=\"M8.8 12.2l2.2 2.2 4.3-4.4\"/>", "gear": "<path d=\"M12 2.8l1.7 1.9 2.5-.4.9 2.4 2.4.9-.4 2.5 1.9 1.7-1.9 1.7.4 2.5-2.4.9-.9 2.4-2.5-.4L12 21.2l-1.7-1.9-2.5.4-.9-2.4-2.4-.9.4-2.5L2.8 12l1.9-1.7-.4-2.5 2.4-.9.9-2.4 2.5.4z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>"};
+const IC={"camera":"<path d=\"M3.5 9a2 2 0 0 1 2-2h2.3l1.6-2.2h5.2L16.2 7h2.3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z\"/><circle cx=\"12\" cy=\"13.2\" r=\"3.6\"/>","search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.4 15.4 20 20\"/>", "assistant": "<path d=\"M14 3H6.5A2.5 2.5 0 0 0 4 5.5V16a2 2 0 0 0 2 2h1v3l4-3h5a2 2 0 0 0 2-2V7z\"/><path d=\"M14 3v3a1 1 0 0 0 1 1h3\"/><path d=\"M8 10.5h6M8 14h4\"/>", "capsule": "<rect x=\"2.6\" y=\"8.6\" width=\"18.8\" height=\"6.8\" rx=\"3.4\" transform=\"rotate(-45 12 12)\"/><path d=\"M9.6 9.6l4.8 4.8\"/>", "alternatives": "<path d=\"M4 8h14\"/><path d=\"M15 5l3 3-3 3\"/><path d=\"M20 16H6\"/><path d=\"M9 13l-3 3 3 3\"/>", "save": "<path d=\"M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z\"/>", "history": "<path d=\"M4.2 12A7.8 7.8 0 1 0 6.5 6.5\"/><path d=\"M4 3.8v3.9h3.9\"/><path d=\"M12 8v4.4l3 2\"/>", "leaflet": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M9 12.5h6M9 16h4\"/>", "bell": "<path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/>", "shield": "<path d=\"M12 3.2l7 2.8v5.6c0 4.3-2.9 7.9-7 9.2-4.1-1.3-7-4.9-7-9.2V6z\"/><path class=\"chk\" d=\"M8.8 12.2l2.2 2.2 4.3-4.4\"/>", "gear": "<path d=\"M12 2.8l1.7 1.9 2.5-.4.9 2.4 2.4.9-.4 2.5 1.9 1.7-1.9 1.7.4 2.5-2.4.9-.9 2.4-2.5-.4L12 21.2l-1.7-1.9-2.5.4-.9-2.4-2.4-.9.4-2.5L2.8 12l1.9-1.7-.4-2.5 2.4-.9.9-2.4 2.5.4z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>"};
+/* one stable object per drawing, so a re-render never re-parses the SVG and restarts its motion */
+Object.assign(IC,{plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="M6 9l6 6 6-6"/>',chevl:'<path d="M15 5l-7 7 7 7"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'});
+const ICH=Object.fromEntries(Object.entries(IC).map(([k,v])=>[k,{__html:v}]));
+const RBX=Object.fromEntries(Object.entries(RB).map(([k,v])=>[k,{__html:v}]));
+const BADGE_IC={ref:'search',verified:'shield',same:'capsule'};
 const ERR_RE=/fail|error|could ?n.t|wrong|invalid|expired/i;
-const Ic=({n,s=20,cls=''})=>html`<svg className=${'ic ic-'+n+(cls?' '+cls:'')} width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${{__html:IC[n]}}></svg>`;
-const Robot=({k,busy})=>html`<div className=${'robot rb-'+k+(busy?' is-busy':'')} aria-hidden="true" dangerouslySetInnerHTML=${{__html:RB[k]}}></div>`;
-const Loader=()=>html`<svg className="loader" viewBox="9 6 30 36" aria-hidden="true">${SYM}</svg>`;
+const Ic=({n,s=20,cls=''})=>html`<svg className=${'ic ic-'+n+(cls?' '+cls:'')} width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${ICH[n]}></svg>`;
+const Robot=({k,busy})=>html`<div className=${'robot rb-'+k+(busy?' is-busy':'')} aria-hidden="true" dangerouslySetInnerHTML=${RBX[k]}></div>`;
+/* The PharmaAssistant logo (client file, December 2026): robot head and two-tone wordmark */
+const LOGO_FULL={__html:"<g transform=\"translate(2 2) scale(.72)\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M63 25V13\" class=\"lsa\" stroke-width=\"7\"/><circle cx=\"63\" cy=\"10\" r=\"7.5\" class=\"la\"/><rect x=\"9\" y=\"51\" width=\"13\" height=\"30\" rx=\"7\" class=\"la\"/><rect x=\"104\" y=\"51\" width=\"13\" height=\"30\" rx=\"7\" class=\"la\"/><path d=\"M76 103H47C29 103 19 91 19 74V60C19 42 32 31 50 31H77C95 31 107 43 107 60V75\" fill=\"none\" class=\"lsa\" stroke-width=\"12\"/><rect x=\"37\" y=\"54\" width=\"12\" height=\"21\" rx=\"6\" class=\"lb\"/><rect x=\"77\" y=\"54\" width=\"12\" height=\"21\" rx=\"6\" class=\"lb\"/><path d=\"M54 84Q63 91 72 84\" class=\"lsb\" stroke-width=\"4.5\" fill=\"none\"/><g transform=\"translate(98 97) rotate(45)\"><path d=\"M-11 -3V-14A11 11 0 0 1 11 -14V-3Z\" class=\"lb\"/><path d=\"M-11 2H11V14A11 11 0 0 1 -11 14Z\" class=\"la\"/></g></g></g><path class=\"la\" transform=\"translate(112.000 66) scale(0.01953125 -0.01953125)\" d=\"M135 0V1490H716Q886 1490 1005.0 1425.5Q1124 1361 1186.5 1247.5Q1249 1134 1249 987Q1249 839 1185.5 726.5Q1122 614 1001.5 550.5Q881 487 709 487H335V733H660Q754 733 814.5 765.5Q875 798 904.5 855.0Q934 912 934 987Q934 1062 904.5 1118.5Q875 1175 814.0 1206.5Q753 1238 659 1238H440V0Z\"/><path class=\"la\" transform=\"translate(137.368 66) scale(0.01953125 -0.01953125)\" d=\"M428 647V0H128V1490H422V839H398Q442 979 531.5 1055.5Q621 1132 763 1132Q879 1132 965.5 1081.5Q1052 1031 1100.0 936.5Q1148 842 1148 711V0H847V659Q847 763 793.5 822.0Q740 881 645 881Q582 881 532.5 853.5Q483 826 455.5 774.0Q428 722 428 647Z\"/><path class=\"la\" transform=\"translate(161.720 66) scale(0.01953125 -0.01953125)\" d=\"M440 -22Q334 -22 249.5 15.5Q165 53 116.5 127.5Q68 202 68 313Q68 406 102.5 469.0Q137 532 196.5 570.0Q256 608 331.5 628.0Q407 648 490 656Q587 666 646.5 674.5Q706 683 733.5 701.5Q761 720 761 756V761Q761 809 741.0 842.0Q721 875 681.5 892.5Q642 910 586 910Q528 910 485.0 892.5Q442 875 415.0 846.0Q388 817 375 781L100 826Q129 924 196.0 992.0Q263 1060 362.5 1096.0Q462 1132 587 1132Q677 1132 762.0 1110.5Q847 1089 914.5 1044.0Q982 999 1021.5 926.5Q1061 854 1061 753V0H777V155H767Q740 103 695.0 63.5Q650 24 586.5 1.0Q523 -22 440 -22ZM525 189Q596 189 649.5 217.0Q703 245 733.0 293.0Q763 341 763 400V521Q750 511 723.0 503.0Q696 495 663.0 489.0Q630 483 598.0 478.0Q566 473 541 470Q486 462 444.0 444.0Q402 426 379.0 396.5Q356 367 356 321Q356 278 378.0 248.5Q400 219 438.0 204.0Q476 189 525 189Z\"/><path class=\"la\" transform=\"translate(184.393 66) scale(0.01953125 -0.01953125)\" d=\"M128 0V1118H418V923H430Q461 1027 533.5 1080.0Q606 1133 700 1133Q723 1133 750.0 1130.5Q777 1128 797 1123V855Q777 862 739.0 866.0Q701 870 667 870Q599 870 544.0 840.5Q489 811 458.5 758.5Q428 706 428 636V0Z\"/><path class=\"la\" transform=\"translate(200.132 66) scale(0.01953125 -0.01953125)\" d=\"M128 0V1118H406L421 840H399Q425 943 475.5 1008.0Q526 1073 594.0 1104.0Q662 1135 737 1135Q858 1135 932.0 1058.5Q1006 982 1041 822H1006Q1031 929 1087.5 998.5Q1144 1068 1221.5 1101.5Q1299 1135 1384 1135Q1487 1135 1567.5 1090.0Q1648 1045 1694.5 960.5Q1741 876 1741 754V0H1441V697Q1441 792 1389.5 838.0Q1338 884 1263 884Q1207 884 1165.5 859.5Q1124 835 1101.5 791.0Q1079 747 1079 688V0H789V705Q789 787 740.5 835.5Q692 884 615 884Q562 884 519.5 860.0Q477 836 452.5 789.5Q428 743 428 676V0Z\"/><path class=\"la\" transform=\"translate(236.086 66) scale(0.01953125 -0.01953125)\" d=\"M440 -22Q334 -22 249.5 15.5Q165 53 116.5 127.5Q68 202 68 313Q68 406 102.5 469.0Q137 532 196.5 570.0Q256 608 331.5 628.0Q407 648 490 656Q587 666 646.5 674.5Q706 683 733.5 701.5Q761 720 761 756V761Q761 809 741.0 842.0Q721 875 681.5 892.5Q642 910 586 910Q528 910 485.0 892.5Q442 875 415.0 846.0Q388 817 375 781L100 826Q129 924 196.0 992.0Q263 1060 362.5 1096.0Q462 1132 587 1132Q677 1132 762.0 1110.5Q847 1089 914.5 1044.0Q982 999 1021.5 926.5Q1061 854 1061 753V0H777V155H767Q740 103 695.0 63.5Q650 24 586.5 1.0Q523 -22 440 -22ZM525 189Q596 189 649.5 217.0Q703 245 733.0 293.0Q763 341 763 400V521Q750 511 723.0 503.0Q696 495 663.0 489.0Q630 483 598.0 478.0Q566 473 541 470Q486 462 444.0 444.0Q402 426 379.0 396.5Q356 367 356 321Q356 278 378.0 248.5Q400 219 438.0 204.0Q476 189 525 189Z\"/><path class=\"lb\" transform=\"translate(258.759 66) scale(0.01953125 -0.01953125)\" d=\"M49 0 558 1490H958L1480 0H1141L902 719Q859 858 814.5 1023.5Q770 1189 721 1385H788Q740 1188 698.5 1021.5Q657 855 616 719L386 0ZM367 346V585H1162V346Z\"/><path class=\"lb\" transform=\"translate(288.072 66) scale(0.01953125 -0.01953125)\" d=\"M572 -22Q437 -22 333.0 16.5Q229 55 163.0 128.5Q97 202 78 306L357 354Q379 276 434.0 237.0Q489 198 581 198Q667 198 716.5 230.5Q766 263 766 313Q766 357 730.5 385.0Q695 413 622 428L429 468Q267 501 187.0 580.5Q107 660 107 785Q107 893 166.0 970.5Q225 1048 330.0 1090.0Q435 1132 577 1132Q709 1132 806.0 1095.5Q903 1059 963.0 992.0Q1023 925 1043 834L777 787Q760 844 711.5 880.5Q663 917 581 917Q507 917 457.0 886.0Q407 855 407 803Q407 761 439.5 732.0Q472 703 551 687L752 647Q914 614 993.0 539.5Q1072 465 1072 345Q1072 235 1008.0 152.5Q944 70 831.5 24.0Q719 -22 572 -22Z\"/><path class=\"lb\" transform=\"translate(309.924 66) scale(0.01953125 -0.01953125)\" d=\"M572 -22Q437 -22 333.0 16.5Q229 55 163.0 128.5Q97 202 78 306L357 354Q379 276 434.0 237.0Q489 198 581 198Q667 198 716.5 230.5Q766 263 766 313Q766 357 730.5 385.0Q695 413 622 428L429 468Q267 501 187.0 580.5Q107 660 107 785Q107 893 166.0 970.5Q225 1048 330.0 1090.0Q435 1132 577 1132Q709 1132 806.0 1095.5Q903 1059 963.0 992.0Q1023 925 1043 834L777 787Q760 844 711.5 880.5Q663 917 581 917Q507 917 457.0 886.0Q407 855 407 803Q407 761 439.5 732.0Q472 703 551 687L752 647Q914 614 993.0 539.5Q1072 465 1072 345Q1072 235 1008.0 152.5Q944 70 831.5 24.0Q719 -22 572 -22Z\"/><path class=\"lb\" transform=\"translate(331.777 66) scale(0.01953125 -0.01953125)\" d=\"M128 0V1118H428V0ZM278 1264Q210 1264 162.0 1309.0Q114 1354 114 1418Q114 1482 162.0 1527.0Q210 1572 278 1572Q346 1572 394.5 1527.5Q443 1483 443 1418Q443 1354 394.5 1309.0Q346 1264 278 1264Z\"/><path class=\"lb\" transform=\"translate(342.066 66) scale(0.01953125 -0.01953125)\" d=\"M572 -22Q437 -22 333.0 16.5Q229 55 163.0 128.5Q97 202 78 306L357 354Q379 276 434.0 237.0Q489 198 581 198Q667 198 716.5 230.5Q766 263 766 313Q766 357 730.5 385.0Q695 413 622 428L429 468Q267 501 187.0 580.5Q107 660 107 785Q107 893 166.0 970.5Q225 1048 330.0 1090.0Q435 1132 577 1132Q709 1132 806.0 1095.5Q903 1059 963.0 992.0Q1023 925 1043 834L777 787Q760 844 711.5 880.5Q663 917 581 917Q507 917 457.0 886.0Q407 855 407 803Q407 761 439.5 732.0Q472 703 551 687L752 647Q914 614 993.0 539.5Q1072 465 1072 345Q1072 235 1008.0 152.5Q944 70 831.5 24.0Q719 -22 572 -22Z\"/><path class=\"lb\" transform=\"translate(363.919 66) scale(0.01953125 -0.01953125)\" d=\"M683 1118V889H20V1118ZM174 1384H474V327Q474 274 497.5 248.5Q521 223 576 223Q593 223 624.0 227.5Q655 232 671 236L714 11Q664 -4 614.5 -10.0Q565 -16 520 -16Q352 -16 263.0 66.0Q174 148 174 301Z\"/><path class=\"lb\" transform=\"translate(378.017 66) scale(0.01953125 -0.01953125)\" d=\"M440 -22Q334 -22 249.5 15.5Q165 53 116.5 127.5Q68 202 68 313Q68 406 102.5 469.0Q137 532 196.5 570.0Q256 608 331.5 628.0Q407 648 490 656Q587 666 646.5 674.5Q706 683 733.5 701.5Q761 720 761 756V761Q761 809 741.0 842.0Q721 875 681.5 892.5Q642 910 586 910Q528 910 485.0 892.5Q442 875 415.0 846.0Q388 817 375 781L100 826Q129 924 196.0 992.0Q263 1060 362.5 1096.0Q462 1132 587 1132Q677 1132 762.0 1110.5Q847 1089 914.5 1044.0Q982 999 1021.5 926.5Q1061 854 1061 753V0H777V155H767Q740 103 695.0 63.5Q650 24 586.5 1.0Q523 -22 440 -22ZM525 189Q596 189 649.5 217.0Q703 245 733.0 293.0Q763 341 763 400V521Q750 511 723.0 503.0Q696 495 663.0 489.0Q630 483 598.0 478.0Q566 473 541 470Q486 462 444.0 444.0Q402 426 379.0 396.5Q356 367 356 321Q356 278 378.0 248.5Q400 219 438.0 204.0Q476 189 525 189Z\"/><path class=\"lb\" transform=\"translate(400.690 66) scale(0.01953125 -0.01953125)\" d=\"M428 647V0H128V1118H411L416 839H398Q442 979 531.5 1055.5Q621 1132 763 1132Q879 1132 965.5 1081.5Q1052 1031 1099.5 936.5Q1147 842 1147 711V0H847V659Q847 763 793.5 822.0Q740 881 645 881Q582 881 532.5 853.5Q483 826 455.5 774.0Q428 722 428 647Z\"/><path class=\"lb\" transform=\"translate(425.042 66) scale(0.01953125 -0.01953125)\" d=\"M683 1118V889H20V1118ZM174 1384H474V327Q474 274 497.5 248.5Q521 223 576 223Q593 223 624.0 227.5Q655 232 671 236L714 11Q664 -4 614.5 -10.0Q565 -16 520 -16Q352 -16 263.0 66.0Q174 148 174 301Z\"/>"};
+const LOGO_ICON={__html:"<g transform=\"translate(2 2) scale(.72)\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M63 25V13\" class=\"lsa\" stroke-width=\"7\"/><circle cx=\"63\" cy=\"10\" r=\"7.5\" class=\"la\"/><rect x=\"9\" y=\"51\" width=\"13\" height=\"30\" rx=\"7\" class=\"la\"/><rect x=\"104\" y=\"51\" width=\"13\" height=\"30\" rx=\"7\" class=\"la\"/><path d=\"M76 103H47C29 103 19 91 19 74V60C19 42 32 31 50 31H77C95 31 107 43 107 60V75\" fill=\"none\" class=\"lsa\" stroke-width=\"12\"/><rect x=\"37\" y=\"54\" width=\"12\" height=\"21\" rx=\"6\" class=\"lb\"/><rect x=\"77\" y=\"54\" width=\"12\" height=\"21\" rx=\"6\" class=\"lb\"/><path d=\"M54 84Q63 91 72 84\" class=\"lsb\" stroke-width=\"4.5\" fill=\"none\"/><g transform=\"translate(98 97) rotate(45)\"><path d=\"M-11 -3V-14A11 11 0 0 1 11 -14V-3Z\" class=\"lb\"/><path d=\"M-11 2H11V14A11 11 0 0 1 -11 14Z\" class=\"la\"/></g></g></g>"};
+const LOGO_LOADER={__html:"<g transform=\"translate(2 2) scale(.72)\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M63 25V13\" class=\"lsa\" stroke-width=\"7\"/><circle cx=\"63\" cy=\"10\" r=\"7.5\" class=\"la ant\"/><rect x=\"9\" y=\"51\" width=\"13\" height=\"30\" rx=\"7\" class=\"la\"/><rect x=\"104\" y=\"51\" width=\"13\" height=\"30\" rx=\"7\" class=\"la\"/><path d=\"M76 103H47C29 103 19 91 19 74V60C19 42 32 31 50 31H77C95 31 107 43 107 60V75\" fill=\"none\" class=\"lsa\" stroke-width=\"12\"/><rect x=\"37\" y=\"54\" width=\"12\" height=\"21\" rx=\"6\" class=\"lb\"/><rect x=\"77\" y=\"54\" width=\"12\" height=\"21\" rx=\"6\" class=\"lb\"/><path d=\"M54 84Q63 91 72 84\" class=\"lsb\" stroke-width=\"4.5\" fill=\"none\"/><g transform=\"translate(98 97) rotate(45)\"><g class=\"cap\"><path d=\"M-11 -3V-14A11 11 0 0 1 11 -14V-3Z\" class=\"lb\"/><path d=\"M-11 2H11V14A11 11 0 0 1 -11 14Z\" class=\"la\"/></g></g></g></g>"};
+const Loader=()=>html`<svg className="loader lg2" viewBox="2 -1 96 96" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_LOADER}></svg>`;
 const Typing=()=>html`<span className="typing" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const Logo = ({lang}) => lang==='ar'
- ? html`<svg viewBox="9 6 30 36" width="20" height="24" aria-hidden="true">${SYM}</svg><span className="lg-ar">فارما أسيستنت</span>`
- : html`<svg viewBox="9 6 322.24 36" width="215" height="24" aria-hidden="true">${SYM}<path className="lg-word" transform="translate(49 36.6)" d=${WORDMARK}/></svg>`;
+ ? html`<svg className="lg2 lg2-icon" viewBox="2 -1 96 96" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_ICON}></svg><span className="lg-ar"><span className="lg-a">فارما</span> <span className="lg-b">أسيستنت</span></span>`
+ : html`<svg className="lg2 lg2-full" viewBox="0 0 448.1 96" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_FULL}></svg>`;
 const WarnIcon = html`<svg className="ic ic-warn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style=${{flex:'none',marginTop:2}}><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>`;
 const LiveWarn = ({g,s}) => {const ex=(s&&s.excerpts)||[];const red=s&&s.level==='critical';
  if(!ex.length) return html`<div className="card" style=${{padding:'14px 16px',fontSize:14}}><strong>${GTITLE[g]}</strong><div className="soft" style=${{marginTop:2}}>This label has no text specific to this group. Ask a pharmacist before use.</div></div>`;
@@ -530,31 +804,63 @@ function Para({text}){return (text||'').split(/\n{2,}/).map((p,i)=>{const m=p.ma
 const Loading = ({label='Loading the approved label…'}) => html`<div className="wrap page" aria-busy="true"><div className="loading-row"><${Loader}/><p className="muted" style=${{margin:0}}>${label}</p></div><div className="skel" style=${{width:'50%',height:26}}></div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'72%'}}></div></div>`;
 const Missing = ({go,text}) => html`<div className="wrap page"><div className="card" style=${{maxWidth:640,borderStyle:'dashed'}}><strong>${text}</strong><div style=${{marginTop:12}}><button className="btn p" onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
 const Warn = ({k,w}) => html`<div role="alert" className=${'warn '+(w[0]==='red'?'w-red':'w-amb')}>${WarnIcon}<div><strong>${{preg:'Pregnancy',child:'Children',old:'Older adults',chronic:'Chronic conditions'}[k]}: ${w[1]}</strong><div style=${{fontSize:14,marginTop:2}}>${w[2]}</div></div></div>`;
-function Acc({items,open0}){const [o,setO]=useState(open0||{0:true});return items.map((it,i)=>html`<div className="acc" key=${i}><button aria-expanded=${!!o[i]} onClick=${()=>setO({...o,[i]:!o[i]})}><span className="dot" style=${{background:it[2]}}></span>${it[0]}<span style=${{marginInlineStart:'auto',color:'var(--mute)'}}>${o[i]?'−':'+'}</span></button>${o[i]&&html`<div className="body">${it[1]}</div>`}</div>`)}
+/* ---------- Motion: Framer Motion when its script loaded, the CSS layer otherwise ---------- */
+const FM=window.Motion&&window.Motion.motion&&window.Motion.AnimatePresence?window.Motion:null;
+if(FM)document.documentElement.dataset.fm='1';
+const EASE=[.2,.7,.2,1];
+const SPRING={type:'spring',stiffness:520,damping:44,mass:.9};
+const MPROPS=['initial','animate','exit','transition','variants','layout','layoutId','whileHover','whileTap','whileInView','viewport','custom'];
+const Mo=({as='div',...p})=>{if(FM)return html`<${FM.motion[as]} ...${p}/>`;const q={};for(const k in p)if(!MPROPS.includes(k))q[k]=p[k];return html`<${as} ...${q}/>`};
+const AP=({children,...p})=>FM?html`<${FM.AnimatePresence} ...${p}>${children}</${FM.AnimatePresence}>`:(children||null);
+const reduced=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* reveal a list once each time its contents change; never on a plain re-render */
+function useReveal(sel,key){useEffect(()=>{if(!FM||reduced())return;const els=[...document.querySelectorAll(sel)].slice(0,12);if(els.length)FM.animate(els,{opacity:[0,1],y:[6,0]},{duration:.22,delay:FM.stagger(.03),ease:EASE})},[key])}
+function Acc({items,open0}){const [o,setO]=useState(open0||{0:true});return items.map((it,i)=>html`<div className="acc" key=${i}><button aria-expanded=${!!o[i]} onClick=${()=>setO({...o,[i]:!o[i]})}><span className="dot" style=${{background:it[2]}}></span>${it[0]}<span className="acc-ic" aria-hidden="true"><${Ic} n="chev" s=${18}/></span></button><${AP} initial=${false}>${o[i]&&html`<${Mo} key="b" className="acc-wrap" initial=${{height:0,opacity:0}} animate=${{height:'auto',opacity:1}} exit=${{height:0,opacity:0}} transition=${{duration:.24,ease:EASE}}><div className="body">${it[1]}</div></${Mo}>`}</${AP}></div>`)}
 
 /* ---------- Pages ---------- */
+const RBH="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 30 350 330\" focusable=\"false\"><defs><linearGradient id=\"rbh-shell\" x2=\".8\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#D5E3E8\"/></linearGradient><linearGradient id=\"rbh-visor\" x2=\"0\" y2=\"1\"><stop stop-color=\"#294956\"/><stop offset=\"1\" stop-color=\"#102A36\"/></linearGradient></defs><ellipse class=\"rbh-shadow\" cx=\"205\" cy=\"345\" rx=\"106\" ry=\"11\" fill=\"#173B46\" opacity=\".1\"/><g class=\"rbh-robot\"><g class=\"rbh-body\"><rect x=\"150\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rbh-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"213\" y=\"275\" width=\"43\" height=\"59\" rx=\"19\" fill=\"url(#rbh-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"139\" y=\"193\" width=\"130\" height=\"115\" rx=\"42\" fill=\"url(#rbh-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><path d=\"M180 195 l24 40 24 -40\" fill=\"#159D91\"/><path d=\"M204 235 v62\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"224\" y=\"250\" width=\"29\" height=\"27\" rx=\"7\" fill=\"#E0F3F0\"/><path d=\"M238 256 v15 M231 263 h14\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g class=\"rbh-larm\"><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M145 220 Q111 245 122 281\" fill=\"none\" stroke=\"url(#rbh-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"122\" cy=\"281\" r=\"17\" fill=\"url(#rbh-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g><g class=\"rbh-head\"><rect x=\"186\" y=\"171\" width=\"36\" height=\"29\" rx=\"12\" fill=\"#159D91\"/><rect x=\"101\" y=\"55\" width=\"206\" height=\"130\" rx=\"61\" fill=\"url(#rbh-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><rect x=\"91\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"292\" y=\"96\" width=\"25\" height=\"48\" rx=\"12\" fill=\"#159D91\"/><rect x=\"123\" y=\"77\" width=\"162\" height=\"90\" rx=\"42\" fill=\"url(#rbh-visor)\"/><g class=\"rbh-eyes\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M151 119 q14 -23 28 0\"/><path d=\"M229 119 q14 -23 28 0\"/></g><path class=\"rbh-mouth\" d=\"M190 138 q14 12 28 0\" fill=\"none\" stroke=\"#76F5E5\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M161 63 h86\" stroke=\"#159D91\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g class=\"rbh-rarm\"><g class=\"rbh-med\" transform=\"translate(8 10) rotate(-9 334 214)\"><g class=\"rbh-leaflet\"><path d=\"M312 140 h30 l9 9 v30 h-39 z\" fill=\"#FFFFFF\" stroke=\"#A8BEC4\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M342 140 v9 h9 z\" fill=\"#8CD9CB\" stroke=\"#A8BEC4\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M319 152 h16 M319 159 h22\" stroke=\"#A8BEC4\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></g><rect x=\"300\" y=\"160\" width=\"68\" height=\"96\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#A8BEC4\" stroke-width=\"2\"/><path d=\"M300 178 v-9 a9 9 0 0 1 9 -9 h50 a9 9 0 0 1 9 9 v9 z\" fill=\"#159D91\"/><g class=\"rbh-capsule\" transform=\"rotate(-35 334 212)\"><path d=\"M334 203 h-11 a9 9 0 0 0 0 18 h11 z\" fill=\"#159D91\"/><path d=\"M334 203 h11 a9 9 0 0 1 0 18 h-11 z\" fill=\"#E0F3F0\" stroke=\"#159D91\" stroke-width=\"2.5\"/></g><path d=\"M314 238 h40 M314 246 h26\" stroke=\"#C9D8DE\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><path d=\"M258 225 Q304 268 312 246\" fill=\"none\" stroke=\"#A8BEC4\" stroke-width=\"35\" stroke-linecap=\"round\"/><path d=\"M258 225 Q304 268 312 246\" fill=\"none\" stroke=\"url(#rbh-shell)\" stroke-width=\"27\" stroke-linecap=\"round\"/><circle cx=\"312\" cy=\"246\" r=\"17\" fill=\"url(#rbh-shell)\" stroke=\"#A8BEC4\" stroke-width=\"2\"/></g></g></svg>";
+const RBHX={__html:RBH};
+const QW=/^(what|what's|whats|which|who|how|can|could|is|are|am|should|shall|does|do|did|will|would|may|might|why|when|where|tell|explain)\b/i;
+const QA=/^(هل|ما|ماذا|كيف|متى|لماذا|لم|أي|كم|ممكن|يمكن|اشرح|أين)(\s|$)/;
+const isQ=x=>{x=(x||'').trim();return !!x&&(/[?؟]/.test(x)||QW.test(x)||QA.test(x)||/alternativ|بدائل|بديل/i.test(x)||x.split(/\s+/).length>=4)};
 function Home({t,go,setQ,lang}){
- const [v,setV]=useState('');
+ const [v,setV]=useState('');const [focus,setFocus]=useState(false);const [typing,setTyping]=useState(false);const [awake,setAwake]=useState(true);
+ const inRef=useRef(null);const tRef=useRef(null);const artRef=useRef(null);
  const {live}=useApp();
- const sub=e=>{e.preventDefault();if(!v.trim())return;if(/\?/.test(v)){go('assistant',{ask:v})}else{setQ(v);go('search')}};
  const tries=live?['ibuprofn','What is Tylenol Extra Strength used for?','Is ibuprofen safe in pregnancy?']:['brufin 400','Alternatives to Augmentin','Is ibuprofen safe in pregnancy?'];
- return html`<div className="wrap">
- <section className="hero">
-  <div><h1>${t.h1a}<br/>${t.h1b}</h1><p className="lead">${t.lead}</p>
-   <div className="sbox"><form role="search" onSubmit=${sub}><label className="sr" htmlFor="hq">${t.ph}</label>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" className="muted"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="hq" value=${v} onInput=${e=>setV(e.target.value)} placeholder=${t.ph}/><button className="btn p">${t.ask}</button></form>
-    <div className="try"><span className="muted" style=${{fontSize:12,padding:'7px 4px'}}>${t.tryl}</span>${tries.map(x=>html`<button key=${x} onClick=${()=>{if(/\?|alternativ/i.test(x)){go('assistant',{ask:x})}else{setQ(x);go('search')}}}>${x}</button>`)}</div></div>
-   <div style=${{display:'flex',gap:12,marginTop:20,flexWrap:'wrap'}}><button className="btn s" onClick=${()=>go('search')}>${t.explore}</button></div>
-   <p className="soft" style=${{fontSize:15,marginTop:14}}>No account needed. Built on 4 official US drug data sets.</p></div>
+ const q=v.trim();const asks=isQ(q);
+ const route=x=>{if(isQ(x)){go('assistant',{ask:x})}else{setQ(x);go('search')}};
+ const sub=e=>{e.preventDefault();if(!q){inRef.current&&inRef.current.focus();return}route(q)};
+ const onIn=e=>{setV(e.target.value);setTyping(true);clearTimeout(tRef.current);tRef.current=setTimeout(()=>setTyping(false),700)};
+ useEffect(()=>()=>clearTimeout(tRef.current),[]);
+ useEffect(()=>{const el=artRef.current;if(!el||!('IntersectionObserver' in window))return;const io=new IntersectionObserver(([e])=>setAwake(e.isIntersecting),{threshold:.15});io.observe(el);return()=>io.disconnect()},[]);
+ return html`<div className="wrap home-view">
+ <section className="hx" aria-labelledby="hx-title">
+  <div className="hx-copy">
+   <h1 id="hx-title">${t.h1a}<br/>${t.h1b}</h1>
+   <p className="lead">${t.lead}</p>
+   <form className=${'hs'+(focus?' is-focus':'')} role="search" onSubmit=${sub}>
+    <label className="sr" htmlFor="hq">${t.ph}</label>
+    <span className=${'hs-ic'+(typing?' is-busy':'')} aria-hidden="true"><${Ic} n="search" s=${22}/></span>
+    <input id="hq" dir="auto" ref=${inRef} value=${v} onInput=${onIn} onFocus=${()=>setFocus(true)} onBlur=${()=>setFocus(false)} placeholder=${t.hph} autoComplete="off" spellCheck="false" aria-describedby="hq-hint" enterKeyHint=${asks?'send':'search'}/>
+    ${v&&html`<button type="button" className="hs-clear" aria-label=${t.clear} onClick=${()=>{setV('');inRef.current&&inRef.current.focus()}}><${Ic} n="x" s=${16}/></button>`}
+    <button className="btn p hs-go" key=${q?(asks?'a':'s'):'e'}><${Ic} n=${q&&!asks?'search':'assistant'} s=${18}/><span>${q?(asks?t.askBtn:t.findBtn):t.ask}</span></button>
+   </form>
+   <p className="hs-hint" id="hq-hint">${t.hint}</p>
+   <div className="hs-try"><span className="hs-tryl">${t.tryl}</span>${tries.map(x=>html`<button key=${x} className="hs-chip" onClick=${()=>route(x)}><${Ic} n=${isQ(x)?'assistant':'capsule'} s=${16}/><span dir="auto">${x}</span></button>`)}</div>
+   <p className="hs-note"><span>${t.trust}</span><button className="hs-browse" onClick=${()=>go('search')}>${t.browse}</button></p>
+  </div>
+  <figure className=${'hx-art'+(awake&&!focus?'':' is-still')} ref=${artRef} aria-hidden="true"><div className="hx-robot" dangerouslySetInnerHTML=${RBHX}></div></figure>
+ </section>
+ <section className="hsample" aria-label="Example answer">
+  <div className="feats-lead"><h2>AI conversation, medication intelligence and safety insights, side by side.</h2><p>Every answer comes with its label, warnings, sources and review status.</p><button className="btn p" onClick=${()=>go('assistant')}>Open the workspace</button></div>
   <div className="preview card" style=${{padding:0}} aria-label="Assistant preview">
    <div style=${{display:'flex',alignItems:'center',gap:8,padding:'14px 18px',borderBottom:'1px solid var(--line)',fontSize:13}} className="muted"><span className="dot" style=${{background:'#008F83',width:8,height:8}}></span>Pharma Workspace<span className="chip c-amb" style=${{marginInlineStart:'auto'}}>${live?'Example':'Demo data'}</span></div>
    <div style=${{padding:20,display:'flex',flexDirection:'column',gap:12}}><div className="u" style=${{fontSize:14}}>Can I take Tylenol with a cold remedy?</div>
     <div style=${{background:'var(--sunk)',borderRadius:16,padding:16,fontSize:14}}><strong>Tylenol contains acetaminophen (paracetamol)</strong><div className="soft" style=${{marginTop:4}}>Many cold remedies also contain paracetamol. Check the label so you don't take it twice.</div><div style=${{display:'flex',gap:6,marginTop:10}}><span className="chip src fold">DailyMed label</span><span className="chip src fold">RxNorm</span></div></div>
     <${Warn} k="chronic" w=${byId.panadol.w.chronic}/></div></div>
  </section>
- <section className="feats" aria-label="Features">
-  <div className="feats-lead"><h2>AI conversation, medication intelligence and safety insights, side by side.</h2><p>Every answer comes with its label, warnings, sources and review status.</p><button className="btn p" onClick=${()=>go('assistant')}>Open the workspace</button></div>
+ <section className="feats4" aria-label="Features">
   <ul className="feats-list">
    <li><span className="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20 20"/></svg></span><h3>Finds it even when misspelled</h3><ol className="lvs">${['Exact name','Spelling & brand normalization','Active ingredient match','Possible alternatives','AI explanation'].map((x,i)=>html`<li className="lv" key=${i}><i>${i+1}</i>${x}</li>`)}</ol></li>
    <li><span className="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M9 12.5h6M9 16h4"/></svg></span><h3>Leaflets, explained simply</h3><p>Complex label text in clear English or Arabic.</p></li>
@@ -563,29 +869,69 @@ function Home({t,go,setQ,lang}){
   </ul>
  </section></div>`;
 }
-
+/* ---------- Search by photo: read the medicine box ---------- */
+const PHOTO_MAX=1600;
+const shrinkPhoto=file=>new Promise(done=>{const url=URL.createObjectURL(file);const im=new Image();
+ im.onload=()=>{const k=Math.min(1,PHOTO_MAX/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>done(b),'image/jpeg',.9)};
+ im.onerror=()=>{URL.revokeObjectURL(url);done(null)};im.src=url});
+const PHOTO_ERR=(st,detail)=>st===503?['Photo search isn’t set up yet','This server has no photo model switched on. Type the name on the box instead.']:st===413?['That photo is too large','Use a photo under 8 MB.']:st===415?['That file isn’t a supported photo','Use a JPEG, PNG or WebP photo.']:st===422?['This photo couldn’t be read','Try a sharper photo of the front of the box, in good light.']:st===429?['Too many photos in a minute','Wait a moment, then try again.']:['Photo search failed',detail||'Try again.'];
+function usePhotoSearch(live,setQ){
+ const [photo,setPhoto]=useState(null);const [drop,setDrop]=useState(false);const fileRef=useRef(null);
+ const url=photo&&photo.url;useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
+ const take=async file=>{
+  if(!file)return;const id=Date.now()+Math.random();
+  if(!/^image\//.test(file.type)){setPhoto({id,url:null,status:'error',msg:['That file isn’t a photo','Choose a JPEG, PNG or WebP photo of the box.']});return}
+  setPhoto({id,url:URL.createObjectURL(file),status:'reading'});
+  const done=p=>setPhoto(cur=>cur&&cur.id===id?{...cur,...p}:cur);
+  const small=await shrinkPhoto(file);
+  const body=small||(/^image\/(jpeg|png|webp)$/.test(file.type)?file:null);
+  if(!body){done({status:'error',msg:['This photo format can’t be read here','Take the photo again as a JPEG, or send a screenshot of it.']});return}
+  if(!live){done({status:'error',msg:['Photo search needs the PharmaAssistant server','This demo runs without a server, so it can’t read photos. Type the name on the box instead.']});return}
+  try{const r=await fetch(API_BASE+'/api/medicines/search-by-image',{method:'POST',headers:{'Content-Type':body.type||'image/jpeg',Accept:'application/json'},body});
+   let data=null;try{data=await r.json()}catch(e){}
+   if(!r.ok){done({status:'error',msg:PHOTO_ERR(r.status,data&&data.detail)});return}
+   if(data&&data.query){setQ(data.query);done({status:'found',data})}else done({status:'none',data:data||{}})}
+  catch(e){done({status:'error',msg:['Photo search failed','The PharmaAssistant API could not be reached.']})}};
+ const hasFile=e=>[...((e.dataTransfer&&e.dataTransfer.items)||[])].some(i=>i.kind==='file');
+ return {photo,drop,clear:()=>setPhoto(null),pick:()=>fileRef.current&&fileRef.current.click(),
+  input:html`<input ref=${fileRef} type="file" accept="image/*" className="sr" tabIndex="-1" aria-hidden="true" onChange=${e=>{take(e.target.files[0]);e.target.value=''}}/>`,
+  dropProps:{onDragOver:e=>{if(hasFile(e)){e.preventDefault();setDrop(true)}},onDragLeave:e=>{if(!e.currentTarget.contains(e.relatedTarget))setDrop(false)},onDrop:e=>{if(!hasFile(e))return;e.preventDefault();setDrop(false);take(e.dataTransfer.files[0])}},
+  onPaste:e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();take(f)}}}}
+function PhotoPanel({photo,clear,q,setQ}){
+ if(!photo)return null;const d=photo.data||{};const names=d.query?[d.query,...(d.alternatives||[])]:[];
+ const head={reading:['Reading the box…','Looking for the medicine name in your photo.'],found:['Found on the box: '+d.query,'The results below are for this name. Check that it matches your pack.'],none:['No medicine name found in this photo','Try a closer, sharper photo of the front of the box, in good light, or type the name.'],error:photo.msg||['Photo search failed','Try again.']}[photo.status];
+ return html`<div className=${'card photo-card is-'+photo.status} role="status" aria-live="polite">
+  ${photo.url?html`<img className="photo-thumb" src=${photo.url} alt="Your photo of the box"/>`:html`<span className="photo-thumb"><${Ic} n="camera" s=${26}/></span>`}
+  <div className="photo-body"><strong>${head[0]}</strong><span className="soft">${head[1]}</span>
+   ${photo.status==='found'&&names.length>1&&html`<div className="photo-alts"><span className="muted">Names on the box:</span>${names.map(a=>html`<button key=${a} type="button" className=${'chip '+(norm(q)===norm(a)?'c-mint':'c-navy')} aria-pressed=${norm(q)===norm(a)} onClick=${()=>setQ(a)}>${a}</button>`)}</div>`}
+   ${photo.status!=='reading'&&d.read_text&&html`<details className="photo-read"><summary>What was read on the box</summary><pre>${d.read_text}</pre></details>`}
+   ${photo.url&&html`<span className="muted photo-note">Your photo is only used for this search and is not saved.</span>`}
+  </div>
+  <button type="button" className="photo-x" aria-label="Remove photo" onClick=${clear}><${Ic} n="x"/></button>
+ </div>`}
 function Search({q,setQ,go}){
- const {live}=useApp();
+ const {live}=useApp();const ps=usePhotoSearch(live,setQ);
  const [focus,setFocus]=useState(false);const [facets,setFacets]=useState({});
  const {res,dym,low,loading,error,interp}=useSearchResults(q,live);
- const shown=res.filter(r=>!facets[r.facet]);
+ const shown=res.filter(r=>!facets[r.facet]);useReveal('section[aria-label=Results] .res',shown.map(r=>r.id||(r.m&&r.m.id)).join());
  const allF=[...new Set(res.map(r=>r.facet))];
  const lv=r=>live?[KIND[r.kind]||LV[r.L][0],LV[r.L][1],LV[r.L][2]]:LV[r.L];
  const legend=live?[[1,'Exact or normalized name'],[2,'Similar name'],[3,'Same ingredient']]:[[1,'Exact or corrected'],[3,LV[3][0]],[4,LV[4][0]]];
  const record=()=>{if(live&&TOKEN&&q.trim())api('/api/medicines/search?limit=1&q='+encodeURIComponent(q.trim().slice(0,120))).catch(()=>{})};
  const open=id=>{record();go('details',{id})};
- return html`<div className="wrap page"><div className="phead"><div><h1>Find a medication</h1><p className="soft" style=${{margin:'6px 0 20px'}}>Search by brand name, generic name or active ingredient. Misspellings are fine.</p></div><${Robot} k="search" busy=${loading}/></div>
- <form role="search" style=${{position:'relative',maxWidth:760}} onSubmit=${e=>{e.preventDefault();record();setFocus(false)}}><label className="sr" htmlFor="sq">Medication search</label><span className=${'sfi'+(loading?' is-busy':'')}><${Ic} n="search"/></span>
-  <input id="sq" className="field" style=${{minHeight:56,fontSize:17}} value=${q} maxLength="120" placeholder=${live?'Try “ibuprofn”, “acetaminophen” or “metformin”':'Try “brufin 400”, “paracetamol” or “augmentin”'} autoComplete="off" onFocus=${()=>setFocus(true)} onBlur=${()=>setTimeout(()=>setFocus(false),150)} onInput=${e=>{setQ(e.target.value);setFocus(true)}}/>
+ return html`<div className="wrap page search-view"><div className="phead"><div><h1>Medication search</h1><p className="soft" style=${{margin:'6px 0 20px'}}>Find information by medicine name or active ingredient. Misspellings are fine.</p></div><${Robot} k="search" busy=${loading||!!(ps.photo&&ps.photo.status==='reading')}/></div>
+ <form role="search" className=${'med-searchbar'+(ps.drop?' is-drop':'')} ...${ps.dropProps} onSubmit=${e=>{e.preventDefault();record();setFocus(false)}}><div style=${{position:'relative',flex:'1 1 560px'}}><label className="sr" htmlFor="sq">Medication search</label><span className=${'sfi'+(loading?' is-busy':'')}><${Ic} n="search"/></span>
+  <input id="sq" className="field" style=${{minHeight:56,fontSize:17}} value=${q} maxLength="120" placeholder=${live?'Try “ibuprofn”, “acetaminophen” or “metformin”':'Try “brufin 400”, “paracetamol” or “augmentin”'} autoComplete="off" onFocus=${()=>setFocus(true)} onBlur=${()=>setTimeout(()=>setFocus(false),150)} onPaste=${ps.onPaste} onInput=${e=>{setQ(e.target.value);setFocus(true);if(ps.photo&&ps.photo.status!=='reading')ps.clear()}}/>
   ${focus&&q.length>1&&res.length>0&&html`<div className="ac" role="listbox" aria-label="Suggestions">${res.slice(0,5).map(r=>html`<button type="button" role="option" key=${r.id} onMouseDown=${()=>open(r.id)}><span className=${'chip '+lv(r)[1]}>L${r.L}</span><strong>${r.name}</strong><span className="muted" style=${{fontSize:13}}>${r.generic}</span></button>`)}</div>`}
- </form>
- ${dym&&html`<div className="card" style=${{marginTop:20,maxWidth:760,display:'flex',gap:10,alignItems:'center',padding:'14px 16px'}}><span className="chip c-mint">L2</span><span>Did you mean <button className="g" style=${{border:0,background:'none',padding:0,fontWeight:700,cursor:'pointer',fontSize:16}} onClick=${()=>setQ(dym)}>${dym}</button>? Showing ${live?'similar names':'corrected results'} for “${q}”.</span></div>`}
+ </div><button type="button" className="btn p med-search-btn" onClick=${()=>res[0]&&open(res[0].id)} disabled=${!res.length}><${Ic} n="search"/>Search</button><button type="button" className="btn s med-photo-btn" title="Take or choose a photo of the medicine box" onClick=${ps.pick}><${Ic} n="camera"/>Search by photo</button>${ps.input}</form>
+ <${PhotoPanel} photo=${ps.photo} clear=${ps.clear} q=${q} setQ=${setQ}/>
+ ${dym&&html`<div className="card" style=${{marginTop:20,maxWidth:760,display:'flex',gap:10,alignItems:'center',padding:'14px 16px'}}><span className="chip c-mint">L2</span><span>Did you mean <button className="g" style=${{border:0,background:'none',padding:0,fontWeight:600,cursor:'pointer',fontSize:16}} onClick=${()=>setQ(dym)}>${dym}</button>? Showing ${live?'similar names':'corrected results'} for “${q}”.</span></div>`}
  ${interp&&html`<div className="card" style=${{marginTop:20,maxWidth:760,padding:'14px 16px',fontSize:15}}>Showing results for <strong>${interp.query}</strong>, from “${interp.alias}”. <span className="soft">${interp.note}</span></div>`}
  ${low&&html`<div className="warn w-amb" style=${{marginTop:16,maxWidth:760}}><span><strong>Uncertain match.</strong> ${live?`No approved name matched “${q}” exactly; these are similar names.`:`Low similarity for “${q}”.`} Confirm the exact name on your pack.</span></div>`}
  ${error&&html`<div role="alert" className="warn w-red" style=${{marginTop:16,maxWidth:760}}><span><strong>Search failed.</strong> ${errText(error)}</span></div>`}
  ${q.trim()&&!res.length&&!loading&&!error&&html`<div className="card" style=${{marginTop:20,maxWidth:760,borderStyle:'dashed'}}><strong>No medication found for “${q}”</strong><p className="soft" style=${{margin:'6px 0 12px'}}>Check the spelling, try the active ingredient, or ask the assistant to explain.</p><button className="btn s" onClick=${()=>go('assistant',{ask:q})}>Ask the assistant</button></div>`}
  ${loading&&!res.length&&html`<div style=${{maxWidth:760,marginTop:20}} aria-busy="true"><div className="skel" style=${{width:'80%'}}></div><div className="skel" style=${{width:'64%'}}></div></div>`}
- ${res.length>0&&html`<div className="sgrid"><aside className="card" aria-label="Filters"><strong>${live?'Route':'Dosage form'}</strong>${allF.map(f=>html`<label key=${f} style=${{display:'flex',gap:10,alignItems:'center',minHeight:40,fontSize:14}}><input type="checkbox" checked=${!facets[f]} onChange=${()=>setFacets({...facets,[f]:!facets[f]})} style=${{width:18,height:18,accentColor:'var(--act)'}}/>${f}</label>`)}
+ ${res.length>0&&html`<div className="sgrid"><aside className="card" aria-label="Filters"><strong>${live?'Route':'Dosage form'}</strong>${allF.map(f=>html`<label key=${f} style=${{display:'flex',gap:10,alignItems:'center',minHeight:44,fontSize:14}}><input type="checkbox" checked=${!facets[f]} onChange=${()=>setFacets({...facets,[f]:!facets[f]})} style=${{width:18,height:18,accentColor:'var(--act)'}}/>${f}</label>`)}
    <div style=${{marginTop:12,fontSize:13,display:'flex',flexDirection:'column',gap:6}}>${legend.map(([l,label])=>html`<span key=${l}><span className="dot" style=${{display:'inline-block',background:LV[l][2],marginInlineEnd:8}}></span>${label}</span>`)}</div></aside>
   <section aria-label="Results"><div style=${{display:'flex',gap:12,alignItems:'baseline',marginBottom:12,flexWrap:'wrap'}}><h2 style=${{fontSize:18}}>${shown.length} results</h2><span className="muted" style=${{fontSize:13}}>${loading?'Updating…':'Ranked by match level'}</span><span className=${'chip '+(live?'c-mint':'c-amb')} style=${{marginInlineStart:'auto'}}>${live?'Published openFDA labels':'Demo data'}</span></div>
    ${shown.map(r=>html`<button className="res" key=${r.id} onClick=${()=>open(r.id)}><span className="rcap" style=${{color:lv(r)[2]}}><${Ic} n="capsule" s=${22}/></span><span style=${{flex:1}}><span style=${{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}><strong style=${{fontSize:17}}>${r.name}</strong><span className=${'chip '+lv(r)[1]}>L${r.L} ${lv(r)[0]}</span></span><span className="soft" style=${{display:'block',fontSize:14,marginTop:4}}>${r.detail}</span></span><span style=${{color:'var(--link)',fontWeight:600,fontSize:14}}>View</span></button>`)}
@@ -612,7 +958,7 @@ function DemoDetails({id,go,role,saved,setSaved}){
   <section className="card label fold" style=${{padding:0,overflow:'hidden'}}><${Acc} items=${[['General uses',m.uses,'#008F83'],['General administration',m.admin,'#008F83'],['Side effects',m.side,'#2B6699'],['Contraindications and precautions',m.contra,'#DC2626'],['All safety warnings',Object.entries(m.w).map(([k,w])=>({preg:'Pregnancy',child:'Children',old:'Older adults',chronic:'Chronic conditions'}[k]+': '+w[1])).join('\n'),'#DC2626']]}/></section>
   <p className="muted" style=${{fontSize:13,margin:0}}>PharmaAssistant does not give personalised dosage instructions. Follow your leaflet and your pharmacist's advice.</p></div>
   <aside style=${{display:'flex',flexDirection:'column',gap:12}}>
-   <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:10}}><h2 style=${{fontSize:16}}>Possible alternatives</h2><button className="btn g" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 8px'}} onClick=${()=>go('alternatives',{id:m.id})}><${Ic} n="alternatives" s=${18}/>Compare</button></div>
+   <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:10}}><h2 style=${{fontSize:16}}>Possible alternatives</h2><button className="btn g" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 8px'}} onClick=${()=>go('alternatives',{id:m.id})}><${Ic} n="alternatives" s=${18}/>Compare</button></div>
     ${m.alts.map(([aid,k])=>{const a=byId[aid];return html`<button key=${aid} className="res" style=${{padding:'12px 14px',marginBottom:8,borderStyle:k==='possible'?'dashed':'solid',borderColor:k==='verified'?'#8CD9CB':k==='possible'?'#B45309':'var(--line)'}} onClick=${()=>go('alternatives',{id:m.id})}><span><strong>${a.name}</strong><span style=${{display:'block',fontSize:12,fontWeight:600,color:k==='verified'?'var(--mintInk)':k==='possible'?'var(--ambInk)':'var(--bluInk)'}}>${{verified:'Verified equivalent',same:'Same ingredient, no rating',possible:'Differs: needs pharmacist'}[k]}</span></span></button>`})}</section>
    <section className="card fold" style=${{"--fs":"14px"}}><h2 style=${{fontSize:16,marginBottom:10}}>Source references</h2><ol style=${{margin:0,paddingInlineStart:18,fontSize:14,lineHeight:1.8}} className="soft">${m.src.map(s=>html`<li key=${s}>${s}</li>`)}</ol><p className="muted" style=${{fontSize:13,margin:'10px 0 0'}}>Database version v2026.11.3</p></section>
   </aside></div></div>`;
@@ -621,14 +967,14 @@ function DemoDetails({id,go,role,saved,setSaved}){
 function DemoAlternatives({id,go}){
  const m=base(byId[id]||byId.brufen400); const [view,setView]=useState('all');
  const cols=[{a:m,k:'ref'},...m.alts.map(([aid,k])=>({a:byId[aid],k}))].filter(c=>view==='all'||c.k==='ref'||(view==='verified'?c.k==='verified':c.k!=='verified'));
- const badge={ref:['Searched','c-navy'],verified:['✓ Verified equivalent','c-mint'],same:['≈ Same ingredient','c-blu'],possible:['Needs pharmacist','c-amb']};
+ const badge={ref:['Searched','c-navy'],verified:['Verified equivalent','c-mint'],same:['Same ingredient','c-blu'],possible:['Needs pharmacist','c-amb']};
  const rows=[['Active ingredient',a=>a.ing.join(' + ')],['Strength',a=>a.strength],['Dosage form',a=>a.form],['Route',a=>a.route],['Pharmacist review',a=>a.pending?'Pending review':'Reviewed'],['Therapeutic equivalence',a=>a.te||'Reference product'],['Source',a=>a.te&&a.te.startsWith('AB')?'FDA Orange Book':a===m?m.src[0]:'DailyMed / local data']];
  const diff=(a,f)=>a!==m&&f(a)!==f(m)&&!['Pharmacist review','Therapeutic equivalence','Source'].includes(f.n);
- return html`<div className="wrap page"><div style=${{display:'flex',gap:16,flexWrap:'wrap',alignItems:'flex-end',marginBottom:18}}><div style=${{flex:'1 1 420px'}}><h1>Alternatives for ${m.name}</h1><p className="soft" style=${{margin:'6px 0 0'}}>Side-by-side comparison. Only a pharmacist can confirm a substitution.</p></div>
-  <div className="tabs" role="radiogroup" aria-label="Show" style=${{minWidth:320}}>${[['all','All'],['verified','Verified only'],['possible','Needs confirmation']].map(([k,l])=>html`<button key=${k} role="radio" aria-checked=${view===k} aria-selected=${view===k} onClick=${()=>setView(k)}>${l}</button>`)}</div></div>
+ return html`<div className="wrap page alternatives-view"><div style=${{display:'flex',gap:16,flexWrap:'wrap',alignItems:'flex-end',marginBottom:18}}><div style=${{flex:'1 1 420px'}}><h1>Medication alternatives</h1><p className="soft" style=${{margin:'6px 0 0'}}>Compare active ingredients and formulations for ${m.name}. Only a pharmacist can confirm a substitution.</p></div>
+  <div className="tabs" role="radiogroup" aria-label="Show" style=${{minWidth:320}}>${[['all','All'],['verified','Verified only'],['possible','Needs confirmation']].map(([k,l])=>html`<button key=${k} role="radio" aria-checked=${view===k} aria-selected=${view===k} onClick=${()=>setView(k)}>${l}${view===k&&FM&&html`<${FM.motion.span} layoutId=${'tab-ul-view'} className=\"tab-ul\" transition=${SPRING}/>`}</button>`)}</div></div>
  <div className="altwarn"><div className="card" style=${{background:'var(--navy)',color:'#fff',border:0,margin:0}}><strong>Never switch medicines without your pharmacist's approval.</strong> <span style=${{color:'#C5D3DE'}}>A verified equivalent has official therapeutic-equivalence data; it still needs a pharmacist to dispense.</span></div><${Robot} k="alt"/></div>
- <div className="card scroll" style=${{padding:0}}><table className="cmp"><caption className="sr">Comparison of ${m.name} with alternatives</caption><thead><tr><th scope="col" className="muted" style=${{width:190,borderTop:0}}>Attribute</th>${cols.map(c=>html`<th scope="col" key=${c.a.id} style=${{borderTop:0}}><span className=${'chip '+badge[c.k][1]}>${badge[c.k][0]}</span><div style=${{fontSize:18,marginTop:10}}>${c.a.name}</div></th>`)}</tr></thead>
-  <tbody>${rows.map(([l,f])=>{f.n=l;return html`<tr key=${l}><th scope="row" className="soft">${l}</th>${cols.map(c=>{const d=diff(c.a,f);return html`<td key=${c.a.id} style=${{background:d?'var(--amb)':'transparent',color:d?'var(--ambInk)':'inherit',fontWeight:d?700:500}}>${d?'≠ ':''}${f(c.a)}</td>`})}</tr>`})}</tbody></table></div>
+ <div className="card scroll" style=${{padding:0}}><table className="cmp"><caption className="sr">Comparison of ${m.name} with alternatives</caption><thead><tr><th scope="col" className="muted" style=${{width:190,borderTop:0}}>Attribute</th>${cols.map(c=>html`<th scope="col" key=${c.a.id} style=${{borderTop:0}}><span className=${'chip '+badge[c.k][1]}>${BADGE_IC[c.k]&&html`<${Ic} n=${BADGE_IC[c.k]} s=${14}/>`}${badge[c.k][0]}</span><div style=${{fontSize:18,marginTop:10}}>${c.a.name}</div></th>`)}</tr></thead>
+  <tbody>${rows.map(([l,f])=>{f.n=l;return html`<tr key=${l}><th scope="row" className="soft">${l}</th>${cols.map(c=>{const d=diff(c.a,f);return html`<td key=${c.a.id} style=${{background:d?'var(--amb)':'transparent',color:d?'var(--ambInk)':'inherit',fontWeight:d?600:500}}>${d?'≠ ':''}${f(c.a)}</td>`})}</tr>`})}</tbody></table></div>
  <div style=${{display:'flex',gap:12,flexWrap:'wrap',marginTop:18}}><button className="btn p" onClick=${()=>go('assistant',{ask:'What are the alternatives to '+m.name+'?'})}>Ask AI to explain the differences</button><button className="btn s" onClick=${()=>go('details',{id:m.id})}>Back to ${m.name}</button></div>
  <p className="muted" style=${{fontSize:12,marginTop:14}}>Equivalence codes and review statuses here are illustrative, not real verifications.</p></div>`;
 }
@@ -644,21 +990,21 @@ function DemoAssistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending
   setChats(cs=>cs.some(c=>c.id===chat.id)?cs.map(c=>c.id===chat.id?upd(c):c):[upd(chat),...cs]);
   setTimeout(()=>{const a=answer(q);setChats(cs=>cs.map(c=>c.id===chat.id?{...c,msgs:c.msgs.map((x,i)=>i===c.msgs.length-1?{...x,a}:x)}:c));setBusy(false);setTab('overview')},900)};
  useEffect(()=>{if(pending){ask(pending.q);clearPending()}},[pending]);
- useEffect(()=>{endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:'smooth'})},[chat.msgs.length,busy]);
+ useEffect(()=>{/* follow the conversation, but never scroll the page on an empty chat */if(!chat.msgs.length&&!busy)return;endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:reduced()?'auto':'smooth'})},[chat.msgs.length,busy]);
  const newChat=()=>setCur('c'+Date.now());
- return html`<div className=${'ws'+(side?'':' nos')}>
- ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}>‹</button></div>
-  <button className="btn p" onClick=${newChat}>+ ${t.newc}</button>
+ return html`<div className=${'ws assistant-view'+(side?'':' nos')}>
+ ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}><${Ic} n="chevl" s=${18}/></button></div>
+  <button className="btn p" onClick=${newChat}><${Ic} n="plus" s=${18}/>${t.newc}</button>
   ${chats.map(c=>html`<button key=${c.id} className=${'h'+(c.id===cur?' on':'')} onClick=${()=>setCur(c.id)}>${c.title}</button>`)}
   <div className="card" style=${{marginTop:'auto',padding:14,fontSize:13}}>${role==='guest'?html`<strong>Temporary guest session</strong><div className="soft" style=${{margin:'4px 0 10px'}}>Nothing personal is stored. Create an account to keep these chats.</div><button className="btn s" style=${{width:'100%'}} onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button>`:html`<strong>Signed in</strong><div className="soft">Chats are saved to your account.</div>`}</div></aside>`}
  <section className="chat"><div style=${{display:'flex',alignItems:'center',gap:10,padding:'12px clamp(16px,3vw,32px)',borderBottom:'1px solid var(--line)',flexWrap:'wrap'}}>
-  ${!side&&html`<button className="btn s" style=${{minHeight:36,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}>☰</button>`}
-  <strong>${chat.title}</strong><span className="chip c-amb">Demo data</span>
-  <button className="btn s" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${dark} onClick=${()=>setDark(!dark)}>${dark?'Light mode':'Dark mode'}</button></div>
+  ${!side&&html`<button className="btn s" style=${{minHeight:44,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}><${Ic} n="menu" s=${18}/></button>`}
+  <h1 className="ct">${chat.title}</h1><span className="chip c-amb">Demo data</span>
+  <button className="btn s" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 12px',fontSize:13}} aria-pressed=${dark} onClick=${()=>setDark(!dark)}>${dark?'Light mode':'Dark mode'}</button></div>
   <div className="msgs" aria-live="polite">
    ${!chat.msgs.length&&!busy&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${Robot} k="assist"/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
     <div style=${{display:'flex',flexDirection:'column',gap:8,marginTop:16}}>${['Is it okay to take Brufen 400 for back pain? I’m in my second trimester.','Can I give Panadol to my child?','What are the alternatives to Augmentin?','How much omeprazole should I take?'].map(x=>html`<button key=${x} className="btn s" style=${{justifyContent:'flex-start',textAlign:'start',fontWeight:500,padding:'10px 14px'}} onClick=${()=>ask(x)}>${x}</button>`)}</div></div>`}
-   ${chat.msgs.map((x,i)=>html`<${React.Fragment} key=${i}><div className="u">${x.q}</div>${x.a&&html`<${Ans} a=${x.a} go=${go} ask=${ask} fb=${fb[i]} setFb=${v=>setFb({...fb,[i]:v})}/>`}</${React.Fragment}>`)}
+   ${chat.msgs.map((x,i)=>html`<${React.Fragment} key=${i}><${Mo} className="u" initial=${{opacity:0,y:6}} animate=${{opacity:1,y:0}} transition=${{duration:.2,ease:EASE}}>${x.q}</${Mo}>${x.a&&html`<${Ans} a=${x.a} go=${go} ask=${ask} fb=${fb[i]} setFb=${v=>setFb({...fb,[i]:v})}/>`}</${React.Fragment}>`)}
    ${busy&&html`<div className="ans" aria-label="Loading"><div className="muted thinking" style=${{fontSize:13}}><${Typing}/>Checking approved records…</div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'70%'}}></div><div className="skel" style=${{width:'45%'}}></div></div>`}
    <div ref=${endRef}></div></div>
   <div className="comp"><form onSubmit=${e=>{e.preventDefault();ask(text)}}><label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="2" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
@@ -667,7 +1013,7 @@ function DemoAssistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending
   ${!med?html`<div className="card" style=${{borderStyle:'dashed',textAlign:'center'}}><p className="soft" style=${{margin:0,fontSize:14}}>Ask about a medication and its label, warnings and sources appear here.</p></div>`:html`
   <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div style=${{width:52,height:52,borderRadius:14,background:'var(--mint)',display:'grid',placeItems:'center'}}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/></svg></div><div><strong style=${{fontSize:20}}>${med.name}</strong><div className="soft" style=${{fontSize:13}}>${med.generic}, ${med.strength}, ${med.form.toLowerCase()}</div></div></div>
    <div style=${{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}}>${med.rev?html`<span className="chip c-mint"><${Ic} n="shield" s=${15}/>Pharmacist reviewed</span>`:html`<span className="chip c-amb">Awaiting review</span>`}<span className="chip" style=${{border:'1px solid var(--line)'}}>Updated ${med.upd}</span></div></div>
-  <div className="tabs" role="tablist" aria-label="Medication panel">${[['overview','Overview'],['safety','Safety'],['alt','Alternatives'],['src','Sources']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}</div>
+  <div className="tabs" role="tablist" aria-label="Medication panel">${[['overview','Overview'],['safety','Safety'],['alt','Alternatives'],['src','Sources']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}${tab===k&&FM&&html`<${FM.motion.span} layoutId=${'tab-ul-tab'} className=\"tab-ul\" transition=${SPRING}/>`}</button>`)}</div>
   ${tab==='overview'&&html`<div className="card" style=${{fontSize:14}}><div className="facts" style=${{marginTop:0,gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}><div><small>Active ingredient</small><strong style=${{textTransform:'capitalize'}}>${med.ing.join(', ')}</strong></div><div><small>Route</small><strong>${med.route}</strong></div></div><p className="soft" style=${{margin:'12px 0 0'}}>${med.uses}</p></div>`}
   ${tab==='safety'&&Object.entries(med.w).map(([k,w])=>html`<${Warn} key=${k} k=${k} w=${w}/>`)}
   ${tab==='alt'&&med.alts.map(([aid,k])=>html`<div key=${aid} className="card" style=${{padding:14,borderStyle:k==='possible'?'dashed':'solid'}}><strong>${byId[aid].name}</strong><div style=${{fontSize:13,fontWeight:600,color:k==='verified'?'var(--mintInk)':'var(--ambInk)'}}>${{verified:'Verified equivalent',same:'Same ingredient',possible:'Needs pharmacist'}[k]}</div></div>`)}
@@ -687,11 +1033,11 @@ function Ans({a,go,ask,fb,setFb}){
   <div style=${{marginTop:14,border:'1px solid var(--line)',borderRadius:14,overflow:'hidden'}}><${Acc} items=${a.secs} open0=${{0:false,1:true}}/></div>
   <div style=${{display:'flex',gap:6,flexWrap:'wrap',marginTop:12,fontSize:12}}>${a.m.src.map((s,i)=>html`<span key=${s} className="chip src fold">[${i+1}] ${s}</span>`)}</div>
   <div style=${{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:14,paddingTop:12,borderTop:'1px solid var(--line)'}}>
-   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} onClick=${()=>{try{navigator.clipboard.writeText(a.title+'\n'+a.intro).then(()=>setCopied(true),()=>setCopied(true))}catch(e){setCopied(true)}}}>${copied?'Copied':'Copy'}</button>
-   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='up'} onClick=${()=>setFb('up')}>${fb==='up'?'Thanks':'Helpful'}</button>
-   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='down'} onClick=${()=>setFb('down')}>${fb==='down'?'Sent to a pharmacist':'Report answer'}</button>
-   <button className="btn" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 12px',fontSize:13,background:'var(--mint)',color:'var(--mintInk)'}} onClick=${()=>go('alternatives',{id:a.m.id})}>Explore possible alternatives</button></div></article>
- <div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${[`What are common ${a.m.generic.toLowerCase()} side effects?`,`Alternatives to ${a.m.name}`,`Is ${a.m.name} safe for older adults?`].map(x=>html`<button key=${x} className="btn s" style=${{minHeight:36,fontSize:13,fontWeight:500}} onClick=${()=>ask(x)}>${x}</button>`)}</div></${React.Fragment}>`;
+   <button className="btn s" style=${{minHeight:44,padding:'0 12px',fontSize:13}} onClick=${()=>{try{navigator.clipboard.writeText(a.title+'\n'+a.intro).then(()=>setCopied(true),()=>setCopied(true))}catch(e){setCopied(true)}}}>${copied?'Copied':'Copy'}</button>
+   <button className="btn s" style=${{minHeight:44,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='up'} onClick=${()=>setFb('up')}>${fb==='up'?'Thanks':'Helpful'}</button>
+   <button className="btn s" style=${{minHeight:44,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='down'} onClick=${()=>setFb('down')}>${fb==='down'?'Sent to a pharmacist':'Report answer'}</button>
+   <button className="btn" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 12px',fontSize:13,background:'var(--mint)',color:'var(--mintInk)'}} onClick=${()=>go('alternatives',{id:a.m.id})}>Explore possible alternatives</button></div></article>
+ <div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${[`What are common ${a.m.generic.toLowerCase()} side effects?`,`Alternatives to ${a.m.name}`,`Is ${a.m.name} safe for older adults?`].map(x=>html`<button key=${x} className="btn s" style=${{minHeight:44,fontSize:13,fontWeight:500}} onClick=${()=>ask(x)}>${x}</button>`)}</div></${React.Fragment}>`;
 }
 
 /* ---------- Live pages (PharmaAssistant API) ---------- */
@@ -720,7 +1066,7 @@ function PairCheck({id}){
  return html`<section className="card"><h2 style=${{fontSize:16,marginBottom:4}}>Check with another medicine</h2><p className="soft" style=${{fontSize:13,margin:'0 0 10px'}}>See what both approved labels say about taking them together.</p>
   ${!other?html`<div><label className="sr" htmlFor="pairq">Other medicine</label><input id="pairq" className="field" value=${q} maxLength="120" placeholder="Type a medicine name" autoComplete="off" onInput=${e=>setQ(e.target.value)}/>
    ${q.trim().length>1&&html`<div style=${{marginTop:8,display:'grid',gap:6}}>${loading&&!options.length?html`<${Skel}/>`:options.length?options.map(r=>html`<button key=${r.id} className="res" style=${{padding:'8px 12px',margin:0}} onClick=${()=>setOther(r)}><span><strong>${r.name}</strong><span className="muted" style=${{display:'block',fontSize:12}}>${r.detail}</span></span></button>`):html`<p className="soft" style=${{fontSize:13,margin:0}}>No approved medicine matches “${q}”.</p>`}</div>`}</div>`
-  :html`<div><div style=${{display:'flex',alignItems:'center',gap:8,marginBottom:10}}><span style=${{fontSize:14}}>With <strong>${other.name}</strong></span><button className="btn g" style=${{marginInlineStart:'auto',minHeight:32,padding:'0 8px',fontSize:13}} onClick=${()=>{setOther(null);setQ('')}}>Change</button></div>
+  :html`<div><div style=${{display:'flex',alignItems:'center',gap:8,marginBottom:10}}><span style=${{fontSize:14}}>With <strong>${other.name}</strong></span><button className="btn g" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 8px',fontSize:13}} onClick=${()=>{setOther(null);setQ('')}}>Change</button></div>
    ${result.loading?html`<${Skel}/>`:result.error?html`<p className="soft" style=${{fontSize:14,margin:0}}>${errText(result.error)}</p>`:result.data&&html`<${PairResult} r=${result.data}/>`}</div>`}</section>`}
 function LiveDetails({id,go}){
  const {user,savedIds,toggleSave,lang,health}=useApp();
@@ -749,11 +1095,11 @@ function LiveDetails({id,go}){
   <section className="card"><h2 style=${{fontSize:16}}>Who is this for?</h2><p className="soft" style=${{margin:'4px 0 12px',fontSize:14}}>Pick one to bring the label's matching warning to the top. Nothing is saved.</p>
    <div className="pills">${[['none','General'],...GROUPS].map(([k,l])=>html`<button key=${k} aria-pressed=${g===k} onClick=${()=>setG(k)}>${l}</button>`)}</div></section>
   ${g!=='none'&&html`<${LiveWarn} g=${g} s=${safetyFor(g)}/>`}
-  ${canTranslate&&html`<div className="card" style=${{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',padding:'12px 16px'}}><span style=${{flex:'1 1 240px',fontSize:14}}>${tr?'النص أدناه ترجمة آلية للنشرة الإنجليزية المعتمدة. النص الإنجليزي هو المرجع.':trq.error?errText(trq.error):'نص النشرة بالإنجليزية. يمكنك عرض ترجمة آلية.'}</span><button className="btn s" style=${{minHeight:36,fontSize:13}} aria-pressed=${trOn} disabled=${trq.loading} onClick=${()=>setTrOn(!trOn)}>${trq.loading?'جارٍ الترجمة…':trOn?'عرض النص الإنجليزي':'ترجمة إلى العربية'}</button></div>`}
+  ${canTranslate&&html`<div className="card" style=${{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',padding:'12px 16px'}}><span style=${{flex:'1 1 240px',fontSize:14}}>${tr?'النص أدناه ترجمة آلية للنشرة الإنجليزية المعتمدة. النص الإنجليزي هو المرجع.':trq.error?errText(trq.error):'نص النشرة بالإنجليزية. يمكنك عرض ترجمة آلية.'}</span><button className="btn s" style=${{minHeight:44,fontSize:13}} aria-pressed=${trOn} disabled=${trq.loading} onClick=${()=>setTrOn(!trOn)}>${trq.loading?'جارٍ الترجمة…':trOn?'عرض النص الإنجليزي':'ترجمة إلى العربية'}</button></div>`}
   <section className="card label fold" style=${{padding:0,overflow:'hidden'}}>${items.length?html`<${Acc} key=${tr?'ar':'en'} items=${items}/>`:html`<p className="soft" style=${{padding:16,margin:0}}>This label has no patient sections we can show.</p>`}</section>
   <p className="muted" style=${{fontSize:13,margin:0}}>Text is quoted from the label. PharmaAssistant does not give personal dosage instructions; follow your pharmacist's advice.</p></div>
   <aside style=${{display:'flex',flexDirection:'column',gap:12}}>
-   <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:10}}><h2 style=${{fontSize:16}}>Possible alternatives</h2><button className="btn g" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 8px'}} onClick=${()=>go('alternatives',{id:d.medicine_id})}><${Ic} n="alternatives" s=${18}/>Compare</button></div>
+   <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:10}}><h2 style=${{fontSize:16}}>Possible alternatives</h2><button className="btn g" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 8px'}} onClick=${()=>go('alternatives',{id:d.medicine_id})}><${Ic} n="alternatives" s=${18}/>Compare</button></div>
     ${alts.loading?html`<div className="skel" style=${{width:'80%'}}></div>`:altList.length?altList.slice(0,4).map(x=>html`<button key=${x.medicine_id} className="res" style=${{padding:'12px 14px',marginBottom:8,borderStyle:x.k==='verified'?'solid':'dashed',borderColor:x.k==='verified'?'#8CD9CB':'var(--line)'}} onClick=${()=>go('details',{id:x.medicine_id})}><span><strong>${medName(x)}</strong><span style=${{display:'block',fontSize:12,fontWeight:600,color:x.k==='verified'?'var(--mintInk)':'var(--bluInk)'}}>${x.k==='verified'?'Pharmacist-verified alternative':'Same ingredient, not verified'}</span><span className="muted" style=${{display:'block',fontSize:12}}>${x.manufacturer||''}</span></span></button>`):html`<p className="soft" style=${{fontSize:14,margin:0}}>No other approved product has the same active ingredients.</p>`}
     ${altList.length>4&&html`<p className="muted" style=${{fontSize:13,margin:'4px 0 0'}}>${altList.length-4} more in the comparison.</p>`}</section>
    <${OffersCard} id=${d.medicine_id}/>
@@ -775,14 +1121,14 @@ function LiveAlternatives({id,go}){
  const ref=col({...s,medicine_id:d.medicine_id,effective_date:d.effective_date},'ref');ref.name=s.name;
  const all=[ref,...A.verified.map(x=>col(x,'verified')),...A.same_ingredient.slice(0,6).map(x=>col(x,'same'))];
  const cols=all.filter(c=>view==='all'||c.k==='ref'||(view==='verified'?c.k==='verified':c.k!=='verified'));
- const badge={ref:['Searched','c-navy'],verified:['✓ Verified alternative','c-mint'],same:['≈ Same ingredient','c-blu']};
+ const badge={ref:['Searched','c-navy'],verified:['Verified alternative','c-mint'],same:['Same ingredient','c-blu']};
  const rel={ref:'Reference product',verified:'Verified by a pharmacist',same:'Same ingredient, not verified'};
  const rows=[['Active ingredient','ing',1],['Route','route',1],['Product type','type',1],['Manufacturer','maker',0],['Label effective','date',0],['Relationship',null,0]];
- return html`<div className="wrap page"><div style=${{display:'flex',gap:16,flexWrap:'wrap',alignItems:'flex-end',marginBottom:18}}><div style=${{flex:'1 1 420px'}}><h1>Alternatives for ${s.name}</h1><p className="soft" style=${{margin:'6px 0 0'}}>Side-by-side comparison from published labels. Only a pharmacist can confirm a substitution.</p></div>
-  <div className="tabs" role="radiogroup" aria-label="Show" style=${{minWidth:320}}>${[['all','All'],['verified','Verified only'],['possible','Needs confirmation']].map(([k,l])=>html`<button key=${k} role="radio" aria-checked=${view===k} aria-selected=${view===k} onClick=${()=>setView(k)}>${l}</button>`)}</div></div>
+ return html`<div className="wrap page alternatives-view"><div style=${{display:'flex',gap:16,flexWrap:'wrap',alignItems:'flex-end',marginBottom:18}}><div style=${{flex:'1 1 420px'}}><h1>Medication alternatives</h1><p className="soft" style=${{margin:'6px 0 0'}}>Compare active ingredients and formulations for ${s.name} from published labels. Only a pharmacist can confirm a substitution.</p></div>
+  <div className="tabs" role="radiogroup" aria-label="Show" style=${{minWidth:320}}>${[['all','All'],['verified','Verified only'],['possible','Needs confirmation']].map(([k,l])=>html`<button key=${k} role="radio" aria-checked=${view===k} aria-selected=${view===k} onClick=${()=>setView(k)}>${l}${view===k&&FM&&html`<${FM.motion.span} layoutId=${'tab-ul-view'} className=\"tab-ul\" transition=${SPRING}/>`}</button>`)}</div></div>
  <div className="altwarn"><div className="card" style=${{background:'var(--navy)',color:'#fff',border:0,margin:0}}><strong>Never switch medicines without your pharmacist's approval.</strong> <span style=${{color:'#C5D3DE'}}>${String(A.note||'').replace(/^Never switch medicines without your pharmacist['’]s approval\.\s*/,'')}</span></div><${Robot} k="alt"/></div>
- ${all.length===1?html`<div className="card" style=${{borderStyle:'dashed'}}><strong>No other approved product shares these active ingredients.</strong><p className="soft" style=${{margin:'6px 0 0'}}>Ask your pharmacist about other options.</p></div>`:html`<div className="card scroll" style=${{padding:0}}><table className="cmp"><caption className="sr">Comparison of ${s.name} with alternatives</caption><thead><tr><th scope="col" className="muted" style=${{width:190,borderTop:0}}>Attribute</th>${cols.map(c=>html`<th scope="col" key=${c.id} style=${{borderTop:0}}><span className=${'chip '+badge[c.k][1]}>${badge[c.k][0]}</span><div style=${{fontSize:18,marginTop:10}}>${c.k==='ref'?c.name:html`<a href="#details" onClick=${e=>{e.preventDefault();go('details',{id:c.id})}}>${c.name}</a>`}</div></th>`)}</tr></thead>
-  <tbody>${rows.map(([l,key,flag])=>html`<tr key=${l}><th scope="row" className="soft">${l}</th>${cols.map(c=>{const v=key?c[key]:rel[c.k];const df=flag&&c.k!=='ref'&&v!==ref[key];return html`<td key=${c.id} style=${{background:df?'var(--amb)':'transparent',color:df?'var(--ambInk)':'inherit',fontWeight:df?700:500}}>${df?'≠ ':''}${v}</td>`})}</tr>`)}</tbody></table></div>`}
+ ${all.length===1?html`<div className="card" style=${{borderStyle:'dashed'}}><strong>No other approved product shares these active ingredients.</strong><p className="soft" style=${{margin:'6px 0 0'}}>Ask your pharmacist about other options.</p></div>`:html`<div className="card scroll" style=${{padding:0}}><table className="cmp"><caption className="sr">Comparison of ${s.name} with alternatives</caption><thead><tr><th scope="col" className="muted" style=${{width:190,borderTop:0}}>Attribute</th>${cols.map(c=>html`<th scope="col" key=${c.id} style=${{borderTop:0}}><span className=${'chip '+badge[c.k][1]}>${BADGE_IC[c.k]&&html`<${Ic} n=${BADGE_IC[c.k]} s=${14}/>`}${badge[c.k][0]}</span><div style=${{fontSize:18,marginTop:10}}>${c.k==='ref'?c.name:html`<a href="#details" onClick=${e=>{e.preventDefault();go('details',{id:c.id})}}>${c.name}</a>`}</div></th>`)}</tr></thead>
+  <tbody>${rows.map(([l,key,flag])=>html`<tr key=${l}><th scope="row" className="soft">${l}</th>${cols.map(c=>{const v=key?c[key]:rel[c.k];const df=flag&&c.k!=='ref'&&v!==ref[key];return html`<td key=${c.id} style=${{background:df?'var(--amb)':'transparent',color:df?'var(--ambInk)':'inherit',fontWeight:df?600:500}}>${df?'≠ ':''}${v}</td>`})}</tr>`)}</tbody></table></div>`}
  ${A.same_ingredient.length>6&&html`<p className="muted" style=${{fontSize:13,marginTop:10}}>Showing 6 of ${A.same_ingredient.length} same-ingredient products.</p>`}
  <div style=${{display:'flex',gap:12,flexWrap:'wrap',marginTop:18}}><button className="btn p" onClick=${()=>go('assistant',{ask:'What are alternatives to '+s.name+'?',mid:d.medicine_id})}>Ask AI to explain the differences</button><button className="btn s" onClick=${()=>go('details',{id:d.medicine_id})}>Back to ${s.name}</button></div></div>`;
 }
@@ -791,7 +1137,7 @@ function LiveAns({a,q,go,ask,fb,setFb}){
  const {user}=useApp();const [copied,setCopied]=useState(false);const [sent,setSent]=useState('');
  if(a.status==='error')return html`<div role="alert" className="warn w-red"><span><strong>No answer this time.</strong> ${a.text}</span></div>`;
  if(a.status==='urgent')return html`<div role="alert" className="warn w-red">${WarnIcon}<div style=${{fontSize:15}}><${Para} text=${a.text}/></div></div>`;
- if(a.status==='no_match')return html`<div className="warn w-amb"><div><strong>No approved match.</strong> ${a.text}<div style=${{marginTop:10}}><button className="btn s" style=${{minHeight:36,fontSize:13}} onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
+ if(a.status==='no_match')return html`<div className="warn w-amb"><div><strong>No approved match.</strong> ${a.text}<div style=${{marginTop:10}}><button className="btn s" style=${{minHeight:44,fontSize:13}} onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
  if(a.status==='needs_selection'||a.status==='needs_confirmation'){const pick=a.status==='needs_selection';
   return html`<article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>${pick?'Several approved products match':'Closest approved names'}<span className=${'chip '+(pick?'c-blu':'c-amb')} style=${{marginInlineStart:'auto'}}>${pick?'Pick your product':'Low confidence'}</span></div>
    <p className="soft" style=${{margin:'0 0 12px',fontSize:15}}>${a.text}</p>
@@ -807,11 +1153,11 @@ function LiveAns({a,q,go,ask,fb,setFb}){
   ${src.length>0&&html`<div style=${{display:'flex',gap:6,flexWrap:'wrap',marginTop:12,fontSize:12}}>${src.map(s=>html`<a key=${s.n} className="chip src fold" href=${s.source_url} target="_blank" rel="noopener noreferrer" title=${(s.text||'').slice(0,240)} style=${{textDecoration:'none'}}>[${s.n}] ${s.title}</a>`)}</div>`}
   ${!(a.text||'').includes(a.disclaimer||DISCL.en)&&html`<p className="muted" style=${{fontSize:12,margin:'10px 0 0'}}>${a.disclaimer||DISCL.en}</p>`}
   <div style=${{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:14,paddingTop:12,borderTop:'1px solid var(--line)'}}>
-   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} onClick=${()=>{try{navigator.clipboard.writeText(a.text).then(()=>setCopied(true),()=>setCopied(true))}catch(e){setCopied(true)}}}>${copied?'Copied':'Copy'}</button>
-   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='up'} onClick=${()=>setFb('up')}>${fb==='up'?'Thanks':'Helpful'}</button>
-   <button className="btn s" style=${{minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='down'} onClick=${report}>${fb!=='down'?'Report answer':{sent:'Sent to a pharmacist',guest:'Sign in to send reports',failed:'Report not sent'}[sent]||'Sending…'}</button>
-   ${a.medicine&&!a.interaction&&html`<button className="btn" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 12px',fontSize:13,background:'var(--mint)',color:'var(--mintInk)'}} onClick=${()=>go('alternatives',{id:a.medicine.medicine_id})}>Explore possible alternatives</button>`}</div></article>
- ${(a.follow_up||[]).length>0&&html`<div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${a.follow_up.map(x=>html`<button key=${x} className="btn s" style=${{minHeight:36,fontSize:13,fontWeight:500}} onClick=${()=>ask(x)}>${x}</button>`)}</div>`}</${React.Fragment}>`;
+   <button className="btn s" style=${{minHeight:44,padding:'0 12px',fontSize:13}} onClick=${()=>{try{navigator.clipboard.writeText(a.text).then(()=>setCopied(true),()=>setCopied(true))}catch(e){setCopied(true)}}}>${copied?'Copied':'Copy'}</button>
+   <button className="btn s" style=${{minHeight:44,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='up'} onClick=${()=>setFb('up')}>${fb==='up'?'Thanks':'Helpful'}</button>
+   <button className="btn s" style=${{minHeight:44,padding:'0 12px',fontSize:13}} aria-pressed=${fb==='down'} onClick=${report}>${fb!=='down'?'Report answer':{sent:'Sent to a pharmacist',guest:'Sign in to send reports',failed:'Report not sent'}[sent]||'Sending…'}</button>
+   ${a.medicine&&!a.interaction&&html`<button className="btn" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 12px',fontSize:13,background:'var(--mint)',color:'var(--mintInk)'}} onClick=${()=>go('alternatives',{id:a.medicine.medicine_id})}>Explore possible alternatives</button>`}</div></article>
+ ${(a.follow_up||[]).length>0&&html`<div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${a.follow_up.map(x=>html`<button key=${x} className="btn s" style=${{minHeight:44,fontSize:13,fontWeight:500}} onClick=${()=>ask(x)}>${x}</button>`)}</div>`}</${React.Fragment}>`;
 }
 
 function storedTurns(messages,lang){const out=[];messages.forEach(m=>{if(m.role==='user')out.push({q:m.content});else{const a={...m.details,text:m.content,message_id:m.message_id,disclaimer:DISCL[lang]};if(out.length&&!out[out.length-1].a)out[out.length-1].a=a;else out.push({q:'',a})}});return out}
@@ -841,26 +1187,26 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
   const finish=(a,newId)=>{setChats(cs=>cs.map(c=>{if(c.id!==id)return c;const m=c.msgs.slice();m[m.length-1]={...m[m.length-1],a};return newId?{...c,id:newId,remote:true,msgs:m}:{...c,msgs:m}}));if(newId)setCur(newId);setBusy(false);if(a.status==='answered')setTab('overview')};
   api('/api/chat',{method:'POST',body}).then(a=>finish(a,!chat.remote&&a.conversation_id?a.conversation_id:null),e=>finish({status:'error',text:errText(e)}))};
  useEffect(()=>{if(pending){ask(pending.q,{mid:pending.mid});clearPending()}},[pending]);
- useEffect(()=>{endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:'smooth'})},[msgs.length,busy]);
+ useEffect(()=>{/* follow the conversation, but never scroll the page on an empty chat */if(!msgs.length&&!busy)return;endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:reduced()?'auto':'smooth'})},[msgs.length,busy]);
  const newChat=()=>setCur('c'+Date.now());
  const remove=c=>{if(c.remote)api('/api/me/conversations/'+c.id,{method:'DELETE'}).catch(()=>{});setChats(cs=>cs.filter(x=>x.id!==c.id));if(c.id===cur)newChat()};
  const sm=det.data&&det.data.summary;
  const suggestions=lang==='ar'?['هل بنادول آمن أثناء الحمل؟','هل آخذ بروفين مع وارفارين؟','ما الآثار الجانبية لميتفورمين؟','ما استخدامات أموكسيسيلين؟']:['Is Tylenol Extra Strength safe in my second trimester?','Can I take Advil with warfarin?','What are the side effects of metformin?','How much omeprazole should I take?'];
- return html`<div className=${'ws'+(side?'':' nos')}>
- ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}>‹</button></div>
-  <button className="btn p" onClick=${newChat}>+ ${t.newc}</button>
-  ${chats.map(c=>html`<div key=${c.id} style=${{display:'flex',gap:4,alignItems:'center'}}><button className=${'h'+(c.id===cur?' on':'')} style=${{flex:1,minWidth:0}} onClick=${()=>setCur(c.id)}>${c.title}</button><button className="btn g" style=${{minHeight:32,padding:'0 8px',fontSize:13}} aria-label=${'Delete '+c.title} onClick=${()=>remove(c)}>×</button></div>`)}
+ return html`<div className=${'ws assistant-view'+(side?'':' nos')}>
+ ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}><${Ic} n="chevl" s=${18}/></button></div>
+  <button className="btn p" onClick=${newChat}><${Ic} n="plus" s=${18}/>${t.newc}</button>
+  ${chats.map(c=>html`<div key=${c.id} style=${{display:'flex',gap:4,alignItems:'center'}}><button className=${'h'+(c.id===cur?' on':'')} style=${{flex:1,minWidth:0}} onClick=${()=>setCur(c.id)}>${c.title}</button><button className="btn g" style=${{minHeight:44,padding:'0 8px',fontSize:13}} aria-label=${'Delete '+c.title} onClick=${()=>remove(c)}><${Ic} n="x" s=${16}/></button></div>`)}
   <div className="card" style=${{marginTop:'auto',padding:14,fontSize:13}}>${!user?html`<strong>Temporary guest session</strong><div className="soft" style=${{margin:'4px 0 10px'}}>Nothing is stored on the server. Create an account to keep your chats.</div><button className="btn s" style=${{width:'100%'}} onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button>`:user.save_history?html`<strong>Signed in as ${user.display_name}</strong><div className="soft">Chats are saved to your account.</div>`:html`<strong>History is off</strong><div className="soft">Chats are not saved. Turn history on in your dashboard.</div>`}</div></aside>`}
  <section className="chat"><div style=${{display:'flex',alignItems:'center',gap:10,padding:'12px clamp(16px,3vw,32px)',borderBottom:'1px solid var(--line)',flexWrap:'wrap'}}>
-  ${!side&&html`<button className="btn s" style=${{minHeight:36,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}>☰</button>`}
-  <strong>${chat.title}</strong><span className="chip c-mint">Published labels</span>
-  <button className="btn s" style=${{marginInlineStart:'auto',minHeight:36,padding:'0 12px',fontSize:13}} aria-pressed=${dark} onClick=${()=>setDark(!dark)}>${dark?'Light mode':'Dark mode'}</button></div>
+  ${!side&&html`<button className="btn s" style=${{minHeight:44,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}><${Ic} n="menu" s=${18}/></button>`}
+  <h1 className="ct">${chat.title}</h1><span className="chip c-mint">Published labels</span>
+  <button className="btn s" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 12px',fontSize:13}} aria-pressed=${dark} onClick=${()=>setDark(!dark)}>${dark?'Light mode':'Dark mode'}</button></div>
   <div className="msgs" aria-live="polite">
    ${loadErr&&html`<div role="alert" className="warn w-red"><span><strong>Couldn't open this conversation.</strong> ${loadErr}</span></div>`}
    ${chat.remote&&!chat.msgs&&!loadErr&&html`<div className="ans" aria-label="Loading"><div className="muted" style=${{fontSize:13}}>Opening the conversation…</div><div className="skel" style=${{width:'80%'}}></div></div>`}
    ${!msgs.length&&!busy&&!(chat.remote&&!chat.msgs)&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${Robot} k="assist"/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
     <div style=${{display:'flex',flexDirection:'column',gap:8,marginTop:16}}>${suggestions.map(x=>html`<button key=${x} className="btn s" style=${{justifyContent:'flex-start',textAlign:'start',fontWeight:500,padding:'10px 14px'}} onClick=${()=>ask(x)}>${x}</button>`)}</div></div>`}
-   ${msgs.map((x,i)=>html`<${React.Fragment} key=${i}>${x.q&&html`<div className="u">${x.q}</div>`}${x.a&&html`<${LiveAns} a=${x.a} q=${x.q} go=${go} ask=${ask} fb=${fb[chat.id+i]} setFb=${v=>setFb({...fb,[chat.id+i]:v})}/>`}</${React.Fragment}>`)}
+   ${msgs.map((x,i)=>html`<${React.Fragment} key=${i}>${x.q&&html`<${Mo} className="u" initial=${{opacity:0,y:6}} animate=${{opacity:1,y:0}} transition=${{duration:.2,ease:EASE}}>${x.q}</${Mo}>`}${x.a&&html`<${LiveAns} a=${x.a} q=${x.q} go=${go} ask=${ask} fb=${fb[chat.id+i]} setFb=${v=>setFb({...fb,[chat.id+i]:v})}/>`}</${React.Fragment}>`)}
    ${busy&&html`<div className="ans" aria-label="Loading"><div className="muted thinking" style=${{fontSize:13}}><${Typing}/>Checking approved records…</div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'70%'}}></div><div className="skel" style=${{width:'45%'}}></div></div>`}
    <div ref=${endRef}></div></div>
   <div className="comp"><form onSubmit=${e=>{e.preventDefault();ask(text)}}><label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="2" maxLength="2000" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
@@ -869,7 +1215,7 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
   ${!med?html`<div className="card" style=${{borderStyle:'dashed',textAlign:'center'}}><p className="soft" style=${{margin:0,fontSize:14}}>Ask about a medication and its label, warnings and sources appear here.</p></div>`:html`
   <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div style=${{width:52,height:52,borderRadius:14,background:'var(--mint)',display:'grid',placeItems:'center',flex:'none'}}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/></svg></div><div><strong style=${{fontSize:20}}>${medName(med)}</strong><div className="soft" style=${{fontSize:13}}>${[tc(med.generic_name),(med.routes||[]).map(tc).join(', '),ptype(med.product_type).toLowerCase()].filter(Boolean).join(', ')}</div></div></div>
    <div style=${{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}}><span className="chip c-mint"><${Ic} n="shield" s=${15}/>Published label</span><span className="chip" style=${{border:'1px solid var(--line)'}}>Effective ${fmtDate(med.effective_date)}</span></div></div>
-  <div className="tabs" role="tablist" aria-label="Medication panel">${[['overview','Overview'],['safety','Safety'],['alt','Alternatives'],['src','Sources']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}</div>
+  <div className="tabs" role="tablist" aria-label="Medication panel">${[['overview','Overview'],['safety','Safety'],['alt','Alternatives'],['src','Sources']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}${tab===k&&FM&&html`<${FM.motion.span} layoutId=${'tab-ul-tab'} className=\"tab-ul\" transition=${SPRING}/>`}</button>`)}</div>
   ${det.loading&&tab!=='src'&&html`<div className="card"><div className="skel" style=${{width:'80%'}}></div><div className="skel" style=${{width:'60%'}}></div></div>`}
   ${tab==='overview'&&sm&&html`<div className="card" style=${{fontSize:14}}><div className="facts" style=${{marginTop:0,gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}><div><small>Active ingredient</small><strong>${sm.ingredients.map(tc).join(', ')||'Not stated'}</strong></div><div><small>Maker</small><strong>${sm.manufacturer||'Not stated'}</strong></div></div><div className="soft" style=${{marginTop:12}}><${Clamp} text=${sm.uses||'The label does not list uses.'} n=${280}/></div></div>`}
   ${tab==='safety'&&sm&&(GROUPS.some(([g])=>sm.safety[g].excerpts.length)?GROUPS.filter(([g])=>sm.safety[g].excerpts.length).map(([g])=>html`<${LiveWarn} key=${g} g=${g} s=${sm.safety[g]}/>`):html`<div className="card soft" style=${{fontSize:14}}>No pregnancy, child, older-adult or chronic-condition text on this label. Ask a pharmacist.</div>`)}
@@ -882,14 +1228,13 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
  </aside></div>`;
 }
 
-function LiveDashboard({go,chats,setQ}){
- const {user,setUser,signOut,signIn,savedIds,refreshSaved}=useApp();
+function LiveDashboard({go,chats,setQ,searches:tabSearches}){
+ const {user,setUser,signOut,signIn,savedIds}=useApp();
  const [tick,setTick]=useState(0);const [busy,setBusy]=useState(false);const [pwMsg,setPwMsg]=useState('');
  const saved=useApi(user?'/api/me/saved-medicines':null,[savedIds.join(),tick]);
  const notes=useApi(user?'/api/me/notifications':null,[savedIds.join(),tick]);
- const searches=useApi(user?'/api/me/searches?limit=8':null,[tick]);
- if(!user)return html`<div className="wrap page"><div className="phead greet"><${Robot} k="dash"/><h1>Your dashboard</h1></div><div className="card" style=${{marginTop:20,background:'var(--navy)',color:'#fff',border:0,display:'flex',gap:20,flexWrap:'wrap',alignItems:'center'}}><div style=${{flex:'1 1 360px'}}><h2 style=${{fontSize:20}}>You're in a temporary guest session</h2><p style=${{color:'#C5D3DE',margin:'6px 0 0'}}>Search and chat freely; nothing is stored on the server. Create an account to keep your conversations, searches and saved medicines.</p></div><button className="btn" style=${{background:'#fff',color:'#102B3F'}} onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div></div>`;
- const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ const searches=useApi(user?'/api/me/searches?limit=200':null,[tick]);
+ const to=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'})};
  const ack=id=>api('/api/me/saved-medicines/'+id+'/acknowledge',{method:'POST'}).then(()=>setTick(x=>x+1),()=>{});
  const clear=()=>api('/api/me/searches',{method:'DELETE'}).then(()=>setTick(x=>x+1),()=>{});
  const changePw=e=>{e.preventDefault();const f=new FormData(e.target);const nw=f.get('new')||'';setPwMsg('');
@@ -897,16 +1242,32 @@ function LiveDashboard({go,chats,setQ}){
   api('/api/me/password',{method:'POST',body:{current_password:f.get('current')||'',new_password:nw}}).then(r=>{e.target.reset();signIn(r);setPwMsg('Password changed. Other devices were signed out.')},x=>setPwMsg(x.status===403?'The current password is wrong.':errText(x)))};
  const setHistory=v=>{setBusy(true);api('/api/me',{method:'PATCH',body:{save_history:v}}).then(u=>{setUser(u);setBusy(false)},()=>setBusy(false))};
  const stChip={current:null,label_updated:['Label updated','c-amb'],withdrawn:['Withdrawn','c-red']};
- const list=(st,empty,render)=>st.loading?html`<div className="skel" style=${{width:'70%'}}></div>`:st.error?html`<p className="soft" style=${{fontSize:14}}>${errText(st.error)}</p>`:(st.data||[]).length?st.data.map(render):html`<p className="soft" style=${{fontSize:14,margin:0}}>${empty}</p>`;
- return html`<div className="wrap page"><div className="phead greet"><${Robot} k="dash"/><div><p className="muted" style=${{margin:0}}>Signed in as ${user.email}</p><h1>${greet}, ${user.display_name.split(' ')[0]}</h1></div><button className="btn s" style=${{marginInlineStart:'auto'}} onClick=${()=>{signOut();go('home',{toast:'Signed out.'})}}>Sign out</button><button className="btn p" onClick=${()=>go('assistant',{fresh:true})}>New conversation</button></div>
- <div className="dash">
-  <section className="card" style=${{gridColumn:'span 2'}}><h2 className="sh" style=${{fontSize:16,marginBottom:8}}><${Ic} n="assistant"/>Saved conversations</h2>${chats.length?chats.map(c=>html`<button key=${c.id} className="res" style=${{padding:'12px 14px',marginBottom:6}} onClick=${()=>go('assistant',{cur:c.id})}><span><strong>${c.title}</strong><span className="muted" style=${{display:'block',fontSize:13}}>${c.remote?'Saved to your account':'This tab only'}${c.count!=null&&!c.msgs?', '+Math.ceil(c.count/2)+' question'+(Math.ceil(c.count/2)===1?'':'s'):c.msgs?', '+c.msgs.length+' question'+(c.msgs.length===1?'':'s'):''}</span></span></button>`):html`<p className="soft">No conversations yet. <a href="#assistant">Ask your first question</a>.</p>`}</section>
-  <section className="card"><h2 className="sh" style=${{fontSize:16,marginBottom:8}}><${Ic} n="save"/>Saved medications</h2>${list(saved,'Save a medication from its page to see it here.',x=>html`<div key=${x.medicine_id} className="res" style=${{padding:'10px 12px',marginBottom:6,display:'flex',gap:8,alignItems:'center'}}><button style=${{flex:1,textAlign:'start',border:0,background:'none',padding:0,cursor:x.current?'pointer':'default',color:'inherit',font:'inherit'}} disabled=${!x.current} onClick=${()=>go('details',{id:x.medicine_id})}><strong>${x.current?medName(x.current):'Withdrawn label'}</strong></button>${stChip[x.status]&&html`<span className=${'chip '+stChip[x.status][1]}>${stChip[x.status][0]}</span>`}${x.status==='label_updated'&&html`<button className="btn g" style=${{minHeight:32,padding:'0 8px',fontSize:13}} onClick=${()=>ack(x.medicine_id)}>Mark read</button>`}</div>`)}</section>
-  <section className="card"><h2 className="sh" style=${{fontSize:16,marginBottom:8}}><${Ic} n="bell" cls=${(notes.data||[]).length?'has-new':''}/>Notifications</h2>${list(notes,'Label updates for saved medicines and replies to your feedback appear here.',(n,i)=>html`<div key=${i} style=${{padding:'8px 0',borderBottom:'1px solid var(--line)',fontSize:14}}><strong>${n.title}</strong><div className="soft">${n.body}</div></div>`)}</section>
-  <section className="card"><div style=${{display:'flex',alignItems:'center',marginBottom:8}}><h2 className="sh" style=${{fontSize:16}}><${Ic} n="history"/>Recent searches</h2>${(searches.data||[]).length>0&&html`<button className="btn g" style=${{marginInlineStart:'auto',minHeight:32,padding:'0 8px',fontSize:13}} onClick=${clear}>Clear</button>`}</div>${list(searches,'Searches you run while signed in appear here.',x=>html`<button key=${x.search_id} className="res" style=${{padding:'8px 12px',marginBottom:6}} onClick=${()=>{setQ(x.query);go('search')}}><span><strong>${x.query}</strong><span className="muted" style=${{display:'block',fontSize:12}}>${x.result_count} result${x.result_count===1?'':'s'}, ${fmtDate(x.searched_at)}</span></span></button>`)}</section>
-  <section className="card"><h2 className="sh" style=${{fontSize:16,marginBottom:8}}><${Ic} n="gear"/>Privacy</h2><label style=${{display:'flex',gap:10,alignItems:'flex-start',fontSize:14}}><input type="checkbox" checked=${user.save_history} disabled=${busy} onChange=${e=>setHistory(e.target.checked)} style=${{width:18,height:18,marginTop:2,accentColor:'var(--act)'}}/><span>Save my chats and searches<span className="soft" style=${{display:'block',fontSize:13}}>When this is off, nothing new is stored. Existing history stays until you delete it.</span></span></label></section>
-  <section className="card"><h2 style=${{fontSize:16,marginBottom:8}}>Password</h2><form onSubmit=${changePw} style=${{display:'flex',flexDirection:'column',gap:8}} noValidate><label className="sr" htmlFor="pwc">Current password</label><input id="pwc" name="current" type="password" className="field" placeholder="Current password" autoComplete="current-password"/><label className="sr" htmlFor="pwn">New password</label><input id="pwn" name="new" type="password" className="field" placeholder="New password, 8+ characters" autoComplete="new-password"/><button className="btn s">Change password</button></form>${pwMsg&&html`<p role="status" className="soft" style=${{fontSize:13,margin:'8px 0 0'}}>${pwMsg}</p>`}</section>
- </div></div>`;
+ const empty=(icon,title,note)=>html`<div className="empty-row"><${Ic} n=${icon}/><span><strong>${title}</strong><small>${note}</small></span></div>`;
+ const list=(st,emptyRow,render,max)=>st.loading?html`<div className="skel" style=${{width:'70%',marginTop:16}}></div>`:st.error?html`<p className="panel-note">${errText(st.error)}</p>`:(st.data||[]).length?(max?st.data.slice(0,max):st.data).map(render):emptyRow;
+ const nSearch=user?(searches.data||[]).length:tabSearches.length,nSaved=user?(saved.data||[]).length:0;
+ const qs=c=>c.count!=null&&!c.msgs?Math.ceil(c.count/2):c.msgs?c.msgs.length:null;
+ return html`<div className="wrap page dashboard-view">
+  <section className="dash-hero"><div><p className="muted" style=${{margin:0}}>${user?'Signed in as '+user.email:'Guest session'}</p><h1>${user?'Welcome back, '+user.display_name.split(' ')[0]:'Welcome to your dashboard'}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div><${Robot} k="dash"/></section>
+  ${!user&&html`<div className="guest-strip"><span>This is a temporary guest session. Nothing is stored on the server. Create an account to save your activity.</span><button className="btn s" onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div>`}
+  <section className="summary-grid" aria-label="Dashboard summary">
+   <button className="summary-card" onClick=${()=>user?to('dash-searches'):go('search')}><span className="summary-icon"><${Ic} n="search" s=${25}/></span><span><small>Recent searches</small><strong>${nSearch}</strong></span></button>
+   <button className="summary-card" onClick=${()=>to('dash-saved')}><span className="summary-icon"><${Ic} n="save" s=${25}/></span><span><small>Saved medicines</small><strong>${nSaved}</strong></span></button>
+   <button className="summary-card" onClick=${()=>go('assistant')}><span className="summary-icon"><${Ic} n="assistant" s=${25}/></span><span><small>Conversations</small><strong>${chats.length}</strong></span></button>
+  </section>
+  <div className="dashboard-panels">
+   <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="history"/>Recent activity</h2><button className="btn g" onClick=${()=>go('assistant')}>View history</button></div>${chats.length?chats.slice(0,4).map(c=>html`<button key=${c.id} className="activity-row" onClick=${()=>go('assistant',{cur:c.id})}><${Ic} n="assistant"/><span><strong>${c.title}</strong><small>${c.remote?'Saved to your account':'This tab only'}${qs(c)!=null?', '+qs(c)+' question'+(qs(c)===1?'':'s'):''}</small></span></button>`):empty('assistant','No conversations yet','Ask your first medicine question.')}</section>
+   <section className="dash-panel" id="dash-saved"><div className="panel-title"><h2><${Ic} n="save"/>Saved medicines</h2></div>${user?list(saved,empty('capsule','No saved medicines','Save a medicine from its details page.'),x=>html`<div key=${x.medicine_id} className="activity-row has-actions"><${Ic} n="capsule"/><button className="row-link" disabled=${!x.current} onClick=${()=>go('details',{id:x.medicine_id})}><strong>${x.current?medName(x.current):'Withdrawn label'}</strong>${x.current&&x.current.generic_name&&html`<small>${tc(x.current.generic_name)}</small>`}</button>${stChip[x.status]&&html`<span className=${'chip '+stChip[x.status][1]}>${stChip[x.status][0]}</span>`}${x.status==='label_updated'&&html`<button className="btn g" style=${{minHeight:44,padding:'0 8px',fontSize:13}} onClick=${()=>ack(x.medicine_id)}>Mark read</button>`}</div>`):empty('capsule','No saved medicines','Create an account to save medicines and get label updates.')}</section>
+  </div>
+  ${user&&html`<${React.Fragment}><div className="dashboard-panels">
+   <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="bell" cls=${(notes.data||[]).length?'has-new':''}/>Notifications</h2></div>${list(notes,empty('bell','No notifications','Label updates for saved medicines and replies to your feedback appear here.'),(n,i)=>html`<div key=${i} className="empty-row"><${Ic} n="bell"/><span><strong>${n.title}</strong><small>${n.body}</small></span></div>`)}</section>
+   <section className="dash-panel" id="dash-searches"><div className="panel-title"><h2><${Ic} n="search"/>Recent searches</h2>${(searches.data||[]).length>0&&html`<button className="btn g" onClick=${clear}>Clear</button>`}</div>${list(searches,empty('search','No searches yet','Searches you run while signed in appear here.'),x=>html`<button key=${x.search_id} className="activity-row" onClick=${()=>{setQ(x.query);go('search')}}><${Ic} n="search"/><span><strong>${x.query}</strong><small>${x.result_count} result${x.result_count===1?'':'s'}, ${fmtDate(x.searched_at)}</small></span></button>`,6)}</section>
+  </div>
+  <div className="dashboard-panels">
+   <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="gear"/>Privacy</h2></div><label className="dash-check"><input type="checkbox" checked=${user.save_history} disabled=${busy} onChange=${e=>setHistory(e.target.checked)}/><span>Save my chats and searches<small>When this is off, nothing new is stored. Existing history stays until you delete it.</small></span></label></section>
+   <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="shield"/>Password</h2></div><form className="dash-form" onSubmit=${changePw} noValidate><label className="sr" htmlFor="pwc">Current password</label><input id="pwc" name="current" type="password" className="field" placeholder="Current password" autoComplete="current-password"/><label className="sr" htmlFor="pwn">New password</label><input id="pwn" name="new" type="password" className="field" placeholder="New password, 8+ characters" autoComplete="new-password"/><button className="btn s">Change password</button></form>${pwMsg&&html`<p role="status" className="panel-note">${pwMsg}</p>`}</section>
+  </div>
+  <button className="btn s dash-signout" onClick=${()=>{signOut();go('home',{toast:'Signed out.'})}}>Sign out</button></${React.Fragment}>`}
+ </div>`;
 }
 
 /* ---------- Mode switches ---------- */
@@ -924,25 +1285,35 @@ function Auth({mode,go,setRole,chats}){
   if(m==='forgot'){if(!live){setSent(true);return}setBusy(true);
    try{await api('/api/auth/forgot-password',{method:'POST',auth:false,body:{email}});setSent(true)}catch(x){setErr(errText(x))}setBusy(false);return}
   if(password.length<8){setErr('Password must be at least 8 characters.');return}
+  if(m==='signup'&&password!==f.get('confirm')){setErr('Passwords do not match.');return}
   if(m==='signup'&&!f.get('agree')){setErr('Please confirm you understand this is general information.');return}
   if(!live){setRole('registered');go('dashboard',{toast:m==='signup'?`Account created. ${chats.length} guest conversation${chats.length===1?'':'s'} saved.`:'Signed in.'});return}
   setBusy(true);
   try{const r=await api(m==='signup'?'/api/auth/register':'/api/auth/login',{method:'POST',auth:false,body:m==='signup'?{email,password,display_name:((f.get('name')||'').trim()||email.split('@')[0]).slice(0,80),language:lang}:{email,password}});
-   setBusy(false);signIn(r);go('dashboard',{toast:m==='signup'?'Account created. You are signed in.':'Signed in.'})}
+   setBusy(false);signIn(r,m==='signup'||!!f.get('remember'));go('dashboard',{toast:m==='signup'?'Account created. You are signed in.':'Signed in.'})}
   catch(x){setBusy(false);setErr(x.status===401?'That email and password don’t match an account.':x.status===409?'An account with this email already exists. Sign in instead.':errText(x))}};
- return html`<div className="wrap page" style=${{display:'grid',placeItems:'center'}}><div className="card" style=${{width:'100%',maxWidth:440,padding:32}}>
-  <div className="tabs" role="tablist" style=${{marginBottom:24}}>${[['login','Sign in'],['signup','Create account'],['forgot','Reset password']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${m===k} onClick=${()=>{setM(k);setErr('');setSent(false)}}>${l}</button>`)}</div>
-  <h1 style=${{fontSize:26}}>${{login:'Welcome back',signup:'Create your account',forgot:'Reset your password'}[m]}</h1>
-  <p className="soft" style=${{margin:'6px 0 20px'}}>${{login:'Sign in to see your saved history.',signup:'Your current guest conversations will be kept.',forgot:'We’ll email you a secure link. It expires in 30 minutes.'}[m]}</p>
-  <form onSubmit=${submit} style=${{display:'flex',flexDirection:'column',gap:14}} noValidate>
-   ${m==='signup'&&html`<label style=${{fontWeight:600,fontSize:14}}>Full name<input name="name" className="field" style=${{marginTop:6}} defaultValue=${live?'':'Sara Khalil'} autoComplete="name"/></label>`}
-   <label style=${{fontWeight:600,fontSize:14}}>Email<input name="email" type="email" className="field" style=${{marginTop:6}} placeholder="you@example.com" autoComplete="email"/></label>
-   ${m!=='forgot'&&html`<label style=${{fontWeight:600,fontSize:14}}>Password<input name="pw" type="password" className="field" style=${{marginTop:6}} autoComplete=${m==='signup'?'new-password':'current-password'}/></label>`}
-   ${m==='signup'&&html`<label style=${{display:'flex',gap:10,fontSize:13,alignItems:'flex-start'}} className="soft"><input name="agree" type="checkbox" style=${{width:18,height:18,marginTop:2,accentColor:'var(--act)'}}/>I understand PharmaAssistant gives general information and doesn't replace my doctor or pharmacist.</label>`}
-   ${err&&html`<div role="alert" className="warn w-red" style=${{padding:'10px 14px',fontSize:14}}>${err}</div>`}
-   ${sent&&html`<div role="status" className="chip c-mint" style=${{padding:'10px 14px',fontSize:14,whiteSpace:'normal'}}>If an account exists for that email, a reset link is on its way. It works once, for 30 minutes. Check your spam folder if it doesn't arrive.</div>`}
-   <button className="btn p" style=${{minHeight:50}} disabled=${busy}>${{login:'Sign in',signup:'Create account',forgot:'Send reset link'}[m]}</button>
-   ${m==='login'&&html`<button type="button" className="btn s" onClick=${()=>go('assistant')}>Continue as guest</button>`}</form></div></div>`;
+ const changeMode=x=>{setM(x);setErr('');setSent(false)};
+ const head={login:['Welcome back','Sign in to continue to your medication assistant.'],signup:['Create your account','Save conversations, medicines and activity across sessions.'],forgot:['Reset your password','Enter your email and we’ll send a secure reset link. It works once, for 30 minutes.']}[m];
+ return html`<div className="auth-view"><div className="auth-shell">
+  <a className="logo auth-brand" href="#home" aria-label="PharmaAssistant home" onClick=${e=>{e.preventDefault();go('home')}}><${Logo} lang=${lang}/></a>
+  <section className="auth-card" aria-labelledby="auth-title">
+   <header className="auth-head"><h1 id="auth-title">${head[0]}</h1><p>${head[1]}</p></header>
+   <form className="auth-form" onSubmit=${submit} noValidate>
+    ${m==='signup'&&html`<label className="auth-label">Full name<input name="name" className="field" placeholder="Enter your full name" autoComplete="name"/></label>`}
+    <label className="auth-label">Email address<input name="email" type="email" className="field" placeholder="you@example.com" autoComplete="email"/></label>
+    ${m!=='forgot'&&html`<label className="auth-label">Password<input name="pw" type="password" className="field" placeholder=${m==='signup'?'At least 8 characters':'Enter your password'} autoComplete=${m==='signup'?'new-password':'current-password'}/></label>`}
+    ${m==='signup'&&html`<label className="auth-label">Confirm password<input name="confirm" type="password" className="field" placeholder="Enter the password again" autoComplete="new-password"/></label>`}
+    ${m==='login'&&html`<div className="auth-row"><label className="auth-check"><input name="remember" type="checkbox"/>Remember me</label><button type="button" className="auth-link" onClick=${()=>changeMode('forgot')}>Forgot password?</button></div>`}
+    ${m==='signup'&&html`<label className="auth-check" style=${{alignItems:'flex-start'}}><input name="agree" type="checkbox" style=${{marginTop:3}}/><span>I understand PharmaAssistant provides general information and does not replace a doctor or pharmacist.</span></label>`}
+    ${err&&html`<div role="alert" className="warn w-red auth-error">${err}</div>`}
+    ${sent&&html`<div role="status" className="chip c-mint auth-success">If an account exists for that email, a reset link is on its way. It works once, for 30 minutes. Check your spam folder if it doesn't arrive.</div>`}
+    <button className="btn p auth-primary" disabled=${busy}>${{login:'Sign in',signup:'Create account',forgot:'Send reset link'}[m]}</button>
+   </form>
+   ${m==='login'&&html`<${React.Fragment}><div className="auth-divider"><span>New to PharmaAssistant?</span></div><button className="btn s auth-secondary" onClick=${()=>changeMode('signup')}>Create account</button><button className="auth-link guest-link" onClick=${()=>go('assistant')}>Continue as guest</button></${React.Fragment}>`}
+   ${m==='signup'&&html`<p className="auth-foot">Already have an account?<button className="auth-link" onClick=${()=>changeMode('login')}>Sign in</button></p>`}
+   ${m==='forgot'&&html`<p className="auth-foot"><button className="auth-link" onClick=${()=>changeMode('login')}>Back to sign in</button></p>`}
+  </section>
+ </div></div>`;
 }
 
 function Reset({go}){
@@ -966,14 +1337,21 @@ function Reset({go}){
    <button className="btn p" style=${{minHeight:50}} disabled=${busy}>Save new password</button></form></div></div>`;
 }
 
-function DemoDashboard({role,go,chats,saved,setRole}){
- if(role==='guest') return html`<div className="wrap page"><div className="phead greet"><${Robot} k="dash"/><h1>Your dashboard</h1></div><div className="card" style=${{marginTop:20,background:'var(--navy)',color:'#fff',border:0,display:'flex',gap:20,flexWrap:'wrap',alignItems:'center'}}><div style=${{flex:'1 1 360px'}}><h2 style=${{fontSize:20}}>You're in a temporary guest session</h2><p style=${{color:'#C5D3DE',margin:'6px 0 0'}}>Search and chat freely; nothing personal is stored and the session ends when you close the tab. Create an account to keep your conversations, searches and saved medicines.</p></div><button className="btn" style=${{background:'#fff',color:'#102B3F'}} onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div></div>`;
- return html`<div className="wrap page"><div className="phead greet"><${Robot} k="dash"/><div><p className="muted" style=${{margin:0}}>Signed in</p><h1>Good evening, Sara</h1></div><button className="btn s" style=${{marginInlineStart:'auto'}} onClick=${()=>{setRole('guest');go('home',{toast:'Signed out.'})}}>Sign out</button><button className="btn p" onClick=${()=>go('assistant',{fresh:true})}>New conversation</button></div>
- <div className="dash">
-  <section className="card" style=${{gridColumn:'span 2'}}><h2 className="sh" style=${{fontSize:16,marginBottom:8}}><${Ic} n="assistant"/>Saved conversations</h2>${chats.length?chats.map(c=>html`<button key=${c.id} className="res" style=${{padding:'12px 14px',marginBottom:6}} onClick=${()=>go('assistant',{cur:c.id})}><span><strong>${c.title}</strong><span className="muted" style=${{display:'block',fontSize:13}}>${c.msgs.length} question${c.msgs.length===1?'':'s'}</span></span></button>`):html`<p className="soft">No conversations yet. <a href="#assistant">Ask your first question</a>.</p>`}</section>
-  <section className="card"><h2 className="sh" style=${{fontSize:16,marginBottom:8}}><${Ic} n="save"/>Saved medications</h2>${saved.length?saved.map(id=>html`<button key=${id} className="res" style=${{padding:'10px 12px',marginBottom:6}} onClick=${()=>go('details',{id})}><strong>${byId[id].name}</strong></button>`):html`<p className="soft" style=${{fontSize:14}}>Save a medication from its page to see it here.</p>`}</section>
-  <section className="card"><h2 className="sh" style=${{fontSize:16,marginBottom:8}}><${Ic} n="bell"/>Notifications</h2><p className="soft" style=${{fontSize:14,margin:0}}>Label updates for saved medicines and replies to your feedback appear here.</p></section>
- </div></div>`;
+function DemoDashboard({role,go,chats,saved,searches,setRole}){
+ return html`<div className="wrap page dashboard-view">
+  <section className="dash-hero"><div><p className="muted" style=${{margin:0}}>${role==='guest'?'Demo dashboard':'Signed in'}</p><h1>${role==='guest'?'Welcome to your dashboard':'Welcome back, Sara'}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div><${Robot} k="dash"/></section>
+  ${role==='guest'&&html`<div className="guest-strip"><span>This is a temporary guest session. Create an account to save your activity.</span><button className="btn s" onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div>`}
+  <section className="summary-grid" aria-label="Dashboard summary">
+   <button className="summary-card" onClick=${()=>go('search')}><span className="summary-icon"><${Ic} n="search" s=${25}/></span><span><small>Recent searches</small><strong>${searches.length}</strong></span></button>
+   <button className="summary-card" onClick=${()=>go('dashboard')}><span className="summary-icon"><${Ic} n="save" s=${25}/></span><span><small>Saved medicines</small><strong>${saved.length}</strong></span></button>
+   <button className="summary-card" onClick=${()=>go('assistant')}><span className="summary-icon"><${Ic} n="assistant" s=${25}/></span><span><small>Conversations</small><strong>${chats.length}</strong></span></button>
+  </section>
+  <div className="dashboard-panels">
+   <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="bell"/>Recent activity</h2><button className="btn g" onClick=${()=>go('assistant')}>View history</button></div>${chats.length?chats.slice(0,3).map(c=>html`<button key=${c.id} className="activity-row" onClick=${()=>go('assistant',{cur:c.id})}><${Ic} n="assistant"/><span><strong>${c.title}</strong><small>${c.msgs.length} question${c.msgs.length===1?'':'s'}</small></span></button>`):html`<div className="empty-row"><${Ic} n="assistant"/><span><strong>No conversations yet</strong><small>Ask your first medicine question.</small></span></div>`}</section>
+   <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="save"/>Saved medicines</h2></div>${saved.length?saved.slice(0,4).map(id=>html`<button key=${id} className="activity-row" onClick=${()=>go('details',{id})}><${Ic} n="capsule"/><span><strong>${byId[id].name}</strong><small>${byId[id].generic}</small></span></button>`):html`<div className="empty-row"><${Ic} n="capsule"/><span><strong>No saved medicines</strong><small>Save a medicine from its details page.</small></span></div>`}</section>
+  </div>
+  ${role!=='guest'&&html`<button className="btn s dash-signout" onClick=${()=>{setRole('guest');go('home',{toast:'Signed out.'})}}>Sign out</button>`}
+ </div>`;
 }
 
 /* ---------- App shell ---------- */
@@ -983,14 +1361,15 @@ function App(){
  const [route,setRoute]=useState(rd);const [p,setP]=useState({});
  const [lang,setLang]=useState('en');const [role,setRole]=useState('guest');const [q,setQ]=useState('brufin 400');
  const [chats,setChats]=useState([]);const [cur,setCur]=useState('c0');const [saved,setSaved]=useState([]);const [pending,setPending]=useState(null);
- const [msg,setMsg]=useState('');const [dark,setDark]=useState(false);
+ const [msg,setMsg]=useState('');const [dark,setDark]=useState(true);const [searches,setSearches]=useState([]);
+ useEffect(()=>{const n=norm(q);if(route!=='search'||n.length<2)return;const tm=setTimeout(()=>setSearches(s=>s.includes(n)?s:[...s,n]),800);return()=>clearTimeout(tm)},[q,route]);
  const [live,setLive]=useState(null);const [health,setHealth]=useState(null);const [lastId,setLastId]=useState(null);const [user,setUser]=useState(null);const [savedIds,setSavedIds]=useState([]);
  const t=T[lang];
  const toast=m=>{setMsg(m);clearTimeout(window.__tt);window.__tt=setTimeout(()=>setMsg(''),2800)};
  const refreshSaved=()=>api('/api/me/saved-medicines').then(l=>setSavedIds(l.map(x=>x.medicine_id)),()=>{});
  const loadUser=u=>{setUser(u);refreshSaved();
   api('/api/me/conversations').then(list=>setChats(cs=>[...cs.filter(c=>!c.remote),...list.map(c=>({id:c.conversation_id,title:c.title,remote:true,msgs:null,count:c.message_count}))]),()=>{})};
- const signIn=r=>{setToken(r.access_token);loadUser(r.user)};
+ const signIn=(r,keep)=>{setToken(r.access_token,keep);loadUser(r.user)};
  const signOut=()=>{setToken(null);setUser(null);setSavedIds([]);setChats(cs=>cs.filter(c=>!c.remote));setCur('c'+Date.now())};
  const toggleSave=(id,name)=>{const on=savedIds.includes(id);
   api(on?'/api/me/saved-medicines/'+id:'/api/me/saved-medicines',on?{method:'DELETE'}:{method:'POST',body:{medicine_id:id}}).then(()=>{refreshSaved();toast(on?'Removed from saved medicines.':(name||'Medicine')+' saved.')},e=>toast(errText(e)))};
@@ -1000,7 +1379,7 @@ function App(){
  const go=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;if(r!=='reset'&&location.hash.includes('token='))location.hash=r;setRoute(r);window.scrollTo(0,0)};
  useEffect(()=>{const f=()=>setRoute(rd());addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
  useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'},[lang]);
- useEffect(()=>{if(dark)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme},[dark]);
+ useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark]);
  const navR=['home','assistant','search','alternatives','dashboard'];
  const isLive=!!live,effRole=isLive?(user?'registered':'guest'):role;
  const initials=isLive&&user?user.display_name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase():'SK';
@@ -1013,18 +1392,18 @@ function App(){
  else if(route==='assistant')page=html`<${Assistant} t=${t} go=${go} lang=${lang} role=${effRole} chats=${chats} setChats=${setChats} cur=${cur} setCur=${setCur} pending=${pending} clearPending=${()=>setPending(null)} dark=${dark} setDark=${setDark}/>`;
  else if(route==='auth')page=html`<${Auth} key=${p.mode||'login'} mode=${p.mode} go=${go} setRole=${setRole} chats=${chats}/>`;
  else if(route==='reset')page=html`<${Reset} go=${go}/>`;
- else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} setRole=${setRole} setQ=${setQ}/>`;
+ else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} searches=${searches} setRole=${setRole} setQ=${setQ}/>`;
  return html`<${Ctx.Provider} value=${ctx}><header className="top"><div className="wrap">
   <a className="logo" href="#home" aria-label=${lang==='ar'?'فارما أسيستنت، الرئيسية':'PharmaAssistant home'} onClick=${e=>{e.preventDefault();go('home')}}><${Logo} lang=${lang}/></a>
-  <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}>${t.nav[i]}</a>`)}</nav>
-  <div className="tools"><button className="btn s" style=${{minHeight:40,padding:'0 12px',fontSize:14,fontFamily:lang==='en'?'"IBM Plex Sans Arabic",sans-serif':'"Instrument Sans",sans-serif'}} onClick=${()=>setLang(lang==='en'?'ar':'en')}>${t.lang}</button>
-   ${effRole==='guest'?html`<button className="btn p" style=${{minHeight:40}} onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<button className="btn s" style=${{minHeight:40}} onClick=${()=>go('dashboard')} aria-label="Account">${initials}</button>`}</div></div>
+  <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}>${t.nav[i]}${route===r&&FM&&html`<${FM.motion.span} layoutId="nav-ul" className="nav-ul" transition=${SPRING}/>`}</a>`)}</nav>
+  <div className="tools"><button className="btn s" style=${{minHeight:44,padding:'0 12px',fontSize:14,fontFamily:lang==='en'?'"IBM Plex Sans Arabic",sans-serif':'"Instrument Sans",sans-serif'}} onClick=${()=>setLang(lang==='en'?'ar':'en')}>${t.lang}</button>
+   ${effRole==='guest'?html`<button className="btn p" style=${{minHeight:44}} onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<button className="btn s" style=${{minHeight:44}} onClick=${()=>go('dashboard')} aria-label="Account">${initials}</button>`}</div></div>
   <div className="demo">${isLive?t.live:t.demo}</div></header>
- <main className="view" key=${route}>${page}</main>
- ${route!=='assistant'&&html`<footer><div className="wrap" style=${{display:'flex',gap:24,flexWrap:'wrap'}}><span className="fm"><svg viewBox="9 6 30 36" width="15" height="18" aria-hidden="true">${SYM}</svg><span><strong>PharmaAssistant</strong>. Smarter medication information. Safer decisions.</span></span><span style=${{marginInlineStart:'auto'}}>Graduation project prototype, Arab American University</span></div></footer>`}
- ${msg&&html`<div className=${'toast'+(ERR_RE.test(msg)?' is-err':'')} role="status" aria-live="polite"><${Ic} n=${ERR_RE.test(msg)?'x':'check'} s=${18}/>${msg}</div>`}</${Ctx.Provider}>`;
+ <${Mo} as="main" className="view" key=${route} initial=${{opacity:0,y:8}} animate=${{opacity:1,y:0}} transition=${{duration:.24,ease:EASE}}>${page}</${Mo}>
+ ${route!=='assistant'&&html`<footer><div className="wrap" style=${{display:'flex',gap:24,flexWrap:'wrap'}}><span className="fm"><svg className="lg2" viewBox="2 -1 96 96" width="24" height="24" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_ICON}></svg><span><strong>PharmaAssistant</strong>. Smarter medication information. Safer decisions.</span></span><span style=${{marginInlineStart:'auto'}}>Graduation project prototype, Arab American University</span></div></footer>`}
+ <${AP}>${msg&&html`<${Mo} key=${msg} className=${'toast'+(ERR_RE.test(msg)?' is-err':'')} role="status" aria-live="polite" style=${FM?{x:lang==='ar'?'50%':'-50%'}:undefined} initial=${{opacity:0,y:12}} animate=${{opacity:1,y:0}} exit=${{opacity:0,y:8,transition:{duration:.16}}} transition=${{duration:.22,ease:EASE}}><${Ic} n=${ERR_RE.test(msg)?'x':'check'} s=${18}/>${msg}</${Mo}>`}</${AP}></${Ctx.Provider}>`;
 }
-ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+ReactDOM.createRoot(document.getElementById('root')).render(FM?html`<${FM.MotionConfig} reducedMotion="user"><${App}/></${FM.MotionConfig}>`:html`<${App}/>`);
 }
 </script>
 </body>
