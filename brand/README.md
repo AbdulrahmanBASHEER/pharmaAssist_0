@@ -4,6 +4,17 @@ PharmaAssistant explains medicines from their approved labels, in English and Ar
 
 **Tagline:** Every answer from the approved label. / كل إجابة من النشرة المعتمدة.
 
+
+## Logo (December 2026)
+
+The robot-head logo supplied in December 2026 replaces the earlier stem-and-leaflet mark in the app header, the footer, the loader, the website and both favicons.
+
+- `logo/pharmaassistant-logo-2026-dark-ground.svg` is the file as supplied (#F1F8F7 and #59D7C7), for dark grounds.
+- `logo/pharmaassistant-logo-2026-light-ground.svg` swaps those two colours for ink #102B3F and brand teal #008F83, for light grounds. The app does the same switch automatically with the theme.
+- `logo/pharmaassistant-icon-2026-*.svg` is the robot head alone; `logo/pharmaassistant-app-icon-2026.svg` puts it on the navy tile used as the favicon.
+- In Arabic the header shows the robot head beside the Arabic wordmark, فارما in ink and أسيستنت in teal, echoing the two-tone English wordmark.
+- The older mark's files stay in `logo/` for reference only.
+
 ## Brand idea: the leaflet, explained
 
 | | |

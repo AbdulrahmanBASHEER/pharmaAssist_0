@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 -1 96 96" role="img" aria-label="PharmaAssistant"><title>PharmaAssistant</title><g transform="translate(2 2) scale(.72)"><g stroke-linecap="round" stroke-linejoin="round">
+<path d="M63 25V13" stroke="#102B3F" stroke-width="7"/><circle cx="63" cy="10" r="7.5" fill="#102B3F"/>
+<rect x="9" y="51" width="13" height="30" rx="7" fill="#102B3F"/>
+<rect x="104" y="51" width="13" height="30" rx="7" fill="#102B3F"/>
+<path d="M76 103H47C29 103 19 91 19 74V60C19 42 32 31 50 31H77C95 31 107 43 107 60V75" fill="none" stroke="#102B3F" stroke-width="12"/>
+<rect x="37" y="54" width="12" height="21" rx="6" fill="#008F83"/>
+<rect x="77" y="54" width="12" height="21" rx="6" fill="#008F83"/>
+<path d="M54 84Q63 91 72 84" stroke="#008F83" stroke-width="4.5" fill="none"/>
+<g transform="translate(98 97) rotate(45)">
+<path d="M-11 -3V-14A11 11 0 0 1 11 -14V-3Z" fill="#008F83"/>
+<path d="M-11 2H11V14A11 11 0 0 1 -11 14Z" fill="#102B3F"/>
+</g></g></g></svg>
