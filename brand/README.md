@@ -156,6 +156,9 @@ Plain words, short sentences, the label's own wording when it matters.
 - Visible 2px `focus` ring, offset 2px, on everything interactive.
 - Right-to-left: the layout, arrows, the search icon and the fold mirror; the logo symbol, numbers and medicine names do not.
 - Motion is short (150ms hovers, 220ms states) and every animation stops under reduced motion, leaving its end state visible.
+- The prototype loads Framer Motion 11.18.2 from jsDelivr as an optional layer. When it loads, it drives page transitions, the sliding underline under the navigation and tabs, the label accordion, toasts and the search-result reveal, and it follows the reduced-motion setting. If the script is blocked or offline, the same moments fall back to the CSS layer.
+- Every control is at least 44px tall, and every control (buttons, fields, suggestion and profile buttons) uses the 6px corner. Pill shapes are only for status labels, which can't be clicked.
+- Icons replace text symbols: a plus for new items, chevrons for collapse and expand, a cross for delete.
 
 ## Applications
 
