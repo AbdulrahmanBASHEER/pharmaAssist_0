@@ -33,22 +33,7 @@ def search_medicines(
     suggestions. Arabic names (`بروفين`), international names (`paracetamol`) and regional brands
     (`Panadol`) are searched by their English ingredient, shown in `interpreted_as`. Signed-in users
     with history on get the search saved."""
-    interpreted = None
-    alias = names.interpret(conn, q)
-    if alias:
-        english, row = alias
-        results = catalogue.search(conn, english, limit) if english else []
-        if not results and english != row["target"]:
-            english = row["target"]
-            results = catalogue.search(conn, english, limit)
-        interpreted = {"query": english, "alias": row["typed"], "kind": row["kind"],
-                       "note": names.KIND_NOTE[row["kind"]]}
-        if not names.ARABIC.search(q):
-            exact = [r for r in catalogue.search(conn, q, limit) if r["match_kind"] == "exact_name"]
-            known = {r["medicine_id"] for r in results}
-            results = ([r for r in exact if r["medicine_id"] not in known] + results)[:limit]
-    else:
-        results = catalogue.search(conn, q, limit)
+    results, interpreted = names.search(conn, q, limit)
     approximate_only = bool(results) and all(r["match_kind"] == "similar_name" for r in results)
     search_id = None
     if user and user["save_history"]:

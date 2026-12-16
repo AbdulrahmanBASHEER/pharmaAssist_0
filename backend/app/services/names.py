@@ -9,6 +9,8 @@ from threading import Lock
 
 from psycopg import Connection
 
+from . import catalogue
+
 _DIACRITICS = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
 ARABIC = re.compile(r"[؀-ۿ]")
 _WORD = re.compile(r"[A-Za-z][A-Za-z0-9\-]*|[ء-ي٠-٩ٱ-ۓ]+|\d+")
@@ -102,3 +104,22 @@ def terms_in_text(conn: Connection, text: str) -> list[dict]:
                               "start": start, "end": start + size})
                 used |= span
     return found
+
+
+def search(conn: Connection, q: str, limit: int) -> tuple[list[dict], dict | None]:
+    """The catalogue search as the search page runs it: a known Arabic name, international name or
+    regional brand is searched by its English ingredient. Returns (results, interpreted_as)."""
+    alias = interpret(conn, q)
+    if not alias:
+        return catalogue.search(conn, q, limit), None
+    english, row = alias
+    results = catalogue.search(conn, english, limit) if english else []
+    if not results and english != row["target"]:
+        english = row["target"]
+        results = catalogue.search(conn, english, limit)
+    interpreted = {"query": english, "alias": row["typed"], "kind": row["kind"], "note": KIND_NOTE[row["kind"]]}
+    if not ARABIC.search(q):
+        exact = [r for r in catalogue.search(conn, q, limit) if r["match_kind"] == "exact_name"]
+        known = {r["medicine_id"] for r in results}
+        results = ([r for r in exact if r["medicine_id"] not in known] + results)[:limit]
+    return results, interpreted

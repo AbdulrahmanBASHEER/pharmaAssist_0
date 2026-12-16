@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     image_recognizer: str = "ocr"
     image_max_bytes: int = Field(8 * 1024 * 1024, ge=100_000, le=40 * 1024 * 1024)
     image_rate_per_minute: int = 20
+    photo_model_dir: str = ""            # empty: backend/models/box-classifier
+    photo_min_confidence: float = Field(0.5, ge=0, le=1)
 
     # Pharmacy offers older than this are not shown
     offer_max_age_days: int = Field(30, ge=1, le=365)

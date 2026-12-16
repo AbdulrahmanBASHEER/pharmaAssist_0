@@ -30,6 +30,18 @@ Install Tesseract for the default:
 
 OCR is a baseline. It works well on a flat, sharp photo of the front of the box and less well on curved, shiny or tilted packs. That gap is where your own model comes in.
 
+## The trained box classifier (recommended)
+
+`model/train_box_classifier.ipynb` trains an EfficientNet-B0 classifier in Google Colab on 3,900 phone photos of 150 packs sold in Egypt (*Mobile-Captured Pharmaceutical Medication Packages*, Cairo University, CC BY 4.0), and exports `model.onnx` and `labels.json`. To use it:
+
+1. Run the notebook (see [model/README.md](../model/README.md)) and unzip its output into `backend/models/box-classifier/`.
+2. `pip install -r backend/requirements-photo.txt` (onnxruntime, numpy, Pillow).
+3. Set `IMAGE_RECOGNIZER=app.services.photo_models:ClassifierWithOcr` and restart. Health shows `box-classifier+ocr`.
+
+For each photo the classifier names the pack when it is at least `PHOTO_MIN_CONFIDENCE` sure (0.5). `labels.json` gives each pack the names to search, brand first and then active ingredient, so `Brufen` finds ibuprofen even though the US catalogue has no Brufen. Tesseract reads the print of every photo as well, so a pack the classifier was never trained on is still found by its text. The page shows how sure the classifier was. `PHOTO_MODEL_DIR` points at another model folder, and `app.services.photo_models:BoxClassifier` uses the classifier alone.
+
+A classifier only recognises packs it has seen. To add one, give it a folder of 20 or more phone photos in step 2b of the notebook and train again.
+
 ## Plugging in your model
 
 Write a class with a `recognize` method, put it anywhere the backend can import it, and point `IMAGE_RECOGNIZER` at it:
@@ -150,4 +162,4 @@ class EasyOcr:
 
 ## Tests
 
-`backend/tests/test_photo_search.py` runs the whole path with stand-in models from `tests/photo_fakes.py` (a classifier, OCR text, an Arabic box, a model that crashes and models that fail to load), plus real Tesseract on `tests/fixtures/box-tylenol-extra-strength.png` when it is installed. To test your model the same way, add a test that sets `IMAGE_RECOGNIZER` to it and posts a few real box photos.
+`backend/tests/test_photo_search.py` runs the whole path with stand-in models from `tests/photo_fakes.py` (a classifier, OCR text, an Arabic box, the classifier with OCR on a known and an unknown pack, a model that crashes and models that fail to load), `tests/test_photo_models.py` checks the ONNX classifier's preprocessing and labels with a stand-in session when `requirements-photo.txt` is installed, plus real Tesseract on `tests/fixtures/box-tylenol-extra-strength.png` when it is installed. To test your model the same way, add a test that sets `IMAGE_RECOGNIZER` to it and posts a few real box photos.

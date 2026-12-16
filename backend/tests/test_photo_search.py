@@ -103,3 +103,18 @@ def test_an_arabic_box_shows_the_name_as_printed(client, recognizer):
     assert not any(a.lower() in {"caplets", "pain reliever", "reliever"} for a in body["alternatives"])
     explained = client.get("/api/medicines/search", params={"q": body["query"]}).json()
     assert explained["interpreted_as"]["kind"] == "regional_brand"
+
+
+def test_classifier_with_ocr_uses_the_classifier_first(client, recognizer):
+    recognizer("tests.photo_fakes:classifier_knows_the_pack")
+    body = post(client).json()
+    assert body["recognizer"] == "box-classifier+ocr"
+    assert body["query"] == "Brufen" and body["candidates"][0] == {"name": "Brufen", "confidence": 0.9}
+    assert body["results"][0]["generic_name"].lower() == "ibuprofen"
+    assert body["read_text"].startswith("BRUFEN")
+
+
+def test_classifier_with_ocr_falls_back_to_the_print(client, recognizer):
+    recognizer("tests.photo_fakes:classifier_does_not_know_the_pack")
+    body = post(client).json()
+    assert body["candidates"] == [] and body["query"] == "TYLENOL Extra Strength"
