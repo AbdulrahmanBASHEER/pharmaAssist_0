@@ -201,11 +201,11 @@ def _normalize(result) -> Recognition:
 # ---------------------------------------------------------------- from what was read to the catalogue
 
 
-def _from_names(conn: Connection, names: list[Candidate], limit: int) -> list[dict]:
+def _from_names(conn: Connection, candidates: list[Candidate], limit: int) -> list[dict]:
     """Every recognised name that finds something, best first."""
     found = []
-    for candidate in names:
-        rows = catalogue.search(conn, candidate.name.strip(), limit)
+    for candidate in candidates:
+        rows, _ = names.search(conn, candidate.name.strip(), limit)   # regional brands go by their ingredient
         if rows and rows[0]["match_kind"] != "similar_name":   # a spelling guess is too weak here
             found.append({"query": candidate.name.strip(), "confidence": candidate.confidence, "results": rows})
     return found

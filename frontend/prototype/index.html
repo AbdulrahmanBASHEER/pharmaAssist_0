@@ -899,7 +899,7 @@ function usePhotoSearch(live,setQ){
   onPaste:e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();take(f)}}}}
 function PhotoPanel({photo,clear,q,setQ}){
  if(!photo)return null;const d=photo.data||{};const names=d.query?[d.query,...(d.alternatives||[])]:[];
- const head={reading:['Reading the box…','Looking for the medicine name in your photo.'],found:['Found on the box: '+d.query,'The results below are for this name. Check that it matches your pack.'],none:['No medicine name found in this photo','Try a closer, sharper photo of the front of the box, in good light, or type the name.'],error:photo.msg||['Photo search failed','Try again.']}[photo.status];
+ const head={reading:['Reading the box…','Looking for the medicine name in your photo.'],found:['Found on the box: '+d.query,(d.candidates&&d.candidates[0]&&d.candidates[0].confidence!=null&&d.candidates.some(c=>c.name===d.query)?'Recognised from the pack, '+Math.round(100*d.candidates.find(c=>c.name===d.query).confidence)+'% sure. ':'')+'The results below are for this name. Check that it matches your pack.'],none:['No medicine name found in this photo','Try a closer, sharper photo of the front of the box, in good light, or type the name.'],error:photo.msg||['Photo search failed','Try again.']}[photo.status];
  return html`<div className=${'card photo-card is-'+photo.status} role="status" aria-live="polite">
   ${photo.url?html`<img className="photo-thumb" src=${photo.url} alt="Your photo of the box"/>`:html`<span className="photo-thumb"><${Ic} n="camera" s=${26}/></span>`}
   <div className="photo-body"><strong>${head[0]}</strong><span className="soft">${head[1]}</span>

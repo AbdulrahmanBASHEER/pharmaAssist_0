@@ -1,0 +1,5 @@
+# Only for the trained box classifier (IMAGE_RECOGNIZER=app.services.photo_models:ClassifierWithOcr).
+# Tesseract OCR on its own needs none of these.
+onnxruntime>=1.17
+numpy>=1.26
+Pillow>=10.0

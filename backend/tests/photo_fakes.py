@@ -40,3 +40,35 @@ class ArabicBoxModel:
 
     def recognize(self, image: bytes, content_type: str):
         return "بنادول\nاكسترا\nباراسيتامول 500 ملغم\n24 caplets\nPain reliever"
+
+
+class _FixedNames:
+    def __init__(self, names):
+        self._names = names
+
+    def names(self, image):
+        return [Candidate(n, 0.9) for n in self._names]
+
+
+class _FixedText:
+    def __init__(self, text):
+        self._text = text
+
+    def recognize(self, image, content_type):
+        return Recognition(text=self._text)
+
+
+def classifier_knows_the_pack():
+    """ClassifierWithOcr whose classifier is sure: a regional brand, then its ingredient."""
+    from app.services.photo_models import ClassifierWithOcr
+    model = ClassifierWithOcr.__new__(ClassifierWithOcr)
+    model.classifier, model.ocr = _FixedNames(["Brufen", "Ibuprofen"]), _FixedText("BRUFEN 400\nIbuprofen")
+    return model
+
+
+def classifier_does_not_know_the_pack():
+    """ClassifierWithOcr on a pack it wasn't trained on: only the OCR text helps."""
+    from app.services.photo_models import ClassifierWithOcr
+    model = ClassifierWithOcr.__new__(ClassifierWithOcr)
+    model.classifier, model.ocr = _FixedNames([]), _FixedText("TYLENOL\nExtra Strength\nAcetaminophen 500 mg")
+    return model
