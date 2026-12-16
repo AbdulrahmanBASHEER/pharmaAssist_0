@@ -16,7 +16,8 @@ The *recognizer* is the part that looks at the photo. It is chosen with `IMAGE_R
 
 | Value | What reads the photo |
 | --- | --- |
-| `ocr` (default) | Tesseract OCR reads the print on the box, in English and Arabic. Needs the `tesseract` program on the server |
+| `auto` (default) | The trained box classifier, with Tesseract for packs it doesn't know, once `requirements-photo.txt` is installed; Tesseract alone until then |
+| `ocr` | Tesseract OCR reads the print on the box, in English and Arabic. Needs the `tesseract` program on the server |
 | `none` | Photo search is off. The page says it isn't set up |
 | `package.module:Name` | **Your model.** See below |
 
@@ -32,11 +33,12 @@ OCR is a baseline. It works well on a flat, sharp photo of the front of the box 
 
 ## The trained box classifier (recommended)
 
-`model/train_box_classifier.ipynb` trains an EfficientNet-B0 classifier in Google Colab on 3,900 phone photos of 150 packs sold in Egypt (*Mobile-Captured Pharmaceutical Medication Packages*, Cairo University, CC BY 4.0), and exports `model.onnx` and `labels.json`. To use it:
+`model/train_box_classifier.ipynb` trains an EfficientNet-B0 classifier in Google Colab on 3,900 phone photos of 150 packs sold in Egypt (*Mobile-Captured Pharmaceutical Medication Packages*, Cairo University, CC BY 4.0), and exports `model.onnx` and `labels.json`. The trained model is in `backend/models/box-classifier/` (99.1% top-1, 100% top-3 on held-out test photos). To use it:
 
-1. Run the notebook (see [model/README.md](../model/README.md)) and unzip its output into `backend/models/box-classifier/`.
-2. `pip install -r backend/requirements-photo.txt` (onnxruntime, numpy, Pillow).
-3. Set `IMAGE_RECOGNIZER=app.services.photo_models:ClassifierWithOcr` and restart. Health shows `box-classifier+ocr`.
+1. `pip install -r backend/requirements-photo.txt` (onnxruntime, numpy, Pillow).
+2. Restart the API with `IMAGE_RECOGNIZER=auto` (the default). Health shows `box-classifier+ocr`.
+
+To retrain, run the notebook (see [model/README.md](../model/README.md)) and replace the two files with its output.
 
 For each photo the classifier names the pack when it is at least `PHOTO_MIN_CONFIDENCE` sure (0.5). `backend/models/pack_names.json` gives each of the 150 packs the names to search, active ingredients first, so `Brufen` finds ibuprofen even though the US catalogue has no Brufen. It overrides the names in `labels.json`, so a wrong name is fixed by editing that file and restarting the API, without retraining (`model/PACK_NAMES.md` has the same list with sources, for review). Tesseract reads the print of every photo as well, so a pack the classifier was never trained on is still found by its text. The page shows how sure the classifier was. `PHOTO_MODEL_DIR` points at another model folder, and `app.services.photo_models:BoxClassifier` uses the classifier alone.
 

@@ -12,7 +12,9 @@ catalogue's identifiers. The photo is only held in memory for the request; nothi
 
 Pick the recognizer with ``IMAGE_RECOGNIZER``:
 
-- ``ocr`` (default): Tesseract OCR, English plus Arabic when installed. Needs the ``tesseract``
+- ``auto`` (default): the trained box classifier with OCR (``photo_models.ClassifierWithOcr``) when
+  its files and ``requirements-photo.txt`` are installed, otherwise ``ocr``.
+- ``ocr``: Tesseract OCR, English plus Arabic when installed. Needs the ``tesseract``
   program on the server; without it photo search reports that it is not set up.
 - ``none``: photo search is off.
 - ``package.module:name``: your own model. ``name`` is a class or a function that takes no
@@ -146,6 +148,14 @@ def _load(spec: str):
         raise NotConfigured("Photo search is switched off (IMAGE_RECOGNIZER=none)")
     if spec == "ocr":
         return TesseractRecognizer()
+    if spec == "auto":
+        # The trained box classifier (with OCR) when its files and packages are there, else OCR alone
+        try:
+            from .photo_models import ClassifierWithOcr
+            return ClassifierWithOcr()
+        except NotConfigured as exc:
+            logger.info("Photo search: using OCR alone (%s)", exc)
+            return TesseractRecognizer()
     module_name, _, attr = spec.partition(":")
     if not module_name or not attr:
         raise NotConfigured(f"IMAGE_RECOGNIZER must be ocr, none or package.module:name, not {spec!r}")

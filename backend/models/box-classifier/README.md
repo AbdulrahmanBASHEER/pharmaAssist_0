@@ -1,11 +1,14 @@
 # Box classifier files
 
-Put the two files exported by `model/train_box_classifier.ipynb` here:
+The trained model is here: `model.onnx` and `labels.json`, exported by `model/train_box_classifier.ipynb` (EfficientNet-B0, 150 packs, 99.1% top-1 and 100% top-3 on the 13% of photos held out for testing).
 
-- `model.onnx`
-- `labels.json`
+To use it, install the packages and restart the API:
 
-Then set `IMAGE_RECOGNIZER=app.services.photo_models:ClassifierWithOcr` in `backend/.env`, install `requirements-photo.txt`, and restart the API. `GET /api/health` should report `"photo_search": "box-classifier+ocr"`. Another folder can be used with `PHOTO_MODEL_DIR`.
+```
+pip install -r requirements-photo.txt
+```
+
+With the default `IMAGE_RECOGNIZER=auto`, the API then uses the classifier with OCR as a fallback, and `GET /api/health` reports `"photo_search": "box-classifier+ocr"`. Without the packages it uses OCR alone. To use a newly trained model, replace the two files. Another folder can be used with `PHOTO_MODEL_DIR`.
 
 ## The names each pack is searched by
 

@@ -55,8 +55,9 @@ class Settings(BaseSettings):
     libretranslate_url: str | None = None
     libretranslate_api_key: str | None = None
 
-    # Photo search: ocr (Tesseract), none, or package.module:name for your own model (docs/photo-search.md)
-    image_recognizer: str = "ocr"
+    # Photo search: auto (the box classifier with OCR when its model is installed, else OCR alone),
+    # ocr (Tesseract), none, or package.module:name for your own model (docs/photo-search.md)
+    image_recognizer: str = "auto"
     image_max_bytes: int = Field(8 * 1024 * 1024, ge=100_000, le=40 * 1024 * 1024)
     image_rate_per_minute: int = 20
     photo_model_dir: str = ""            # empty: backend/models/box-classifier

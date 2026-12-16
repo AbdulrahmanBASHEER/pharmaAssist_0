@@ -64,9 +64,9 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`, `SMTP_SSL` | empty, `587` | Mail server for reset emails. Empty host: the email is written to the server log |
 | `TRANSLATION_PROVIDER`, `LIBRETRANSLATE_URL`, `LIBRETRANSLATE_API_KEY` | `auto`, empty | Machine translation of label text into Arabic (below) |
 | `OFFER_MAX_AGE_DAYS` | `30` | Older pharmacy offers are hidden |
-| `IMAGE_RECOGNIZER` | `ocr` | What reads photos for search by photo: `ocr` (Tesseract), `none`, or `package.module:Name` for your own model ([docs/photo-search.md](../docs/photo-search.md)) |
+| `IMAGE_RECOGNIZER` | `auto` | What reads photos for search by photo: `auto` (the box classifier plus Tesseract once `requirements-photo.txt` is installed, else Tesseract), `ocr` (Tesseract), `none`, or `package.module:Name` for your own model ([docs/photo-search.md](../docs/photo-search.md)) |
 | `IMAGE_MAX_BYTES`, `IMAGE_RATE_PER_MINUTE` | 8 MB, `20` | Largest photo, and photos per minute per IP address |
-| `PHOTO_MODEL_DIR`, `PHOTO_MIN_CONFIDENCE` | `models/box-classifier`, `0.5` | The trained box classifier's files, and how sure it must be (with `IMAGE_RECOGNIZER=app.services.photo_models:ClassifierWithOcr`) |
+| `PHOTO_MODEL_DIR`, `PHOTO_MIN_CONFIDENCE` | `models/box-classifier`, `0.5` | The trained box classifier's files, and how sure it must be  |
 
 ## API
 
@@ -162,12 +162,12 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 .venv/bin/python -m pytest
 ```
 
-89 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
+90 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
 
 ## Still needs real-world input
 
 - Pharmacy offers and reviewed interactions are empty until pharmacies and pharmacists enter them. The routes, rules and imports are ready.
 - Reset emails need a mail server (`SMTP_HOST`); until then the link is in the server log.
 - Arabic translation of label text needs LibreTranslate or a language model.
-- Search by photo reads the box with Tesseract OCR until the box classifier from `model/train_box_classifier.ipynb` is trained and plugged in through `IMAGE_RECOGNIZER` ([docs/photo-search.md](../docs/photo-search.md)). Without Tesseract on the server it reports that it isn't set up.
+- Search by photo uses the trained box classifier only after `pip install -r requirements-photo.txt`; until then it reads the box with Tesseract OCR alone ([docs/photo-search.md](../docs/photo-search.md)). The classifier knows 150 packs sold in Egypt; other packs are found by their print. Without Tesseract on the server it reports that it isn't set up.
 - Pharmacist and admin screens in the frontend, left out on purpose for now. Their work goes through `/docs` or the CLI.

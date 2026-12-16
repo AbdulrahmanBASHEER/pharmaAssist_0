@@ -118,3 +118,11 @@ def test_classifier_with_ocr_falls_back_to_the_print(client, recognizer):
     recognizer("tests.photo_fakes:classifier_does_not_know_the_pack")
     body = post(client).json()
     assert body["candidates"] == [] and body["query"] == "TYLENOL Extra Strength"
+
+
+@pytest.mark.skipif(not shutil.which("tesseract"), reason="tesseract is not installed")
+def test_auto_falls_back_to_ocr_without_the_model(client, recognizer, tmp_path):
+    recognizer("auto", PHOTO_MODEL_DIR=str(tmp_path))   # an empty model folder
+    assert client.get("/api/health").json()["photo_search"] == "ocr"
+    body = post(client).json()
+    assert body["recognizer"] == "ocr" and body["results"]

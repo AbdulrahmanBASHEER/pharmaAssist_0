@@ -1,0 +1,921 @@
+{
+ "model": "efficientnet_b0",
+ "input": {
+  "size": 224,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ]
+ },
+ "data": "Mobile-Captured Pharmaceutical Medication Packages, doi:10.17632/bjy2svvmn8.1, CC BY 4.0",
+ "test_top1": 0.9911,
+ "test_top3": 1.0,
+ "classes": [
+  {
+   "label": "Acretin 30 g cream",
+   "names": [
+    "Acretin"
+   ]
+  },
+  {
+   "label": "Adol 24 caplets",
+   "names": [
+    "Adol"
+   ]
+  },
+  {
+   "label": "Aggrex 60 tablets",
+   "names": [
+    "Aggrex"
+   ]
+  },
+  {
+   "label": "Airoplast nan Tape",
+   "names": [
+    "Airoplast"
+   ]
+  },
+  {
+   "label": "All-Vent 125 ml syrup",
+   "names": [
+    "All-Vent"
+   ]
+  },
+  {
+   "label": "Alphintern 30 tablets",
+   "names": [
+    "Alphintern"
+   ]
+  },
+  {
+   "label": "Ambezim-G 30 tablets",
+   "names": [
+    "Ambezim-G"
+   ]
+  },
+  {
+   "label": "Amrizole 20 tablets",
+   "names": [
+    "Amrizole"
+   ]
+  },
+  {
+   "label": "Antopral 14 tablets",
+   "names": [
+    "Antopral"
+   ]
+  },
+  {
+   "label": "Anuva 10 tablets",
+   "names": [
+    "Anuva"
+   ]
+  },
+  {
+   "label": "Apidone nan syrup",
+   "names": [
+    "Apidone"
+   ]
+  },
+  {
+   "label": "Asmakast 30 tablets",
+   "names": [
+    "Asmakast"
+   ]
+  },
+  {
+   "label": "Atoreza 28 tablets",
+   "names": [
+    "Atoreza"
+   ]
+  },
+  {
+   "label": "Augmentin 14 tablets",
+   "names": [
+    "Augmentin"
+   ]
+  },
+  {
+   "label": "Avosoya 30 capsules",
+   "names": [
+    "Avosoya"
+   ]
+  },
+  {
+   "label": "B.B.C. 25 ml spray solution",
+   "names": [
+    "B.B.C."
+   ]
+  },
+  {
+   "label": "Benogen 10 sachets",
+   "names": [
+    "Benogen"
+   ]
+  },
+  {
+   "label": "Betaderm 30 gm cream",
+   "names": [
+    "Betaderm"
+   ]
+  },
+  {
+   "label": "Betadine 120 ml mouth wash",
+   "names": [
+    "Betadine"
+   ]
+  },
+  {
+   "label": "Betadine 120 ml solution",
+   "names": [
+    "Betadine"
+   ]
+  },
+  {
+   "label": "Betadine 60 g ointment",
+   "names": [
+    "Betadine"
+   ]
+  },
+  {
+   "label": "Bivatracin 150 ml spray",
+   "names": [
+    "Bivatracin"
+   ]
+  },
+  {
+   "label": "Bronchicum Elixir 100 ml nan",
+   "names": [
+    "Bronchicum"
+   ]
+  },
+  {
+   "label": "Bronchopro 100 ml syrup",
+   "names": [
+    "Bronchopro"
+   ]
+  },
+  {
+   "label": "Brufen 150 ml syrup",
+   "names": [
+    "Brufen"
+   ]
+  },
+  {
+   "label": "Brufen 30 tablets",
+   "names": [
+    "Brufen"
+   ]
+  },
+  {
+   "label": "C Zinc 30 capsules",
+   "names": [
+    "C Zinc"
+   ]
+  },
+  {
+   "label": "C-Retard 10 capsules",
+   "names": [
+    "C-Retard"
+   ]
+  },
+  {
+   "label": "C-vit 15 ml oral drops",
+   "names": [
+    "C-vit"
+   ]
+  },
+  {
+   "label": "Candalkan Plus 14 tablets",
+   "names": [
+    "Candalkan Plus"
+   ]
+  },
+  {
+   "label": "Carbamide 30 g cream",
+   "names": [
+    "Carbamide"
+   ]
+  },
+  {
+   "label": "Catafast 9 sachets",
+   "names": [
+    "Catafast"
+   ]
+  },
+  {
+   "label": "Cataflam 20 tablets",
+   "names": [
+    "Cataflam"
+   ]
+  },
+  {
+   "label": "Ceftriaxone 1 Vial",
+   "names": [
+    "Ceftriaxone"
+   ]
+  },
+  {
+   "label": "Celebrex 15 capsules",
+   "names": [
+    "Celebrex"
+   ]
+  },
+  {
+   "label": "Cemicresto 28 tablets",
+   "names": [
+    "Cemicresto"
+   ]
+  },
+  {
+   "label": "Cetal 60 ml oral suspension",
+   "names": [
+    "Cetal"
+   ]
+  },
+  {
+   "label": "Cetal Sinus 20 capsules",
+   "names": [
+    "Cetal Sinus"
+   ]
+  },
+  {
+   "label": "Cholerose 21 tablets",
+   "names": [
+    "Cholerose"
+   ]
+  },
+  {
+   "label": "Choletimb 14 tablets",
+   "names": [
+    "Choletimb"
+   ]
+  },
+  {
+   "label": "Ciprodiazole 20 tablets",
+   "names": [
+    "Ciprodiazole"
+   ]
+  },
+  {
+   "label": "Ciprofar 10 tablets",
+   "names": [
+    "Ciprofar"
+   ]
+  },
+  {
+   "label": "Ciprofloxacin Tablets USP 39 10 tablets",
+   "names": [
+    "Ciprofloxacin"
+   ]
+  },
+  {
+   "label": "Clarinase 14 repetabs",
+   "names": [
+    "Clarinase"
+   ]
+  },
+  {
+   "label": "Claritine 20 tablets",
+   "names": [
+    "Claritine"
+   ]
+  },
+  {
+   "label": "Clindasol 20 g gel",
+   "names": [
+    "Clindasol"
+   ]
+  },
+  {
+   "label": "Comfort Massage Gel 50 gm gel",
+   "names": [
+    "Comfort Massage"
+   ]
+  },
+  {
+   "label": "Congestal 20 tablets",
+   "names": [
+    "Congestal"
+   ]
+  },
+  {
+   "label": "Conta-flu 20 tablets",
+   "names": [
+    "Conta-flu"
+   ]
+  },
+  {
+   "label": "Corasore 25 oral drops",
+   "names": [
+    "Corasore"
+   ]
+  },
+  {
+   "label": "Daflon 30 tablets",
+   "names": [
+    "Daflon"
+   ]
+  },
+  {
+   "label": "Daktarin 40 g gel oral",
+   "names": [
+    "Daktarin"
+   ]
+  },
+  {
+   "label": "Dalacin C 10 capsules",
+   "names": [
+    "Dalacin C"
+   ]
+  },
+  {
+   "label": "Davalindi 100 tablets",
+   "names": [
+    "Davalindi"
+   ]
+  },
+  {
+   "label": "Dentinox nan colic drops",
+   "names": [
+    "Dentinox"
+   ]
+  },
+  {
+   "label": "Diclac 30 gm gel",
+   "names": [
+    "Diclac"
+   ]
+  },
+  {
+   "label": "Diclac 75 ID 20 tablets",
+   "names": [
+    "Diclac"
+   ]
+  },
+  {
+   "label": "Diflucan 1 capsule",
+   "names": [
+    "Diflucan"
+   ]
+  },
+  {
+   "label": "Diflucan 7 capsules",
+   "names": [
+    "Diflucan"
+   ]
+  },
+  {
+   "label": "Ectomethrin 50 ml emulsion",
+   "names": [
+    "Ectomethrin"
+   ]
+  },
+  {
+   "label": "Enrich 100 ml syrup",
+   "names": [
+    "Enrich"
+   ]
+  },
+  {
+   "label": "Enrich 30 ml oral drops",
+   "names": [
+    "Enrich"
+   ]
+  },
+  {
+   "label": "Ezamol-C 20 tablets",
+   "names": [
+    "Ezamol-C"
+   ]
+  },
+  {
+   "label": "Farcolin 120 ml syrup",
+   "names": [
+    "Farcolin"
+   ]
+  },
+  {
+   "label": "Fenistil 15 ml oral drops",
+   "names": [
+    "Fenistil"
+   ]
+  },
+  {
+   "label": "Feroglobin nan capsules",
+   "names": [
+    "Feroglobin"
+   ]
+  },
+  {
+   "label": "Ferrofol 30 spansules",
+   "names": [
+    "Ferrofol"
+   ]
+  },
+  {
+   "label": "Flagyl 20 tablets",
+   "names": [
+    "Flagyl"
+   ]
+  },
+  {
+   "label": "Flector EP 25 gm gel",
+   "names": [
+    "Flector EP"
+   ]
+  },
+  {
+   "label": "Flix 16 g nasal spray",
+   "names": [
+    "Flix"
+   ]
+  },
+  {
+   "label": "Floxabact 10 tablets",
+   "names": [
+    "Floxabact"
+   ]
+  },
+  {
+   "label": "Flumox 15 tablets",
+   "names": [
+    "Flumox"
+   ]
+  },
+  {
+   "label": "Flumox 16 capsules",
+   "names": [
+    "Flumox"
+   ]
+  },
+  {
+   "label": "Foradil 30 capsules",
+   "names": [
+    "Foradil"
+   ]
+  },
+  {
+   "label": "Free Nose 30 ml nasal spray",
+   "names": [
+    "Free Nose"
+   ]
+  },
+  {
+   "label": "Frost 100 ml spray",
+   "names": [
+    "Frost"
+   ]
+  },
+  {
+   "label": "Fucicort 15 g cream",
+   "names": [
+    "Fucicort"
+   ]
+  },
+  {
+   "label": "Fucidin 15 g cream",
+   "names": [
+    "Fucidin"
+   ]
+  },
+  {
+   "label": "Fucidin 20 g cream",
+   "names": [
+    "Fucidin"
+   ]
+  },
+  {
+   "label": "Fucidin 30 g cream",
+   "names": [
+    "Fucidin"
+   ]
+  },
+  {
+   "label": "GTN 50 ml cream",
+   "names": [
+    "GTN"
+   ]
+  },
+  {
+   "label": "Gabalepsy 20 capsules",
+   "names": [
+    "Gabalepsy"
+   ]
+  },
+  {
+   "label": "Garamycin 15 g cream",
+   "names": [
+    "Garamycin"
+   ]
+  },
+  {
+   "label": "Gengigel nan hydrogel",
+   "names": [
+    "Gengigel"
+   ]
+  },
+  {
+   "label": "Glucophage 50 tablets",
+   "names": [
+    "Glucophage"
+   ]
+  },
+  {
+   "label": "Haemostop 20 tablets",
+   "names": [
+    "Haemostop"
+   ]
+  },
+  {
+   "label": "Hemoclar 40 g cream",
+   "names": [
+    "Hemoclar"
+   ]
+  },
+  {
+   "label": "Hibiotic 16 tablets",
+   "names": [
+    "Hibiotic"
+   ]
+  },
+  {
+   "label": "Histazine-1 20 tablets",
+   "names": [
+    "Histazine-1"
+   ]
+  },
+  {
+   "label": "ImmuGuard 14 sachets",
+   "names": [
+    "ImmuGuard"
+   ]
+  },
+  {
+   "label": "Ivypront 120 ml syrup",
+   "names": [
+    "Ivypront"
+   ]
+  },
+  {
+   "label": "Janumet 56 tablets",
+   "names": [
+    "Janumet"
+   ]
+  },
+  {
+   "label": "Jogel 20 gm oral gel",
+   "names": [
+    "Jogel"
+   ]
+  },
+  {
+   "label": "Jusprin 60 tablets",
+   "names": [
+    "Jusprin"
+   ]
+  },
+  {
+   "label": "La-vie nan gel",
+   "names": [
+    "La-vie"
+   ]
+  },
+  {
+   "label": "Lactulose 120 ml syrup",
+   "names": [
+    "Lactulose"
+   ]
+  },
+  {
+   "label": "Lamifen 15 gm cream",
+   "names": [
+    "Lamifen"
+   ]
+  },
+  {
+   "label": "Lamisil 15 g cream",
+   "names": [
+    "Lamisil"
+   ]
+  },
+  {
+   "label": "Lovir 10 tablets",
+   "names": [
+    "Lovir"
+   ]
+  },
+  {
+   "label": "Mebo 30 mg ointment",
+   "names": [
+    "Mebo"
+   ]
+  },
+  {
+   "label": "Megamox 14 tablets",
+   "names": [
+    "Megamox"
+   ]
+  },
+  {
+   "label": "Micropore nan Tape",
+   "names": [
+    "Micropore"
+   ]
+  },
+  {
+   "label": "Midodrine 20 tablets",
+   "names": [
+    "Midodrine"
+   ]
+  },
+  {
+   "label": "Miflonide 60 capsules",
+   "names": [
+    "Miflonide"
+   ]
+  },
+  {
+   "label": "Milga 40 tablets",
+   "names": [
+    "Milga"
+   ]
+  },
+  {
+   "label": "Minalax 10 tablets",
+   "names": [
+    "Minalax"
+   ]
+  },
+  {
+   "label": "Motilium 40 tablets",
+   "names": [
+    "Motilium"
+   ]
+  },
+  {
+   "label": "Mucophylline 125 ml syrup",
+   "names": [
+    "Mucophylline"
+   ]
+  },
+  {
+   "label": "Mucosta 20 tablets",
+   "names": [
+    "Mucosta"
+   ]
+  },
+  {
+   "label": "Multi-Relax 10 mg tablets",
+   "names": [
+    "Multi-Relax"
+   ]
+  },
+  {
+   "label": "Mupirax 10 g ointment",
+   "names": [
+    "Mupirax"
+   ]
+  },
+  {
+   "label": "Neurovit 30 tablets",
+   "names": [
+    "Neurovit"
+   ]
+  },
+  {
+   "label": "Night & Day 10 tablets",
+   "names": [
+    "Night & Day"
+   ]
+  },
+  {
+   "label": "Oracure 30 gm oral gel",
+   "names": [
+    "Oracure"
+   ]
+  },
+  {
+   "label": "Orex 60 ml solution",
+   "names": [
+    "Orex"
+   ]
+  },
+  {
+   "label": "Orovex Delicate 250 ml mouth wash",
+   "names": [
+    "Orovex Delicate"
+   ]
+  },
+  {
+   "label": "Osteocare 120 ml liquid",
+   "names": [
+    "Osteocare"
+   ]
+  },
+  {
+   "label": "Pandermal 15 g cream",
+   "names": [
+    "Pandermal"
+   ]
+  },
+  {
+   "label": "Panthenol 20 g cream",
+   "names": [
+    "Panthenol"
+   ]
+  },
+  {
+   "label": "Paramol 20 tablets",
+   "names": [
+    "Paramol"
+   ]
+  },
+  {
+   "label": "Pedical nan syrup",
+   "names": [
+    "Pedical"
+   ]
+  },
+  {
+   "label": "Pentamix 120 ml syrup",
+   "names": [
+    "Pentamix"
+   ]
+  },
+  {
+   "label": "Phenadone 100 ml syrup",
+   "names": [
+    "Phenadone"
+   ]
+  },
+  {
+   "label": "Picolax 15 ml oral drops",
+   "names": [
+    "Picolax"
+   ]
+  },
+  {
+   "label": "Predsol 50 ml syrup",
+   "names": [
+    "Predsol"
+   ]
+  },
+  {
+   "label": "Pridocaine 15 g cream",
+   "names": [
+    "Pridocaine"
+   ]
+  },
+  {
+   "label": "Primrose Plus 30 capsules",
+   "names": [
+    "Primrose Plus"
+   ]
+  },
+  {
+   "label": "Prinorelax 10 capsules",
+   "names": [
+    "Prinorelax"
+   ]
+  },
+  {
+   "label": "Remowax 15 ml ear drops",
+   "names": [
+    "Remowax"
+   ]
+  },
+  {
+   "label": "Rennie 96 chewable tablets",
+   "names": [
+    "Rennie"
+   ]
+  },
+  {
+   "label": "Reparil-Gel N 40 g gel",
+   "names": [
+    "Reparil-Gel N"
+   ]
+  },
+  {
+   "label": "Rheumatizen 60 g cream",
+   "names": [
+    "Rheumatizen"
+   ]
+  },
+  {
+   "label": "Rhinopro 20 capsules",
+   "names": [
+    "Rhinopro"
+   ]
+  },
+  {
+   "label": "Salivex-L 10 ml paint",
+   "names": [
+    "Salivex-L"
+   ]
+  },
+  {
+   "label": "Sediproct 20 g cream",
+   "names": [
+    "Sediproct"
+   ]
+  },
+  {
+   "label": "SelokenZOC 28 tablets",
+   "names": [
+    "SelokenZOC"
+   ]
+  },
+  {
+   "label": "Solvadol 20 ml spray",
+   "names": [
+    "Solvadol"
+   ]
+  },
+  {
+   "label": "Steronate 20 tablets",
+   "names": [
+    "Steronate"
+   ]
+  },
+  {
+   "label": "Streptoquin 10 tablets",
+   "names": [
+    "Streptoquin"
+   ]
+  },
+  {
+   "label": "Tareg 40 mg tablets",
+   "names": [
+    "Tareg"
+   ]
+  },
+  {
+   "label": "Tears Guard 15 ml eye drops",
+   "names": [
+    "Tears Guard"
+   ]
+  },
+  {
+   "label": "Tentavair 160 mcg oral inhalation",
+   "names": [
+    "Tentavair"
+   ]
+  },
+  {
+   "label": "Vidrop 15 ml oral drops",
+   "names": [
+    "Vidrop"
+   ]
+  },
+  {
+   "label": "Visceralgine 120 ml syrup",
+   "names": [
+    "Visceralgine"
+   ]
+  },
+  {
+   "label": "Vitacid C 12 tablets",
+   "names": [
+    "Vitacid C"
+   ]
+  },
+  {
+   "label": "Vitamax 15 capsules",
+   "names": [
+    "Vitamax"
+   ]
+  },
+  {
+   "label": "Zantac 20 tablets",
+   "names": [
+    "Zantac"
+   ]
+  },
+  {
+   "label": "Zenta 100 gm cream",
+   "names": [
+    "Zenta"
+   ]
+  },
+  {
+   "label": "Zyrtec 10 ml oral drops",
+   "names": [
+    "Zyrtec"
+   ]
+  },
+  {
+   "label": "Zyrtec 20 tablets",
+   "names": [
+    "Zyrtec"
+   ]
+  }
+ ]
+}
