@@ -1326,3 +1326,6 @@ main > .photo-band--hero:first-child > .photo-band__text { padding-top: calc(var
 .stack-4 > * + * { margin-top: var(--s-4); }
 .stack-5 > * + * { margin-top: var(--s-5); }
 .stack-6 > * + * { margin-top: var(--s-6); }
+
+/* University logo in the footer: official colours on a white plate, readable on light and dark grounds */
+.footer__uni { display: block; height: 48px; width: auto; background: #fff; border-radius: 12px; padding: 8px 14px; box-sizing: content-box; border: 1px solid rgba(16, 43, 63, .12); }
