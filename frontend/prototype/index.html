@@ -623,6 +623,29 @@ main.view::after{width:310px;height:310px;right:-98px;bottom:-90px;background-im
 @media(max-width:900px){.search-view .sgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.med-photo-btn{width:100%;min-height:54px}.photo-thumb{width:60px;height:60px}.med-searchbar>div{flex:0 0 auto!important}.search-view .phead>div{min-width:min-content}.search-view .phead .robot{flex-shrink:1;min-width:0}}
 </style>
+<style>
+/* Design round 3: search first, photo result, start cards */
+.search-view .phead{align-items:flex-end;gap:20px}
+.search-view h1{font-size:clamp(34px,4vw,50px)!important}
+.search-view .phead p{font-size:18px}
+.search-view .phead .robot{width:clamp(92px,9vw,138px)!important;flex:none}
+.photo-src{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:light-dark(#00665E,#59D7C7);background:light-dark(#E3F4F1,#123F45);border-radius:999px;padding:3px 10px;margin-bottom:4px}
+.photo-conf{display:flex;align-items:center;gap:10px;margin:6px 0 2px;font-size:13.5px;font-weight:700}
+.photo-meter{flex:0 1 220px;height:8px;border-radius:8px;background:var(--sunk);overflow:hidden;border:1px solid var(--line)}
+.photo-meter i{display:block;height:100%;border-radius:8px;background:light-dark(#007A70,#59D7C7)}
+.photo-conf.is-mid .photo-meter i{background:light-dark(#B26A00,#F2B84B)}
+.photo-others{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:13.5px}
+.photo-guess{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.photo-guess:hover{background:var(--sunk)}.photo-guess:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.start-here{margin-top:24px}.start-here h2{font-size:20px;margin:0 0 12px}
+.start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.start-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:start;background:light-dark(#FFFFFF,#153445);border:1px solid light-dark(#DCE4EA,#315362);color:light-dark(#102B3F,#F2F8F7);border-radius:14px;padding:22px;cursor:pointer;font:inherit}
+.start-card:hover{background:light-dark(#ECF1F5,#193C4D)}.start-card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.start-card>span:last-child{display:flex;flex-direction:column;gap:4px}.start-card strong{font-size:18px}.start-card small{color:light-dark(#3D5366,#C7D5DA);font-size:14.5px;line-height:1.45}
+@media(max-width:1000px){.start-grid{grid-template-columns:1fr}.start-card{flex-direction:row;align-items:center}}
+@media(max-width:680px){.search-view .phead .robot{width:84px!important}.search-view h1{font-size:32px!important}.search-view .phead p{font-size:16px}}
+</style>
+
 
 
 
@@ -893,22 +916,42 @@ function usePhotoSearch(live,setQ){
    if(data&&data.query){setQ(data.query);done({status:'found',data})}else done({status:'none',data:data||{}})}
   catch(e){done({status:'error',msg:['Photo search failed','The PharmaAssistant API could not be reached.']})}};
  const hasFile=e=>[...((e.dataTransfer&&e.dataTransfer.items)||[])].some(i=>i.kind==='file');
- return {photo,drop,clear:()=>setPhoto(null),pick:()=>fileRef.current&&fileRef.current.click(),
+ const choose=t=>{const known=t.names.find(n=>search(n).res.length),hit=known||t.names[0];setQ(hit);
+  setPhoto(cur=>cur&&cur.data&&cur.data.top?{...cur,data:{...cur.data,query:hit,alternatives:t.names.filter(n=>n!==hit),candidates:t.names.map(n=>({name:n,confidence:t.p})),pack:t.label,inDemo:!!known,top:[t,...cur.data.top.filter(x=>x.label!==t.label)]}}:cur)};
+ return {photo,drop,choose,clear:()=>setPhoto(null),pick:()=>fileRef.current&&fileRef.current.click(),
   input:html`<input ref=${fileRef} type="file" accept="image/*" className="sr" tabIndex="-1" aria-hidden="true" onChange=${e=>{take(e.target.files[0]);e.target.value=''}}/>`,
   dropProps:{onDragOver:e=>{if(hasFile(e)){e.preventDefault();setDrop(true)}},onDragLeave:e=>{if(!e.currentTarget.contains(e.relatedTarget))setDrop(false)},onDrop:e=>{if(!hasFile(e))return;e.preventDefault();setDrop(false);take(e.dataTransfer.files[0])}},
   onPaste:e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();take(f)}}}}
-function PhotoPanel({photo,clear,q,setQ}){
+function PhotoPanel({photo,clear,q,setQ,choose}){
  if(!photo)return null;const d=photo.data||{};const names=d.query?[d.query,...(d.alternatives||[])]:[];
- const head={reading:['Reading the box…','Looking for the medicine name in your photo.'],found:['Found on the box: '+d.query,(d.candidates&&d.candidates[0]&&d.candidates[0].confidence!=null&&d.candidates.some(c=>c.name===d.query)?'Recognised from the pack, '+Math.round(100*d.candidates.find(c=>c.name===d.query).confidence)+'% sure. ':'')+'The results below are for this name. Check that it matches your pack.'],none:['No medicine name found in this photo','Try a closer, sharper photo of the front of the box, in good light, or type the name.'],error:photo.msg||['Photo search failed','Try again.']}[photo.status];
+ const found=photo.status==='found';
+ const cand=(d.candidates||[]).find(c=>c.name===d.query&&c.confidence!=null);
+ const conf=d.top?d.top[0].p:cand?cand.confidence:null;
+ const byModel=!!(d.top||cand);const pct=conf!=null?Math.round(100*conf):null;
+ const others=(d.top||[]).slice(1).filter(t=>t.p>=.01);
+ const head={reading:photo.first?['Loading the photo model…','The first photo downloads the model, about 30 MB. After that a photo takes a second.']:['Reading the box…','Looking for the medicine on your photo.'],
+  found:[d.pack||('Found on the box: '+d.query),'The results below are for '+d.query+'. Check that it matches your pack.'],
+  none:d.demoTop?['The model doesn’t recognise this pack','It knows 150 packs sold in Egypt and was only '+Math.round(100*d.demoTop[0].p)+'% sure this is '+d.demoTop[0].label+'. The full app then reads the print on the box. Type the name instead.']:['No medicine name found in this photo','Try a closer, sharper photo of the front of the box, in good light, or type the name.'],
+  error:photo.msg||['Photo search failed','Try again.']}[photo.status];
  return html`<div className=${'card photo-card is-'+photo.status} role="status" aria-live="polite">
   ${photo.url?html`<img className="photo-thumb" src=${photo.url} alt="Your photo of the box"/>`:html`<span className="photo-thumb"><${Ic} n="camera" s=${26}/></span>`}
-  <div className="photo-body"><strong>${head[0]}</strong><span className="soft">${head[1]}</span>
-   ${photo.status==='found'&&names.length>1&&html`<div className="photo-alts"><span className="muted">Names on the box:</span>${names.map(a=>html`<button key=${a} type="button" className=${'chip '+(norm(q)===norm(a)?'c-mint':'c-navy')} aria-pressed=${norm(q)===norm(a)} onClick=${()=>setQ(a)}>${a}</button>`)}</div>`}
+  <div className="photo-body">
+   ${found&&html`<span className="photo-src"><${Ic} n=${byModel?'check':'search'} s=${14}/>${byModel?'Recognised by the box classifier':'Read from the print on the box'}</span>`}
+   <strong>${head[0]}</strong>
+   ${found&&pct!=null&&html`<div className=${'photo-conf'+(pct<80?' is-mid':'')}><span className="photo-meter" role="meter" aria-label="How sure the model is" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style=${{width:pct+'%'}}></i></span><span>${pct}% sure</span></div>`}
+   <span className="soft">${head[1]}</span>
+   ${found&&names.length>0&&html`<div className="photo-alts"><span className="muted">Search by:</span>${names.map(a=>html`<button key=${a} type="button" className=${'chip '+(norm(q)===norm(a)?'c-mint':'c-navy')} aria-pressed=${norm(q)===norm(a)} onClick=${()=>setQ(a)}>${a}</button>`)}</div>`}
+   ${found&&d.pack&&d.inDemo===false&&html`<span className="muted">This demo’s sample catalogue doesn’t list it; the full app searches the whole catalogue.</span>`}
+   ${found&&others.length>0&&choose&&html`<div className="photo-others"><span className="muted">Not this pack? The model’s other guesses:</span>${others.map(t=>html`<button key=${t.label} type="button" className="photo-guess" onClick=${()=>choose(t)}><span>${t.label}</span><span className="muted">${Math.round(100*t.p)}%</span></button>`)}</div>`}
    ${photo.status!=='reading'&&d.read_text&&html`<details className="photo-read"><summary>What was read on the box</summary><pre>${d.read_text}</pre></details>`}
    ${photo.url&&html`<span className="muted photo-note">Your photo is only used for this search and is not saved.</span>`}
   </div>
   <button type="button" className="photo-x" aria-label="Remove photo" onClick=${clear}><${Ic} n="x"/></button>
  </div>`}
+const START=[['search','Search a medicine','By brand name or active ingredient. Misspellings are fine.',go=>go('search')],
+ ['camera','Search by photo','Take a photo of the box and PharmaAssistant finds the medicine.',go=>go('search')],
+ ['assistant','Ask the assistant','Questions about doses, warnings, interactions or alternatives.',go=>go('assistant',{fresh:true})]];
+function StartHere({go}){return html`<section className="start-here" aria-labelledby="start-h"><h2 id="start-h">Start here</h2><div className="start-grid">${START.map(([ic,t,d,f])=>html`<button key=${t} type="button" className="start-card" onClick=${()=>f(go)}><span className="summary-icon"><${Ic} n=${ic} s=${25}/></span><span><strong>${t}</strong><small>${d}</small></span></button>`)}</div></section>`}
 function Search({q,setQ,go}){
  const {live}=useApp();const ps=usePhotoSearch(live,setQ);
  const [focus,setFocus]=useState(false);const [facets,setFacets]=useState({});
@@ -924,7 +967,7 @@ function Search({q,setQ,go}){
   <input id="sq" className="field" style=${{minHeight:56,fontSize:17}} value=${q} maxLength="120" placeholder=${live?'Try “ibuprofn”, “acetaminophen” or “metformin”':'Try “brufin 400”, “paracetamol” or “augmentin”'} autoComplete="off" onFocus=${()=>setFocus(true)} onBlur=${()=>setTimeout(()=>setFocus(false),150)} onPaste=${ps.onPaste} onInput=${e=>{setQ(e.target.value);setFocus(true);if(ps.photo&&ps.photo.status!=='reading')ps.clear()}}/>
   ${focus&&q.length>1&&res.length>0&&html`<div className="ac" role="listbox" aria-label="Suggestions">${res.slice(0,5).map(r=>html`<button type="button" role="option" key=${r.id} onMouseDown=${()=>open(r.id)}><span className=${'chip '+lv(r)[1]}>L${r.L}</span><strong>${r.name}</strong><span className="muted" style=${{fontSize:13}}>${r.generic}</span></button>`)}</div>`}
  </div><button type="button" className="btn p med-search-btn" onClick=${()=>res[0]&&open(res[0].id)} disabled=${!res.length}><${Ic} n="search"/>Search</button><button type="button" className="btn s med-photo-btn" title="Take or choose a photo of the medicine box" onClick=${ps.pick}><${Ic} n="camera"/>Search by photo</button>${ps.input}</form>
- <${PhotoPanel} photo=${ps.photo} clear=${ps.clear} q=${q} setQ=${setQ}/>
+ <${PhotoPanel} photo=${ps.photo} clear=${ps.clear} q=${q} setQ=${setQ} choose=${ps.choose}/>
  ${dym&&html`<div className="card" style=${{marginTop:20,maxWidth:760,display:'flex',gap:10,alignItems:'center',padding:'14px 16px'}}><span className="chip c-mint">L2</span><span>Did you mean <button className="g" style=${{border:0,background:'none',padding:0,fontWeight:600,cursor:'pointer',fontSize:16}} onClick=${()=>setQ(dym)}>${dym}</button>? Showing ${live?'similar names':'corrected results'} for “${q}”.</span></div>`}
  ${interp&&html`<div className="card" style=${{marginTop:20,maxWidth:760,padding:'14px 16px',fontSize:15}}>Showing results for <strong>${interp.query}</strong>, from “${interp.alias}”. <span className="soft">${interp.note}</span></div>`}
  ${low&&html`<div className="warn w-amb" style=${{marginTop:16,maxWidth:760}}><span><strong>Uncertain match.</strong> ${live?`No approved name matched “${q}” exactly; these are similar names.`:`Low similarity for “${q}”.`} Confirm the exact name on your pack.</span></div>`}
@@ -1249,11 +1292,11 @@ function LiveDashboard({go,chats,setQ,searches:tabSearches}){
  return html`<div className="wrap page dashboard-view">
   <section className="dash-hero"><div><p className="muted" style=${{margin:0}}>${user?'Signed in as '+user.email:'Guest session'}</p><h1>${user?'Welcome back, '+user.display_name.split(' ')[0]:'Welcome to your dashboard'}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div><${Robot} k="dash"/></section>
   ${!user&&html`<div className="guest-strip"><span>This is a temporary guest session. Nothing is stored on the server. Create an account to save your activity.</span><button className="btn s" onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div>`}
-  <section className="summary-grid" aria-label="Dashboard summary">
+  ${!user&&!nSearch&&!chats.length?html`<${StartHere} go=${go}/>`:html`<section className="summary-grid" aria-label="Dashboard summary">
    <button className="summary-card" onClick=${()=>user?to('dash-searches'):go('search')}><span className="summary-icon"><${Ic} n="search" s=${25}/></span><span><small>Recent searches</small><strong>${nSearch}</strong></span></button>
    <button className="summary-card" onClick=${()=>to('dash-saved')}><span className="summary-icon"><${Ic} n="save" s=${25}/></span><span><small>Saved medicines</small><strong>${nSaved}</strong></span></button>
    <button className="summary-card" onClick=${()=>go('assistant')}><span className="summary-icon"><${Ic} n="assistant" s=${25}/></span><span><small>Conversations</small><strong>${chats.length}</strong></span></button>
-  </section>
+  </section>`}
   <div className="dashboard-panels">
    <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="history"/>Recent activity</h2><button className="btn g" onClick=${()=>go('assistant')}>View history</button></div>${chats.length?chats.slice(0,4).map(c=>html`<button key=${c.id} className="activity-row" onClick=${()=>go('assistant',{cur:c.id})}><${Ic} n="assistant"/><span><strong>${c.title}</strong><small>${c.remote?'Saved to your account':'This tab only'}${qs(c)!=null?', '+qs(c)+' question'+(qs(c)===1?'':'s'):''}</small></span></button>`):empty('assistant','No conversations yet','Ask your first medicine question.')}</section>
    <section className="dash-panel" id="dash-saved"><div className="panel-title"><h2><${Ic} n="save"/>Saved medicines</h2></div>${user?list(saved,empty('capsule','No saved medicines','Save a medicine from its details page.'),x=>html`<div key=${x.medicine_id} className="activity-row has-actions"><${Ic} n="capsule"/><button className="row-link" disabled=${!x.current} onClick=${()=>go('details',{id:x.medicine_id})}><strong>${x.current?medName(x.current):'Withdrawn label'}</strong>${x.current&&x.current.generic_name&&html`<small>${tc(x.current.generic_name)}</small>`}</button>${stChip[x.status]&&html`<span className=${'chip '+stChip[x.status][1]}>${stChip[x.status][0]}</span>`}${x.status==='label_updated'&&html`<button className="btn g" style=${{minHeight:44,padding:'0 8px',fontSize:13}} onClick=${()=>ack(x.medicine_id)}>Mark read</button>`}</div>`):empty('capsule','No saved medicines','Create an account to save medicines and get label updates.')}</section>
@@ -1341,7 +1384,7 @@ function DemoDashboard({role,go,chats,saved,searches,setRole}){
  return html`<div className="wrap page dashboard-view">
   <section className="dash-hero"><div><p className="muted" style=${{margin:0}}>${role==='guest'?'Demo dashboard':'Signed in'}</p><h1>${role==='guest'?'Welcome to your dashboard':'Welcome back, Sara'}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div><${Robot} k="dash"/></section>
   ${role==='guest'&&html`<div className="guest-strip"><span>This is a temporary guest session. Create an account to save your activity.</span><button className="btn s" onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div>`}
-  <section className="summary-grid" aria-label="Dashboard summary">
+  ${!searches.length&&!saved.length&&!chats.length?html`<${StartHere} go=${go}/>`:html`<${React.Fragment}><section className="summary-grid" aria-label="Dashboard summary">
    <button className="summary-card" onClick=${()=>go('search')}><span className="summary-icon"><${Ic} n="search" s=${25}/></span><span><small>Recent searches</small><strong>${searches.length}</strong></span></button>
    <button className="summary-card" onClick=${()=>go('dashboard')}><span className="summary-icon"><${Ic} n="save" s=${25}/></span><span><small>Saved medicines</small><strong>${saved.length}</strong></span></button>
    <button className="summary-card" onClick=${()=>go('assistant')}><span className="summary-icon"><${Ic} n="assistant" s=${25}/></span><span><small>Conversations</small><strong>${chats.length}</strong></span></button>
@@ -1349,7 +1392,7 @@ function DemoDashboard({role,go,chats,saved,searches,setRole}){
   <div className="dashboard-panels">
    <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="bell"/>Recent activity</h2><button className="btn g" onClick=${()=>go('assistant')}>View history</button></div>${chats.length?chats.slice(0,3).map(c=>html`<button key=${c.id} className="activity-row" onClick=${()=>go('assistant',{cur:c.id})}><${Ic} n="assistant"/><span><strong>${c.title}</strong><small>${c.msgs.length} question${c.msgs.length===1?'':'s'}</small></span></button>`):html`<div className="empty-row"><${Ic} n="assistant"/><span><strong>No conversations yet</strong><small>Ask your first medicine question.</small></span></div>`}</section>
    <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="save"/>Saved medicines</h2></div>${saved.length?saved.slice(0,4).map(id=>html`<button key=${id} className="activity-row" onClick=${()=>go('details',{id})}><${Ic} n="capsule"/><span><strong>${byId[id].name}</strong><small>${byId[id].generic}</small></span></button>`):html`<div className="empty-row"><${Ic} n="capsule"/><span><strong>No saved medicines</strong><small>Save a medicine from its details page.</small></span></div>`}</section>
-  </div>
+  </div></${React.Fragment}>`}
   ${role!=='guest'&&html`<button className="btn s dash-signout" onClick=${()=>{setRole('guest');go('home',{toast:'Signed out.'})}}>Sign out</button>`}
  </div>`;
 }
