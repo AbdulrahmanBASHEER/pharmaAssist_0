@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     openai_base_url: str = "https://api.openai.com/v1"
     openai_timeout_seconds: float = 30.0
+    # Room for the answer plus a reasoning model's thinking, which counts against the same limit
+    openai_max_tokens: int = Field(2500, ge=200)
+    # Sent only when set. Reasoning models accept e.g. minimal, low, medium, high; others may reject the field
+    openai_reasoning_effort: str | None = None
 
     # Comma-separated in .env (a JSON list works too); NoDecode keeps pydantic-settings from requiring JSON
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:8000", "http://127.0.0.1:8000"]

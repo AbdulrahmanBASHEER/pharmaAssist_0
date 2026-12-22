@@ -55,6 +55,7 @@ def _llm(texts: list[str], target: str) -> list[str]:
             settings.openai_base_url.rstrip("/") + "/chat/completions",
             headers={"Authorization": f"Bearer {settings.openai_api_key}"},
             json={"model": settings.openai_model, "temperature": 0,
+                  **({"reasoning_effort": settings.openai_reasoning_effort} if settings.openai_reasoning_effort else {}),
                   "messages": [{"role": "system", "content": prompt},
                                {"role": "user", "content": json.dumps(texts, ensure_ascii=False)}]},
             timeout=settings.openai_timeout_seconds,

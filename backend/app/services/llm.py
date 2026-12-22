@@ -1,9 +1,14 @@
 """OpenAI chat completions over plain HTTP. The assistant falls back to label excerpts when no
 key is configured or the call fails, so the API never depends on the model being reachable."""
 
+import logging
+
 import httpx
 
 from ..config import get_settings
+
+
+logger = logging.getLogger("pharmaassist")
 
 
 class LLMUnavailable(Exception):
@@ -40,17 +45,33 @@ def generate(language: str, context: str, history: list[dict], question: str) ->
         *[{"role": m["role"], "content": m["content"][:2000]} for m in history[-6:]],
         {"role": "user", "content": question},
     ]
+    body = {"model": settings.openai_model, "messages": messages, "temperature": 0.2,
+            "max_tokens": settings.openai_max_tokens}
+    if settings.openai_reasoning_effort:
+        body["reasoning_effort"] = settings.openai_reasoning_effort
     try:
         response = httpx.post(
             f"{settings.openai_base_url.rstrip('/')}/chat/completions",
             headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-            json={"model": settings.openai_model, "messages": messages, "temperature": 0.2, "max_tokens": 600},
+            json=body,
             timeout=settings.openai_timeout_seconds,
         )
         response.raise_for_status()
-        text = response.json()["choices"][0]["message"]["content"]
-    except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
+        choice = response.json()["choices"][0]
+        text = choice["message"].get("content")
+    except httpx.HTTPStatusError as exc:
+        # The status says what to fix: 401/403 key, 404 model name, 429 quota
+        logger.warning("Assistant model refused the request (HTTP %s); quoting the label instead. "
+                       "Check OPENAI_API_KEY, OPENAI_MODEL and the provider's quota", exc.response.status_code)
         raise LLMUnavailable(str(exc)) from exc
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
+        logger.warning("Assistant model unavailable (%s); quoting the label instead", type(exc).__name__)
+        raise LLMUnavailable(str(exc)) from exc
+    if choice.get("finish_reason") == "length":
+        # Half a medicine answer can lose its warning, so it is never shown
+        logger.warning("Assistant model hit OPENAI_MAX_TOKENS (%s); quoting the label instead",
+                       settings.openai_max_tokens)
+        raise LLMUnavailable("The model's answer was cut off")
     if not text or not text.strip():
         raise LLMUnavailable("Empty model response")
     return text.strip()
