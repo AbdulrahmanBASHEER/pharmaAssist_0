@@ -14,7 +14,12 @@ logger = logging.getLogger("pharmaassist")
 
 # One question may wait this long in total, across retries and fallback models
 TOTAL_SECONDS = 45.0
+# While another model is waiting its turn, a slow one is given up on sooner
+SWITCH_SECONDS = 12.0
+# A model that was busy, slow or out of quota goes to the back of the queue for this long
+REST_SECONDS = 120.0
 RETRY_DELAY = 1.0
+_resting: dict[str, float] = {}
 _BUSY = {500, 502, 503, 504}
 
 
@@ -72,14 +77,18 @@ Rules:
 
 
 def complete(messages: list[dict], temperature: float = 0.2) -> str:
-    """The first usable reply. A busy model is tried once more, then the fallback models."""
+    """The first usable reply from the configured model or its fallbacks. The last one left is tried
+    twice if it is busy."""
     settings = get_settings()
     if not settings.openai_api_key:
         raise LLMUnavailable("No model API key configured")
     deadline = time.monotonic() + max(TOTAL_SECONDS, settings.openai_timeout_seconds)
     reason = "no model configured"
-    for model in settings.llm_models:
-        for attempt in range(2):
+    now = time.monotonic()
+    queue = sorted(settings.llm_models, key=lambda m: _resting.get(m, 0) > now)   # stable: order is kept
+    for i, model in enumerate(queue):
+        last = i == len(queue) - 1
+        for attempt in range(2 if last else 1):
             left = deadline - time.monotonic()
             if left < 2:
                 logger.warning("Assistant models took too long (%s)", reason)
@@ -92,7 +101,7 @@ def complete(messages: list[dict], temperature: float = 0.2) -> str:
                 response = httpx.post(
                     f"{settings.openai_base_url.rstrip('/')}/chat/completions",
                     headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                    json=body, timeout=min(settings.openai_timeout_seconds, left))
+                    json=body, timeout=min(settings.openai_timeout_seconds, left, left if last else SWITCH_SECONDS))
                 response.raise_for_status()
                 choice = response.json()["choices"][0]
                 text = choice["message"].get("content")
@@ -105,13 +114,15 @@ def complete(messages: list[dict], temperature: float = 0.2) -> str:
                     code, " (busy)" if code in _BUSY else ""))
                 if code in (401, 403):   # the key is wrong for every model
                     raise LLMUnavailable(reason) from exc
-                if code in _BUSY and attempt == 0:
+                if code in _BUSY and last and attempt == 0:
                     time.sleep(RETRY_DELAY)
                     continue
+                _resting[model] = time.monotonic() + REST_SECONDS
                 break
             except (httpx.HTTPError, KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
                 reason = f"{model}: {type(exc).__name__}"
                 logger.warning("Assistant model %s failed (%s)", model, type(exc).__name__)
+                _resting[model] = time.monotonic() + REST_SECONDS
                 break
             if choice.get("finish_reason") == "length":
                 # Half a medicine answer can lose its warning, so it is never shown
@@ -119,6 +130,7 @@ def complete(messages: list[dict], temperature: float = 0.2) -> str:
                 logger.warning("Assistant model %s hit OPENAI_MAX_TOKENS (%s)", model, settings.openai_max_tokens)
                 break
             if text and text.strip():
+                _resting.pop(model, None)
                 return text.strip()
             reason = f"{model}: empty reply"
             break

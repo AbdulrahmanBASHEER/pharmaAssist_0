@@ -57,7 +57,7 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `OPENAI_API_KEY` | empty | Turns on language-model answers. Without it, answers quote the label |
 | `OPENAI_MODEL`, `OPENAI_BASE_URL` | `gpt-4o-mini`, OpenAI | Any OpenAI-compatible chat completions endpoint, such as Google Gemini (example in `.env.example`) |
 | `OPENAI_MAX_TOKENS`, `OPENAI_REASONING_EFFORT` | `2500`, not sent | Limit on the answer plus a reasoning model's thinking. An answer cut off by the limit is dropped and the label is quoted instead |
-| `OPENAI_FALLBACK_MODELS` | two Flash models on Gemini, else none | Comma-separated models tried in order when the first is overloaded or out of quota |
+| `OPENAI_FALLBACK_MODELS` | light Gemini models on Gemini, else none | Comma-separated models tried in order when the first is overloaded, slow (12 seconds) or out of quota. A model that failed is tried last for the next two minutes |
 | `CORS_ORIGINS` | localhost:8000 | Comma-separated origins allowed to call the API from another host |
 | `SERVE_FRONTEND` | `true` | Serve `frontend/website` at `/` and `frontend/prototype` at `/prototype` |
 | `CHAT_RATE_PER_MINUTE`, `AUTH_RATE_PER_MINUTE` | `20`, `10` | Per user or IP address |
@@ -165,7 +165,7 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 .venv/bin/python -m pytest
 ```
 
-109 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
+110 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
 
 ## Still needs real-world input
 

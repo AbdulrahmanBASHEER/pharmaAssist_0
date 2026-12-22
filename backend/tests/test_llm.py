@@ -16,10 +16,11 @@ def model(monkeypatch):
         for name, value in env.items():
             monkeypatch.setenv(name, value)
         get_settings.cache_clear()
+        llm._resting.clear()
         sent, queue = [], list(replies or ["Take care [1]."])
 
         def post(url, headers, json, timeout):
-            sent.append({"url": url, "json": json})
+            sent.append({"url": url, "json": json, "timeout": timeout})
             reply = queue.pop(0) if len(queue) > 1 else queue[0]
             request = httpx.Request("POST", url)
             if isinstance(reply, int):
@@ -54,15 +55,24 @@ def test_reasoning_effort_is_left_out_by_default(model):
     assert "reasoning_effort" not in sent[0]["json"]
 
 
-def test_busy_model_is_retried_then_replaced(model):
-    sent = model(503, 503, 429, "Hello", OPENAI_MODEL="a", OPENAI_FALLBACK_MODELS="b, c")
+def test_busy_model_is_replaced_and_rests(model):
+    sent = model(503, 429, "Hello", OPENAI_MODEL="a", OPENAI_FALLBACK_MODELS="b, c")
     assert llm.converse("en", [], "hi") == "Hello"
-    assert models(sent) == ["a", "a", "b", "c"]   # busy: once more; out of quota: straight to the next
+    assert models(sent) == ["a", "b", "c"]
+    assert sent[0]["timeout"] == llm.SWITCH_SECONDS and sent[2]["timeout"] > llm.SWITCH_SECONDS
+    llm.converse("en", [], "hi again")
+    assert models(sent)[3:] == ["c"]   # the two that failed are not waited for again
+
+
+def test_the_only_model_is_retried_once(model):
+    sent = model(503, "Hello", OPENAI_MODEL="a")
+    assert llm.converse("en", [], "hi") == "Hello" and models(sent) == ["a", "a"]
 
 
 def test_gemini_has_fallback_models_without_configuration(model):
     model(OPENAI_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai", OPENAI_MODEL="gemini-3.8-flash")
-    assert get_settings().llm_models == ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+    assert get_settings().llm_models == ["gemini-3.8-flash", "gemini-3.5-flash-lite",
+                                         "gemini-3.1-flash-lite", "gemini-3.6-flash"]
 
 
 def test_wrong_key_stops_at_once(model):

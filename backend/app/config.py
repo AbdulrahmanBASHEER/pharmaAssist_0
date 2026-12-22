@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     # Sent only when set. Reasoning models accept e.g. minimal, low, medium, high; others may reject the field
     openai_reasoning_effort: str | None = None
     # Comma-separated models tried in order when the first is overloaded or out of quota.
-    # Unset: Gemini gets two sensible ones, other providers none
+    # Unset: Gemini gets its light models, which answer when the big ones are overloaded; others none
     openai_fallback_models: str | None = None
 
     # Comma-separated in .env (a JSON list works too); NoDecode keeps pydantic-settings from requiring JSON
@@ -89,7 +89,8 @@ class Settings(BaseSettings):
         """The configured model, then its fallbacks."""
         extra = self.openai_fallback_models
         if extra is None:
-            extra = "gemini-3.6-flash,gemini-3.5-flash-lite" if "generativelanguage.googleapis.com" in self.openai_base_url else ""
+            gemini = "generativelanguage.googleapis.com" in self.openai_base_url
+            extra = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash" if gemini else ""
         return list(dict.fromkeys([self.openai_model, *(m.strip() for m in extra.split(",") if m.strip())]))
 
     @property
