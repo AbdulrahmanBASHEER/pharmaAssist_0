@@ -57,6 +57,7 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `OPENAI_API_KEY` | empty | Turns on language-model answers. Without it, answers quote the label |
 | `OPENAI_MODEL`, `OPENAI_BASE_URL` | `gpt-4o-mini`, OpenAI | Any OpenAI-compatible chat completions endpoint, such as Google Gemini (example in `.env.example`) |
 | `OPENAI_MAX_TOKENS`, `OPENAI_REASONING_EFFORT` | `2500`, not sent | Limit on the answer plus a reasoning model's thinking. An answer cut off by the limit is dropped and the label is quoted instead |
+| `OPENAI_FALLBACK_MODELS` | two Flash models on Gemini, else none | Comma-separated models tried in order when the first is overloaded or out of quota |
 | `CORS_ORIGINS` | localhost:8000 | Comma-separated origins allowed to call the API from another host |
 | `SERVE_FRONTEND` | `true` | Serve `frontend/website` at `/` and `frontend/prototype` at `/prototype` |
 | `CHAT_RATE_PER_MINUTE`, `AUTH_RATE_PER_MINUTE` | `20`, `10` | Per user or IP address |
@@ -110,8 +111,9 @@ Errors use FastAPI's shape, `{"detail": "..."}`, with `401`, `403`, `404`, `409`
 
 1. **Urgent messages first.** Overdose, poisoning or self-harm wording returns `urgent` with emergency, Poison Help (1-800-222-1222) and 988 contacts, and no medicine content.
 2. **Find the medicine.** An explicit `medicine_id` wins. Otherwise the message is matched against approved names and ingredients. One clear product is answered. Several products with the same name return `needs_selection` with `candidates`, because the project report requires the person to pick their product before any explanation. Only similar names return `needs_confirmation`. A follow-up that names no medicine uses `context_medicine_id`, or the conversation's last medicine. Nothing found returns `no_match`.
-3. **Answer only from the label.** The label sections that fit the question (uses, dosage forms, side effects, warnings, interactions) and the safety excerpts for any group the question mentions are numbered as sources. With `OPENAI_API_KEY`, the model writes a short plain-language answer from those sources only, citing them as `[1]`, `[2]`. Without a key, or if the model fails, the answer quotes the label directly. `mode` says which.
-4. **Safety rules.** It never gives a personal dose, diagnosis or prescription, never presents a same-ingredient product as a substitute, and always ends with the advice to confirm with a pharmacist or doctor.
+3. **A named medicine: answer only from the label.** With a model key set, the model gets the label sections that fit the question first and then the rest of the label (never the dosing section), answers the question in plain language and cites them as `[1]`, `[2]`; only the sections it cites come back in `sources`. Without a key, or if every model fails, the answer quotes the label directly and `ai_busy` says so. `mode` is `llm` or `label_excerpt`.
+4. **No medicine named: a general reply.** Greetings, symptoms and general health questions go to the model with the conversation so far. These replies have `mode: general`, no sources and their own disclaimer, because no approved label stands behind them. The model is told not to diagnose, choose a medicine, give a dose, or state facts about a medicine the catalogue does not have. Without a key the answer is `no_match`. This goes beyond the original label-only design, so mention it when presenting the project.
+5. **Safety rules.** It never gives a personal dose, diagnosis or prescription, never presents a same-ingredient product as a substitute, and always ends with the advice to confirm with a pharmacist or doctor.
 
 The response carries `status`, `text`, `confidence`, `medicine`, `candidates`, `warnings`, `sources` (with label version, source URL and effective date), `follow_up` suggestions, `detected` groups and intents, and a `disclaimer`. Guests are never stored; the browser sends recent turns in `history`. Signed-in users with history on get `conversation_id` and `message_id` back.
 
@@ -163,7 +165,7 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 .venv/bin/python -m pytest
 ```
 
-101 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
+109 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
 
 ## Still needs real-world input
 

@@ -1,14 +1,21 @@
-"""OpenAI chat completions over plain HTTP. The assistant falls back to label excerpts when no
-key is configured or the call fails, so the API never depends on the model being reachable."""
+"""Chat completions over plain HTTP, for any OpenAI-compatible provider. The assistant falls back to
+label excerpts when no key is configured or every model fails, so the API never depends on a model
+being reachable."""
 
 import logging
+import re
+import time
 
 import httpx
 
 from ..config import get_settings
 
-
 logger = logging.getLogger("pharmaassist")
+
+# One question may wait this long in total, across retries and fallback models
+TOTAL_SECONDS = 45.0
+RETRY_DELAY = 1.0
+_BUSY = {500, 502, 503, 504}
 
 
 class LLMUnavailable(Exception):
@@ -30,48 +37,120 @@ cover it. Never add facts, doses, brand names or claims that are not in the exce
 5. If the person mentions pregnancy or breast-feeding, a child, an older adult or a long-term \
 condition, start with what the label says for that situation.
 6. Never say one medicine can replace another. Same-ingredient products need a pharmacist's check.
-7. Keep the answer under 180 words. Finish with one short line telling the person to confirm with \
-their pharmacist or doctor.
-8. Reply in {language}. Keep medicine names as written in the label."""
+7. Answer the question that was asked, first and directly, like a helpful pharmacist talking to a person. \
+Do not list label sections that do not matter to it. Use the conversation so far.
+8. Keep the answer under 180 words, in plain text without Markdown. Finish with one short line telling \
+the person to confirm with their pharmacist or doctor.
+9. Reply in {language}. Keep medicine names as written in the label."""
+
+# Added when the medicine comes from an earlier turn, so the new message may be about something else
+FOLLOW_UP_RULE = """
+10. The CONTEXT is the medicine from earlier in the conversation. If the new message is not about it (a \
+greeting, thanks, or a general health question), ignore the CONTEXT and follow these rules instead, with no \
+citations:
+{general}"""
+
+GENERAL_RULES = """- Greetings, thanks and questions about you: reply warmly in a sentence or two. You help people \
+understand medicines: uses, warnings, side effects, interactions, alternatives, and finding a medicine from \
+a photo of its box. You are a graduation project from Arab American University.
+- General health and medicine questions (what a condition is, how a kind of medicine works, storing \
+medicines, simple self-care): explain helpfully in plain words a 12-year-old could follow.
+- Symptoms: never diagnose and never choose a medicine for the person. Give general self-care, say which \
+signs mean they should see a doctor soon or get emergency help, and ask one useful question.
+- Never give a dose, amount or schedule.
+- A specific medicine by brand or ingredient: say you do not have its approved label under that name, state no \
+facts about it, and ask for the name exactly as printed on the pack.
+- Anything unrelated to health: say kindly that you only help with medicines and health.
+- Never invent sources. Keep it under 150 words, in plain text without Markdown."""
+
+GENERAL_PROMPT = """You are PharmaAssistant, a friendly medication information assistant for patients and carers. \
+No approved medicine label matches the person's message, so you are answering from general knowledge.
+
+Rules:
+{general}
+- Reply in {language}."""
 
 
-def generate(language: str, context: str, history: list[dict], question: str) -> str:
+def complete(messages: list[dict], temperature: float = 0.2) -> str:
+    """The first usable reply. A busy model is tried once more, then the fallback models."""
     settings = get_settings()
     if not settings.openai_api_key:
-        raise LLMUnavailable("No OpenAI API key configured")
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT.format(language="Arabic" if language == "ar" else "English")},
-        {"role": "system", "content": "CONTEXT\n" + context},
-        *[{"role": m["role"], "content": m["content"][:2000]} for m in history[-6:]],
-        {"role": "user", "content": question},
-    ]
-    body = {"model": settings.openai_model, "messages": messages, "temperature": 0.2,
-            "max_tokens": settings.openai_max_tokens}
-    if settings.openai_reasoning_effort:
-        body["reasoning_effort"] = settings.openai_reasoning_effort
-    try:
-        response = httpx.post(
-            f"{settings.openai_base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-            json=body,
-            timeout=settings.openai_timeout_seconds,
-        )
-        response.raise_for_status()
-        choice = response.json()["choices"][0]
-        text = choice["message"].get("content")
-    except httpx.HTTPStatusError as exc:
-        # The status says what to fix: 401/403 key, 404 model name, 429 quota
-        logger.warning("Assistant model refused the request (HTTP %s); quoting the label instead. "
-                       "Check OPENAI_API_KEY, OPENAI_MODEL and the provider's quota", exc.response.status_code)
-        raise LLMUnavailable(str(exc)) from exc
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
-        logger.warning("Assistant model unavailable (%s); quoting the label instead", type(exc).__name__)
-        raise LLMUnavailable(str(exc)) from exc
-    if choice.get("finish_reason") == "length":
-        # Half a medicine answer can lose its warning, so it is never shown
-        logger.warning("Assistant model hit OPENAI_MAX_TOKENS (%s); quoting the label instead",
-                       settings.openai_max_tokens)
-        raise LLMUnavailable("The model's answer was cut off")
-    if not text or not text.strip():
-        raise LLMUnavailable("Empty model response")
-    return text.strip()
+        raise LLMUnavailable("No model API key configured")
+    deadline = time.monotonic() + max(TOTAL_SECONDS, settings.openai_timeout_seconds)
+    reason = "no model configured"
+    for model in settings.llm_models:
+        for attempt in range(2):
+            left = deadline - time.monotonic()
+            if left < 2:
+                logger.warning("Assistant models took too long (%s)", reason)
+                raise LLMUnavailable(reason)
+            body = {"model": model, "messages": messages, "temperature": temperature,
+                    "max_tokens": settings.openai_max_tokens}
+            if settings.openai_reasoning_effort:
+                body["reasoning_effort"] = settings.openai_reasoning_effort
+            try:
+                response = httpx.post(
+                    f"{settings.openai_base_url.rstrip('/')}/chat/completions",
+                    headers={"Authorization": f"Bearer {settings.openai_api_key}"},
+                    json=body, timeout=min(settings.openai_timeout_seconds, left))
+                response.raise_for_status()
+                choice = response.json()["choices"][0]
+                text = choice["message"].get("content")
+            except httpx.HTTPStatusError as exc:
+                code = exc.response.status_code
+                reason = f"{model}: HTTP {code}"
+                logger.warning("Assistant model %s answered HTTP %s%s", model, code, {
+                    401: " (check OPENAI_API_KEY)", 403: " (check OPENAI_API_KEY)",
+                    404: " (check OPENAI_MODEL)", 429: " (quota used up for now)"}.get(
+                    code, " (busy)" if code in _BUSY else ""))
+                if code in (401, 403):   # the key is wrong for every model
+                    raise LLMUnavailable(reason) from exc
+                if code in _BUSY and attempt == 0:
+                    time.sleep(RETRY_DELAY)
+                    continue
+                break
+            except (httpx.HTTPError, KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
+                reason = f"{model}: {type(exc).__name__}"
+                logger.warning("Assistant model %s failed (%s)", model, type(exc).__name__)
+                break
+            if choice.get("finish_reason") == "length":
+                # Half a medicine answer can lose its warning, so it is never shown
+                reason = f"{model}: answer cut off"
+                logger.warning("Assistant model %s hit OPENAI_MAX_TOKENS (%s)", model, settings.openai_max_tokens)
+                break
+            if text and text.strip():
+                return text.strip()
+            reason = f"{model}: empty reply"
+            break
+    raise LLMUnavailable(reason)
+
+
+def _plain(text: str) -> str:
+    """The page shows plain text, so Markdown marks a model adds anyway are dropped."""
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    text = re.sub(r"^#{1,6}\s+", "", text, flags=re.M)
+    return re.sub(r"^[*-]\s+", "• ", text, flags=re.M)
+
+
+def _language(code: str) -> str:
+    return "simple, clear Arabic" if code == "ar" else "English"
+
+
+def _turns(history: list[dict]) -> list[dict]:
+    return [{"role": m["role"], "content": m["content"][:2000]} for m in history[-8:]]
+
+
+def generate(language: str, context: str, history: list[dict], question: str, follow_up: bool = False) -> str:
+    """An answer about one medicine, from its label excerpts only."""
+    system = SYSTEM_PROMPT.format(language=_language(language))
+    if follow_up:
+        system += FOLLOW_UP_RULE.format(general=GENERAL_RULES)
+    return _plain(complete([{"role": "system", "content": system + "\n\nCONTEXT\n" + context},
+                            *_turns(history), {"role": "user", "content": question}]))
+
+
+def converse(language: str, history: list[dict], question: str) -> str:
+    """A reply when the message names no medicine the catalogue has."""
+    system = GENERAL_PROMPT.format(general=GENERAL_RULES, language=_language(language))
+    return _plain(complete([{"role": "system", "content": system}, *_turns(history),
+                            {"role": "user", "content": question}], temperature=0.4))

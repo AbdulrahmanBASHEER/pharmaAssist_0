@@ -110,7 +110,7 @@ def test_someone_elses_conversation_is_404(client, user):
 def test_language_model_is_used_when_configured(client, monkeypatch):
     captured = {}
 
-    def fake_generate(language, context, history, question):
+    def fake_generate(language, context, history, question, follow_up=False):
         captured.update(language=language, context=context, question=question)
         return "Tylenol Extra Strength relieves minor aches and reduces fever [1]. Ask your pharmacist."
 
@@ -122,7 +122,7 @@ def test_language_model_is_used_when_configured(client, monkeypatch):
 
 
 def test_language_model_failure_falls_back(client, monkeypatch):
-    def broken(*_):
+    def broken(*_, **__):
         raise llm.LLMUnavailable("timeout")
 
     monkeypatch.setattr(llm, "generate", broken)

@@ -287,7 +287,8 @@ class ChatWarning(SafetyGroup):
 class ChatResponse(BaseModel):
     status: Literal["answered", "needs_selection", "needs_confirmation", "no_match", "urgent"]
     text: str
-    mode: Literal["llm", "label_excerpt", "clarification", "safety"]
+    mode: Literal["llm", "general", "label_excerpt", "clarification", "safety"] = Field(
+        description="general: the model's own general knowledge, with no label behind it")
     confidence: Literal["high", "medium", "low"]
     medicine: MedicineBrief | None
     candidates: list[dict[str, Any]]
@@ -301,6 +302,7 @@ class ChatResponse(BaseModel):
     pair_medicine_id: UUID | None = Field(
         None, description="With needs_selection in a two-medicine question: the medicine already identified")
     translated: bool = Field(False, description="True when quoted label text was machine-translated")
+    ai_busy: bool = Field(False, description="True when a language model is configured but did not answer")
     conversation_id: UUID | None = None
     message_id: int | None = None
 

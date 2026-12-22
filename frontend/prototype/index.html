@@ -1202,7 +1202,7 @@ function LiveAns({a,q,go,ask,fb,setFb}){
  const {user}=useApp();const [copied,setCopied]=useState(false);const [sent,setSent]=useState('');
  if(a.status==='error')return html`<div role="alert" className="warn w-red"><span><strong>No answer this time.</strong> ${a.text}</span></div>`;
  if(a.status==='urgent')return html`<div role="alert" className="warn w-red">${WarnIcon}<div style=${{fontSize:15}}><${Para} text=${a.text}/></div></div>`;
- if(a.status==='no_match')return html`<div className="warn w-amb"><div><strong>No approved match.</strong> ${a.text}<div style=${{marginTop:10}}><button className="btn s" style=${{minHeight:44,fontSize:13}} onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
+ if(a.status==='no_match')return html`<div className="warn w-amb"><div><strong>${a.ai_busy?'The AI is busy.':'No approved match.'}</strong> ${a.text}<div style=${{marginTop:10}}><button className="btn s" style=${{minHeight:44,fontSize:13}} onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
  if(a.status==='needs_selection'||a.status==='needs_confirmation'){const pick=a.status==='needs_selection';
   return html`<article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>${pick?'Several approved products match':'Closest approved names'}<span className=${'chip '+(pick?'c-blu':'c-amb')} style=${{marginInlineStart:'auto'}}>${pick?'Pick your product':'Low confidence'}</span></div>
    <p className="soft" style=${{margin:'0 0 12px',fontSize:15}}>${a.text}</p>
@@ -1212,9 +1212,9 @@ function LiveAns({a,q,go,ask,fb,setFb}){
  const report=()=>{if(fb==='down')return;setFb('down');if(!user){setSent('guest');return}
   api('/api/me/feedback',{method:'POST',body:{category:'answer_quality',message:'Reported from the assistant: please check this answer against the label.',message_id:a.message_id||undefined,medicine_id:a.medicine?a.medicine.medicine_id:undefined}}).then(()=>setSent('sent'),()=>setSent('failed'))};
  return html`<${React.Fragment}>${groups.length>0&&html`<div role="alert" className=${'warn '+(warns.some(w=>w.level==='critical')?'w-red':'w-amb')}><span><strong>${groups.map(g=>GASK[g]).join(', ')} mentioned in your question.</strong> ${warns.length?'The label text that applies is included below.':'This label has no text specific to that.'} Please confirm with your doctor or pharmacist.</span></div>`}
- <article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>Answered from ${src.length} label section${src.length===1?'':'s'}<span className="chip c-mint" style=${{marginInlineStart:'auto'}}>${{high:'High',medium:'Medium',low:'Low'}[a.confidence]||'Medium'} confidence</span><span className="chip" style=${{border:'1px solid var(--line)'}}>${a.mode==='llm'?'AI summary':'Label excerpts'}</span>${a.translated&&html`<span className="chip c-blu">Machine translation</span>`}</div>
+ <article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>${a.mode==='general'?'General information, not from a medicine label':src.length?'Answered from '+src.length+' label section'+(src.length===1?'':'s'):'Checked against the label'}${a.mode==='general'?html`<span className="chip c-blu" style=${{marginInlineStart:'auto'}}>AI reply</span>`:html`<span className="chip c-mint" style=${{marginInlineStart:'auto'}}>${{high:'High',medium:'Medium',low:'Low'}[a.confidence]||'Medium'} confidence</span><span className="chip" style=${{border:'1px solid var(--line)'}}>${a.mode==='llm'?'AI answer':'Label excerpts'}</span>`}${a.translated&&html`<span className="chip c-blu">Machine translation</span>`}</div>
   ${a.interaction?html`<div style=${{marginBottom:12}}><${PairResult} r=${a.interaction} showMentions=${false}/></div>`:a.medicine&&html`<h2 style=${{fontSize:18,marginBottom:6}}>${medName(a.medicine)}${a.medicine.generic_name?html` <span className="muted" style=${{fontWeight:500,fontSize:15}}>${tc(a.medicine.generic_name)}</span>`:''}</h2>`}
-  <div className="soft" style=${{fontSize:15}}><${Para} text=${a.text}/></div>
+  ${a.ai_busy&&html`<p className="muted" style=${{fontSize:13,margin:'0 0 8px'}}>The AI model didn’t answer this time, so this is the label’s own text. Ask again in a moment for an explanation.</p>`}<div className="soft" dir="auto" style=${{fontSize:15}}><${Para} text=${a.text}/></div>
   ${src.length>0&&html`<div style=${{display:'flex',gap:6,flexWrap:'wrap',marginTop:12,fontSize:12}}>${src.map(s=>html`<a key=${s.n} className="chip src fold" href=${s.source_url} target="_blank" rel="noopener noreferrer" title=${(s.text||'').slice(0,240)} style=${{textDecoration:'none'}}>[${s.n}] ${s.title}</a>`)}</div>`}
   ${!(a.text||'').includes(a.disclaimer||DISCL.en)&&html`<p className="muted" style=${{fontSize:12,margin:'10px 0 0'}}>${a.disclaimer||DISCL.en}</p>`}
   <div style=${{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:14,paddingTop:12,borderTop:'1px solid var(--line)'}}>
@@ -1225,7 +1225,7 @@ function LiveAns({a,q,go,ask,fb,setFb}){
  ${(a.follow_up||[]).length>0&&html`<div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${a.follow_up.map(x=>html`<button key=${x} className="btn s" style=${{minHeight:44,fontSize:13,fontWeight:500}} onClick=${()=>ask(x)}>${x}</button>`)}</div>`}</${React.Fragment}>`;
 }
 
-function storedTurns(messages,lang){const out=[];messages.forEach(m=>{if(m.role==='user')out.push({q:m.content});else{const a={...m.details,text:m.content,message_id:m.message_id,disclaimer:DISCL[lang]};if(out.length&&!out[out.length-1].a)out[out.length-1].a=a;else out.push({q:'',a})}});return out}
+function storedTurns(messages,lang){const out=[];messages.forEach(m=>{if(m.role==='user')out.push({q:m.content});else{const a={...m.details,text:m.content,message_id:m.message_id,disclaimer:(m.details&&m.details.disclaimer)||DISCL[lang]};if(out.length&&!out[out.length-1].a)out[out.length-1].a=a;else out.push({q:'',a})}});return out}
 
 function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending,dark,setDark}){
  const {user}=useApp();
@@ -1256,7 +1256,7 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
  const newChat=()=>setCur('c'+Date.now());
  const remove=c=>{if(c.remote)api('/api/me/conversations/'+c.id,{method:'DELETE'}).catch(()=>{});setChats(cs=>cs.filter(x=>x.id!==c.id));if(c.id===cur)newChat()};
  const sm=det.data&&det.data.summary;
- const suggestions=lang==='ar'?['هل بنادول آمن أثناء الحمل؟','هل آخذ بروفين مع وارفارين؟','ما الآثار الجانبية لميتفورمين؟','ما استخدامات أموكسيسيلين؟']:['Is Tylenol Extra Strength safe in my second trimester?','Can I take Advil with warfarin?','What are the side effects of metformin?','How much omeprazole should I take?'];
+ const suggestions=lang==='ar'?['هل بنادول آمن أثناء الحمل؟','هل آخذ بروفين مع وارفارين؟','ما الآثار الجانبية لميتفورمين؟','عندي صداع خفيف، شو بقدر أعمل؟']:['Is Tylenol Extra Strength safe in my second trimester?','Can I take Advil with warfarin?','What are the side effects of metformin?','I have a mild headache. What can I do?'];
  return html`<div className=${'ws assistant-view'+(side?'':' nos')}>
  ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}><${Ic} n="chevl" s=${18}/></button></div>
   <button className="btn p" onClick=${newChat}><${Ic} n="plus" s=${18}/>${t.newc}</button>

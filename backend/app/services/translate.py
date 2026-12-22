@@ -12,6 +12,7 @@ import httpx
 from psycopg import Connection
 
 from ..config import get_settings
+from . import llm
 
 log = logging.getLogger("pharmaassist.translate")
 MAX_CHARS = 4000
@@ -51,20 +52,11 @@ def _llm(texts: list[str], target: str) -> list[str]:
               "numbers, units and warning meaning exactly. Do not add or drop information. Reply with only a "
               "JSON array of strings in the same order.")
     try:
-        response = httpx.post(
-            settings.openai_base_url.rstrip("/") + "/chat/completions",
-            headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-            json={"model": settings.openai_model, "temperature": 0,
-                  **({"reasoning_effort": settings.openai_reasoning_effort} if settings.openai_reasoning_effort else {}),
-                  "messages": [{"role": "system", "content": prompt},
-                               {"role": "user", "content": json.dumps(texts, ensure_ascii=False)}]},
-            timeout=settings.openai_timeout_seconds,
-        )
-        response.raise_for_status()
-        content = response.json()["choices"][0]["message"]["content"].strip()
+        content = llm.complete([{"role": "system", "content": prompt},
+                                {"role": "user", "content": json.dumps(texts, ensure_ascii=False)}], temperature=0)
         content = content.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
         translated = json.loads(content)
-    except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
+    except (llm.LLMUnavailable, ValueError) as exc:
         raise TranslationUnavailable(f"Model translation failed: {exc}") from exc
     if not isinstance(translated, list) or len(translated) != len(texts) or not all(isinstance(t, str) for t in translated):
         raise TranslationUnavailable("The model did not return one translation per passage")

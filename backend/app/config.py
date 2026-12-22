@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     openai_max_tokens: int = Field(2500, ge=200)
     # Sent only when set. Reasoning models accept e.g. minimal, low, medium, high; others may reject the field
     openai_reasoning_effort: str | None = None
+    # Comma-separated models tried in order when the first is overloaded or out of quota.
+    # Unset: Gemini gets two sensible ones, other providers none
+    openai_fallback_models: str | None = None
 
     # Comma-separated in .env (a JSON list works too); NoDecode keeps pydantic-settings from requiring JSON
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:8000", "http://127.0.0.1:8000"]
@@ -80,6 +83,14 @@ class Settings(BaseSettings):
                 return json.loads(value)
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @property
+    def llm_models(self) -> list[str]:
+        """The configured model, then its fallbacks."""
+        extra = self.openai_fallback_models
+        if extra is None:
+            extra = "gemini-3.6-flash,gemini-3.5-flash-lite" if "generativelanguage.googleapis.com" in self.openai_base_url else ""
+        return list(dict.fromkeys([self.openai_model, *(m.strip() for m in extra.split(",") if m.strip())]))
 
     @property
     def llm_enabled(self) -> bool:

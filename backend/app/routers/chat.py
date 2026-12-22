@@ -20,9 +20,10 @@ def _owned_conversation(conn, conversation_id, user_id) -> dict:
     return row
 
 
-@router.post("/chat", response_model=ChatResponse, summary="Ask the assistant about a medicine")
+@router.post("/chat", response_model=ChatResponse, summary="Ask the assistant")
 def chat(body: ChatRequest, conn: Db, user: OptionalUser, request: Request):
-    """Finds the medicine in the approved catalogue, then answers from its label only.
+    """Finds the medicine in the approved catalogue and answers from its label only. With a language
+    model set, a message that names no medicine gets a general reply (`mode: general`).
 
     Guests: nothing is stored; send recent turns in `history` and the previous answer's medicine in
     `context_medicine_id`. Signed-in users with history on: the exchange is saved to
@@ -67,7 +68,7 @@ def chat(body: ChatRequest, conn: Db, user: OptionalUser, request: Request):
         )
         details = {key: result[key] for key in ("status", "mode", "confidence", "candidates", "warnings",
                                                 "sources", "detected", "follow_up")}
-        details.update({key: result[key] for key in ("interaction", "pair_medicine_id", "translated")
+        details.update({key: result[key] for key in ("interaction", "pair_medicine_id", "translated", "ai_busy", "disclaimer")
                         if result.get(key)})
         if medicine:
             details["medicine"] = medicine

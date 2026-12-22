@@ -1,5 +1,6 @@
 """The chatbot pipeline: find the medicine in the approved catalogue first, then explain only what
-its label says. Ambiguous or approximate matches are confirmed with the person before answering."""
+its label says. Ambiguous or approximate matches are confirmed with the person before answering. With
+a language model set, messages that name no medicine get a general reply, marked as such."""
 
 import json
 import re
@@ -8,6 +9,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 from psycopg import Connection
 
+from ..config import get_settings
 from . import catalogue, interactions, llm, translate
 
 GROUP_PATTERNS = {
@@ -38,6 +40,13 @@ DISCLAIMER = {
     "en": "General information from the approved label, not medical advice. Confirm with your pharmacist or doctor.",
     "ar": "معلومات عامة من النشرة المعتمدة، وليست نصيحة طبية. تأكد دائمًا مع الصيدلي أو الطبيب.",
 }
+
+GENERAL_DISCLAIMER = {
+    "en": "General information written by AI, not from an approved label and not medical advice. "
+          "Confirm with your pharmacist or doctor.",
+    "ar": "معلومات عامة كتبها الذكاء الاصطناعي، ليست من نشرة معتمدة وليست نصيحة طبية. تأكد دائمًا مع الصيدلي أو الطبيب.",
+}
+ARABIC = re.compile(r"[\u0600-\u06FF]")
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9•])")
 
@@ -172,6 +181,44 @@ def _build_context(row: dict, summary: dict, groups: list[str], intents: list[st
                         "title": "Approved products with the same ingredients (not verified substitutes)",
                         "text": names})
     return sources
+
+
+# Left out of the model's context: the assistant never tells a person how much to take
+_NOT_FOR_MODEL = {"dosage_and_administration"}
+_CONTEXT_CHARS = 14000
+
+
+def _whole_label(row: dict, sources: list[dict]) -> list[dict]:
+    """The sources that fit the question first, then the rest of the label, so the model can answer
+    questions the intent patterns do not know."""
+    out = list(sources)
+    used, size = {s["section"] for s in out}, sum(len(s["text"]) for s in out)
+    ordered = [k for k in catalogue.SECTION_TITLES if k in row["sections"]]
+    for section in ordered + [k for k in row["sections"] if k not in ordered]:
+        if section in used or section in _NOT_FOR_MODEL:
+            continue
+        text = catalogue.section_text(row["sections"], section)
+        if not text:
+            continue
+        text = text if len(text) <= 1800 else text[:1800].rsplit(" ", 1)[0] + "…"
+        if size + len(text) > _CONTEXT_CHARS:
+            continue
+        size += len(text)
+        out.append({"n": len(out) + 1, "section": section, "text": text,
+                    "title": catalogue.SECTION_TITLES.get(section, section.replace("_", " ").capitalize())})
+    return out
+
+
+def _only_cited(text: str, sources: list[dict]) -> tuple[str, list[dict]]:
+    """Keeps the sources the answer cites, renumbered from 1 in the order they appear. A citation of
+    something that was not in the context is removed."""
+    text = re.sub(r"\[(\d+(?:\s*[,،]\s*\d+)+)\]", lambda m: "".join(f"[{n}]" for n in re.findall(r"\d+", m.group(1))), text)
+    by_n, order = {s["n"]: s for s in sources}, []
+    for n in map(int, re.findall(r"\[(\d+)\]", text)):
+        if n in by_n and n not in order:
+            order.append(n)
+    text = re.sub(r"\s?\[(\d+)\]", lambda m: f" [{order.index(int(m.group(1))) + 1}]" if int(m.group(1)) in order else "", text)
+    return text, [{**by_n[n], "n": i + 1} for i, n in enumerate(order)]
 
 
 def _fallback_answer(conn: Connection, summary: dict, sources: list[dict], groups: list[str], intents: list[str],
@@ -347,7 +394,8 @@ def _interaction_answer(conn: Connection, base: dict, plan: dict, message: str, 
     follow = ([f"ما الآثار الجانبية لـ {a['name']}؟", f"ما الآثار الجانبية لـ {b['name']}؟"] if ar else
               [f"What are the side effects of {a['name']}?", f"What are the side effects of {b['name']}?"])
     return {**base, "status": "answered", "text": text, "mode": mode, "confidence": "high", "medicine": a,
-            "sources": sources, "interaction": check, "follow_up": follow, "translated": translated}
+            "sources": sources, "interaction": check, "follow_up": follow, "translated": translated,
+            "ai_busy": mode == "label_excerpt" and get_settings().llm_enabled}
 
 
 def _candidate_view(conn: Connection, candidates: list[dict]) -> list[dict]:
@@ -361,6 +409,8 @@ def _candidate_view(conn: Connection, candidates: list[dict]) -> list[dict]:
 
 def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID | None,
            context_medicine_id: UUID | None, history: list[dict], with_medicine_id: UUID | None = None) -> dict:
+    if ARABIC.search(message):   # reply in the language the person wrote, whatever the page is set to
+        language = "ar"
     groups, intents = detect(message)
     base = {"detected": {"groups": groups, "intents": intents}, "medicine": None, "candidates": [],
             "warnings": [], "sources": [], "disclaimer": DISCLAIMER[language]}
@@ -401,6 +451,18 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
                     f"I couldn't find an exact match. Did you mean: {names}? Pick the right product to continue.")
             return {**base, "status": "needs_confirmation", "text": text, "mode": "clarification",
                     "confidence": "low", "candidates": candidates}
+        if get_settings().llm_enabled:
+            try:
+                return {**base, "status": "answered", "mode": "general", "confidence": "low",
+                        "disclaimer": GENERAL_DISCLAIMER[language],
+                        "text": llm.converse(language, history, message)}
+            except llm.LLMUnavailable:
+                text = ("نموذج الذكاء الاصطناعي مشغول الآن. حاول مرة أخرى بعد قليل، أو اكتب اسم الدواء كما هو على العلبة لأعرض "
+                        "نشرته." if ar else
+                        "The AI model is busy right now. Try again in a moment, or type a medicine name as written on the "
+                        "pack to see its label.")
+                return {**base, "status": "no_match", "text": text, "mode": "clarification", "confidence": "low",
+                        "ai_busy": True}
         text = ("لم أجد دواءً معتمدًا في سؤالك. اكتب الاسم التجاري أو المادة الفعالة كما هي على العلبة، أو استخدم البحث." if ar else
                 "I couldn't find an approved medicine in your question. Type the brand name or active ingredient "
                 "as written on the pack, or use the medicine search.")
@@ -415,9 +477,15 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
 
     mode, translated = "llm", False
     try:
-        context = "\n\n".join(f"[{s['n']}] {s['title']}:\n{s['text']}" for s in sources)
+        label = _whole_label(row, sources)
+        context = "\n\n".join(f"[{s['n']}] {s['title']}:\n{s['text']}" for s in label)
         context = f"Medicine: {summary['name']} (generic: {summary['generic_name']})\n\n" + context
-        text = llm.generate(language, context, history, message)
+        from_context = resolution["how"] == "context"
+        text, sources = _only_cited(llm.generate(language, context, history, message, follow_up=from_context), label)
+        if from_context and not sources and not groups and not intents:
+            # Small talk or a general question after a medicine answer: not about that label
+            return {**base, "status": "answered", "text": text, "mode": "general", "confidence": "low",
+                    "disclaimer": GENERAL_DISCLAIMER[language]}
     except llm.LLMUnavailable:
         mode = "label_excerpt"
         text, translated = _fallback_answer(conn, summary, sources, groups, intents, language)
@@ -436,6 +504,7 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         "alternatives": alternatives,
         "follow_up": _follow_ups(summary, language),
         "translated": translated,
+        "ai_busy": mode == "label_excerpt" and get_settings().llm_enabled,
     }
 
 
