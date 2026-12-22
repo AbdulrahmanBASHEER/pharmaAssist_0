@@ -1327,5 +1327,10 @@ main > .photo-band--hero:first-child > .photo-band__text { padding-top: calc(var
 .stack-5 > * + * { margin-top: var(--s-5); }
 .stack-6 > * + * { margin-top: var(--s-6); }
 
-/* University logo in the footer: official colours on a white plate, readable on light and dark grounds */
-.footer__uni { display: block; height: 48px; width: auto; background: #fff; border-radius: 12px; padding: 8px 14px; box-sizing: content-box; border: 1px solid rgba(16, 43, 63, .12); }
+/* University mark: the official colours, straight on the light grounds of the hero and the footer */
+.footer__uni { display: block; height: 70px; width: auto; }
+.uni-band { display: flex; align-items: center; gap: 18px; margin-bottom: var(--s-6); }
+.uni-band img { flex: none; height: 64px; width: auto; }
+.uni-band p { margin: 0; padding-inline-start: 18px; border-inline-start: 1px solid rgba(16, 43, 63, .22); font-size: 15px; line-height: 1.45; }
+.uni-band strong { display: block; }
+@media (max-width: 480px) { .uni-band { gap: 12px; } .uni-band img { height: 50px; } .uni-band p { padding-inline-start: 12px; font-size: 13px; } }

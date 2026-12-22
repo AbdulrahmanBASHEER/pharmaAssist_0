@@ -648,8 +648,20 @@ main.view::after{width:310px;height:310px;right:-98px;bottom:-90px;background-im
 <style>
 /* University logo in the footer: the official colours, on a white plate so they read in both themes */
 .uni{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}
-.uni img{height:44px;width:auto;background:#fff;border-radius:10px;padding:6px 12px;box-sizing:content-box;border:1px solid light-dark(#DCE4EA,transparent)}
-@media(max-width:680px){.uni{margin-inline-start:0!important}}
+.aaup{display:block;flex:none;direction:ltr}.aaup img{display:block;height:100%;width:auto}
+/* one-colour white on dark grounds, the official colours on light ones */
+:root .aaup .aaup-c{display:none}
+:root[data-theme=light] .aaup .aaup-w{display:none}:root[data-theme=light] .aaup .aaup-c{display:block}
+@media(prefers-color-scheme:light){:root:not([data-theme]) .aaup .aaup-w{display:none}:root:not([data-theme]) .aaup .aaup-c{display:block}}
+footer .aaup{height:68px}footer .wrap{align-items:center}
+.uni-band{display:flex;align-items:center;gap:22px;padding-top:30px;animation:rise 480ms var(--ease) both}
+.uni-band .aaup{height:72px}
+.uni-band p{margin:0;padding-inline-start:22px;border-inline-start:1px solid light-dark(#C5D2DB,#3A5B6A);font-size:15px;line-height:1.5;color:var(--soft)}
+.uni-band strong{display:block;font-size:17px;color:var(--ink)}
+.uni-band+.hx{padding-top:26px}
+@media(max-width:680px){.uni{margin-inline-start:0!important}footer .aaup{height:58px}.uni-band{gap:14px;padding-top:18px}.uni-band .aaup{height:52px}.uni-band p{padding-inline-start:14px;font-size:13px}.uni-band strong{font-size:14.5px}.uni-band+.hx{padding-top:12px}}
+@media(max-width:400px){.uni-band .aaup{height:46px}}
+@media(prefers-reduced-motion:reduce){.uni-band{animation:none}}
 </style>
 
 
@@ -853,6 +865,8 @@ const RBHX={__html:RBH};
 const QW=/^(what|what's|whats|which|who|how|can|could|is|are|am|should|shall|does|do|did|will|would|may|might|why|when|where|tell|explain)\b/i;
 const QA=/^(هل|ما|ماذا|كيف|متى|لماذا|لم|أي|كم|ممكن|يمكن|اشرح|أين)(\s|$)/;
 const isQ=x=>{x=(x||'').trim();return !!x&&(/[?؟]/.test(x)||QW.test(x)||QA.test(x)||/alternativ|بدائل|بديل/i.test(x)||x.split(/\s+/).length>=4)};
+const UNI={en:['Graduation project','Faculty of IT'],ar:['مشروع تخرج','كلية تكنولوجيا المعلومات']};
+function Aaup(){return html`<span className="aaup" role="img" aria-label="Arab American University"><img className="aaup-w" src="aaup-logo-white.png" alt="" width="738" height="210"/><img className="aaup-c" src="aaup-logo-colour.png" alt="" width="738" height="210"/></span>`}
 function Home({t,go,setQ,lang}){
  const [v,setV]=useState('');const [focus,setFocus]=useState(false);const [typing,setTyping]=useState(false);const [awake,setAwake]=useState(true);
  const inRef=useRef(null);const tRef=useRef(null);const artRef=useRef(null);
@@ -865,6 +879,7 @@ function Home({t,go,setQ,lang}){
  useEffect(()=>()=>clearTimeout(tRef.current),[]);
  useEffect(()=>{const el=artRef.current;if(!el||!('IntersectionObserver' in window))return;const io=new IntersectionObserver(([e])=>setAwake(e.isIntersecting),{threshold:.15});io.observe(el);return()=>io.disconnect()},[]);
  return html`<div className="wrap home-view">
+ <div className="uni-band"><${Aaup}/><p><strong>${UNI[lang==='ar'?'ar':'en'][0]}</strong>${UNI[lang==='ar'?'ar':'en'][1]}</p></div>
  <section className="hx" aria-labelledby="hx-title">
   <div className="hx-copy">
    <h1 id="hx-title">${t.h1a}<br/>${t.h1b}</h1>
@@ -1450,7 +1465,7 @@ function App(){
    ${effRole==='guest'?html`<button className="btn p" style=${{minHeight:44}} onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<button className="btn s" style=${{minHeight:44}} onClick=${()=>go('dashboard')} aria-label="Account">${initials}</button>`}</div></div>
   <div className="demo">${isLive?t.live:t.demo}</div></header>
  <${Mo} as="main" className="view" key=${route} initial=${{opacity:0,y:8}} animate=${{opacity:1,y:0}} transition=${{duration:.24,ease:EASE}}>${page}</${Mo}>
- ${route!=='assistant'&&html`<footer><div className="wrap" style=${{display:'flex',gap:24,flexWrap:'wrap'}}><span className="fm"><svg className="lg2" viewBox="2 -1 96 96" width="24" height="24" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_ICON}></svg><span><strong>PharmaAssistant</strong>. Smarter medication information. Safer decisions.</span></span><span className="uni" style=${{marginInlineStart:'auto'}}><span>Graduation project prototype</span><img src="aaup-logo.png" alt="Arab American University" width="140" height="40"/></span></div></footer>`}
+ ${route!=='assistant'&&html`<footer><div className="wrap" style=${{display:'flex',gap:24,flexWrap:'wrap'}}><span className="fm"><svg className="lg2" viewBox="2 -1 96 96" width="24" height="24" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_ICON}></svg><span><strong>PharmaAssistant</strong>. Smarter medication information. Safer decisions.</span></span><span className="uni" style=${{marginInlineStart:'auto'}}><span>${UNI[lang==='ar'?'ar':'en'][0]}</span><${Aaup}/></span></div></footer>`}
  <${AP}>${msg&&html`<${Mo} key=${msg} className=${'toast'+(ERR_RE.test(msg)?' is-err':'')} role="status" aria-live="polite" style=${FM?{x:lang==='ar'?'50%':'-50%'}:undefined} initial=${{opacity:0,y:12}} animate=${{opacity:1,y:0}} exit=${{opacity:0,y:8,transition:{duration:.16}}} transition=${{duration:.22,ease:EASE}}><${Ic} n=${ERR_RE.test(msg)?'x':'check'} s=${18}/>${msg}</${Mo}>`}</${AP}></${Ctx.Provider}>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(FM?html`<${FM.MotionConfig} reducedMotion="user"><${App}/></${FM.MotionConfig}>`:html`<${App}/>`);
