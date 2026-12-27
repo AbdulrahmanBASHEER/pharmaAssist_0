@@ -57,7 +57,7 @@ Then open http://localhost:8000/prototype/. Setup, publishing labels, the API ro
 ## Frontend and design
 
 - `frontend/website/`: the public landing page.
-- `frontend/prototype/`: a clickable React prototype of the app (assistant, search by name or by photo of the box, medication details, alternatives, sign-in, dashboard), in English and Arabic.
+- `frontend/prototype/`: a clickable React prototype of the app (assistant, search by name or by photo of the box, medication details, alternatives, sign-in, dashboard, account settings), in English and Arabic.
 - `design/canvas/`: the source of the product design canvas (design system, desktop, tablet and mobile screens).
 - `brand/`: the brand identity, its guidelines and every asset; `design/brand-canvas/` is the source of the brand canvas. See [brand/README.md](brand/README.md).
 

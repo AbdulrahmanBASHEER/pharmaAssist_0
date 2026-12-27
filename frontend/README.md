@@ -5,7 +5,7 @@ Two static frontends. Neither needs a build step.
 | Folder | What it is |
 | --- | --- |
 | `website/` | The public landing page: what PharmaAssist does, the safety limits, the data sources, accounts and common questions. |
-| `prototype/` | A clickable React prototype of the app: AI assistant workspace, medication search, medication details, alternatives comparison, sign-in and the user dashboard. English and Arabic (right to left), light and dark. |
+| `prototype/` | A clickable React prototype of the app: AI assistant workspace, medication search, medication details, alternatives comparison, sign-in, the user dashboard and account settings. English and Arabic (right to left), light and dark. |
 
 The website's buttons open the prototype.
 
@@ -39,7 +39,7 @@ In the repository settings, open **Pages**, choose **Deploy from a branch**, pic
 - In live mode, a name shared by several products makes the assistant list them and ask which one is on the pack before it explains anything. Two-medicine questions ("Can I take Advil with warfarin?") ask for each product in turn, then compare the two labels.
 - Medication pages show pharmacy availability reported by staff and a "Check with another medicine" box. In Arabic, a button shows a machine translation of the label when the backend has a translation provider.
 - Search understands Arabic names and regional brands (`بنادول`, `بروفين`, `Panadol`) and says which English name it searched.
-- "Reset password" emails a link that opens `#reset?token=…`, where the person picks a new password. The dashboard can change the password too; both sign out other devices.
+- "Reset password" emails a link that opens `#reset?token=…`, where the person picks a new password. Account settings can change the password too; both sign out other devices.
 - The search runs the five levels from the project report: exact name, spelling correction, active ingredient, possible alternatives, then an AI explanation.
 - The assistant detects pregnancy, children, older adults and chronic conditions in a question and shows the matching warnings. It refuses personal dosing questions, and urgent messages get emergency contacts instead of medicine content.
 - Pharmacist and admin screens are left out for now and will be added later.

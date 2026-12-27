@@ -717,6 +717,42 @@ footer .aaup{height:68px}footer .wrap{align-items:center}
 @media(prefers-reduced-motion:reduce){.gx-pane,.gx-form,.gx-pitch{transition:none!important}}
 @media(prefers-reduced-transparency:reduce){.gx-card{background:light-dark(#fff,#0D2635);backdrop-filter:none}}
 </style>
+<style>
+/* Account settings: one page, each group a title beside its panel */
+.set-view{max-width:1040px}.set-view>.soft{margin:8px 0 0}
+.set-group{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px 40px;padding:30px 0;border-top:1px solid light-dark(#DCE4EA,#294959)}
+.set-view h1+.soft+.set-group,.set-view .guest-strip+.set-group{margin-top:28px}
+.set-group h2{font-size:18px;letter-spacing:-.01em}.set-group>div>p{margin:6px 0 0;font-size:14px;color:light-dark(#4F6273,#9DB4BD)}
+.set-panel{background:light-dark(#FFFFFF,#132F3F);border:1px solid light-dark(#DCE4EA,#315362);border-radius:14px;padding:6px 24px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;padding:14px 0;margin:0;border:0;min-width:0}
+.set-row+.set-row{border-top:1px solid light-dark(#DCE4EA,#294959)}
+.set-row>span:first-child{min-width:0}.set-row strong{display:block;font-size:15.5px;font-weight:600}.set-row small{display:block;margin-top:2px;font-size:13.5px;color:light-dark(#4F6273,#9DB4BD);overflow-wrap:anywhere}
+label.set-row{cursor:pointer}
+.set-form{display:flex;flex-direction:column;gap:14px;padding:18px 0;align-items:flex-start}
+.set-form label{width:100%;font-size:14px;font-weight:600}.set-panel .field{margin-top:7px;min-height:48px;background:light-dark(#F5F7FA,#0D2635);border-color:light-dark(#6F8293,#527384)}
+.set-panel .field:focus{border-color:light-dark(#007A70,#59D7C7)}
+.set-form+.set-row{border-top:1px solid light-dark(#DCE4EA,#294959)}
+.set-msg{margin:0;font-size:14px;color:light-dark(#00665D,#7FE3D5)}.set-msg.bad{color:light-dark(#A12622,#FFB4AE)}
+.sw{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:999px;background:light-dark(#6F8293,#527384);cursor:pointer;transition:background-color 160ms ease}
+.sw::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform 180ms cubic-bezier(.2,.7,.2,1)}
+.sw:checked{background:light-dark(#007A70,#2FA597)}.sw:checked::after{transform:translateX(20px)}[dir=rtl] .sw:checked::after{transform:translateX(-20px)}
+.sw:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:999px}.sw:disabled{opacity:.6;cursor:progress}
+.seg{flex:none;display:inline-flex;padding:4px;gap:4px;border-radius:12px;background:light-dark(#ECF1F5,#0D2635);border:1px solid light-dark(#C9D5DD,#315362)}
+.seg label{position:relative;display:block}.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:40px;min-width:86px;padding:0 14px;border-radius:8px;font-size:14.5px;font-weight:600;color:light-dark(#3D5366,#BCCED4)}
+.seg input:checked+span{background:light-dark(#007A70,#59D7C7);color:light-dark(#FFFFFF,#09212E)}.seg input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.btn.danger{background:transparent;border-color:light-dark(#B3261E,#E88A83);color:light-dark(#A12622,#FFB4AE)}.btn.danger:hover{background:light-dark(#FBEAE9,#3A1D20)}
+.btn.danger.solid{background:light-dark(#A12622,#FFB4AE);border-color:transparent;color:light-dark(#FFFFFF,#3A0F0D)}
+.set-actions{display:flex;flex-wrap:wrap;gap:10px}
+.acct{position:relative}.acct>.btn{min-width:44px}.acct-pop{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:40;width:268px;padding:8px;border-radius:14px;background:light-dark(#FFFFFF,#132F3F);border:1px solid light-dark(#C9D5DD,#3A5E6E);box-shadow:0 18px 44px rgba(3,18,27,.28)}
+.acct-who{padding:10px 12px 12px;margin-bottom:6px;border-bottom:1px solid light-dark(#DCE4EA,#315362)}.acct-who strong,.acct-who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct-who small{font-size:13px;color:light-dark(#4F6273,#9DB4BD)}
+.acct-pop button{width:100%;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;text-align:start;cursor:pointer}
+.acct-pop button:hover{background:light-dark(#E3EEF7,#1B4052)}.acct-pop button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media(max-width:820px){.set-group{grid-template-columns:1fr;padding:24px 0}.set-panel{padding:4px 18px}}
+@media(max-width:480px){.set-row.stack{flex-direction:column;align-items:stretch;gap:10px}.seg{display:grid;grid-template-columns:1fr 1fr}.seg span{min-width:0}}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+</style>
+
 
 
 
@@ -1320,7 +1356,7 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
  ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}><${Ic} n="chevl" s=${18}/></button></div>
   <button className="btn p" onClick=${newChat}><${Ic} n="plus" s=${18}/>${t.newc}</button>
   ${chats.map(c=>html`<div key=${c.id} style=${{display:'flex',gap:4,alignItems:'center'}}><button className=${'h'+(c.id===cur?' on':'')} style=${{flex:1,minWidth:0}} onClick=${()=>setCur(c.id)}>${c.title}</button><button className="btn g" style=${{minHeight:44,padding:'0 8px',fontSize:13}} aria-label=${'Delete '+c.title} onClick=${()=>remove(c)}><${Ic} n="x" s=${16}/></button></div>`)}
-  <div className="card" style=${{marginTop:'auto',padding:14,fontSize:13}}>${!user?html`<strong>Temporary guest session</strong><div className="soft" style=${{margin:'4px 0 10px'}}>Nothing is stored on the server. Create an account to keep your chats.</div><button className="btn s" style=${{width:'100%'}} onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button>`:user.save_history?html`<strong>Signed in as ${user.display_name}</strong><div className="soft">Chats are saved to your account.</div>`:html`<strong>History is off</strong><div className="soft">Chats are not saved. Turn history on in your dashboard.</div>`}</div></aside>`}
+  <div className="card" style=${{marginTop:'auto',padding:14,fontSize:13}}>${!user?html`<strong>Temporary guest session</strong><div className="soft" style=${{margin:'4px 0 10px'}}>Nothing is stored on the server. Create an account to keep your chats.</div><button className="btn s" style=${{width:'100%'}} onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button>`:user.save_history?html`<strong>Signed in as ${user.display_name}</strong><div className="soft">Chats are saved to your account.</div>`:html`<strong>History is off</strong><div className="soft">Chats are not saved. Turn history on in your settings.</div>`}</div></aside>`}
  <section className="chat"><div style=${{display:'flex',alignItems:'center',gap:10,padding:'12px clamp(16px,3vw,32px)',borderBottom:'1px solid var(--line)',flexWrap:'wrap'}}>
   ${!side&&html`<button className="btn s" style=${{minHeight:44,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}><${Ic} n="menu" s=${18}/></button>`}
   <h1 className="ct">${chat.title}</h1><span className="chip c-mint">Published labels</span>
@@ -1353,18 +1389,14 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
 }
 
 function LiveDashboard({go,chats,setQ,searches:tabSearches}){
- const {user,setUser,signOut,signIn,savedIds}=useApp();
- const [tick,setTick]=useState(0);const [busy,setBusy]=useState(false);const [pwMsg,setPwMsg]=useState('');
+ const {user,savedIds}=useApp();
+ const [tick,setTick]=useState(0);
  const saved=useApi(user?'/api/me/saved-medicines':null,[savedIds.join(),tick]);
  const notes=useApi(user?'/api/me/notifications':null,[savedIds.join(),tick]);
  const searches=useApi(user?'/api/me/searches?limit=200':null,[tick]);
  const to=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'})};
  const ack=id=>api('/api/me/saved-medicines/'+id+'/acknowledge',{method:'POST'}).then(()=>setTick(x=>x+1),()=>{});
  const clear=()=>api('/api/me/searches',{method:'DELETE'}).then(()=>setTick(x=>x+1),()=>{});
- const changePw=e=>{e.preventDefault();const f=new FormData(e.target);const nw=f.get('new')||'';setPwMsg('');
-  if(nw.length<8){setPwMsg('The new password needs at least 8 characters.');return}
-  api('/api/me/password',{method:'POST',body:{current_password:f.get('current')||'',new_password:nw}}).then(r=>{e.target.reset();signIn(r);setPwMsg('Password changed. Other devices were signed out.')},x=>setPwMsg(x.status===403?'The current password is wrong.':errText(x)))};
- const setHistory=v=>{setBusy(true);api('/api/me',{method:'PATCH',body:{save_history:v}}).then(u=>{setUser(u);setBusy(false)},()=>setBusy(false))};
  const stChip={current:null,label_updated:['Label updated','c-amb'],withdrawn:['Withdrawn','c-red']};
  const empty=(icon,title,note)=>html`<div className="empty-row"><${Ic} n=${icon}/><span><strong>${title}</strong><small>${note}</small></span></div>`;
  const list=(st,emptyRow,render,max)=>st.loading?html`<div className="skel" style=${{width:'70%',marginTop:16}}></div>`:st.error?html`<p className="panel-note">${errText(st.error)}</p>`:(st.data||[]).length?(max?st.data.slice(0,max):st.data).map(render):emptyRow;
@@ -1385,12 +1417,7 @@ function LiveDashboard({go,chats,setQ,searches:tabSearches}){
   ${user&&html`<${React.Fragment}><div className="dashboard-panels">
    <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="bell" cls=${(notes.data||[]).length?'has-new':''}/>Notifications</h2></div>${list(notes,empty('bell','No notifications','Label updates for saved medicines and replies to your feedback appear here.'),(n,i)=>html`<div key=${i} className="empty-row"><${Ic} n="bell"/><span><strong>${n.title}</strong><small>${n.body}</small></span></div>`)}</section>
    <section className="dash-panel" id="dash-searches"><div className="panel-title"><h2><${Ic} n="search"/>Recent searches</h2>${(searches.data||[]).length>0&&html`<button className="btn g" onClick=${clear}>Clear</button>`}</div>${list(searches,empty('search','No searches yet','Searches you run while signed in appear here.'),x=>html`<button key=${x.search_id} className="activity-row" onClick=${()=>{setQ(x.query);go('search')}}><${Ic} n="search"/><span><strong>${x.query}</strong><small>${x.result_count} result${x.result_count===1?'':'s'}, ${fmtDate(x.searched_at)}</small></span></button>`,6)}</section>
-  </div>
-  <div className="dashboard-panels">
-   <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="gear"/>Privacy</h2></div><label className="dash-check"><input type="checkbox" checked=${user.save_history} disabled=${busy} onChange=${e=>setHistory(e.target.checked)}/><span>Save my chats and searches<small>When this is off, nothing new is stored. Existing history stays until you delete it.</small></span></label></section>
-   <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="shield"/>Password</h2></div><form className="dash-form" onSubmit=${changePw} noValidate><label className="sr" htmlFor="pwc">Current password</label><input id="pwc" name="current" type="password" className="field" placeholder="Current password" autoComplete="current-password"/><label className="sr" htmlFor="pwn">New password</label><input id="pwn" name="new" type="password" className="field" placeholder="New password, 8+ characters" autoComplete="new-password"/><button className="btn s">Change password</button></form>${pwMsg&&html`<p role="status" className="panel-note">${pwMsg}</p>`}</section>
-  </div>
-  <button className="btn s dash-signout" onClick=${()=>{signOut();go('home',{toast:'Signed out.'})}}>Sign out</button></${React.Fragment}>`}
+  </div></${React.Fragment}>`}
  </div>`;
 }
 
@@ -1404,7 +1431,7 @@ function Dashboard(p){return useApp().live?html`<${LiveDashboard} ...${p}/>`:htm
 const GX_BG={__html:[[180,150,560,150,-38,'a'],[1130,60,620,170,-38,'b'],[760,470,700,190,-38,'c'],[120,690,520,150,-38,'b'],[1370,560,560,150,-38,'a'],[1010,820,460,120,-38,'d'],[470,40,300,84,-38,'d']]
  .map(([x,y,w,h,r,c])=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" class="${c}"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" class="l"/></g>`).join('')};
 const GlassBg=()=>html`<svg className="gx-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" dangerouslySetInnerHTML=${GX_BG}></svg>`;
-function Auth({mode,go,setRole,chats}){
+function Auth({mode,go,setRole,setDemoUser,chats}){
  const {live,signIn,lang}=useApp();
  const [m,setM]=useState(mode||'login');const [err,setErr]=useState('');const [sent,setSent]=useState(false);const [busy,setBusy]=useState(false);
  const submit=async e=>{e.preventDefault();const f=new FormData(e.target);setErr('');
@@ -1415,7 +1442,7 @@ function Auth({mode,go,setRole,chats}){
   if(password.length<8){setErr('Password must be at least 8 characters.');return}
   if(m==='signup'&&password!==f.get('confirm')){setErr('Passwords do not match.');return}
   if(m==='signup'&&!f.get('agree')){setErr('Please confirm you understand this is general information.');return}
-  if(!live){setRole('registered');go('dashboard',{toast:m==='signup'?`Account created. ${chats.length} guest conversation${chats.length===1?'':'s'} saved.`:'Signed in.'});return}
+  if(!live){setDemoUser(u=>({...u,email,display_name:(f.get('name')||'').trim()||email.split('@')[0].replace(/^./,c=>c.toUpperCase())}));setRole('registered');go('dashboard',{toast:m==='signup'?`Account created. ${chats.length} guest conversation${chats.length===1?'':'s'} saved.`:'Signed in.'});return}
   setBusy(true);
   try{const r=await api(m==='signup'?'/api/auth/register':'/api/auth/login',{method:'POST',auth:false,body:m==='signup'?{email,password,display_name:((f.get('name')||'').trim()||email.split('@')[0]).slice(0,80),language:lang}:{email,password}});
    setBusy(false);signIn(r,m==='signup'||!!f.get('remember'));go('dashboard',{toast:m==='signup'?'Account created. You are signed in.':'Signed in.'})}
@@ -1475,9 +1502,9 @@ function Reset({go}){
    <button className="btn p" style=${{minHeight:50}} disabled=${busy}>Save new password</button></form></div></div>`;
 }
 
-function DemoDashboard({role,go,chats,saved,searches,setRole}){
+function DemoDashboard({role,go,chats,saved,searches,name}){
  return html`<div className="wrap page dashboard-view">
-  <section className="dash-hero"><div><p className="muted" style=${{margin:0}}>${role==='guest'?'Demo dashboard':'Signed in'}</p><h1>${role==='guest'?'Welcome to your dashboard':'Welcome back, Sara'}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div><${Robot} k="dash"/></section>
+  <section className="dash-hero"><div><p className="muted" style=${{margin:0}}>${role==='guest'?'Demo dashboard':'Signed in'}</p><h1>${role==='guest'?'Welcome to your dashboard':'Welcome back, '+name.split(' ')[0]}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div><${Robot} k="dash"/></section>
   ${role==='guest'&&html`<div className="guest-strip"><span>This is a temporary guest session. Create an account to save your activity.</span><button className="btn s" onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div>`}
   ${!searches.length&&!saved.length&&!chats.length?html`<${StartHere} go=${go}/>`:html`<${React.Fragment}><section className="summary-grid" aria-label="Dashboard summary">
    <button className="summary-card" onClick=${()=>go('search')}><span className="summary-icon"><${Ic} n="search" s=${25}/></span><span><small>Recent searches</small><strong>${searches.length}</strong></span></button>
@@ -1488,24 +1515,81 @@ function DemoDashboard({role,go,chats,saved,searches,setRole}){
    <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="bell"/>Recent activity</h2><button className="btn g" onClick=${()=>go('assistant')}>View history</button></div>${chats.length?chats.slice(0,3).map(c=>html`<button key=${c.id} className="activity-row" onClick=${()=>go('assistant',{cur:c.id})}><${Ic} n="assistant"/><span><strong>${c.title}</strong><small>${c.msgs.length} question${c.msgs.length===1?'':'s'}</small></span></button>`):html`<div className="empty-row"><${Ic} n="assistant"/><span><strong>No conversations yet</strong><small>Ask your first medicine question.</small></span></div>`}</section>
    <section className="dash-panel"><div className="panel-title"><h2><${Ic} n="save"/>Saved medicines</h2></div>${saved.length?saved.slice(0,4).map(id=>html`<button key=${id} className="activity-row" onClick=${()=>go('details',{id})}><${Ic} n="capsule"/><span><strong>${byId[id].name}</strong><small>${byId[id].generic}</small></span></button>`):html`<div className="empty-row"><${Ic} n="capsule"/><span><strong>No saved medicines</strong><small>Save a medicine from its details page.</small></span></div>`}</section>
   </div></${React.Fragment}>`}
-  ${role!=='guest'&&html`<button className="btn s dash-signout" onClick=${()=>{setRole('guest');go('home',{toast:'Signed out.'})}}>Sign out</button>`}
+ </div>`;
+}
+
+/* ---------- Account settings ---------- */
+const SET={
+ en:{title:'Account settings',sub:'Your profile, preferences and privacy.',demo:'This is a demo account, so changes to it are not kept.',
+  guest:'Sign in to manage your profile, notifications, privacy and password.',signin:'Sign in',
+  profile:'Profile',profileD:'The name shown on your account.',name:'Name',email:'Email',emailD:'Used to sign in',save:'Save name',nameBad:'Enter your name.',nameOk:'Name saved.',
+  prefs:'Language and appearance',prefsD:'How the app looks to you.',lang:'Language',theme:'Appearance',dark:'Dark',light:'Light',
+  notes:'Notifications',notesD:'They appear on your dashboard.',labels:'Label updates',labelsD:'When the label of a medicine you saved changes',replies:'Feedback replies',repliesD:'When the team replies to feedback you sent',
+  privacy:'Privacy',privacyD:'What is kept in your account.',hist:'Save my chats and searches',histD:'When off, nothing new is stored. Existing history stays until you delete it.',
+  pw:'Password',pwD:'Changing it signs out your other devices.',cur:'Current password',nw:'New password',nwP:'At least 8 characters',pwBtn:'Change password',pwShort:'The new password needs at least 8 characters.',pwOk:'Password changed. Other devices were signed out.',pwWrong:'The current password is wrong.',pwDemo:'A demo account has no password to change.',
+  del:'Delete account',delD:'This cannot be undone.',delRow:'Delete this account',delRowD:'Removes your account, conversations, searches and saved medicines',delBtn:'Delete account',delAsk:'Enter your password to delete the account',delGo:'Delete permanently',cancel:'Cancel',delOk:'Account deleted.',delWrong:'The password is wrong.',
+  fail:'That could not be saved. Check your connection and try again.',account:'Account',dash:'Dashboard',settings:'Settings',out:'Sign out',outOk:'Signed out.'},
+ ar:{title:'إعدادات الحساب',sub:'ملفك الشخصي وتفضيلاتك وخصوصيتك.',demo:'هذا حساب تجريبي، لذلك لا تُحفظ التغييرات عليه.',
+  guest:'سجّل الدخول لإدارة ملفك الشخصي والإشعارات والخصوصية وكلمة المرور.',signin:'تسجيل الدخول',
+  profile:'الملف الشخصي',profileD:'الاسم الذي يظهر في حسابك.',name:'الاسم',email:'البريد الإلكتروني',emailD:'تستخدمه لتسجيل الدخول',save:'حفظ الاسم',nameBad:'أدخل اسمك.',nameOk:'تم حفظ الاسم.',
+  prefs:'اللغة والمظهر',prefsD:'كيف يظهر لك التطبيق.',lang:'اللغة',theme:'المظهر',dark:'داكن',light:'فاتح',
+  notes:'الإشعارات',notesD:'تظهر في لوحتك.',labels:'تحديثات النشرات',labelsD:'عندما تتغير نشرة دواء حفظته',replies:'الردود على ملاحظاتك',repliesD:'عندما يرد الفريق على ملاحظة أرسلتها',
+  privacy:'الخصوصية',privacyD:'ما يُحفظ في حسابك.',hist:'حفظ محادثاتي وعمليات بحثي',histD:'عند الإيقاف لا يُحفظ أي جديد، ويبقى السجل السابق إلى أن تحذفه.',
+  pw:'كلمة المرور',pwD:'تغييرها يسجّل خروج أجهزتك الأخرى.',cur:'كلمة المرور الحالية',nw:'كلمة المرور الجديدة',nwP:'8 أحرف على الأقل',pwBtn:'تغيير كلمة المرور',pwShort:'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.',pwOk:'تم تغيير كلمة المرور وتسجيل خروج الأجهزة الأخرى.',pwWrong:'كلمة المرور الحالية غير صحيحة.',pwDemo:'الحساب التجريبي ليس له كلمة مرور لتغييرها.',
+  del:'حذف الحساب',delD:'لا يمكن التراجع عن هذه الخطوة.',delRow:'حذف هذا الحساب',delRowD:'يزيل حسابك ومحادثاتك وعمليات بحثك وأدويتك المحفوظة',delBtn:'حذف الحساب',delAsk:'أدخل كلمة المرور لحذف الحساب',delGo:'حذف نهائي',cancel:'إلغاء',delOk:'تم حذف الحساب.',delWrong:'كلمة المرور غير صحيحة.',
+  fail:'تعذر الحفظ. تأكد من الاتصال وحاول مرة أخرى.',account:'الحساب',dash:'لوحتي',settings:'الإعدادات',out:'تسجيل الخروج',outOk:'تم تسجيل الخروج.'}};
+const initialsOf=n=>(n||'').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+function AccountMenu({acct,go,lang}){
+ const s=SET[lang],u=acct.user;const [open,setOpen]=useState(false);const box=useRef(null),btn=useRef(null);
+ useEffect(()=>{if(!open)return;
+  const out=e=>{if(box.current&&!box.current.contains(e.target))setOpen(false)},key=e=>{if(e.key==='Escape'){setOpen(false);if(btn.current)btn.current.focus()}};
+  document.addEventListener('pointerdown',out);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',out);document.removeEventListener('keydown',key)}},[open]);
+ const pick=f=>()=>{setOpen(false);f()};
+ return html`<div className="acct" ref=${box} onBlur=${e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}><button ref=${btn} className="btn s" style=${{minHeight:44}} aria-label=${s.account} aria-expanded=${open} onClick=${()=>setOpen(o=>!o)}>${initialsOf(u.display_name)}</button>
+  ${open&&html`<div className="acct-pop"><div className="acct-who"><strong><bdi>${u.display_name}</bdi></strong><small><bdi>${u.email}</bdi></small></div>
+   <button onClick=${pick(()=>go('dashboard'))}>${s.dash}</button><button onClick=${pick(()=>go('settings'))}>${s.settings}</button><button onClick=${pick(()=>{acct.signOut();go('home',{toast:s.outOk})})}>${s.out}</button></div>`}</div>`}
+const Seg=({name,label,value,options,onChange})=>html`<div className="set-row stack" role="radiogroup" aria-label=${label}><span><strong>${label}</strong></span><div className="seg">${options.map(([v,l,lg])=>html`<label key=${v}><input type="radio" name=${name} checked=${value===v} onChange=${()=>onChange(v)}/><span lang=${lg}>${l}</span></label>`)}</div></div>`;
+function Settings({acct,go,lang,setLang,dark,setDark,toast}){
+ const s=SET[lang],u=acct.user;
+ const [busy,setBusy]=useState('');const [nm,setNm]=useState(null);const [pm,setPm]=useState(null);const [asking,setAsking]=useState(false);const [dm,setDm]=useState('');
+ const group=(id,title,note,body)=>html`<section className="set-group" aria-labelledby=${'set-'+id}><div><h2 id=${'set-'+id}>${title}</h2><p>${note}</p></div><div className="set-panel">${body}</div></section>`;
+ const saveName=e=>{e.preventDefault();const v=(new FormData(e.target).get('name')||'').trim();if(!v){setNm([s.nameBad,1]);return}
+  setBusy('name');setNm(null);acct.patch({display_name:v.slice(0,80)}).then(()=>{setBusy('');setNm([s.nameOk])},()=>{setBusy('');setNm([s.fail,1])})};
+ const flip=(k,title,note)=>html`<label className="set-row"><span><strong>${title}</strong><small>${note}</small></span><input type="checkbox" role="switch" className="sw" checked=${!!u[k]} disabled=${busy===k} onChange=${e=>{const v=e.target.checked;setBusy(k);acct.patch({[k]:v}).then(()=>setBusy(''),()=>{setBusy('');toast(s.fail)})}}/></label>`;
+ const savePw=e=>{e.preventDefault();const form=e.target,f=new FormData(form),nw=f.get('new')||'';if(acct.demo){setPm([s.pwDemo]);return}
+  if(nw.length<8){setPm([s.pwShort,1]);return}
+  setBusy('pw');setPm(null);acct.password(f.get('current')||'',nw).then(()=>{setBusy('');form.reset();setPm([s.pwOk])},x=>{setBusy('');setPm([x.status===403?s.pwWrong:s.fail,1])})};
+ const remove=e=>{e.preventDefault();const pw=new FormData(e.target).get('pw')||'';if(!acct.demo&&!pw){setDm(s.delWrong);return}
+  setBusy('del');setDm('');acct.remove(pw).then(()=>go('home',{toast:s.delOk}),x=>{setBusy('');setDm(x.status===403?s.delWrong:s.fail)})};
+ const msg=m=>m&&html`<p role=${m[1]?'alert':'status'} className=${'set-msg'+(m[1]?' bad':'')}>${m[0]}</p>`;
+ return html`<div className="wrap page set-view"><h1>${s.title}</h1><p className="soft">${u&&acct.demo?s.demo:s.sub}</p>
+  ${!u&&html`<div className="guest-strip"><span>${s.guest}</span><button className="btn s" onClick=${()=>go('auth',{mode:'login'})}>${s.signin}</button></div>`}
+  ${u&&group('profile',s.profile,s.profileD,html`<form className="set-form" onSubmit=${saveName} noValidate><label>${s.name}<input name="name" className="field" key=${u.display_name} defaultValue=${u.display_name} maxLength="80" autoComplete="name" dir="auto"/></label>${msg(nm)}<button className="btn p" disabled=${busy==='name'}>${s.save}</button></form><div className="set-row"><span><strong>${s.email}</strong><small>${s.emailD}</small></span><bdi className="soft" style=${{overflowWrap:'anywhere'}}>${u.email}</bdi></div>`)}
+  ${group('prefs',s.prefs,s.prefsD,html`<${Seg} name="lang" label=${s.lang} value=${lang} options=${[['en','English','en'],['ar','العربية','ar']]} onChange=${setLang}/><${Seg} name="theme" label=${s.theme} value=${dark?'dark':'light'} options=${[['dark',s.dark],['light',s.light]]} onChange=${v=>setDark(v==='dark')}/>`)}
+  ${u&&html`<${React.Fragment}>${group('notes',s.notes,s.notesD,html`${flip('notify_label_changes',s.labels,s.labelsD)}${flip('notify_feedback_replies',s.replies,s.repliesD)}`)}
+  ${group('privacy',s.privacy,s.privacyD,flip('save_history',s.hist,s.histD))}
+  ${group('pw',s.pw,s.pwD,html`<form className="set-form" onSubmit=${savePw} noValidate><label>${s.cur}<input id="pwc" name="current" type="password" className="field" autoComplete="current-password"/></label><label>${s.nw}<input id="pwn" name="new" type="password" className="field" placeholder=${s.nwP} autoComplete="new-password"/></label>${msg(pm)}<button className="btn s" disabled=${busy==='pw'}>${s.pwBtn}</button></form>`)}
+  ${group('del',s.del,s.delD,asking?html`<form className="set-form" onSubmit=${remove} noValidate><label>${s.delAsk}<input name="pw" type="password" className="field" autoComplete="current-password" autoFocus/></label>${dm&&msg([dm,1])}<div className="set-actions"><button className="btn danger solid" disabled=${busy==='del'}>${s.delGo}</button><button type="button" className="btn s" onClick=${()=>{setAsking(false);setDm('')}}>${s.cancel}</button></div></form>`:html`<div className="set-row stack"><span><strong>${s.delRow}</strong><small>${s.delRowD}</small></span><button className="btn danger" style=${{flex:'none'}} onClick=${()=>setAsking(true)}>${s.delBtn}</button></div>`)}</${React.Fragment}>`}
  </div>`;
 }
 
 /* ---------- App shell ---------- */
-const ROUTES=['home','assistant','search','alternatives','dashboard','details','auth','reset'];
+const ROUTES=['home','assistant','search','alternatives','dashboard','details','auth','settings','reset'];
 function App(){
  const rd=()=>{const h=location.hash.slice(1).split('?')[0];return ROUTES.includes(h)?h:'home'};
  const [route,setRoute]=useState(rd);const [p,setP]=useState({});
- const [lang,setLang]=useState('en');const [role,setRole]=useState('guest');const [q,setQ]=useState('brufin 400');
+ const [lang,setLangS]=useState(()=>store.get('pa.lang')==='ar'?'ar':'en');const [role,setRole]=useState('guest');const [q,setQ]=useState('brufin 400');
  const [chats,setChats]=useState([]);const [cur,setCur]=useState('c0');const [saved,setSaved]=useState([]);const [pending,setPending]=useState(null);
- const [msg,setMsg]=useState('');const [dark,setDark]=useState(true);const [searches,setSearches]=useState([]);
+ const [msg,setMsg]=useState('');const [dark,setDarkS]=useState(()=>store.get('pa.theme')!=='light');const [searches,setSearches]=useState([]);
  useEffect(()=>{const n=norm(q);if(route!=='search'||n.length<2)return;const tm=setTimeout(()=>setSearches(s=>s.includes(n)?s:[...s,n]),800);return()=>clearTimeout(tm)},[q,route]);
  const [live,setLive]=useState(null);const [health,setHealth]=useState(null);const [lastId,setLastId]=useState(null);const [user,setUser]=useState(null);const [savedIds,setSavedIds]=useState([]);
+ const [demoUser,setDemoUser]=useState({display_name:'Sara Khalil',email:'sara@example.com',save_history:true,notify_label_changes:true,notify_feedback_replies:true});
+ const setDark=v=>{setDarkS(v);store.set('pa.theme',v?'dark':'light')};
+ const setLang=v=>{setLangS(v);store.set('pa.lang',v);if(user)api('/api/me',{method:'PATCH',body:{language:v}}).then(setUser,()=>{})};
  const t=T[lang];
  const toast=m=>{setMsg(m);clearTimeout(window.__tt);window.__tt=setTimeout(()=>setMsg(''),2800)};
  const refreshSaved=()=>api('/api/me/saved-medicines').then(l=>setSavedIds(l.map(x=>x.medicine_id)),()=>{});
- const loadUser=u=>{setUser(u);refreshSaved();
+ const loadUser=u=>{setUser(u);refreshSaved();if(!store.get('pa.lang')&&u.language)setLangS(u.language);
   api('/api/me/conversations').then(list=>setChats(cs=>[...cs.filter(c=>!c.remote),...list.map(c=>({id:c.conversation_id,title:c.title,remote:true,msgs:null,count:c.message_count}))]),()=>{})};
  const signIn=(r,keep)=>{setToken(r.access_token,keep);loadUser(r.user)};
  const signOut=()=>{setToken(null);setUser(null);setSavedIds([]);setChats(cs=>cs.filter(c=>!c.remote));setCur('c'+Date.now())};
@@ -1520,7 +1604,10 @@ function App(){
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark]);
  const navR=['home','assistant','search','alternatives','dashboard'];
  const isLive=!!live,effRole=isLive?(user?'registered':'guest'):role;
- const initials=isLive&&user?user.display_name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase():'SK';
+ const acct=isLive?{user,patch:body=>api('/api/me',{method:'PATCH',body}).then(setUser),signOut,
+  password:(current_password,new_password)=>api('/api/me/password',{method:'POST',body:{current_password,new_password}}).then(r=>signIn(r)),
+  remove:password=>api('/api/me',{method:'DELETE',body:{password}}).then(signOut)}
+  :{demo:true,user:role==='guest'?null:demoUser,patch:b=>{setDemoUser(u=>({...u,...b}));return Promise.resolve()},signOut:()=>setRole('guest'),remove:()=>{setRole('guest');return Promise.resolve()}};
  const ctx={live:isLive,checking:live===null,health,user,setUser,savedIds,toggleSave,refreshSaved,signIn,signOut,lang};
  let page;
  if(route==='home')page=html`<${Home} t=${t} go=${go} setQ=${setQ} lang=${lang}/>`;
@@ -1528,14 +1615,15 @@ function App(){
  else if(route==='details')page=html`<${Details} id=${p.id||lastId} go=${go} role=${effRole} saved=${saved} setSaved=${setSaved}/>`;
  else if(route==='alternatives')page=html`<${Alternatives} id=${p.id||lastId} go=${go}/>`;
  else if(route==='assistant')page=html`<${Assistant} t=${t} go=${go} lang=${lang} role=${effRole} chats=${chats} setChats=${setChats} cur=${cur} setCur=${setCur} pending=${pending} clearPending=${()=>setPending(null)} dark=${dark} setDark=${setDark}/>`;
- else if(route==='auth')page=html`<${Auth} key=${p.mode||'login'} mode=${p.mode} go=${go} setRole=${setRole} chats=${chats}/>`;
+ else if(route==='auth')page=html`<${Auth} key=${p.mode||'login'} mode=${p.mode} go=${go} setRole=${setRole} setDemoUser=${setDemoUser} chats=${chats}/>`;
+ else if(route==='settings')page=html`<${Settings} acct=${acct} go=${go} lang=${lang} setLang=${setLang} dark=${dark} setDark=${setDark} toast=${toast}/>`;
  else if(route==='reset')page=html`<${Reset} go=${go}/>`;
- else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} searches=${searches} setRole=${setRole} setQ=${setQ}/>`;
+ else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} searches=${searches} name=${demoUser.display_name} setQ=${setQ}/>`;
  return html`<${Ctx.Provider} value=${ctx}><header className="top"><div className="wrap">
   <a className="logo" href="#home" aria-label=${lang==='ar'?'فارما أسيستنت، الرئيسية':'PharmaAssistant home'} onClick=${e=>{e.preventDefault();go('home')}}><${Logo} lang=${lang}/></a>
   <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}>${t.nav[i]}${route===r&&FM&&html`<${FM.motion.span} layoutId="nav-ul" className="nav-ul" transition=${SPRING}/>`}</a>`)}</nav>
   <div className="tools"><button className="btn s" style=${{minHeight:44,padding:'0 12px',fontSize:14,fontFamily:lang==='en'?'"IBM Plex Sans Arabic",sans-serif':'"Instrument Sans",sans-serif'}} onClick=${()=>setLang(lang==='en'?'ar':'en')}>${t.lang}</button>
-   ${effRole==='guest'?html`<button className="btn p" style=${{minHeight:44}} onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<button className="btn s" style=${{minHeight:44}} onClick=${()=>go('dashboard')} aria-label="Account">${initials}</button>`}</div></div>
+   ${effRole==='guest'?html`<button className="btn p" style=${{minHeight:44}} onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<${AccountMenu} acct=${acct} go=${go} lang=${lang}/>`}</div></div>
   <div className="demo">${isLive?t.live:t.demo}</div></header>
  <${Mo} as="main" className="view" key=${route} initial=${{opacity:0,y:8}} animate=${{opacity:1,y:0}} transition=${{duration:.24,ease:EASE}}>${page}</${Mo}>
  ${route!=='assistant'&&html`<footer><div className="wrap" style=${{display:'flex',gap:24,flexWrap:'wrap'}}><span className="fm"><svg className="lg2" viewBox="2 -1 96 96" width="24" height="24" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_ICON}></svg><span><strong>PharmaAssistant</strong>. Smarter medication information. Safer decisions.</span></span><span className="uni" style=${{marginInlineStart:'auto'}}><span>${UNI[lang==='ar'?'ar':'en'][0]}</span><${Aaup}/></span></div></footer>`}
