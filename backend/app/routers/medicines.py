@@ -114,9 +114,11 @@ def medicine_offers(conn: Db, medicine_id: UUID):
 
 @router.get("/medicines/{medicine_id}/translation", response_model=TranslationResponse,
             summary="Machine translation of the label summary")
-def medicine_translation(conn: Db, medicine_id: UUID, language: Language = "ar"):
-    """Translates the patient summary and safety excerpts with the configured translation provider.
-    The English label stays the reference. 503 when no provider is configured."""
+def medicine_translation(conn: Db, medicine_id: UUID, language: Language = "ar",
+                         field: Annotated[str | None, Query(max_length=40)] = None):
+    """Translates the label summary with the configured translation provider: the start of every
+    section and all safety excerpts, or with `field` one whole section. The English label stays the
+    reference. 503 when no provider is configured."""
     if language == "en":
         raise HTTPException(422, "The labels are already in English")
     if translate.provider() == "none":
@@ -126,14 +128,19 @@ def medicine_translation(conn: Db, medicine_id: UUID, language: Language = "ar")
     summary = catalogue.summarize(row)
     keys = ["uses", "dosage_forms", "side_effects", "contraindications", "warnings", "ask_before_use",
             "stop_use", "interactions"]
-    texts = [summary[k] or "" for k in keys]
-    safety_keys = [(g, i) for g, group in summary["safety"].items() for i, _ in enumerate(group["excerpts"])]
+    source = {k: summary[k] or "" for k in keys}
+    source["boxed_warning"] = catalogue.section_text(row["sections"], "boxed_warning") or ""
+    if field and field not in source:
+        raise HTTPException(422, "Unknown label section")
+    keys = [field] if field else list(source)
+    texts = [source[k] if field else translate.brief(source[k]) for k in keys]
+    safety_keys = [] if field else [(g, i) for g, group in summary["safety"].items() for i, _ in enumerate(group["excerpts"])]
     texts += [summary["safety"][g]["excerpts"][i]["text"] for g, i in safety_keys]
     try:
         translated = translate.translate_texts(conn, texts, language)
     except translate.TranslationUnavailable as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "The translation service did not answer. Try again later.") from exc
-    fields = {k: (translated[i] if summary[k] else None) for i, k in enumerate(keys)}
+    fields = {k: (translated[i] if source[k] else None) for i, k in enumerate(keys)}
     safety: dict[str, list[str]] = {g: [] for g in summary["safety"]}
     for (g, _), text in zip(safety_keys, translated[len(keys):]):
         safety[g].append(text)
@@ -146,8 +153,20 @@ def medicine_translation(conn: Db, medicine_id: UUID, language: Language = "ar")
 
 
 @router.get("/interactions", response_model=InteractionResponse, summary="Check two medicines together")
-def interaction(conn: Db, first: UUID, second: UUID):
+def interaction(conn: Db, first: UUID, second: UUID, language: Language = "en"):
     """Pharmacist-reviewed records first, then passages in either approved label that name the other
     medicine, its ingredient or its drug class, and shared active ingredients. Not a clinical
-    assessment: a `none_found` result does not mean the pair is safe."""
-    return interactions.check(conn, first, second)
+    assessment: a `none_found` result does not mean the pair is safe. With `language=ar` the passages
+    are machine-translated when a provider is set (`translated: true`)."""
+    result = interactions.check(conn, first, second)
+    passages = [*result["reviewed"], *result["mentions"]]
+    if language == "ar" and passages and translate.provider() != "none":
+        keys = ["summary"] * len(result["reviewed"]) + ["text"] * len(result["mentions"])
+        try:
+            texts = translate.translate_texts(conn, [p[k] for p, k in zip(passages, keys)], language)
+        except translate.TranslationUnavailable:
+            return result
+        for passage, key, text in zip(passages, keys, texts):
+            passage[key] = text
+        result["translated"] = True
+    return result

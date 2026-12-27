@@ -1,5 +1,7 @@
 from conftest import medicine_id
 
+import pytest
+
 from app.config import get_settings
 from app.services import translate
 
@@ -108,3 +110,77 @@ def test_libretranslate_client(monkeypatch):
     finally:
         settings.libretranslate_url = old
         monkeypatch.setattr(httpx, "post", real_post)
+
+
+def test_long_text_is_translated_whole(client, monkeypatch, db):
+    calls = []
+
+    def fake(name, texts, target):
+        calls.append(sum(map(len, texts)))
+        return [t.upper() for t in texts]
+    fake_translations(monkeypatch, [])
+    monkeypatch.setattr(translate, "call_provider", fake)
+    text = "\n\n".join(f"Paragraph {i}. It has a warning number {i}. " + "Read it all. " * 20 for i in range(60))
+    assert "".join(translate.split(text)) == text
+    assert translate.translate_texts(db, [text, "", "Short."]) == [text.upper(), "", "SHORT."]
+    assert len(calls) > 1 and max(calls) <= translate.BATCH_CHARS
+
+
+def test_translated_parts_survive_a_failure(client, monkeypatch, db):
+    good = []
+
+    def flaky(name, texts, target):
+        if any("BAD" in t for t in texts):
+            raise translate.TranslationUnavailable("quota")
+        good.extend(texts)
+        return ["ع" for _ in texts]
+    fake_translations(monkeypatch, [])
+    monkeypatch.setattr(translate, "call_provider", flaky)
+    first, second = "Good text. " * 300, "BAD text. " * 300
+    with pytest.raises(translate.TranslationUnavailable):
+        translate.translate_texts(db, [first, second])
+    done = len(good)
+    assert done >= 1
+    with pytest.raises(translate.TranslationUnavailable):
+        translate.translate_texts(db, [first, second])
+    assert len(good) == done, "finished parts come from the cache"
+
+
+def test_one_whole_section_translation(client, monkeypatch):
+    fake_translations(monkeypatch, [])
+    mid = medicine_id(client, "Tylenol Extra Strength")
+    body = client.get(f"/api/medicines/{mid}/translation", params={"field": "warnings"}).json()
+    assert list(body["fields"]) == ["warnings"] and body["safety"] == {g: [] for g in body["safety"]}
+    assert client.get(f"/api/medicines/{mid}/translation", params={"field": "secrets"}).status_code == 422
+
+
+def test_interaction_passages_in_arabic(client, monkeypatch):
+    first, second = medicine_id(client, "Advil"), medicine_id(client, "Tylenol Extra Strength")
+    params = {"first": first, "second": second, "language": "ar"}
+    assert client.get("/api/interactions", params=params).json()["translated"] is False
+    fake_translations(monkeypatch, [])
+    body = client.get("/api/interactions", params=params).json()
+    assert body["translated"] is bool(body["mentions"] or body["reviewed"])
+    assert all(m["text"].startswith("[ع]") for m in body["mentions"])
+    assert client.get("/api/interactions", params={**params, "language": "en"}).json()["translated"] is False
+
+
+def test_model_translation_gets_room_for_a_whole_label(monkeypatch):
+    from json import dumps, loads
+
+    import httpx
+
+    from app.services import llm
+    seen = {}
+
+    def post(url, json=None, timeout=None, **_):
+        seen.update(body=json, timeout=timeout)
+        texts = loads(json["messages"][1]["content"])
+        reply = dumps(["ع " + t for t in texts], ensure_ascii=False)
+        return httpx.Response(200, request=httpx.Request("POST", url),
+                              json={"choices": [{"message": {"content": f"```json\n{reply}\n```"}, "finish_reason": "stop"}]})
+    monkeypatch.setattr(llm.httpx, "post", post)
+    settings = get_settings()
+    monkeypatch.setattr(settings, "openai_api_key", "test-key")
+    assert translate.call_provider("llm", ["Take with food.", "Ask a doctor."], "ar") == ["ع Take with food.", "ع Ask a doctor."]
+    assert seen["body"]["max_tokens"] >= 8000 and "Arabic" in seen["body"]["messages"][0]["content"]

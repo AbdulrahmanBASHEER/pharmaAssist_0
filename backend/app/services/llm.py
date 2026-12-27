@@ -76,13 +76,14 @@ Rules:
 - Reply in {language}."""
 
 
-def complete(messages: list[dict], temperature: float = 0.2) -> str:
+def complete(messages: list[dict], temperature: float = 0.2, max_tokens: int | None = None,
+             patience: float = 1.0) -> str:
     """The first usable reply from the configured model or its fallbacks. The last one left is tried
-    twice if it is busy."""
+    twice if it is busy. `patience` stretches the time limits for long work such as translation."""
     settings = get_settings()
     if not settings.openai_api_key:
         raise LLMUnavailable("No model API key configured")
-    deadline = time.monotonic() + max(TOTAL_SECONDS, settings.openai_timeout_seconds)
+    deadline = time.monotonic() + max(TOTAL_SECONDS, settings.openai_timeout_seconds) * patience
     reason = "no model configured"
     now = time.monotonic()
     queue = sorted(settings.llm_models, key=lambda m: _resting.get(m, 0) > now)   # stable: order is kept
@@ -94,14 +95,15 @@ def complete(messages: list[dict], temperature: float = 0.2) -> str:
                 logger.warning("Assistant models took too long (%s)", reason)
                 raise LLMUnavailable(reason)
             body = {"model": model, "messages": messages, "temperature": temperature,
-                    "max_tokens": settings.openai_max_tokens}
+                    "max_tokens": max_tokens or settings.openai_max_tokens}
             if settings.openai_reasoning_effort:
                 body["reasoning_effort"] = settings.openai_reasoning_effort
             try:
                 response = httpx.post(
                     f"{settings.openai_base_url.rstrip('/')}/chat/completions",
                     headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                    json=body, timeout=min(settings.openai_timeout_seconds, left, left if last else SWITCH_SECONDS))
+                    json=body, timeout=min(settings.openai_timeout_seconds * patience, left,
+                                                left if last else SWITCH_SECONDS * patience))
                 response.raise_for_status()
                 choice = response.json()["choices"][0]
                 text = choice["message"].get("content")
@@ -127,7 +129,7 @@ def complete(messages: list[dict], temperature: float = 0.2) -> str:
             if choice.get("finish_reason") == "length":
                 # Half a medicine answer can lose its warning, so it is never shown
                 reason = f"{model}: answer cut off"
-                logger.warning("Assistant model %s hit OPENAI_MAX_TOKENS (%s)", model, settings.openai_max_tokens)
+                logger.warning("Assistant model %s hit its token limit (%s)", model, body["max_tokens"])
                 break
             if text and text.strip():
                 _resting.pop(model, None)

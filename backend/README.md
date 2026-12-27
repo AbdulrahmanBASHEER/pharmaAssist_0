@@ -82,7 +82,7 @@ All routes are under `/api`. Signed-in routes take `Authorization: Bearer <acces
 | `GET /medicines/{medicine_id}` | The published label: attributes, sections, and a patient `summary` with uses, warnings and safety excerpts for pregnancy, children, older adults and chronic conditions. `404` when not published |
 | `GET /medicines/{medicine_id}/alternatives` | Pharmacist-verified alternatives, plus other published products with the same active ingredients, marked unverified |
 | `GET /medicines/{medicine_id}/offers` | Pharmacy availability: the latest report from each pharmacy in the last `OFFER_MAX_AGE_DAYS`, in stock first, then cheapest. `status` is `listed` or `none` |
-| `GET /medicines/{medicine_id}/translation?language=ar` | Machine translation of the label summary and safety excerpts; `503` when no translation provider is set |
+| `GET /medicines/{medicine_id}/translation?language=ar` | Machine translation of the label: the start of every section and all safety excerpts, or one whole section with `&field=warnings`; `503` when no translation provider is set |
 | `GET /interactions?first=&second=` | Two-medicine check: pharmacist-reviewed records, shared active ingredients, and label passages that name the other medicine, its ingredient or its drug class. `status` is `reviewed`, `label_mentions` or `none_found` |
 | `POST /chat` | The assistant (below) |
 | `POST /auth/register`, `POST /auth/login` | Create an account or sign in; both return an access token and the user |
@@ -139,7 +139,7 @@ Offers are reports entered by staff through `POST /api/staff/offers` or `python 
 
 US labels only use US names, so `بروفين`, `باراسيتامول`, `paracetamol` or `Panadol` would find nothing. `pharma.name_aliases` (`007_name_aliases.sql`) maps 185 Arabic names, international names and regional brands to the catalogue's ingredients. Search and the assistant normalise Arabic letter forms, strip the article and allow small spelling slips, then search in English; the search response says what it did in `interpreted_as`. The names were written for this project from common pharmacy spellings: a pharmacist should check and extend the table.
 
-For the label text itself, set a translation provider. LibreTranslate is free and runs on your own server (`docker run -p 5000:5000 libretranslate/libretranslate`, then `LIBRETRANSLATE_URL=http://localhost:5000`); `TRANSLATION_PROVIDER=llm` uses the configured model instead. Translations are cached in `app.translations`, so each passage is translated once. The English label is always the reference.
+For the label text itself, set a translation provider. LibreTranslate is free and runs on your own server (`docker run -p 5000:5000 libretranslate/libretranslate`, then `LIBRETRANSLATE_URL=http://localhost:5000`); `TRANSLATION_PROVIDER=llm` uses the configured model instead. Long sections are split into pieces, translated a few at a time, and finished pieces are kept if a later one fails. `GET /interactions?...&language=ar` translates the label passages too. Translations are cached in `app.translations`, so each passage is translated once. The English label is always the reference.
 
 ## Password reset
 
@@ -165,7 +165,7 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 .venv/bin/python -m pytest
 ```
 
-110 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
+115 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
 
 ## Still needs real-world input
 

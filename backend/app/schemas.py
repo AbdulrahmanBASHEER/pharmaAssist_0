@@ -177,6 +177,7 @@ class InteractionResponse(BaseModel):
     duplicate_ingredients: list[str]
     mentions: list[LabelMention]
     note: str
+    translated: bool = False
 
 
 class TranslationResponse(BaseModel):
