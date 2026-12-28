@@ -11,6 +11,7 @@ from psycopg import Connection
 
 from ..config import get_settings
 from . import catalogue, interactions, llm, translate
+from .names import terms_in_text
 
 GROUP_PATTERNS = {
     "pregnancy": re.compile(r"pregnan|trimester|expecting a baby|breast[- ]?feed|nursing|حامل|الحمل|حمل|رضاعة|مرضع", re.I),
@@ -413,7 +414,7 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         language = "ar"
     groups, intents = detect(message)
     base = {"detected": {"groups": groups, "intents": intents}, "medicine": None, "candidates": [],
-            "warnings": [], "sources": [], "disclaimer": DISCLAIMER[language]}
+            "warnings": [], "sources": [], "follow_up": [], "disclaimer": DISCLAIMER[language]}
 
     if URGENT.search(message):
         return {**base, **_urgent_answer(message, language)}
@@ -443,6 +444,13 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         if how == "ambiguous":
             text = ("وجدت أكثر من منتج بهذا الاسم. اختر المنتج الموجود على علبتك حتى أشرح نشرته." if ar else
                     "I found more than one product with that name. Pick the one on your pack and I'll explain its label.")
+            brand = next((t for t in terms_in_text(conn, message) if t["kind"] == "regional_brand"), None)
+            if brand:   # say what the name was read as: a brand sold here, or a misspelling of one
+                text = (f"«{brand['alias']}» غير موجود في القائمة الأمريكية. هذه منتجات بنفس المادة الفعالة "
+                        f"({brand['target']}). تأكد من المادة الفعالة على علبتك، ثم اختر منتجًا لأشرح نشرته." if ar else
+                        f"“{brand['alias'].title()}” is not in the US catalogue. These products have the same active "
+                        f"ingredient ({brand['target']}). Check the active ingredient on your pack, then pick one and "
+                        "I'll explain its label.")
             return {**base, "status": "needs_selection", "text": text, "mode": "clarification",
                     "confidence": "medium", "candidates": candidates}
         if how == "approximate":

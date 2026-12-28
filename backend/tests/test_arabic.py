@@ -184,3 +184,12 @@ def test_model_translation_gets_room_for_a_whole_label(monkeypatch):
     monkeypatch.setattr(settings, "openai_api_key", "test-key")
     assert translate.call_provider("llm", ["Take with food.", "Ask a doctor."], "ar") == ["ع Take with food.", "ع Ask a doctor."]
     assert seen["body"]["max_tokens"] >= 8000 and "Arabic" in seen["body"]["messages"][0]["content"]
+
+
+def test_one_slip_in_a_regional_brand_is_understood(client):
+    body = client.get("/api/medicines/search", params={"q": "pandol"}).json()
+    assert body["interpreted_as"]["query"] == "acetaminophen" and body["results"]
+    assert client.get("/api/medicines/search", params={"q": "lasix"}).json()["interpreted_as"] is None, "not Losec"
+    chat = client.post("/api/chat", json={"message": "pandol", "language": "ar"}).json()
+    assert chat["status"] == "needs_selection" and chat["candidates"]
+    assert "panadol" in chat["text"] and "acetaminophen" in chat["text"]

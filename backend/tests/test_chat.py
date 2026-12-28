@@ -1,3 +1,4 @@
+import pytest
 from conftest import medicine_id
 
 from app.services import llm
@@ -128,3 +129,19 @@ def test_language_model_failure_falls_back(client, monkeypatch):
     monkeypatch.setattr(llm, "generate", broken)
     body = ask(client, message="What is Tylenol Extra Strength used for?")
     assert body["mode"] == "label_excerpt" and body["status"] == "answered"
+
+
+@pytest.mark.parametrize("message, status, language", [
+    ("Is ibuprofen safe in my second trimester?", "needs_selection", "en"),
+    ("tylenool extra strenght", None, "en"),
+    ("pandol", None, "ar"),
+    ("zzqqxx", "no_match", "ar"),
+    ("hello", "no_match", "en"),
+    ("I took the whole pack, overdose", "urgent", "en"),
+    ("Can I take ibuprofen with warfarin?", None, "en"),
+])
+def test_every_kind_of_reply_is_saved_for_signed_in_users(client, user, message, status, language):
+    body = ask(client, user["headers"], message=message, language=language)
+    assert status is None or body["status"] == status
+    saved = client.get(f"/api/me/conversations/{body['conversation_id']}", headers=user["headers"]).json()["messages"]
+    assert [m["role"] for m in saved] == ["user", "assistant"] and saved[1]["content"] == body["text"]

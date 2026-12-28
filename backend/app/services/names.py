@@ -67,6 +67,11 @@ def _lookup(aliases: dict[str, dict], phrase: str) -> dict | None:
                         best, score = row, ratio
             if score >= 0.86:
                 return best
+    elif len(key) >= 6 and key.isalpha():                  # one slip in a brand name: pandol
+        for alias, row in aliases.items():
+            if (row["kind"] == "regional_brand" and alias[0] == key[0] and abs(len(alias) - len(key)) <= 1
+                    and SequenceMatcher(None, key, alias).ratio() >= 0.9):
+                return row
     return None
 
 
@@ -100,7 +105,7 @@ def terms_in_text(conn: Connection, text: str) -> list[dict]:
             phrase = " ".join(words[start:start + size])
             row = _lookup(aliases, phrase)
             if row:
-                found.append({"target": row["target"], "typed": phrase, "kind": row["kind"],
+                found.append({"target": row["target"], "typed": phrase, "alias": row["alias"], "kind": row["kind"],
                               "start": start, "end": start + size})
                 used |= span
     return found
