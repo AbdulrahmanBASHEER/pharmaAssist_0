@@ -122,7 +122,7 @@ def terms(text: str) -> list[str]:
 
 # Brands sold in Palestine, each with the source that names it. `catalogue_term` is what its labels are
 # searched by; `names` checks whether the catalogue has one.
-with (Path(__file__).parents[1] / "data" / "brands_in_palestine.csv").open(encoding="utf-8", newline="") as _file:
+with (Path(__file__).parents[3] / "data" / "palestine" / "brands.csv").open(encoding="utf-8", newline="") as _file:
     LOCAL_BRANDS: list[dict[str, str]] = list(csv.DictReader(_file))
 WELL_KNOWN = frozenset(brand.lower() for brand, _ in MISSING)
 

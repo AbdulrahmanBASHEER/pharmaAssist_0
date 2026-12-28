@@ -1,0 +1,361 @@
+ingredient,name_en,name_ar
+halothane,halothane,هالوثان
+isoflurane,isoflurane,إيزوفلوران
+nitrous-oxide,nitrous oxide,أكسيد النيتروز
+oxygen,oxygen,أكسجين
+ketamine,ketamine,كيتامين
+propofol,propofol,بروبوفول
+thiopental,thiopental,ثيوبنتال
+bupivacaine,bupivacaine,بوبيفاكايين
+lidocaine,lidocaine,ليدوكايين
+mepivacaine,mepivacaine,ميبيفاكايين
+ephedrine,ephedrine,إيفيدرين
+midazolam,midazolam,ميدازولام
+diclofenac,diclofenac,ديكلوفيناك
+ibuprofen,ibuprofen,إيبوبروفين
+indomethacin,indomethacin,إندوميثاسين
+paracetamol,paracetamol,باراسيتامول
+fentanyl,fentanyl,فنتانيل
+morphine,morphine,مورفين
+oxycodone-and-aspirin,oxycodone and aspirin,أوكسيكودون وأسبرين
+pethidine,pethidine,بيثيدين
+allopurinol,allopurinol,ألوبيورينول
+colchicine,colchicine,كولشيسين
+chlorpheniramine,chlorpheniramine,كلورفينيرامين
+dexamethasone,dexamethasone,ديكساميثازون
+epinephrine,epinephrine,إبينفرين (أدرينالين)
+hydrocortisone,hydrocortisone,هيدروكورتيزون
+loratadine,loratadine,لوراتادين
+prednisolone,prednisolone,بريدنيزولون
+promethazine,promethazine,بروميثازين
+activated-charcoal,activated charcoal,فحم منشط
+acetylcysteine,acetylcysteine,أسيتيل سيستئين
+atropine,atropine,أتروبين
+deferasirox,deferasirox,ديفيراسيروكس
+deferoxamine,deferoxamine,ديفيروكسامين
+flumazenil,flumazenil,فلومازينيل
+methylene-blue,methylene blue,أزرق الميثيلين
+naloxone,naloxone,نالوكسون
+neostigmine,neostigmine,نيوستيغمين
+obidoxime,obidoxime,أوبيدوكسيم
+penicillamine,penicillamine,بنسيلامين
+carbamazepine,carbamazepine,كاربامازيبين
+clonazepam,clonazepam,كلونازيبام
+lamotrigine,lamotrigine,لاموتريجين
+magnesium-sulfate,magnesium sulfate,سلفات المغنيسيوم
+phenobarbital,phenobarbital,فينوباربيتال
+phenytoin,phenytoin,فينيتوين
+topiramate,topiramate,توبيراميت
+valproate,valproate,فالبروات
+vigabatrin,vigabatrin,فيغاباترين
+albendazole,albendazole,ألبيندازول
+mebendazole,mebendazole,ميبيندازول
+amoxicillin,amoxicillin,أموكسيسيلين
+amoxicillin-and-clavulanic-acid,amoxicillin and clavulanic acid,أموكسيسيلين وحمض الكلافولانيك
+ampicillin,ampicillin,أمبيسيلين
+benzathine-benzylpenicillin,benzathine benzylpenicillin,بنزاثين بنزيل بنسلين
+benzylpenicillin,benzylpenicillin,بنزيل بنسلين
+cefalexin,cefalexin,سيفالكسين
+cefazolin,cefazolin,سيفازولين
+cefotaxime,cefotaxime,سيفوتاكسيم
+ceftriaxone,ceftriaxone,سيفترياكسون
+cefuroxime,cefuroxime,سيفوروكسيم
+ceftazidime,ceftazidime,سيفتازيديم
+cloxacillin,cloxacillin,كلوكساسيلين
+meropenem,meropenem,ميروبينيم
+phenoxymethylpenicillin,phenoxymethylpenicillin,فينوكسي ميثيل بنسلين
+piperacillin,piperacillin,بيبيراسيلين
+amikacin,amikacin,أميكاسين
+azithromycin,azithromycin,أزيثروميسين
+chloramphenicol,chloramphenicol,كلورامفينيكول
+ciprofloxacin,ciprofloxacin,سيبروفلوكساسين
+clindamycin,clindamycin,كلينداميسين
+doxycycline,doxycycline,دوكسيسايكلين
+erythromycin,erythromycin,إريثروميسين
+gentamicin,gentamicin,جنتاميسين
+metronidazole,metronidazole,ميترونيدازول
+nalidixic-acid,nalidixic acid,حمض الناليديكسيك
+trimethoprim-and-sulfamethoxazole,trimethoprim and sulfamethoxazole,تريميثوبريم وسلفاميثوكسازول
+teicoplanin,teicoplanin,تيكوبلانين
+vancomycin,vancomycin,فانكوميسين
+ethambutol,ethambutol,إيثامبوتول
+isoniazid,isoniazid,أيزونيازيد
+pyrazinamide,pyrazinamide,بيرازيناميد
+rifampicin,rifampicin,ريفامبيسين
+streptomycin,streptomycin,ستربتوميسين
+amphotericin-b,amphotericin b,أمفوتيريسين ب
+fluconazole,fluconazole,فلوكونازول
+griseofulvin,griseofulvin,غريزوفولفين
+miconazole,miconazole,ميكونازول
+nystatin,nystatin,نيستاتين
+aciclovir,aciclovir,أسيكلوفير
+abacavir,abacavir,أباكافير
+didanosine,didanosine,ديدانوسين
+emtricitabine,emtricitabine,إمتريسيتابين
+lamivudine,lamivudine,لاميفودين
+nelfinavir,nelfinavir,نلفينافير
+stavudine,stavudine,ستافودين
+tenofovir,tenofovir,تينوفوفير
+zalcitabine,zalcitabine,زالسيتابين
+zidovudine,zidovudine,زيدوفودين
+indinavir,indinavir,إندينافير
+ritonavir,ritonavir,ريتونافير
+saquinavir,saquinavir,ساكوينافير
+efavirenz-emtricitabine-and-tenofovir,"efavirenz, emtricitabine and tenofovir",إيفافيرنز وإمتريسيتابين وتينوفوفير
+emtricitabine-and-tenofovir,emtricitabine and tenofovir,إمتريسيتابين وتينوفوفير
+lopinavir-and-ritonavir,lopinavir and ritonavir,لوبينافير وريتونافير
+zidovudine-and-lamivudine,zidovudine and lamivudine,زيدوفودين ولاميفودين
+zidovudine-and-lamivudine-and-nevirapine,zidovudine and lamivudine and nevirapine,زيدوفودين ولاميفودين ونيفيرابين
+stavudine-and-lamivudine-and-nevirapine,stavudine and lamivudine and nevirapine,ستافودين ولاميفودين ونيفيرابين
+adefovir,adefovir,أديفوفير
+efavirenz,efavirenz,إيفافيرنز
+peginterferon-alfa-2a,peginterferon alfa-2a,بيغ إنترفيرون ألفا-2أ
+ribavirin,ribavirin,ريبافيرين
+sodium-stibogluconate,sodium stibogluconate,ستيبوغلوكونات الصوديوم
+hydroxychloroquine,hydroxychloroquine,هيدروكسي كلوروكين
+propranolol,propranolol,بروبرانولول
+azathioprine,azathioprine,آزاثيوبرين
+ciclosporin,ciclosporin,سيكلوسبورين
+mycophenolate-mofetil,mycophenolate mofetil,ميكوفينولات موفيتيل
+tacrolimus,tacrolimus,تاكروليموس
+interferon-beta-1a,interferon beta-1a,إنترفيرون بيتا-1أ
+fluorouracil,fluorouracil,فلورويوراسيل
+asparaginase,asparaginase,أسباراجيناز
+dactinomycin,dactinomycin,داكتينوميسين
+doxorubicin,doxorubicin,دوكسوروبيسين
+bcg-bladder,BCG (bladder),بي سي جي للمثانة
+bleomycin,bleomycin,بليوميسين
+calcium-folinate,calcium folinate,فولينات الكالسيوم
+capecitabine,capecitabine,كابيسيتابين
+carboplatin,carboplatin,كاربوبلاتين
+carmustine,carmustine,كارموستين
+chlorambucil,chlorambucil,كلورامبوسيل
+cisplatin,cisplatin,سيسبلاتين
+cyclophosphamide,cyclophosphamide,سيكلوفوسفاميد
+cytarabine,cytarabine,سيتارابين
+dacarbazine,dacarbazine,داكاربازين
+daunorubicin,daunorubicin,داونوروبيسين
+docetaxel,docetaxel,دوسيتاكسيل
+epirubicin,epirubicin,إبيروبيسين
+etoposide,etoposide,إيتوبوسيد
+fludarabine,fludarabine,فلودارابين
+filgrastim,filgrastim,فيلغراستيم
+gemcitabine,gemcitabine,جيمسيتابين
+hydroxyurea,hydroxyurea,هيدروكسي يوريا
+imatinib,imatinib,إيماتينيب
+interferon-alfa-2a,interferon alfa-2a,إنترفيرون ألفا-2أ
+ifosfamide,ifosfamide,إيفوسفاميد
+megestrol,megestrol,ميجيسترول
+methotrexate,methotrexate,ميثوتركسات
+melphalan,melphalan,ملفالان
+mercaptopurine,mercaptopurine,ميركابتوبيورين
+mesna,mesna,ميسنا
+mitomycin,mitomycin,ميتوميسين
+mitoxantrone,mitoxantrone,ميتوكسانترون
+oxaliplatin,oxaliplatin,أوكساليبلاتين
+paclitaxel,paclitaxel,باكليتاكسيل
+pamidronic-acid,pamidronic acid,حمض الباميدرونيك
+thioguanine,thioguanine,ثيوغوانين
+vinblastine,vinblastine,فينبلاستين
+vincristine,vincristine,فينكريستين
+vinorelbine,vinorelbine,فينوريلبين
+bicalutamide,bicalutamide,بيكالوتاميد
+letrozole,letrozole,ليتروزول
+tamoxifen,tamoxifen,تاموكسيفين
+goserelin,goserelin,غوسيريلين
+ondansetron,ondansetron,أوندانسيترون
+bromocriptine,bromocriptine,بروموكريبتين
+levodopa-and-carbidopa,levodopa and carbidopa,ليفودوبا وكاربيدوبا
+trihexyphenidyl,trihexyphenidyl,ترايهكسيفينيديل
+erythropoietin,erythropoietin,إريثروبويتين
+ferrous-sulfate-and-folic-acid,ferrous sulfate and folic acid,سلفات الحديد وحمض الفوليك
+folic-acid,folic acid,حمض الفوليك
+iron-sucrose,iron sucrose,سكروز الحديد
+hydroxocobalamin,hydroxocobalamin,هيدروكسوكوبالامين
+enoxaparin,enoxaparin,إينوكسابارين
+heparin,heparin,هيبارين
+phytomenadione-vitamin-k1,phytomenadione (vitamin K1),فيتوميناديون (فيتامين K1)
+protamine-sulfate,protamine sulfate,سلفات البروتامين
+tranexamic-acid,tranexamic acid,حمض الترانيكساميك
+warfarin,warfarin,وارفارين
+hydroxyethyl-starch,hydroxyethyl starch,هيدروكسي إيثيل النشا
+factor-viii,factor viii,العامل الثامن
+factor-ix-complex,factor ix complex,معقد العامل التاسع
+human-albumin,human albumin,ألبومين بشري
+atenolol,atenolol,أتينولول
+bisoprolol,bisoprolol,بيسوبرولول
+glyceryl-trinitrate,glyceryl trinitrate,نيتروغليسرين
+isosorbide-mononitrate,isosorbide mononitrate,إيزوسوربيد أحادي النترات
+isosorbide-dinitrate,isosorbide dinitrate,إيزوسوربيد ثنائي النترات
+verapamil,verapamil,فيراباميل
+adenosine,adenosine,أدينوزين
+amiodarone,amiodarone,أميودارون
+digoxin,digoxin,ديجوكسين
+isoprenaline,isoprenaline,أيزوبرينالين
+amlodipine,amlodipine,أملوديبين
+enalapril,enalapril,إينالابريل
+doxazosin,doxazosin,دوكسازوسين
+diltiazem,diltiazem,ديلتيازيم
+hydralazine,hydralazine,هيدرالازين
+labetalol,labetalol,لابيتالول
+losartan,losartan,لوسارتان
+methyldopa,methyldopa,ميثيل دوبا
+sodium-nitroprusside,sodium nitroprusside,نيتروبروسيد الصوديوم
+carvedilol,carvedilol,كارفيديلول
+dopamine,dopamine,دوبامين
+dobutamine,dobutamine,دوبوتامين
+phenylephrine,phenylephrine,فينيليفرين
+aspirin,aspirin,أسبرين
+clopidogrel,clopidogrel,كلوبيدوغريل
+streptokinase,streptokinase,ستربتوكيناز
+atorvastatin,atorvastatin,أتورفاستاتين
+terbinafine,terbinafine,تيربينافين
+fusidic-acid,fusidic acid,حمض الفوسيديك
+silver-sulfadiazine,silver sulfadiazine,سلفاديازين الفضة
+betamethasone,betamethasone,بيتاميثازون
+calamine-zinc-oxide,calamine-zinc oxide,كالامين وأكسيد الزنك
+acitretin,acitretin,أسيتريتين
+benzoyl-peroxide,benzoyl peroxide,بنزويل بيروكسايد
+benzyl-benzoate,benzyl benzoate,بنزوات البنزيل
+calcipotriol,calcipotriol,كالسيبوتريول
+permethrin,permethrin,بيرميثرين
+urea,urea,يوريا
+fluorescein,fluorescein,فلوريسئين
+tropicamide,tropicamide,تروبيكاميد
+barium-sulfate,barium sulfate,سلفات الباريوم
+iopromide,iopromide,أيوبروميد
+ioxitalamic-acid-salts,ioxitalamic acid salts,أملاح حمض اليوكسيتالاميك
+chlorhexidine-gluconate,chlorhexidine gluconate,كلورهيكسيدين
+chlorhexidine-gluconate-cetrimide,chlorhexidine gluconate - cetrimide,كلورهيكسيدين وسيتريميد
+ethanol,ethanol,إيثانول (كحول طبي)
+povidone-iodine,povidone iodine,بوفيدون اليود
+triclosan,triclosan,تريكلوسان
+furosemide,furosemide,فوروسيميد
+hydrochlorothiazide,hydrochlorothiazide,هيدروكلوروثيازيد
+mannitol,mannitol,مانيتول
+spironolactone,spironolactone,سبيرونولاكتون
+aluminium-and-magnesium-antacid,aluminium and magnesium antacid,مضاد حموضة بالألمنيوم والمغنيسيوم
+calcium-carbonate,calcium carbonate,كربونات الكالسيوم
+esomeprazole,esomeprazole,إيسوميبرازول
+omeprazole,omeprazole,أوميبرازول
+ranitidine,ranitidine,رانيتيدين
+metoclopramide,metoclopramide,ميتوكلوبراميد
+mesalazine,mesalazine,ميسالازين
+bisacodyl,bisacodyl,بيساكوديل
+glycerol,glycerol,غليسرين
+lactulose-galactose-lactose,lactulose-galactose-lactose,لاكتولوز
+phosphates,phosphates,فوسفات
+oral-rehydration-salts,oral rehydration salts,أملاح الإماهة الفموية
+hyoscine-butylbromide,hyoscine butylbromide,هيوسين بيوتيل بروميد
+pancreatic-preparation,pancreatic preparation,بنكرياتين
+fludrocortisone,fludrocortisone,فلودروكورتيزون
+methylprednisolone,methylprednisolone,ميثيل بريدنيزولون
+ethinylestradiol-and-levonorgestrel,ethinylestradiol and levonorgestrel,إيثينيل إستراديول وليفونورجيستريل
+levonorgestrel,levonorgestrel,ليفونورجيستريل
+copper-t-and-multiload,copper t and multiload,لولب نحاسي
+glibenclamide,glibenclamide,غليبنكلاميد
+glucagon,glucagon,غلوكاغون
+insulin-30-70,insulin 30/70,إنسولين مخلوط 30/70
+isophane-insulin-nph,isophane insulin (NPH),إنسولين متوسط المفعول (NPH)
+soluble-insulin-regular,soluble insulin (regular),إنسولين سريع (عادي)
+metformin,metformin,ميتفورمين
+clomifene,clomifene,كلوميفين
+medroxyprogesterone,medroxyprogesterone,ميدروكسي بروجستيرون
+norethisterone,norethisterone,نوريثيستيرون
+methimazole,methimazole,ميثيمازول
+propylthiouracil,propylthiouracil,بروبيل ثيويوراسيل
+levothyroxine,levothyroxine,ليفوثيروكسين
+calcitonin,calcitonin,كالسيتونين
+danazol,danazol,دانازول
+octreotide,octreotide,أوكتريوتيد
+somatropin,somatropin,هرمون النمو (سوماتروبين)
+desmopressin,desmopressin,ديسموبريسين
+tuberculin-ppd,tuberculin (ppd),اختبار السل (PPD)
+anti-tetanus-immunoglobulin,anti-tetanus immunoglobulin,مضاد الكزاز المناعي
+snake-antivenom,snake antivenom,مضاد سم الأفاعي
+scorpion-antivenom,scorpion antivenom,مضاد سم العقارب
+hepatitis-b-immunoglobulin,hepatitis b immunoglobulin,غلوبيولين مناعي لالتهاب الكبد ب
+immunoglobulin-g-human,immunoglobulin g (human),غلوبيولين مناعي بشري
+immunoglobulin-anti-d,immunoglobulin anti d,غلوبيولين مناعي مضاد D
+rabies-immunoglobulin,rabies immunoglobulin,غلوبيولين مناعي للكلب
+anti-rabic-vaccine,anti-rabic vaccine,لقاح داء الكلب
+bcg-vaccine,BCG vaccine,لقاح السل (BCG)
+diphtheria-tetanus-children-s-vaccine,diphtheria-tetanus children’s vaccine,لقاح الخناق والكزاز للأطفال
+diphtheria-tetanus-adult-vaccine,diphtheria-tetanus adult vaccine,لقاح الخناق والكزاز للبالغين
+diphtheria-tetanus-pertussis-vaccine,diphtheria-tetanus-pertussis vaccine,لقاح الخناق والكزاز والسعال الديكي
+hepatitis-b-adult-and-infant-vaccines,hepatitis b adult and infant vaccines,لقاح التهاب الكبد ب
+measles-vaccine,measles vaccine,لقاح الحصبة
+measles-mumps-rubella-vaccine,measles-mumps-rubella vaccine,لقاح الحصبة والنكاف والحصبة الألمانية
+meningococcal-vaccine,meningococcal vaccine,لقاح المكورات السحائية
+poliomyelitis-vaccine-opv,poliomyelitis vaccine opv,لقاح شلل الأطفال الفموي
+poliomyelitis-vaccine-ipv,poliomyelitis vaccine ipv,لقاح شلل الأطفال المعطل
+rubella-vaccine,rubella vaccine,لقاح الحصبة الألمانية
+tetanus-toxoid-vaccine,tetanus toxoid vaccine,لقاح الكزاز
+haemophilus-influenzae-type-b-vaccine,haemophilus influenzae type b vaccine,لقاح المستدمية النزلية ب
+influenza-vaccine,influenza vaccine,لقاح الإنفلونزا
+atracurium,atracurium,أتراكوريوم
+baclofen,baclofen,باكلوفين
+pancuronium,pancuronium,بانكورونيوم
+pyridostigmine,pyridostigmine,بيريدوستيغمين
+suxamethonium,suxamethonium,سكساميثونيوم
+vecuronium,vecuronium,فيكورونيوم
+oxytetracycline,oxytetracycline,أوكسي تتراسايكلين
+tetrahydrozoline,tetrahydrozoline,تتراهيدروزولين
+oxybuprocaine,oxybuprocaine,أوكسي بوبروكايين
+acetazolamide,acetazolamide,أسيتازولاميد
+pilocarpine,pilocarpine,بيلوكاربين
+timolol,timolol,تيمولول
+artificial-tears,artificial tears,دموع صناعية
+dinoprostone,dinoprostone,دينوبروستون
+methylergometrine,methylergometrine,ميثيل إرغومترين
+misoprostol,misoprostol,ميزوبروستول
+oxytocin,oxytocin,أوكسيتوسين
+haemodialysis-bicarbonate,haemodialysis bicarbonate,بيكربونات غسيل الكلى
+haemodialysis-acidic-component,haemodialysis acidic component,محلول حمضي لغسيل الكلى
+peritoneal-dialysis-glucose,peritoneal dialysis glucose,غلوكوز للغسيل البريتوني
+chlorpromazine,chlorpromazine,كلوربرومازين
+clozapine,clozapine,كلوزابين
+citalopram,citalopram,سيتالوبرام
+fluphenazine,fluphenazine,فلوفينازين
+haloperidol,haloperidol,هالوبيريدول
+olanzapine,olanzapine,أولانزابين
+quetiapine,quetiapine,كويتيابين
+risperidone,risperidone,ريسبيريدون
+amitriptyline,amitriptyline,أميتريبتيلين
+fluoxetine,fluoxetine,فلوكسيتين
+lithium,lithium,ليثيوم
+alprazolam,alprazolam,ألبرازولام
+diazepam,diazepam,ديازيبام
+clomipramine,clomipramine,كلوميبرامين
+imipramine,imipramine,إيميبرامين
+methylphenidate,methylphenidate,ميثيل فينيدات
+aminophylline,aminophylline,أمينوفيلين
+budesonide,budesonide,بوديزونيد
+ipratropium,ipratropium,إبراتروبيوم
+salbutamol,salbutamol,سالبوتامول
+theophylline,theophylline,ثيوفيلين
+aminoacids-with-glucose,aminoacids with glucose,أحماض أمينية مع غلوكوز
+glucose,glucose,غلوكوز
+glucose-and-sodium-chloride,glucose and sodium chloride,غلوكوز وكلوريد الصوديوم
+fat-emulsion,fat emulsion,مستحلب دهني
+glycine-irrigation,glycine irrigation,محلول غلايسين
+lactated-ringer-s-solution,lactated Ringer's solution,محلول رينجر لاكتات
+potassium-chloride,potassium chloride,كلوريد البوتاسيوم
+sodium-bicarbonate,sodium bicarbonate,بيكربونات الصوديوم
+sodium-chloride,sodium chloride,كلوريد الصوديوم
+water-for-injection,water for injection,ماء للحقن
+alfacalcidol,alfacalcidol,ألفاكالسيدول
+calcium-glubionate,calcium glubionate,غلوبيونات الكالسيوم
+pyridoxine-vitamin-b6,pyridoxine (vitamin B6),بيريدوكسين (فيتامين ب6)
+vitamins-a-and-d,vitamins A and D,فيتامين أ وفيتامين د
+ensure,ensure,إنشور (تغذية)
+nutramigen,nutramigen,نيوتراميجين (تغذية)
+pregestimil,pregestimil,بريجيستيميل (تغذية)
+premature-formula-milk,premature formula milk,حليب الأطفال الخدج
+prosobee,prosobee,بروسوبي (تغذية)
+phenylalanine-free-formula,phenylalanine free formula,حليب خالٍ من الفينيل ألانين
+xylometazoline,xylometazoline,زيلوميتازولين
+betahistine,betahistine,بيتاهيستين
+alprostadil,alprostadil,ألبروستاديل
+caffeine,caffeine,كافيين
+surfactant,surfactant,عامل السطح الرئوي

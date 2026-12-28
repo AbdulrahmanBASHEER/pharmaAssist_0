@@ -42,7 +42,7 @@ The 600 memberships refer to 594 distinct label versions and 593 stable label se
 
 The fourth snapshot was fetched on 28 December 2026: up to three oral labels for each of 49 ingredients that are common in Palestine and were missing here. `database/make_snapshot.py` builds a snapshot folder from saved openFDA responses. When the app starts, it adds snapshots that a demo database built with `dev-publish` does not have yet (`BUNDLED_UPDATES=false` turns this off). A database whose labels a pharmacist reviews is left alone.
 
-The backend also carries two public lists of the Palestinian Ministry of Health, with 2,745 priced products and 720 essential medicines: see [docs/medicines-in-palestine.md](docs/medicines-in-palestine.md).
+The `palestine` part of the database holds what Palestinian sources publish: 360 medicines from the national formulary (uses, who should not take them, cautions, side effects and interactions, each with its page), 4,574 products from the Ministry of Health, and findings of Palestinian university studies. Its files are in `data/palestine`, and the app loads them at start. See [docs/medicines-in-palestine.md](docs/medicines-in-palestine.md).
 
 The initial import places all entries in the review queue. Use the internal preview to build against the reference batch in development. Public catalogue results become available after a pharmacist accepts a label version and an admin publishes it. The inputs provide US label text and identifiers. The curated alternatives, drug-pair interaction, and market offer tables start empty because those inputs require separate evidence.
 

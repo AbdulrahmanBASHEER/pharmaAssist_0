@@ -1,0 +1,387 @@
+entry,ingredient,chapter,page,pregnancy_category,breastfeeding,storage
+1,halothane,1,3,C,,light cool airtight
+2,isoflurane,1,4,,,light cool airtight
+3,nitrous-oxide,1,5,,,
+4,oxygen,1,6,,,
+5,ketamine,1,7,,,light no-freezing
+6,propofol,1,9,B,avoid,no-freezing
+7,thiopental,1,11,,,
+8,bupivacaine,1,13,C,avoid,light cool no-freezing
+9,lidocaine,1,15,B,caution,light cool no-freezing
+10,mepivacaine,1,17,C,caution,light cool no-freezing
+11,ephedrine,1,19,C,,light
+12,midazolam,1,21,D,avoid,
+13,diclofenac,2,24,C/D,avoid,light airtight
+14,ibuprofen,2,26,C,avoid,
+15,indomethacin,2,30,C,avoid,light cool
+16,paracetamol,2,32,B,compatible,light
+17,fentanyl,2,35,C/D,avoid,light
+18,morphine,2,37,C,caution,light airtight
+19,oxycodone-and-aspirin,2,40,D,,airtight
+20,pethidine,2,41,,,light airtight
+21,allopurinol,2,44,C,caution,
+22,colchicine,2,46,C,caution,light airtight
+23,chlorpheniramine,3,50,C,,light cool airtight
+24,dexamethasone,3,52,C,caution,light cool
+25,epinephrine,3,54,C,unknown,light
+26,hydrocortisone,3,56,C,caution,light cool
+27,loratadine,3,58,B,avoid,dry
+28,prednisolone,3,60,C,caution,light cool
+29,promethazine,3,62,C,avoid,light cool
+30,activated-charcoal,4,65,,,dry
+31,acetylcysteine,4,67,B,caution,light cool
+32,atropine,4,68,B/C,caution,light
+33,deferasirox,4,70,B,caution,dry
+34,deferoxamine,4,72,C,avoid,light fridge airtight
+35,flumazenil,4,74,C,caution,
+36,methylene-blue,4,76,,,
+37,naloxone,4,78,C,caution,light airtight
+38,neostigmine,4,80,C,passes,light airtight
+39,obidoxime,4,82,,,
+40,penicillamine,4,83,D,passes,airtight
+41,carbamazepine,5,88,D,passes,light cool no-freezing airtight dry
+42,clonazepam,5,91,D,passes,
+43,lamotrigine,5,93,C,avoid,light cool dry
+44,magnesium-sulfate,5,97,A/C,passes,no-freezing
+45,phenobarbital,5,99,D,passes,light
+46,phenytoin,5,102,D,compatible,light cool airtight dry
+47,topiramate,5,105,,passes,
+48,valproate,5,108,D,passes,light cool no-freezing airtight dry
+49,vigabatrin,5,112,,avoid,dry
+50,albendazole,6,115,C,avoid,dry
+51,mebendazole,6,117,C,compatible,dry
+52,amoxicillin,6,126,B,compatible,fridge cool
+53,amoxicillin-and-clavulanic-acid,6,128,B,caution,fridge dry
+54,ampicillin,6,130,B,caution,no-freezing
+55,benzathine-benzylpenicillin,6,132,B,compatible,light cool
+56,benzylpenicillin,6,134,B,caution,light cool
+57,cefalexin,6,136,B,caution,light fridge cool
+58,cefazolin,6,138,B,caution,airtight
+59,cefotaxime,6,140,B,caution,light
+60,ceftriaxone,6,144,B,caution,airtight
+61,cefuroxime,6,146,B,caution,airtight
+62,ceftazidime,6,148,B,caution,airtight
+63,cloxacillin,6,150,,,cool
+64,meropenem,6,151,B,caution,
+65,phenoxymethylpenicillin,6,152,B,compatible,cool
+66,piperacillin,6,154,B,caution,
+67,amikacin,6,156,D,avoid,airtight
+68,azithromycin,6,157,B,caution,cool
+69,chloramphenicol,6,159,,caution,light airtight
+70,ciprofloxacin,6,161,C,avoid,light airtight
+71,clindamycin,6,163,B,avoid,cool airtight
+72,doxycycline,6,165,D,avoid,light cool
+73,erythromycin,6,167,B,caution,
+74,gentamicin,6,169,D,caution,airtight
+75,metronidazole,6,171,B,avoid,light
+76,nalidixic-acid,6,173,,,light airtight
+77,trimethoprim-and-sulfamethoxazole,6,174,C,avoid,light airtight
+78,teicoplanin,6,176,C,avoid,fridge cool
+79,vancomycin,6,178,B/C,avoid,light airtight
+80,ethambutol,6,181,C,caution,
+81,isoniazid,6,182,C,compatible,light
+82,pyrazinamide,6,183,C,caution,light cool
+83,rifampicin,6,184,C,avoid,light
+84,streptomycin,6,186,D,avoid,light cool
+85,amphotericin-b,6,189,B,avoid,light fridge airtight
+86,fluconazole,6,190,C,avoid,light dry
+87,griseofulvin,6,192,C,,light
+88,miconazole,6,193,C,passes,light
+89,nystatin,6,194,B,compatible,cool dry
+90,aciclovir,6,198,B,caution,airtight
+91,abacavir,6,200,C,avoid,
+92,didanosine,6,202,B,avoid,cool airtight
+93,emtricitabine,6,204,B,avoid,cool dry
+94,lamivudine,6,205,C,avoid,
+95,nelfinavir,6,206,B,avoid,
+96,stavudine,6,207,C,avoid,
+97,tenofovir,6,208,B,avoid,
+98,zalcitabine,6,210,C,,
+99,zidovudine,6,211,C,avoid,
+100,indinavir,6,213,C,avoid,airtight dry
+101,ritonavir,6,215,B,avoid,fridge
+102,saquinavir,6,216,B,avoid,
+103,efavirenz-emtricitabine-and-tenofovir,6,218,D,unknown,airtight
+104,emtricitabine-and-tenofovir,6,220,B,,
+105,lopinavir-and-ritonavir,6,222,C,,fridge
+106,zidovudine-and-lamivudine,6,224,C,passes,
+107,zidovudine-and-lamivudine-and-nevirapine,6,226,,,cool
+108,stavudine-and-lamivudine-and-nevirapine,6,227,,,cool
+109,adefovir,6,228,C,avoid,airtight
+110,efavirenz,6,229,D,avoid,
+111,peginterferon-alfa-2a,6,231,C/X,unknown,light fridge no-freezing
+112,ribavirin,6,233,X,avoid,
+113,metronidazole,6,236,B,avoid,light cool
+114,sodium-stibogluconate,6,237,,,light
+115,hydroxychloroquine,6,238,C,passes,light cool airtight
+116,propranolol,7,241,C,caution,light
+117,azathioprine,8,244,D,avoid,light airtight
+118,ciclosporin,8,246,C,avoid,light fridge airtight
+119,mycophenolate-mofetil,8,248,D,avoid,
+120,tacrolimus,8,250,C,avoid,
+121,interferon-beta-1a,8,252,C,,
+122,fluorouracil,8,255,D,avoid,light airtight
+123,asparaginase,8,256,C,avoid,fridge
+124,dactinomycin,8,257,D,avoid,
+125,doxorubicin,8,258,D,avoid,light fridge
+126,bcg-bladder,8,260,C,avoid,fridge
+127,bleomycin,8,261,D,avoid,fridge
+128,calcium-folinate,8,262,C,caution,light cool
+129,capecitabine,8,263,D,avoid,airtight
+130,carboplatin,8,264,D,avoid,light
+131,carmustine,8,265,D,avoid,fridge
+132,chlorambucil,8,266,D,avoid,light fridge airtight
+133,cisplatin,8,267,D,avoid,light fridge
+134,cyclophosphamide,8,268,D,avoid,fridge
+135,cytarabine,8,269,D,avoid,light airtight
+136,dacarbazine,8,270,C,avoid,light fridge airtight
+137,daunorubicin,8,271,D,avoid,light fridge airtight
+138,docetaxel,8,272,,,light fridge
+139,epirubicin,8,274,,avoid,light fridge no-freezing
+140,etoposide,8,276,D,avoid,light no-freezing airtight
+141,fludarabine,8,277,D,avoid,fridge
+142,filgrastim,8,278,C,avoid,fridge
+143,gemcitabine,8,280,D,avoid,fridge
+144,hydroxyurea,8,281,D,avoid,airtight dry
+145,imatinib,8,282,D,avoid,dry
+146,interferon-alfa-2a,8,284,C/X,avoid,fridge
+147,ifosfamide,8,285,D,avoid,
+148,megestrol,8,287,D/X,avoid,light
+149,methotrexate,8,288,X,avoid,light airtight
+150,melphalan,8,290,D,avoid,fridge
+151,mercaptopurine,8,291,D,avoid,light dry
+152,mesna,8,292,D,avoid,
+153,mitomycin,8,293,D,avoid,light airtight
+154,mitoxantrone,8,294,D,avoid,fridge no-freezing airtight
+155,oxaliplatin,8,295,,avoid,fridge
+156,paclitaxel,8,297,D,avoid,light
+157,pamidronic-acid,8,299,D,avoid,
+158,thioguanine,8,301,D,avoid,airtight dry
+159,vinblastine,8,302,D,avoid,light fridge
+160,vincristine,8,303,D,avoid,light fridge
+161,vinorelbine,8,304,D,caution,light fridge no-freezing
+162,bicalutamide,8,307,X,avoid,
+163,letrozole,8,309,X,avoid,
+164,tamoxifen,8,310,D,avoid,light
+165,goserelin,8,312,D/X,avoid,light
+166,ondansetron,8,314,B,caution,light airtight
+167,bromocriptine,9,318,B,avoid,light cool airtight
+168,levodopa-and-carbidopa,9,320,C,avoid,light
+169,trihexyphenidyl,9,322,C,passes,no-freezing airtight
+170,erythropoietin,10,325,C,unknown,fridge
+171,ferrous-sulfate-and-folic-acid,10,326,,,cool
+172,folic-acid,10,327,A,avoid,light
+173,iron-sucrose,10,329,B,caution,cool
+174,hydroxocobalamin,10,331,C,passes,light airtight
+175,enoxaparin,10,334,B,unknown,airtight
+176,heparin,10,336,C,compatible,airtight
+177,phytomenadione-vitamin-k1,10,338,C,passes,light airtight
+178,protamine-sulfate,10,340,C,passes,fridge airtight
+179,tranexamic-acid,10,341,B,unknown,
+180,warfarin,10,342,X,compatible,light
+181,hydroxyethyl-starch,11,346,C,,no-freezing
+182,factor-viii,11,348,C,caution,fridge no-freezing
+183,factor-ix-complex,11,349,A/C,,fridge
+184,human-albumin,11,350,C,compatible,light fridge cool no-freezing
+185,atenolol,12,352,D,caution,light
+186,bisoprolol,12,354,C,caution,airtight
+187,glyceryl-trinitrate,12,356,C,caution,no-freezing
+188,isosorbide-mononitrate,12,358,C,unknown,light airtight
+189,isosorbide-dinitrate,12,359,C,unknown,light airtight
+190,propranolol,12,361,C,caution,light dry
+191,verapamil,12,363,C,avoid,light airtight
+192,adenosine,12,366,C,unknown,fridge
+193,amiodarone,12,368,D,avoid,light
+194,digoxin,12,370,C,caution,light
+195,isoprenaline,12,372,C,caution,light airtight
+196,verapamil,12,373,C,avoid,light airtight
+197,amlodipine,12,376,C,unknown,light airtight
+198,atenolol,12,378,D,caution,light
+199,enalapril,12,380,,avoid,
+200,doxazosin,12,382,C,caution,cool
+201,diltiazem,12,384,C,avoid,light airtight
+202,hydralazine,12,386,C,caution,light airtight
+203,labetalol,12,388,C,caution,light
+204,losartan,12,390,,avoid,light airtight
+205,methyldopa,12,392,B,,light cool
+206,sodium-nitroprusside,12,393,C,unknown,light airtight
+207,epinephrine,12,396,C,unknown,light cool
+208,carvedilol,12,398,,avoid,light cool airtight
+209,dopamine,12,400,C,unknown,light airtight
+210,dobutamine,12,401,B,unknown,airtight
+211,phenylephrine,12,402,C,caution,light airtight
+212,aspirin,12,405,,caution,cool dry
+213,clopidogrel,12,407,B,avoid,
+214,streptokinase,12,409,,,light fridge
+215,atorvastatin,12,410,X,avoid,
+216,miconazole,13,414,C,caution,light cool
+217,terbinafine,13,415,,avoid,
+218,chloramphenicol,13,418,,caution,light
+219,fusidic-acid,13,419,,passes,light dry
+220,gentamicin,13,421,C,,airtight
+221,silver-sulfadiazine,13,422,B,avoid,
+222,betamethasone,13,425,C,caution,light cool
+223,calamine-zinc-oxide,13,427,C,caution,cool
+224,hydrocortisone,13,430,C,,light cool
+225,acitretin,13,433,,,light cool dry
+226,benzoyl-peroxide,13,435,C,,light no-freezing
+227,benzyl-benzoate,13,436,,avoid,light
+228,calcipotriol,13,437,,unknown,fridge
+229,permethrin,13,439,B,,cool
+230,urea,13,440,C,,light
+231,fluorescein,14,442,C,,light airtight
+232,tropicamide,14,443,C,caution,light airtight
+233,barium-sulfate,14,445,,,
+234,iopromide,14,447,B,caution,light
+235,ioxitalamic-acid-salts,14,450,,,light
+236,chlorhexidine-gluconate,15,452,B,passes,light airtight
+237,chlorhexidine-gluconate-cetrimide,15,454,B,,
+238,ethanol,15,455,,,light cool airtight
+239,povidone-iodine,15,456,,,
+240,triclosan,15,458,,,
+241,furosemide,16,460,C,caution,light cool
+242,hydrochlorothiazide,16,463,B,avoid,light airtight dry
+243,mannitol,16,466,C,caution,
+244,spironolactone,16,468,C/D,avoid,light
+245,aluminium-and-magnesium-antacid,17,471,C,compatible,
+246,calcium-carbonate,17,472,C,passes,
+247,esomeprazole,17,473,B,avoid,light airtight
+248,omeprazole,17,475,C,avoid,light dry
+249,ranitidine,17,478,B,caution,light cool
+250,metoclopramide,17,481,B,avoid,light cool
+251,promethazine,17,484,C,avoid,light airtight
+252,mesalazine,17,487,,,light cool
+253,hydrocortisone,17,488,C,avoid,fridge
+254,hydrocortisone,17,490,C,caution,light dry
+255,bisacodyl,17,493,C,caution,
+256,glycerol,17,494,C,compatible,fridge cool
+257,lactulose-galactose-lactose,17,495,B,unknown,light cool
+258,phosphates,17,497,,,light
+259,oral-rehydration-salts,17,499,,,cool dry
+260,hyoscine-butylbromide,17,501,C,caution,dry
+261,pancreatic-preparation,17,504,,caution,
+262,dexamethasone,18,508,C,caution,light cool
+263,fludrocortisone,18,510,C,caution,light cool
+264,hydrocortisone,18,512,C,caution,light cool
+265,methylprednisolone,18,513,C,caution,light
+266,prednisolone,18,515,,,light cool
+267,ethinylestradiol-and-levonorgestrel,18,517,X,avoid,
+268,levonorgestrel,18,519,X,caution,
+269,copper-t-and-multiload,18,521,,,
+270,glibenclamide,18,523,,compatible,airtight
+271,glucagon,18,524,B,passes,airtight
+272,insulin-30-70,18,525,,,light fridge no-freezing
+273,isophane-insulin-nph,18,526,,compatible,light fridge no-freezing
+274,soluble-insulin-regular,18,527,,compatible,light fridge no-freezing
+275,metformin,18,528,B,avoid,light dry
+276,clomifene,18,531,,caution,light
+277,medroxyprogesterone,18,533,,,
+278,norethisterone,18,534,X,caution,
+279,methimazole,18,536,,avoid,light
+280,propylthiouracil,18,537,,avoid,light
+281,levothyroxine,18,538,,compatible,light
+282,calcitonin,18,541,,avoid,light fridge
+283,danazol,18,542,X,avoid,light airtight
+284,octreotide,18,544,B,caution,fridge
+285,somatropin,18,545,,caution,fridge airtight
+286,desmopressin,18,547,B,caution,fridge
+287,tuberculin-ppd,19,550,C,unknown,light fridge
+288,anti-tetanus-immunoglobulin,19,552,C,compatible,light fridge
+289,snake-antivenom,19,553,,,fridge
+290,scorpion-antivenom,19,554,,,fridge no-freezing
+291,hepatitis-b-immunoglobulin,19,555,C,caution,fridge no-freezing
+292,immunoglobulin-g-human,19,556,C,,light cool no-freezing
+293,immunoglobulin-anti-d,19,557,C,compatible,fridge no-freezing
+294,rabies-immunoglobulin,19,558,C,compatible,fridge
+295,anti-rabic-vaccine,19,561,C,unknown,fridge
+296,bcg-vaccine,19,562,C,avoid,light
+297,diphtheria-tetanus-children-s-vaccine,19,563,,,light fridge
+298,diphtheria-tetanus-adult-vaccine,19,564,,,light fridge
+299,diphtheria-tetanus-pertussis-vaccine,19,565,C,caution,fridge
+300,hepatitis-b-adult-and-infant-vaccines,19,566,C,caution,light fridge
+301,measles-vaccine,19,567,C,caution,light fridge
+302,measles-mumps-rubella-vaccine,19,568,,unknown,light fridge
+303,meningococcal-vaccine,19,569,,caution,light fridge
+304,poliomyelitis-vaccine-opv,19,570,,,fridge
+305,poliomyelitis-vaccine-ipv,19,571,C,caution,light fridge no-freezing
+306,rubella-vaccine,19,572,,,light fridge no-freezing
+307,tetanus-toxoid-vaccine,19,573,,unknown,light fridge no-freezing
+308,haemophilus-influenzae-type-b-vaccine,19,574,C,,fridge no-freezing
+309,influenza-vaccine,19,576,B/C,avoid,fridge no-freezing
+310,atracurium,20,579,C,unknown,airtight
+311,baclofen,20,582,C,avoid,
+312,pancuronium,20,584,C,unknown,light airtight
+313,pyridostigmine,20,586,,,light airtight
+314,suxamethonium,20,588,C,,light fridge airtight
+315,vecuronium,20,590,C,unknown,airtight
+316,aciclovir,21,593,B,caution,airtight
+317,gentamicin,21,594,C,,light airtight
+318,chloramphenicol,21,595,,avoid,light airtight
+319,oxytetracycline,21,596,,,light airtight
+320,dexamethasone,21,598,C,,light airtight
+321,tetrahydrozoline,21,599,,,light airtight
+322,oxybuprocaine,21,601,D,,light fridge no-freezing airtight
+323,acetazolamide,21,603,C,passes,light airtight
+324,pilocarpine,21,604,C,,light airtight
+325,timolol,21,605,C,caution,light airtight
+326,atropine,21,607,B/C,caution,light airtight
+327,phenylephrine,21,608,C,caution,light airtight
+328,tropicamide,21,611,C,,light airtight
+329,artificial-tears,21,613,,,airtight
+330,dinoprostone,22,616,C,,fridge
+331,methylergometrine,22,618,C,avoid,light fridge no-freezing
+332,misoprostol,22,619,,,
+333,oxytocin,22,621,X,,fridge airtight
+334,haemodialysis-bicarbonate,23,624,,,
+335,haemodialysis-acidic-component,23,625,,,
+336,peritoneal-dialysis-glucose,23,626,,,
+337,chlorpromazine,24,629,C,avoid,light cool
+338,clozapine,24,631,B,avoid,light cool airtight
+339,citalopram,24,634,C,avoid,
+340,fluphenazine,24,636,C,avoid,light
+341,haloperidol,24,638,C,avoid,
+342,haloperidol,24,640,C,,light fridge
+343,olanzapine,24,641,C,avoid,light dry
+344,quetiapine,24,644,C,avoid,
+345,risperidone,24,647,C,avoid,light dry
+346,amitriptyline,24,651,,,light
+347,fluoxetine,24,653,C,avoid,
+348,carbamazepine,24,655,D,avoid,
+349,lithium,24,657,D,avoid,dry
+350,alprazolam,24,660,D,avoid,
+351,diazepam,24,662,D,avoid,light
+352,clomipramine,24,665,C,avoid,cool airtight dry
+353,imipramine,24,666,,avoid,airtight
+354,methylphenidate,24,669,C,caution,light airtight dry
+355,aminophylline,25,672,C,caution,light cool
+356,budesonide,25,674,C,avoid,airtight dry
+357,ipratropium,25,675,B,caution,light airtight
+358,salbutamol,25,676,C,caution,light
+359,theophylline,25,678,C,caution,light cool airtight dry
+360,aminoacids-with-glucose,26,683,,,light airtight
+361,glucose,26,684,,,light no-freezing
+362,glucose-and-sodium-chloride,26,686,,,light no-freezing
+363,fat-emulsion,26,687,,,light no-freezing airtight
+364,glycine-irrigation,26,688,,,light no-freezing
+365,lactated-ringer-s-solution,26,689,,,light no-freezing
+366,potassium-chloride,26,691,C,compatible,light airtight
+367,sodium-bicarbonate,26,693,C,compatible,light no-freezing
+368,sodium-chloride,26,694,C,,light no-freezing
+369,water-for-injection,26,697,,,
+370,alfacalcidol,27,699,C,,
+371,calcium-glubionate,27,701,,,light
+372,pyridoxine-vitamin-b6,27,702,A,compatible,light airtight
+373,vitamins-a-and-d,27,703,,,light airtight
+374,ensure,27,705,,,light cool
+375,nutramigen,27,706,,,light cool dry
+376,pregestimil,27,707,,,light cool dry
+377,premature-formula-milk,27,708,,,dry
+378,prosobee,27,709,,,light dry
+379,phenylalanine-free-formula,27,710,,,fridge dry
+380,budesonide,28,712,B,caution,
+381,xylometazoline,28,713,C,caution,
+382,ciprofloxacin,28,715,C,unknown,light no-freezing
+383,betahistine,28,717,,unknown,dry
+384,alprostadil,29,719,,,fridge
+385,caffeine,29,720,C,avoid,
+386,surfactant,29,721,,,light fridge

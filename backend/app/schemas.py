@@ -161,31 +161,90 @@ class OffersResponse(BaseModel):
 
 
 class LocalProduct(BaseModel):
-    id: int
+    id: str
     name: str
-    scientific_name: str
-    price: float
-    currency: Literal["ILS"]
-    pack: str
-    company: str = Field(description="The maker for local products, and the maker or agent for imported ones")
+    scientific_name: str | None
+    ingredient_key: str | None = Field(description="Active ingredients in one spelling, joined by +")
+    company: str | None = Field(description="The maker, when the ministry's register names it")
+    company_ar: str | None
+    country: str | None
+    agent: str | None = Field(description="The company that sells an imported product here")
+    form: str | None
+    form_ar: str | None
+    pack: str | None
     origin: Literal["local", "imported"]
-    updated: str = Field(description="When the ministry last changed this row")
+    registered: bool = Field(description="Found in the ministry's register of medicines")
+    listed: bool = Field(description="On the ministry's list of medicines on the market")
+
+
+class LocalFact(BaseModel):
+    name: str
+    name_ar: str
+    pages: list[int] = Field([], description="Pages of the national formulary")
+
+
+class LocalForm(BaseModel):
+    text: str
+    form: str
+    form_ar: str
+    page: int
+
+
+class LocalPage(BaseModel):
+    page: int
+    chapter: str
+    chapter_ar: str
+
+
+class LocalMedicine(BaseModel):
+    """A medicine in the Palestinian National Formulary (2013). Not reviewed by a pharmacist yet."""
+
+    id: str
+    name: str
+    name_ar: str
+    essential: bool
+    birzeit_manual: bool = Field(description="Covered by Birzeit University's primary care manual (2003)")
+    pages: list[LocalPage]
+    uses: list[LocalFact]
+    avoid: list[LocalFact] = Field(description="Who should not take it")
+    cautions: list[LocalFact]
+    side_effects: list[LocalFact]
+    interactions: list[LocalFact]
+    forms: list[LocalForm]
+    pregnancy_category: str | None = Field(description="The old US letter the formulary prints")
+    breastfeeding: LocalFact | None
+    storage: list[LocalFact]
+
+
+class LocalFinding(BaseModel):
+    text: str
+    text_ar: str
+    source: str
 
 
 class LocalSource(BaseModel):
+    source: str
+    kind: Literal["official", "university", "study"]
     title: str
-    url: str
+    title_ar: str
+    publisher: str
+    publisher_ar: str
+    year: int | None
+    url: str | None
     read_on: str
+    read_as: Literal["full", "extract"]
 
 
-class LocalProducts(BaseModel):
+class LocalInformation(BaseModel):
     query: str
     matched: Literal["name", "sound", "ingredient"] | None
     named: int = Field(description="How many of the products match by trade name; they come first")
     total: int
-    products: list[LocalProduct]
     essential: bool = Field(description="On the Palestinian essential medicines list")
-    source: LocalSource
+    medicine: LocalMedicine | None
+    products: list[LocalProduct]
+    findings: list[LocalFinding]
+    sources: list[LocalSource]
 
 
 class ReviewedInteraction(BaseModel):
@@ -330,9 +389,9 @@ class ChatWarning(SafetyGroup):
 class ChatResponse(BaseModel):
     status: Literal["answered", "needs_selection", "needs_confirmation", "no_match", "urgent"]
     text: str
-    mode: Literal["llm", "general", "label_excerpt", "clarification", "safety", "price_list"] = Field(
-        description="general: the model's own general knowledge, with no label behind it. price_list: "
-                    "official prices from the Palestinian Ministry of Health list")
+    mode: Literal["llm", "general", "label_excerpt", "clarification", "safety", "palestine"] = Field(
+        description="general: the model's own general knowledge, with no label behind it. palestine: "
+                    "from the Palestinian national formulary and Ministry of Health lists")
     confidence: Literal["high", "medium", "low"]
     medicine: MedicineBrief | None
     candidates: list[dict[str, Any]]

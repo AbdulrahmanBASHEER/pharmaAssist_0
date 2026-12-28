@@ -7,4 +7,5 @@ BEGIN;
 \ir migrations/005_app_security.sql
 \ir migrations/006_curation.sql
 \ir migrations/007_name_aliases.sql
+\ir migrations/008_palestine.sql
 COMMIT;

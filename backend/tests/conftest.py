@@ -37,7 +37,7 @@ PASSWORD = "correct-horse-battery"
 
 def _rebuild_database() -> None:
     with psycopg.connect(TEST_URL, autocommit=True) as conn:
-        conn.execute("DROP SCHEMA IF EXISTS app, pharma_api, pharma CASCADE")
+        conn.execute("DROP SCHEMA IF EXISTS app, pharma_api, pharma, palestine CASCADE")
     with psycopg.connect(TEST_URL) as conn:
         for migration in MIGRATIONS:
             conn.execute(migration.read_text())
@@ -55,6 +55,7 @@ def app():
               "--password", PASSWORD, "--role", "pharmacist"])
     cli.main(["create-user", "--email", "admin@test.example", "--name", "Test Admin",
               "--password", PASSWORD, "--role", "admin"])
+    cli.main(["load-palestine"])
     cli.main(["dev-publish", "--pharmacist", "pharmacist@test.example", "--admin", "admin@test.example"])
     return create_app()
 

@@ -4,6 +4,7 @@
     python -m app.cli grant --email pharmacist@example.com --role pharmacist
     python -m app.cli dev-publish --pharmacist dev-pharmacist@example.com --admin dev-admin@example.com
     python -m app.cli import-offers --file offers.csv --by pharmacist@example.com
+    python -m app.cli load-palestine
     python -m app.cli propose-curation --file interactions.csv --by pharmacist@example.com
 
 `dev-publish` is for development and demo databases only: it records an "accepted" review and a
@@ -158,6 +159,14 @@ def propose_curation(args) -> None:
     print(f"Created {count} proposals. An admin approves them with POST /api/staff/curation/{{id}}/decision.")
 
 
+def load_palestine(args) -> None:
+    from .services import palestine
+    with psycopg.connect(get_settings().database_url) as conn:
+        for name, count in palestine.load(conn).items():
+            print(f"palestine.{name}: {count}")
+    palestine.clear_cache()
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="PharmaAssist administration")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -179,6 +188,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--pharmacist", required=True, help="Email of a pharmacist account")
     p.add_argument("--admin", required=True, help="Email of an admin account")
     p.set_defaults(func=dev_publish)
+
+    p = sub.add_parser("load-palestine", help="Fill the tables about medicines in Palestine from data/palestine")
+    p.set_defaults(func=load_palestine)
 
     p = sub.add_parser("import-offers", help="Record pharmacy offers from a CSV file")
     p.add_argument("--file", required=True)

@@ -1,4 +1,7 @@
-"""Bring a demo database up to date with the label snapshots in `data/openfda`.
+"""Bring a database up to date with the files in `data`.
+
+`data/palestine` is loaded into the `palestine` tables of any PharmaAssist database (palestine.py). The rest of
+this file is about the label snapshots in `data/openfda`.
 
 The launcher builds the demo database once, so a snapshot added later would never reach it. At start the
 app imports the snapshots the database does not have and publishes them the way `dev-publish` did. It only
@@ -15,7 +18,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from ..config import REPO_DIR, get_settings
-from . import names
+from . import names, palestine
 
 logger = logging.getLogger("pharmaassist")
 LOCK = 7_240_115
@@ -69,8 +72,15 @@ def start() -> threading.Thread | None:
         return None
 
     def run():
+        url = settings.staff_database_url or settings.database_url
         try:
-            count = update(settings.staff_database_url or settings.database_url)
+            rows = palestine.update(url)
+            if rows:
+                logger.info("Loaded the medicines in Palestine: %d rows", rows)
+        except Exception as exc:
+            logger.warning("Could not load the medicines in Palestine: %s", exc)
+        try:
+            count = update(url)
             if count:
                 logger.info("Added %d new medicine labels to the database", count)
         except Exception as exc:                        # the app works without them

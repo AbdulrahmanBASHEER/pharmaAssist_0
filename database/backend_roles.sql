@@ -51,3 +51,8 @@ GRANT EXECUTE ON FUNCTION pharma.propose_curation(text, text, uuid, uuid, text, 
     pharma.remove_curation(text, text, uuid, uuid),
     pharma.record_offer(text, uuid, text, text, text, text, numeric, text, text, timestamptz),
     pharma.remove_offer(text, bigint) TO pharma_backend_staff;
+
+-- Medicines in Palestine (008_palestine.sql). To let the API load data/palestine itself at start, make
+-- its staff login the owner of the schema; otherwise run: python -m app.cli load-palestine as the owner.
+GRANT USAGE ON SCHEMA palestine TO pharma_backend;
+GRANT SELECT ON ALL TABLES IN SCHEMA palestine TO pharma_backend;

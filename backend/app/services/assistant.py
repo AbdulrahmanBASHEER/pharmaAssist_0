@@ -10,8 +10,7 @@ from fastapi import HTTPException, status
 from psycopg import Connection
 
 from ..config import get_settings
-from . import arabic_leaflets, arabic_terms, catalogue, interactions, llm, translate
-from .local_market import COMPANY_AR, SOURCE as PRICE_SOURCE, find as find_local
+from . import arabic_leaflets, arabic_terms, catalogue, interactions, llm, palestine, translate
 from .names import by_need, missing_in, target_of, terms_in_text
 
 GROUP_PATTERNS = {
@@ -421,36 +420,103 @@ def _candidate_view(conn: Connection, candidates: list[dict]) -> list[dict]:
     return out
 
 
-PRICE = re.compile(r"(?<![ء-ي])(ال|ب|و)?(سعر|أسعار|اسعار|ثمن)(ه|ها|هم)?(?![ء-ي])|(?<![ء-ي])(قديش|قديه|بكم|بكام|حقه|حقها)(?![ء-ي])|"
-                   r"\b(price|prices|cost|costs|how much (is|does))\b", re.I)
-_PRICE_FILLER = frozenset("""سعر السعر سعره سعرها أسعار اسعار الأسعار الاسعار بسعر ثمن ثمنه الثمن قديش قديه بكم بكام حق حقه حقها كم ما هو هي شو ايش دواء الدواء
-حبوب شراب علبة علبه في فلسطين بفلسطين الصيدلية بالصيدلية اليوم هلأ عندنا عنا بدي اعرف أعرف لو سمحت
-what is the of price prices cost costs how much does do in palestine for a an medicine please""".split())
-PRICE_DISCLAIMER = {
-    "en": "From the Palestinian Ministry of Health price list, not from a pharmacy. Not medical advice.",
-    "ar": "من قائمة أسعار وزارة الصحة الفلسطينية، وليست من صيدلية محددة. وليست نصيحة طبية.",
+AVAILABLE = re.compile(r"متوفر|متوفرة|مسجل|مسجلة|(موجود|موجودة|بنباع|يباع|تباع) (في|ب)?\s*فلسطين|(مين|من) (ب?يصنع|بصنع|الشركة|شركة)|شو شركة|أي شركة|اي شركة|الشركة المصنعة|"
+                       r"(صناعة|منتج|انتاج|إنتاج|دواء) محلي|available in palestine|sold in palestine|registered|who makes|which company|manufacturer|local (brand|product)", re.I)
+_AVAILABLE_FILLER = frozenset("""متوفر متوفرة مسجل مسجلة موجود موجودة بنباع يباع تباع فلسطين بفلسطين في مين من يصنع بيصنع بصنع يصنعه بصنعه الشركة شركة شو أي اي المصنعة صناعة منتج
+انتاج إنتاج محلي محلية هل هو هي دواء الدواء عندنا عنا بالضفة غزة وزارة الصحة كم ما
+is are the a an in palestine available sold registered who makes which company manufacturer of local brand brands product products medicine there any do you have""".split())
+PALESTINE_DISCLAIMER = {
+    "en": "From the Palestinian national formulary (2013) and Ministry of Health lists. The facts were sorted by software and no pharmacist has reviewed them yet. Not medical advice.",
+    "ar": "من دليل الأدوية الوطني الفلسطيني (2013) وقوائم وزارة الصحة. رُتبت المعلومات آليًا ولم يراجعها صيدلي بعد. وليست نصيحة طبية.",
 }
 
 
-def _price_answer(conn: Connection, base: dict, message: str, ar: bool) -> dict | None:
-    """The official Palestinian price of a named medicine, from the Ministry of Health list."""
+def _product_lines(rows: list[dict], ar: bool) -> str:
+    """One line for each trade name, with its forms and maker."""
+    lines: dict[str, dict] = {}
+    for r in rows:
+        line = lines.setdefault(re.split(r"[\s\d]", r["name"])[0].upper() or r["name"], {"forms": [], "maker": None, "agent": None})
+        form = r["form_ar"] if ar else r["form"]
+        if form and form not in line["forms"]:
+            line["forms"].append(form)
+        line["maker"] = line["maker"] or (r["company_ar"] if ar else None) or r["company"]
+        line["agent"] = line["agent"] or r["agent"]
+    out = []
+    for name, line in list(lines.items())[:8]:             # isolates keep the English names in one piece inside Arabic text
+        maker = line["maker"] or line["agent"] and f"{'وكيله هنا' if ar else 'sold here by'} {line['agent']}"
+        forms = ("، " if ar else ", ").join(line["forms"])
+        out.append(f"• \u2068{name}\u2069" + (f": {forms}" if forms else "") + (f" (\u2068{maker}\u2069)" if maker else ""))
+    return "\n".join(out)
+
+
+def _available_answer(conn: Connection, base: dict, message: str, ar: bool) -> dict | None:
+    """Whether a named medicine is among the products the Ministry of Health lists, and who makes it."""
     words = re.findall(r"[A-Za-z][A-Za-z0-9\-]*|[ء-ي]+|\d+", message)
-    name = " ".join(w for w in words if w.lower() not in _PRICE_FILLER)
+    name = " ".join(w for w in words if w.lower() not in _AVAILABLE_FILLER)
     if len(name) < 3:
         return None
-    found = find_local(name, target_of(conn, name), 6)
-    if not found["products"]:
+    found = palestine.find(conn, name, target_of(conn, name), 40)
+    if not found["matched"]:
         return None
-    rows = found["products"][:found["named"]] or found["products"]
-    if ar:      # isolates keep the English names in one piece inside Arabic text
-        lines = "\n".join(f"• \u2068{r['name']}\u2069: {r['price']:g} شيكل\u200f (\u2068{r['pack']}\u2069، \u2068{COMPANY_AR.get(r['company'], r['company'])}\u2069)"
-                          for r in rows)
+    rows = found["products"]
+    if found["named"] and not (rows[0]["ingredient_key"] or "").startswith(rows[0]["name"].split()[0].lower()):
+        rows = rows[:found["named"]]                       # a brand was asked about, not an ingredient
+    if not rows:
+        text = (f"لم نجد «{name}» بين المنتجات في قوائم وزارة الصحة الفلسطينية التي قرأناها. اسأل الصيدلي إن كان متوفرًا." if ar else
+                f"We did not find “{name}” among the products on the Palestinian Ministry of Health lists we read. Ask a pharmacist whether it is available.")
     else:
-        lines = "\n".join(f"• {r['name']}: {r['price']:g} ILS ({r['pack']}, {r['company']})" for r in rows)
-    text = (f"أسعار «{name}» في قائمة وزارة الصحة الفلسطينية كما قُرئت في {PRICE_SOURCE['read_on']}:\n{lines}\nقد يتغير السعر، فتأكد من الصيدلية." if ar else
-            f"Prices for “{name}” on the Palestinian Ministry of Health list, read on {PRICE_SOURCE['read_on']}:\n{lines}\nPrices change, so check with the pharmacy.")
-    return {**base, "status": "answered", "mode": "price_list", "confidence": "high", "text": text,
-            "disclaimer": PRICE_DISCLAIMER["ar" if ar else "en"]}
+        read_on = next(s["read_on"] for s in found["sources"] if s["source"].startswith("moh-") and s["source"] != "moh-essential")
+        text = (f"منتجات «{name}» في قوائم وزارة الصحة الفلسطينية كما قُرئت في {read_on}:\n{_product_lines(rows, ar)}\n"
+                "وجود الدواء في القائمة لا يعني أنه موجود في كل صيدلية." if ar else
+                f"Products for “{name}” on the Palestinian Ministry of Health lists, read on {read_on}:\n{_product_lines(rows, ar)}\n"
+                "A listed medicine is not always in stock at every pharmacy.")
+    return {**base, "status": "answered", "mode": "palestine", "confidence": "high", "text": text, "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+
+
+def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, groups: list[str], intents: list[str]) -> dict | None:
+    """A medicine without a label here, explained from the Palestinian national formulary."""
+    key, brand = palestine.key_in_text(conn, message)
+    info = palestine.medicine(conn, key)
+    if info is None:
+        return None
+    label, comma = ("name_ar", "، ") if ar else ("name", ", ")
+
+    def line(title_ar: str, title_en: str, facts: list[dict], limit: int = 8) -> str | None:
+        if not facts:
+            return None
+        pages = sorted({p for f in facts[:limit] for p in f["pages"]})
+        where = f" (ص {'، '.join(map(str, pages))})" if ar else f" (p. {', '.join(map(str, pages))})"
+        return f"• {title_ar if ar else title_en}: {comma.join(f[label] for f in facts[:limit])}{where if pages else ''}"
+
+    uses = line("يُستعمل في", "Used for", info["uses"])
+    avoid = line("موانع الاستعمال", "Do not use with", info["avoid"])
+    careful = line("احتياطات", "Take care with", info["cautions"])
+    feeding = info["breastfeeding"] and f"• {'الرضاعة' if ar else 'Breastfeeding'}: {info['breastfeeding'][label]}"
+    parts = []
+    if "pregnancy" in groups:
+        warned = next((f for f in info["avoid"] + info["cautions"] if f["name"] == "Pregnancy"), None)
+        if warned:
+            parts.append(f"• {'الحمل: يذكره الدليل ضمن التحذيرات' if ar else 'Pregnancy: the formulary names it among its warnings'} ({'ص' if ar else 'p.'} {warned['pages'][0]})")
+        if info["pregnancy_category"]:
+            parts.append(f"• {'فئة الحمل في الدليل (التصنيف الأمريكي القديم)' if ar else 'Pregnancy category in the formulary (the old US letters)'}: {info['pregnancy_category']}")
+        parts += [feeding]
+        parts.append("لا تأخذي أي دواء أثناء الحمل أو الرضاعة قبل سؤال الطبيب." if ar else "Ask your doctor before taking any medicine while pregnant or breastfeeding.")
+    if "side_effects" in intents:
+        parts.append(line("آثاره الجانبية المحتملة", "Possible side effects", info["side_effects"], 12))
+    if "interactions" in intents:
+        parts.append(line("قد يتداخل مع", "May interact with", info["interactions"], 14))
+    if "warnings" in intents and "pregnancy" not in groups or {"children", "older_adults", "chronic"} & set(groups):
+        parts += [avoid, careful]
+    if not any(parts):
+        parts = [uses, avoid, line("آثاره الجانبية المحتملة", "Possible side effects", info["side_effects"], 6)]
+    if "dose" in intents:
+        parts.append("لا نعرض الجرعات. اتبع ما كتبه الطبيب أو الصيدلي لك." if ar else "We do not show doses. Follow what your doctor or pharmacist wrote for you.")
+    title = (f"{info['name_ar']} (\u2068{info['name']}\u2069)" if ar else info["name"][:1].upper() + info["name"][1:])
+    if brand:
+        title = f"\u2068{brand}\u2069، ومادته الفعالة {title}" if ar else f"{brand}, with the active ingredient {info['name']}"
+    title += "، من دليل الأدوية الوطني الفلسطيني:" if ar else ", from the Palestinian national formulary:"
+    return {**base, "status": "answered", "mode": "palestine", "confidence": "medium", "text": "\n".join([title, *(p for p in parts if p)]),
+            "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
 
 
 def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID | None,
@@ -465,10 +531,10 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         return {**base, **_urgent_answer(message, language)}
 
     ar = language == "ar"
-    if PRICE.search(message):
-        priced = _price_answer(conn, base, message, ar)
-        if priced:
-            return priced
+    if AVAILABLE.search(message):
+        available = _available_answer(conn, base, message, ar)
+        if available:
+            return available
     plan = _pair_plan(conn, message, medicine_id, with_medicine_id, context_medicine_id)
     if plan and plan["plan"] == "check":
         return _interaction_answer(conn, base, plan, message, language, history)
@@ -508,6 +574,9 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
                     f"I couldn't find an exact match. Did you mean: {names}? Pick the right product to continue.")
             return {**base, "status": "needs_confirmation", "text": text, "mode": "clarification",
                     "confidence": "low", "candidates": candidates}
+        formulary = _formulary_answer(conn, base, message, ar, groups, intents)
+        if formulary:
+            return formulary
         if get_settings().llm_enabled:
             try:
                 return {**base, "status": "answered", "mode": "general", "confidence": "low",

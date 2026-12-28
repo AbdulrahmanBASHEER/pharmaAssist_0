@@ -1,0 +1,30 @@
+number,first_page,name_en,name_ar
+1,1,Anaesthetics,أدوية التخدير
+2,23,Painkillers and anti-inflammatories,مسكنات الألم ومضادات الالتهاب
+3,49,Allergy medicines,أدوية الحساسية
+4,64,Antidotes,مضادات التسمم
+5,85,Epilepsy medicines,أدوية الصرع
+6,114,Infection medicines,أدوية الالتهابات والعدوى
+7,240,Migraine medicines,أدوية الشقيقة
+8,243,Immunity and cancer medicines,أدوية المناعة والسرطان
+9,317,Parkinson's medicines,أدوية باركنسون
+10,324,Blood medicines,أدوية الدم
+11,345,Blood products,مشتقات الدم
+12,351,Heart and blood vessel medicines,أدوية القلب والشرايين
+13,412,Skin medicines,أدوية الجلد
+14,441,Diagnostic agents,مواد التشخيص
+15,451,Disinfectants and antiseptics,المطهرات والمعقمات
+16,459,Diuretics,مدرات البول
+17,470,Digestive system medicines,أدوية الجهاز الهضمي
+18,506,Hormones and diabetes medicines,الهرمونات وأدوية السكري
+19,549,Vaccines and immunoglobulins,اللقاحات والأمصال
+20,578,Muscle relaxants,مرخيات العضلات
+21,592,Eye medicines,أدوية العيون
+22,614,Labour and delivery medicines,أدوية الولادة
+23,623,Dialysis solutions,محاليل غسيل الكلى
+24,627,Mental health medicines,أدوية الصحة النفسية
+25,671,Breathing medicines,أدوية الجهاز التنفسي
+26,680,Fluids and nutrition,المحاليل والتغذية
+27,698,Vitamins,الفيتامينات
+28,711,"Ear, nose and throat medicines",أدوية الأنف والأذن والحنجرة
+29,718,Newborn care medicines,أدوية حديثي الولادة

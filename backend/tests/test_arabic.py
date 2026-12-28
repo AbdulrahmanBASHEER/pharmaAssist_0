@@ -282,9 +282,9 @@ def test_a_brand_is_not_read_as_a_name_that_looks_or_sounds_like_it(client):
         assert read(word) is None, word
 
 
-def test_names_with_no_label_are_known_but_not_explained(client):
+def test_names_with_no_label_are_known(client):
     found = results(client, "بوسكوبان")
     assert found["results"] == [] and found["interpreted_as"]["kind"] == "not_available"
     assert found["interpreted_as"]["note"].startswith("For stomach cramps.")
     chat = client.post("/api/chat", json={"message": "شو هو Viraserc", "language": "ar"}).json()
-    assert chat["status"] == "no_match" and "betahistine" in chat["text"] and "منيير" in chat["text"]
+    assert chat["mode"] == "palestine" and "Viraserc" in chat["text"] and "betahistine" in chat["text"] and "منيير" in chat["text"]
