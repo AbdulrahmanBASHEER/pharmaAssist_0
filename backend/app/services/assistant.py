@@ -11,7 +11,8 @@ from psycopg import Connection
 
 from ..config import get_settings
 from . import arabic_leaflets, arabic_terms, catalogue, interactions, llm, translate
-from .names import by_need, missing_in, terms_in_text
+from .local_market import COMPANY_AR, SOURCE as PRICE_SOURCE, find as find_local
+from .names import by_need, missing_in, target_of, terms_in_text
 
 GROUP_PATTERNS = {
     "pregnancy": re.compile(r"pregnan|trimester|expecting a baby|breast[- ]?feed|nursing|حامل|الحمل|حمل|رضاعة|مرضع", re.I),
@@ -420,6 +421,38 @@ def _candidate_view(conn: Connection, candidates: list[dict]) -> list[dict]:
     return out
 
 
+PRICE = re.compile(r"(?<![ء-ي])(ال|ب|و)?(سعر|أسعار|اسعار|ثمن)(ه|ها|هم)?(?![ء-ي])|(?<![ء-ي])(قديش|قديه|بكم|بكام|حقه|حقها)(?![ء-ي])|"
+                   r"\b(price|prices|cost|costs|how much (is|does))\b", re.I)
+_PRICE_FILLER = frozenset("""سعر السعر سعره سعرها أسعار اسعار الأسعار الاسعار بسعر ثمن ثمنه الثمن قديش قديه بكم بكام حق حقه حقها كم ما هو هي شو ايش دواء الدواء
+حبوب شراب علبة علبه في فلسطين بفلسطين الصيدلية بالصيدلية اليوم هلأ عندنا عنا بدي اعرف أعرف لو سمحت
+what is the of price prices cost costs how much does do in palestine for a an medicine please""".split())
+PRICE_DISCLAIMER = {
+    "en": "From the Palestinian Ministry of Health price list, not from a pharmacy. Not medical advice.",
+    "ar": "من قائمة أسعار وزارة الصحة الفلسطينية، وليست من صيدلية محددة. وليست نصيحة طبية.",
+}
+
+
+def _price_answer(conn: Connection, base: dict, message: str, ar: bool) -> dict | None:
+    """The official Palestinian price of a named medicine, from the Ministry of Health list."""
+    words = re.findall(r"[A-Za-z][A-Za-z0-9\-]*|[ء-ي]+|\d+", message)
+    name = " ".join(w for w in words if w.lower() not in _PRICE_FILLER)
+    if len(name) < 3:
+        return None
+    found = find_local(name, target_of(conn, name), 6)
+    if not found["products"]:
+        return None
+    rows = found["products"][:found["named"]] or found["products"]
+    if ar:      # isolates keep the English names in one piece inside Arabic text
+        lines = "\n".join(f"• \u2068{r['name']}\u2069: {r['price']:g} شيكل\u200f (\u2068{r['pack']}\u2069، \u2068{COMPANY_AR.get(r['company'], r['company'])}\u2069)"
+                          for r in rows)
+    else:
+        lines = "\n".join(f"• {r['name']}: {r['price']:g} ILS ({r['pack']}, {r['company']})" for r in rows)
+    text = (f"أسعار «{name}» في قائمة وزارة الصحة الفلسطينية كما قُرئت في {PRICE_SOURCE['read_on']}:\n{lines}\nقد يتغير السعر، فتأكد من الصيدلية." if ar else
+            f"Prices for “{name}” on the Palestinian Ministry of Health list, read on {PRICE_SOURCE['read_on']}:\n{lines}\nPrices change, so check with the pharmacy.")
+    return {**base, "status": "answered", "mode": "price_list", "confidence": "high", "text": text,
+            "disclaimer": PRICE_DISCLAIMER["ar" if ar else "en"]}
+
+
 def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID | None,
            context_medicine_id: UUID | None, history: list[dict], with_medicine_id: UUID | None = None) -> dict:
     if ARABIC.search(message):   # reply in the language the person wrote, whatever the page is set to
@@ -432,6 +465,10 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         return {**base, **_urgent_answer(message, language)}
 
     ar = language == "ar"
+    if PRICE.search(message):
+        priced = _price_answer(conn, base, message, ar)
+        if priced:
+            return priced
     plan = _pair_plan(conn, message, medicine_id, with_medicine_id, context_medicine_id)
     if plan and plan["plan"] == "check":
         return _interaction_answer(conn, base, plan, message, language, history)

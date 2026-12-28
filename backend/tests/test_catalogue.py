@@ -6,7 +6,7 @@ from conftest import medicine_id
 def test_health_reports_published_catalogue(client):
     body = client.get("/api/health").json()
     assert body["status"] == "ok"
-    assert body["published_medicines"] == 451
+    assert body["published_medicines"] == 593
     assert body["assistant_mode"] == "label_excerpt"
     assert body["translation_mode"] == "none" and body["mail_mode"] == "log"
 

@@ -7,9 +7,9 @@ from fastapi.concurrency import run_in_threadpool
 from ..config import get_settings
 from ..ratelimit import RateLimiter, client_key
 from ..schemas import (AlternativesResponse, ArabicLeaflet, ImageSearchResponse, InteractionResponse, Language,
-                       MedicineDetail, OffersResponse, SearchResponse, Suggestion, TranslationResponse)
+                       LocalProducts, MedicineDetail, OffersResponse, SearchResponse, Suggestion, TranslationResponse)
 from ..security import Db, OptionalUser
-from ..services import arabic_leaflets, catalogue, image_search, interactions, names, translate
+from ..services import arabic_leaflets, catalogue, image_search, interactions, local_market, names, translate
 
 router = APIRouter(prefix="/api", tags=["catalogue"])
 image_limiter = RateLimiter("image", get_settings().image_rate_per_minute)
@@ -128,6 +128,21 @@ def medicine_offers(conn: Db, medicine_id: UUID):
         "note": (f"Reported in the last {days} days. Prices and stock change, so call the pharmacy before you go."
                  if offers else f"No pharmacy has reported this medicine in the last {days} days."),
     }
+
+
+@router.get("/medicines/{medicine_id}/local", response_model=LocalProducts, summary="Official prices in Palestine")
+def medicine_local(conn: Db, medicine_id: UUID, limit: Annotated[int, Query(ge=1, le=60)] = 12):
+    """Products with the same ingredients on the Palestinian Ministry of Health price list, local ones
+    first. Strength and form can differ from the label."""
+    summary = catalogue.summarize(_medicine_or_404(conn, medicine_id))
+    return local_market.for_ingredients(summary["name"] or "", arabic_leaflets.ingredients(summary), limit)
+
+
+@router.get("/local/products", response_model=LocalProducts, summary="Search the Palestinian price list")
+def local_products(conn: Db, q: Annotated[str, Query(min_length=1, max_length=120)], limit: Annotated[int, Query(ge=1, le=60)] = 12):
+    """The Ministry of Health price list by trade name (English, or Arabic by its sound), then other
+    products with the same ingredients."""
+    return local_market.find(q, names.target_of(conn, q), limit)
 
 
 @router.get("/medicines/{medicine_id}/translation", response_model=TranslationResponse,

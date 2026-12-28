@@ -1,17 +1,21 @@
 # Medicines sold in Palestine
 
-`backend/app/data/brands_in_palestine.csv` lists 159 brands named in studies of the Palestinian market, most of them from An-Najah National University. Search and the assistant read it at start, so a new row needs no database change.
+Four kinds of data make the app useful for what people here buy.
 
-| Column | Meaning |
-| --- | --- |
-| `brand`, `other_spellings`, `brand_ar` | The name in the study, other spellings, and Arabic spellings written for this project |
-| `active_ingredient` | The ingredient the study gives |
-| `catalogue_term` | The search term for labels of the same ingredient here. Empty when there is none |
-| `company` | Only when a source names it |
-| `origin` | `local` (made in Palestine), `imported`, or empty when the source does not separate them |
-| `source` | Where the row comes from |
+| Data | Where | What it holds |
+| --- | --- | --- |
+| Official price list | `backend/app/data/moh_price_list.csv` | 2,745 products (1,020 made here): trade name, scientific name, price, pack, company, date of the last change |
+| Essential medicines list | `backend/app/data/moh_essential_medicines.csv` | 720 items: code, medicine, form, group |
+| Brand names | `backend/app/data/brands_in_palestine.csv` | 159 brands with Arabic spellings, ingredient, company and source |
+| US labels | `data/openfda/04 - Medicines Used in Palestine` | 142 labels for 49 ingredients that are common here |
 
-75 brands have labels of the same ingredient in the catalogue, and search shows those. For the other 84 the app names the ingredient and its general group (`GROUPS` in `arabic_terms.py`), says it has no label, and sends the person to a pharmacist.
+## The Ministry of Health lists
+
+Both come from the public pages of the General Administration of Pharmacy: the [price list](https://pharmacy.moh.ps/index/PriceList/Language/ar) and the [essential medicines list](https://pharmacy.moh.ps/index/EDL/Language/ar). They were read on 29 December 2026 from the tables on those pages. The pages reported 2,759 and 738 entries and returned 2,745 and 720 rows. Names are kept as the ministry wrote them. The pages print no currency; prices are shown as shekels. For imported products the company is often the agent, not the maker. No terms of reuse were seen, so ask the ministry before using the lists beyond this project. The table of registered products on the same site (14,943 entries) was not copied.
+
+## Brand names
+
+`company` is filled only when a source names it: 96 of the 159 have one, 40 of them from the price list. `catalogue_term` is what the brand is searched by. The app checks whether the catalogue has a label with that ingredient. If not, it names the ingredient and its general group (`GROUPS` in `arabic_terms.py`) and sends the person to a pharmacist. `origin` is `local`, `imported`, or empty when no source says.
 
 ## Sources
 
@@ -30,7 +34,8 @@
 
 ## Limits
 
+- Prices change. The app shows the date the list was read and asks people to check with the pharmacy.
 - The studies date from about 2008 to 2023. A brand may have changed or left the market since.
 - The labels shown are US labels of the same ingredient, not the brand's own leaflet. Strength and form can differ.
-- The Arabic spellings and the general groups were written for this project. A pharmacist has to check the whole file.
-- Birzeit Pharmaceutical Company's site does not allow republishing without written consent, so nothing was copied from it. The Ministry of Health's register could not be opened when this list was made.
+- The Arabic spellings and the general groups were written for this project. So were the Arabic summaries of the 49 ingredients, from the US labels. A pharmacist has to check all of them.
+- Birzeit Pharmaceutical Company's site does not allow republishing without written consent, so nothing was copied from it.

@@ -65,33 +65,38 @@ def grant(args) -> None:
     print(f"{args.email}: {args.role}" + (" (inactive)" if args.deactivate else ""))
 
 
+def publish_newest(conn, pharmacist: str, admin: str, only: list[str] | None = None) -> int:
+    """Publish the newest version of every imported label, or of `only` these, for development."""
+    labels = conn.execute(
+        """SELECT DISTINCT ON (v.set_id) v.label_id
+           FROM pharma.label_versions v
+           LEFT JOIN pharma.label_publications p ON p.set_id = v.set_id
+           WHERE (p.label_id IS NULL OR p.label_id <> v.label_id) AND (%(only)s::uuid[] IS NULL OR v.label_id = ANY(%(only)s::uuid[]))
+           ORDER BY v.set_id, v.effective_date DESC, v.version DESC""", {"only": only}
+    ).fetchall()
+    published = 0
+    for row in labels:
+        with conn.transaction():
+            live = conn.execute(
+                """SELECT 1 FROM pharma.label_publications p JOIN pharma.label_versions l ON l.label_id = p.label_id
+                   JOIN pharma.label_versions c ON c.set_id = l.set_id AND c.label_id = %s
+                   WHERE (l.effective_date, l.version) >= (c.effective_date, c.version)""",
+                (row["label_id"],)).fetchone()
+            if live:
+                continue
+            review_id = conn.execute("SELECT pharma.review_label(%s, %s, 'accepted', %s) AS id",
+                                     (row["label_id"], pharmacist, DEV_NOTE)).fetchone()["id"]
+            conn.execute("SELECT pharma.publish_label(%s, %s, %s, %s)", (row["label_id"], review_id, admin, DEV_NOTE))
+            published += 1
+    return published
+
+
 def dev_publish(args) -> None:
     with _connect() as conn:
         pharmacist, admin = _user_id(conn, args.pharmacist), _user_id(conn, args.admin)
         if not pharmacist or not admin:
             sys.exit("Create both accounts first with create-user --role pharmacist / --role admin")
-        labels = conn.execute(
-            """SELECT DISTINCT ON (v.set_id) v.label_id
-               FROM pharma.label_versions v
-               LEFT JOIN pharma.label_publications p ON p.set_id = v.set_id
-               WHERE p.label_id IS NULL OR p.label_id <> v.label_id
-               ORDER BY v.set_id, v.effective_date DESC, v.version DESC"""
-        ).fetchall()
-        published = 0
-        for row in labels:
-            with conn.transaction():
-                live = conn.execute(
-                    """SELECT 1 FROM pharma.label_publications p JOIN pharma.label_versions l ON l.label_id = p.label_id
-                       JOIN pharma.label_versions c ON c.set_id = l.set_id AND c.label_id = %s
-                       WHERE (l.effective_date, l.version) >= (c.effective_date, c.version)""",
-                    (row["label_id"],)).fetchone()
-                if live:
-                    continue
-                review_id = conn.execute("SELECT pharma.review_label(%s, %s, 'accepted', %s) AS id",
-                                         (row["label_id"], str(pharmacist), DEV_NOTE)).fetchone()["id"]
-                conn.execute("SELECT pharma.publish_label(%s, %s, %s, %s)",
-                             (row["label_id"], review_id, str(admin), DEV_NOTE))
-                published += 1
+        published = publish_newest(conn, str(pharmacist), str(admin))
     print(f"Published {published} label versions for development.")
 
 

@@ -34,83 +34,83 @@ Lorastine,,لوراستين,loratadine,loratadine,,imported,https://doi.org/10.1
 Setrisam,,ستريسام,cetirizine,cetirizine,Sama Pharmaceuticals,local,https://doi.org/10.1177/21582440231179762
 Sitahist,,سيتاهيست,cetirizine,cetirizine,Beit Jala Pharmaceutical Company,local,https://doi.org/10.1177/21582440231179762
 Histazine,,هستازين,cetirizine,cetirizine,,imported,https://doi.org/10.1177/21582440231179762
-Dilax,,ديلاكس، دايلاكس,bisacodyl,,Birzeit Pharmaceutical Company,local,https://doi.org/10.1177/21582440231179762
-Laxadine,,لاكسادين,bisacodyl,,,imported,https://doi.org/10.1177/21582440231179762
-Diacare,,دياكير,loperamide,,Pharmacare,local,https://doi.org/10.1177/21582440231179762
-Stopit,,ستوبيت,loperamide,,,imported,https://doi.org/10.1177/21582440231179762
-Bismatrol,,بيسماترول,bismuth subsalicylate,,Beit Jala Pharmaceutical Company,local,https://doi.org/10.1177/21582440231179762
-Kalbeten,,كالبتن,bismuth subsalicylate,,,imported,https://doi.org/10.1177/21582440231179762
+Dilax,,ديلاكس، دايلاكس,bisacodyl,bisacodyl,Birzeit Pharmaceutical Company,local,https://doi.org/10.1177/21582440231179762
+Laxadine,,لاكسادين,bisacodyl,bisacodyl,,imported,https://doi.org/10.1177/21582440231179762
+Diacare,,دياكير,loperamide,loperamide,Pharmacare,local,https://doi.org/10.1177/21582440231179762
+Stopit,,ستوبيت,loperamide,loperamide,,imported,https://doi.org/10.1177/21582440231179762
+Bismatrol,,بيسماترول,bismuth subsalicylate,bismuth subsalicylate,Beit Jala Pharmaceutical Company,local,https://doi.org/10.1177/21582440231179762
+Kalbeten,,كالبتن,bismuth subsalicylate,bismuth subsalicylate,,imported,https://doi.org/10.1177/21582440231179762
 Amoxitid,,أموكسيتيد، اموكستيد,amoxicillin,amoxicillin,Birzeit Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://emecenter.co/en/drugs/amoxicillin/
-Moxypharm,Moxepharm,موكسيفارم,amoxicillin,amoxicillin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pmc.ncbi.nlm.nih.gov/articles/PMC12225557/
-Amoxicare,,أموكسيكير,amoxicillin,amoxicillin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Moxypharm,Moxepharm,موكسيفارم,amoxicillin,amoxicillin,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pmc.ncbi.nlm.nih.gov/articles/PMC12225557/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Amoxicare,,أموكسيكير,amoxicillin,amoxicillin,Pharmacare,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
 Moxy Forte,,موكسي فورت,amoxicillin,amoxicillin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC12225557/
 Moxypen,,موكسيبين,amoxicillin,amoxicillin,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Ogmin,,أوجمين، اوغمين,amoxicillin and clavulanic acid,amoxicillin and clavulanate potassium,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Clamoxin,,كلاموكسين,amoxicillin and clavulanic acid,amoxicillin and clavulanate potassium,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Ogmin,,أوجمين، اوغمين,amoxicillin and clavulanic acid,amoxicillin and clavulanate potassium,Birzeit Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Clamoxin,,كلاموكسين,amoxicillin and clavulanic acid,amoxicillin and clavulanate potassium,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
 Curam,,كورام,amoxicillin and clavulanic acid,amoxicillin and clavulanate potassium,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
 Moclav,,موكلاف,amoxicillin and clavulanic acid,amoxicillin and clavulanate potassium,,,https://staff-old.najah.edu/sites/default/files/Problems_Associated_with_Reconstitution_Administration_and_Storage_of_Antibiotic_Suspensions_for_Pediatrics_in_Nablus_City_Palestine_0.pdf
-Azimex,Azemix,أزيمكس,azithromycin,azithromycin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://staff-old.najah.edu/sites/default/files/Problems_Associated_with_Reconstitution_Administration_and_Storage_of_Antibiotic_Suspensions_for_Pediatrics_in_Nablus_City_Palestine_0.pdf
-Zitrocin,,زيتروسين,azithromycin,azithromycin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Azicare,,أزيكير,azithromycin,azithromycin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Azimex,Azemix,أزيمكس,azithromycin,azithromycin,Birzeit Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://staff-old.najah.edu/sites/default/files/Problems_Associated_with_Reconstitution_Administration_and_Storage_of_Antibiotic_Suspensions_for_Pediatrics_in_Nablus_City_Palestine_0.pdf https://pharmacy.moh.ps/index/PriceList/Language/ar
+Zitrocin,,زيتروسين,azithromycin,azithromycin,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Azicare,,أزيكير,azithromycin,azithromycin,Pharmacare,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
 Azenil,,أزينيل,azithromycin,azithromycin,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Doxypharm,,دوكسيفارم,doxycycline,doxycycline,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Doxal,,دوكسال,doxycycline,doxycycline,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Doxypharm,,دوكسيفارم,doxycycline,doxycycline,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Doxal,,دوكسال,doxycycline,doxycycline,Beit Jala Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
 Doxacin,,دوكساسين,doxycycline,doxycycline,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
 Doxylin,,دوكسيلين,doxycycline,doxycycline,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Pathoprim,,باثوبريم,trimethoprim and sulfamethoxazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Sulprim,,سولبريم,trimethoprim and sulfamethoxazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Sulfaprim,,سلفابريم,trimethoprim and sulfamethoxazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Resprim,,ريسبريم,trimethoprim and sulfamethoxazole,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Ultracin,,الترسين,ofloxacin,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Taricin,,تاريسين,ofloxacin,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Oflodex,,اوفلودكس,ofloxacin,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Zinex,,زينكس,cefuroxime,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Zinaxim,,زيناكسيم,cefuroxime,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Zinnat,,زينات,cefuroxime,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Ciproxx,,سيبروكس,ciprofloxacin,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Ciprocare,,سيبروكير,ciprofloxacin,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Floxin,,فلوكسين,ciprofloxacin,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Pathoprim,,باثوبريم,trimethoprim and sulfamethoxazole,sulfamethoxazole and trimethoprim,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Sulprim,,سولبريم,trimethoprim and sulfamethoxazole,sulfamethoxazole and trimethoprim,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Sulfaprim,,سلفابريم,trimethoprim and sulfamethoxazole,sulfamethoxazole and trimethoprim,Beit Jala Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Resprim,,ريسبريم,trimethoprim and sulfamethoxazole,sulfamethoxazole and trimethoprim,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Ultracin,,الترسين,ofloxacin,ofloxacin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Taricin,,تاريسين,ofloxacin,ofloxacin,Beit Jala Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Oflodex,,اوفلودكس,ofloxacin,ofloxacin,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Zinex,,زينكس,cefuroxime,cefuroxime,Birzeit Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Zinaxim,,زيناكسيم,cefuroxime,cefuroxime,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Zinnat,,زينات,cefuroxime,cefuroxime,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Ciproxx,,سيبروكس,ciprofloxacin,ciprofloxacin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Ciprocare,,سيبروكير,ciprofloxacin,ciprofloxacin,Pharmacare,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Floxin,,فلوكسين,ciprofloxacin,ciprofloxacin,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
 Cefacare,,سيفاكير,cephalexin,cephalexin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Cefalex,,سيفالكس,cephalexin,cephalexin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Jeflex,,جيفلكس، جفلكس,cephalexin,cephalexin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Cefalex,,سيفالكس,cephalexin,cephalexin,Birzeit Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Jeflex,,جيفلكس، جفلكس,cephalexin,cephalexin,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
 Keflex,,كفلكس,cephalexin,cephalexin,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Entogyl,,انتوجيل,metronidazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Metrozole,,ميتروزول,metronidazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Flagyl,,فلاجيل,metronidazole,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Dican,,دايكان,fluconazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Flucan,,فلوكان,fluconazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Trican,,ترايكان,fluconazole,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Orazole,,أورازول,ketoconazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Ketoral,,كيتورال,ketoconazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Nizoral,,نيزورال,ketoconazole,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Vermacare,,فيرماكير,mebendazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Vermazole,,فيرمازول,mebendazole,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Vermox,,فيرموكس,mebendazole,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Klaricare,,كلاريكير,clarithromycin,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Laricid,,لاريسيد,clarithromycin,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Klacid,,كلاسيد,clarithromycin,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Lamirase,,لاميراز,terbinafine,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Tanasil,,تاناسيل,terbinafine,,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Lamisil,,لاميزيل,terbinafine,,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
-Erythrocare,,اريثروكير,erythromycin,,,,https://staff-old.najah.edu/sites/default/files/Problems_Associated_with_Reconstitution_Administration_and_Storage_of_Antibiotic_Suspensions_for_Pediatrics_in_Nablus_City_Palestine_0.pdf
-Adcef,,ادسيف,cefdinir,,,,https://staff-old.najah.edu/sites/default/files/Problems_Associated_with_Reconstitution_Administration_and_Storage_of_Antibiotic_Suspensions_for_Pediatrics_in_Nablus_City_Palestine_0.pdf
-Diamet,,دياميت,metformin,metformin,,local,https://doi.org/10.1186/s12889-019-7379-8
-Glucomet,,جلوكوميت، غلوكوميت,metformin,metformin,,local,https://doi.org/10.1186/s12889-019-7379-8
+Entogyl,,انتوجيل,metronidazole,metronidazole,Jerusalem Pharmaceuticals,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Metrozole,,ميتروزول,metronidazole,metronidazole,Birzeit Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Flagyl,,فلاجيل,metronidazole,metronidazole,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Dican,,دايكان,fluconazole,fluconazole,Pharmacare,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Flucan,,فلوكان,fluconazole,fluconazole,Birzeit Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Trican,,ترايكان,fluconazole,fluconazole,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Orazole,,أورازول,ketoconazole,ketoconazole,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Ketoral,,كيتورال,ketoconazole,ketoconazole,Pharmacare,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Nizoral,,نيزورال,ketoconazole,ketoconazole,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Vermacare,,فيرماكير,mebendazole,mebendazole,Pharmacare,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Vermazole,,فيرمازول,mebendazole,mebendazole,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Vermox,,فيرموكس,mebendazole,mebendazole,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Klaricare,,كلاريكير,clarithromycin,clarithromycin,Pharmacare,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Laricid,,لاريسيد,clarithromycin,clarithromycin,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Klacid,,كلاسيد,clarithromycin,clarithromycin,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Lamirase,,لاميراز,terbinafine,terbinafine,Birzeit Pharmaceutical Company,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/ https://pharmacy.moh.ps/index/PriceList/Language/ar
+Tanasil,,تاناسيل,terbinafine,terbinafine,,local,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Lamisil,,لاميزيل,terbinafine,terbinafine,,imported,https://pmc.ncbi.nlm.nih.gov/articles/PMC3074310/
+Erythrocare,,اريثروكير,erythromycin,erythromycin,Pharmacare,local,https://staff-old.najah.edu/sites/default/files/Problems_Associated_with_Reconstitution_Administration_and_Storage_of_Antibiotic_Suspensions_for_Pediatrics_in_Nablus_City_Palestine_0.pdf https://pharmacy.moh.ps/index/PriceList/Language/ar
+Adcef,,ادسيف,cefdinir,cefdinir,Pharmacare,local,https://staff-old.najah.edu/sites/default/files/Problems_Associated_with_Reconstitution_Administration_and_Storage_of_Antibiotic_Suspensions_for_Pediatrics_in_Nablus_City_Palestine_0.pdf https://pharmacy.moh.ps/index/PriceList/Language/ar
+Diamet,,دياميت,metformin,metformin,Beit Jala Pharmaceutical Company,local,https://doi.org/10.1186/s12889-019-7379-8 https://pharmacy.moh.ps/index/PriceList/Language/ar
+Glucomet,,جلوكوميت، غلوكوميت,metformin,metformin,Birzeit Pharmaceutical Company,local,https://doi.org/10.1186/s12889-019-7379-8 https://pharmacy.moh.ps/index/PriceList/Language/ar
 Glucophage,,جلوكوفاج,metformin,metformin,,imported,https://doi.org/10.1186/s12889-019-7379-8
 Glucomin,,جلوكومين، غلوكومين,metformin,metformin,,imported,https://doi.org/10.1186/s12889-019-7379-8
-Amiran,,أميران,glimepiride,,,local,https://doi.org/10.1186/s12889-019-7379-8
-Glimaryl,,جليماريل، غليماريل,glimepiride,,,local,https://doi.org/10.1186/s12889-019-7379-8
-Amarrex,,أماركس,glimepiride,,,local,https://doi.org/10.1186/s12889-019-7379-8
-Amaryl,,أماريل,glimepiride,,,imported,https://doi.org/10.1186/s12889-019-7379-8
-Glucocare,,جلوكوكير، غلوكوكير,glibenclamide,,,local,https://doi.org/10.1186/s12889-019-7379-8
-Declamide,,ديكلاميد,glibenclamide,,,local,https://doi.org/10.1186/s12889-019-7379-8
-Gluconil,,جلوكونيل، غلوكونيل,glibenclamide,,,local,https://doi.org/10.1186/s12889-019-7379-8
-Daonil,,داونيل,glibenclamide,,,imported,https://doi.org/10.1186/s12889-019-7379-8
-Gluben,,جلوبن، غلوبن,glibenclamide,,,imported,https://doi.org/10.1186/s12889-019-7379-8
-Sitaglu,,سيتاجلو، سيتاغلو,sitagliptin,,,local,https://doi.org/10.1186/s12889-019-7379-8
-Juvesta,,جوفيستا,sitagliptin,,,local,https://doi.org/10.1186/s12889-019-7379-8
-Aricard,,اريكارد,carvedilol,,,,https://doi.org/10.1186/s12889-017-4782-x
-Carvedexxon,,كارفيدكسون,carvedilol,,,,https://doi.org/10.1186/s12889-017-4782-x
+Amiran,,أميران,glimepiride,glimepiride,,local,https://doi.org/10.1186/s12889-019-7379-8
+Glimaryl,,جليماريل، غليماريل,glimepiride,glimepiride,Pharmacare,local,https://doi.org/10.1186/s12889-019-7379-8 https://pharmacy.moh.ps/index/PriceList/Language/ar
+Amarrex,,أماركس,glimepiride,glimepiride,Beit Jala Pharmaceutical Company,local,https://doi.org/10.1186/s12889-019-7379-8 https://pharmacy.moh.ps/index/PriceList/Language/ar
+Amaryl,,أماريل,glimepiride,glimepiride,,imported,https://doi.org/10.1186/s12889-019-7379-8
+Glucocare,,جلوكوكير، غلوكوكير,glibenclamide,glyburide,Pharmacare,local,https://doi.org/10.1186/s12889-019-7379-8 https://pharmacy.moh.ps/index/PriceList/Language/ar
+Declamide,,ديكلاميد,glibenclamide,glyburide,,local,https://doi.org/10.1186/s12889-019-7379-8
+Gluconil,,جلوكونيل، غلوكونيل,glibenclamide,glyburide,,local,https://doi.org/10.1186/s12889-019-7379-8
+Daonil,,داونيل,glibenclamide,glyburide,,imported,https://doi.org/10.1186/s12889-019-7379-8
+Gluben,,جلوبن، غلوبن,glibenclamide,glyburide,,imported,https://doi.org/10.1186/s12889-019-7379-8
+Sitaglu,,سيتاجلو، سيتاغلو,sitagliptin,sitagliptin,Pharmacare,local,https://doi.org/10.1186/s12889-019-7379-8 https://pharmacy.moh.ps/index/PriceList/Language/ar
+Juvesta,,جوفيستا,sitagliptin,sitagliptin,Jerusalem Pharmaceuticals,local,https://doi.org/10.1186/s12889-019-7379-8 https://pharmacy.moh.ps/index/PriceList/Language/ar
+Aricard,,اريكارد,carvedilol,carvedilol,Beit Jala Pharmaceutical Company,local,https://doi.org/10.1186/s12889-017-4782-x https://pharmacy.moh.ps/index/PriceList/Language/ar
+Carvedexxon,,كارفيدكسون,carvedilol,carvedilol,,,https://doi.org/10.1186/s12889-017-4782-x
 Vascopin,,فاسكوبين,amlodipine,amlodipine,Jerusalem Pharmaceuticals,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
 Amicor,Amicore,أميكور,amlodipine,amlodipine,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf https://doi.org/10.1186/s12889-017-4782-x
 Norvasc,,نورفاسك,amlodipine,amlodipine,,imported,https://doi.org/10.1186/s12889-017-4782-x
@@ -118,43 +118,43 @@ Lozar,,لوزار,losartan,losartan,Birzeit Pharmaceutical Company,local,https:/
 Lotan,,لوتان,losartan,losartan,,,https://doi.org/10.1186/s12889-017-4782-x
 Ocsaar,,اوكسار,losartan,losartan,,,https://doi.org/10.1186/s12889-017-4782-x
 Losardex,,لوسارديكس، لوساردكس,losartan,losartan,,,https://doi.org/10.1186/s12889-017-4782-x
-Hypocor,,هايبوكور,bisoprolol,,,,https://doi.org/10.1186/s12889-017-4782-x
-Concor,,كونكور,bisoprolol,,,,https://doi.org/10.1186/s12889-017-4782-x
-Cardioloc,,كارديولوك,bisoprolol,,,,https://doi.org/10.1186/s12889-017-4782-x
-Cardiopril,,كارديوبريل,captopril,,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Angiopril,,انجيوبريل,captopril,,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Aceril,,اسيريل,captopril,,,,https://doi.org/10.1186/s12889-017-4782-x
-Anapril,,انابريل,enalapril,,Jerusalem Pharmaceuticals,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Angiocare,,انجيوكير,enalapril,,Pharmacare,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Vasopril,,فاسوبريل,enalapril,,Ram Pharmaceuticals,,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Enaldex,,انالدكس,enalapril,,,,https://doi.org/10.1186/s12889-017-4782-x
-Normin,,نورمين,atenolol,,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Corotenol,Cortenol,كوروتينول,atenolol,,Jerusalem Pharmaceuticals,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf https://doi.org/10.1186/s12889-017-4782-x
-Normiten,,نورميتين,atenolol,,,,https://doi.org/10.1186/s12889-017-4782-x
-Normalol,,نورمالول,atenolol,,,,https://doi.org/10.1186/s12889-017-4782-x
-Spirone,,سبيرون,spironolactone,,,,https://doi.org/10.1186/s12889-017-4782-x
-Aldacton,Aldactone,الداكتون,spironolactone,,,,https://doi.org/10.1186/s12889-017-4782-x
-Vasocor,,فاسوكور,isosorbide mononitrate,,,,https://doi.org/10.1186/s12889-017-4782-x
-Monocord,,مونوكورد,isosorbide mononitrate,,,,https://doi.org/10.1186/s12889-017-4782-x
-Urix,,يوركس,furosemide,,,,https://doi.org/10.1186/s12889-017-4782-x
-Diasix,,دياسيكس,furosemide,,,,https://doi.org/10.1186/s12889-017-4782-x
-Fusid,,فوسيد,furosemide,,,,https://doi.org/10.1186/s12889-017-4782-x
-Salurex,,سالوركس,furosemide,,Remedica,imported,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Valzan,,فالزان,valsartan,,Pharmacare,local,https://doi.org/10.2147/TCRM.S110727
-Valzan-HCT,,فالزان بلس,valsartan and hydrochlorothiazide,,Pharmacare,local,https://doi.org/10.2147/TCRM.S110727
+Hypocor,,هايبوكور,bisoprolol,bisoprolol,Jerusalem Pharmaceuticals,local,https://doi.org/10.1186/s12889-017-4782-x https://pharmacy.moh.ps/index/PriceList/Language/ar
+Concor,,كونكور,bisoprolol,bisoprolol,,,https://doi.org/10.1186/s12889-017-4782-x
+Cardioloc,,كارديولوك,bisoprolol,bisoprolol,,,https://doi.org/10.1186/s12889-017-4782-x
+Cardiopril,,كارديوبريل,captopril,captopril,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Angiopril,,انجيوبريل,captopril,captopril,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Aceril,,اسيريل,captopril,captopril,,,https://doi.org/10.1186/s12889-017-4782-x
+Anapril,,انابريل,enalapril,enalapril,Jerusalem Pharmaceuticals,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Angiocare,,انجيوكير,enalapril,enalapril,Pharmacare,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Vasopril,,فاسوبريل,enalapril,enalapril,Ram Pharmaceuticals,,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Enaldex,,انالدكس,enalapril,enalapril,,,https://doi.org/10.1186/s12889-017-4782-x
+Normin,,نورمين,atenolol,atenolol,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Corotenol,Cortenol,كوروتينول,atenolol,atenolol,Jerusalem Pharmaceuticals,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf https://doi.org/10.1186/s12889-017-4782-x
+Normiten,,نورميتين,atenolol,atenolol,,,https://doi.org/10.1186/s12889-017-4782-x
+Normalol,,نورمالول,atenolol,atenolol,,,https://doi.org/10.1186/s12889-017-4782-x
+Spirone,,سبيرون,spironolactone,spironolactone,Birzeit Pharmaceutical Company,local,https://doi.org/10.1186/s12889-017-4782-x https://pharmacy.moh.ps/index/PriceList/Language/ar
+Aldacton,Aldactone,الداكتون,spironolactone,spironolactone,,,https://doi.org/10.1186/s12889-017-4782-x
+Vasocor,,فاسوكور,isosorbide mononitrate,isosorbide mononitrate,,,https://doi.org/10.1186/s12889-017-4782-x
+Monocord,,مونوكورد,isosorbide mononitrate,isosorbide mononitrate,,,https://doi.org/10.1186/s12889-017-4782-x
+Urix,,يوركس,furosemide,furosemide,Birzeit Pharmaceutical Company,local,https://doi.org/10.1186/s12889-017-4782-x https://pharmacy.moh.ps/index/PriceList/Language/ar
+Diasix,,دياسيكس,furosemide,furosemide,Beit Jala Pharmaceutical Company,local,https://doi.org/10.1186/s12889-017-4782-x https://pharmacy.moh.ps/index/PriceList/Language/ar
+Fusid,,فوسيد,furosemide,furosemide,,,https://doi.org/10.1186/s12889-017-4782-x
+Salurex,,سالوركس,furosemide,furosemide,Remedica,imported,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Valzan,,فالزان,valsartan,valsartan,Pharmacare,local,https://doi.org/10.2147/TCRM.S110727
+Valzan-HCT,,فالزان بلس,valsartan and hydrochlorothiazide,valsartan and hydrochlorothiazide,Pharmacare,local,https://doi.org/10.2147/TCRM.S110727
 Lipidex,,ليبيدكس,atorvastatin,atorvastatin,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
 Lolip,,لوليب,atorvastatin,atorvastatin,Beit Jala Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
 Liprose,,ليبروز,rosuvastatin,rosuvastatin,Pharmacare,local,https://repository.najah.edu/server/api/core/bitstreams/fa5ef9eb-cd66-48d4-8a68-bad54219bd39/content
 Rosulip,,روزوليب، روسوليب,rosuvastatin,rosuvastatin,Birzeit Pharmaceutical Company,local,https://repository.najah.edu/server/api/core/bitstreams/fa5ef9eb-cd66-48d4-8a68-bad54219bd39/content
 Rovatin,,روفاتين,rosuvastatin,rosuvastatin,Jerusalem Pharmaceuticals,local,https://repository.najah.edu/server/api/core/bitstreams/fa5ef9eb-cd66-48d4-8a68-bad54219bd39/content
 Crestor,,كريستور,rosuvastatin,rosuvastatin,AstraZeneca,imported,https://repository.najah.edu/server/api/core/bitstreams/fa5ef9eb-cd66-48d4-8a68-bad54219bd39/content
-Atacand,,اتاكاند,candesartan,,AstraZeneca,imported,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Atacand,,اتاكاند,candesartan,candesartan,AstraZeneca,imported,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
 Coumadin,,كومادين,warfarin,warfarin,Taro,imported,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Blocardil,,بلوكارديل,propranolol,,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Darone,,دارون,amiodarone,,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Decort,,ديكورت,dexamethasone,,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Viraserc,,فيراسيرك,betahistine,,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Moduril,,موديوريل,amiloride and hydrochlorothiazide,,Jerusalem Pharmaceuticals,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Peridol,,بيريدول,haloperidol,,Belpharm,,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
-Lorocare,,لوروكير,lorazepam,,Pharmacare,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Blocardil,,بلوكارديل,propranolol,propranolol,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Darone,,دارون,amiodarone,amiodarone,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Decort,,ديكورت,dexamethasone,dexamethasone,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Viraserc,,فيراسيرك,betahistine,betahistine,Birzeit Pharmaceutical Company,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Moduril,,موديوريل,amiloride and hydrochlorothiazide,amiloride hydrochloride and hydrochlorothiazide,Jerusalem Pharmaceuticals,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Peridol,,بيريدول,haloperidol,haloperidol,Belpharm,,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
+Lorocare,,لوروكير,lorazepam,lorazepam,Pharmacare,local,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf
 Eltroxin,,التروكسين,levothyroxine,levothyroxine,GlaxoSmithKline,imported,https://staff-old.najah.edu/sites/default/files/PDA%20Jan-Feb%202012%20-%20Zaid%20Paper.pdf

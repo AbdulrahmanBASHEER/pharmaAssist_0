@@ -76,10 +76,16 @@ NEEDS: list[tuple[str, str, tuple[str, ...]]] = [
     ("ألم الأعصاب والصرع", "اعصاب، الم اعصاب، وجع اعصاب، التهاب اعصاب، صرع، حزام ناري، nerve pain, seizures", ("gabapentin",)),
     ("الكورتيزون", "كورتيزون، كورتزون، كرتيزون، cortisone, steroid", ("prednisone",)),
     ("النوم", "نوم، ارق، منوم، مش عارف انام، قله نوم، insomnia, sleep", ("diphenhydramine",)),
+    ("الإسهال", "اسهال، معي اسهال، diarrhea, diarrhoea", ("loperamide", "bismuth subsalicylate")),
+    ("الإمساك", "امساك، ملين، ملينات، مسهل، constipation, laxative", ("bisacodyl",)),
+    ("الفطريات", "فطريات، فطر، التهاب فطري، fungal infection", ("fluconazole", "terbinafine")),
+    ("ديدان الأمعاء", "ديدان، دود، دودة، worms", ("mebendazole",)),
+    ("النقرس", "نقرس، نقرص، داء الملوك، يوريك، gout, uric acid", ("allopurinol",)),
     ("لدغات الحشرات والحكة الموضعية", "لدغه، لدغات، قرصه، قرصه حشره، كريم حكه، insect bites", ("diphenhydramine hcl and zinc acetate",)),
 ]
 
-# Known names the catalogue has no label for: said plainly instead of "nothing found"
+# Names people know that no US label carries. Read as their ingredient when the catalogue has a label of it,
+# and otherwise said plainly instead of "nothing found"
 MISSING: dict[tuple[str, str], str] = {
     ("Nexium", "esomeprazole"): "نيكسيوم، نكسيوم، نيكسوم، إيسوميبرازول، ايزوميبرازول",
     ("Voltaren", "diclofenac"): "فولتارين، فولترين، ديكلوفيناك، كتافلام، كاتافلام",
@@ -114,34 +120,32 @@ def terms(text: str) -> list[str]:
     return [t for t in _SPLIT.split(text) if t]
 
 
-# Brands sold in Palestine, each with the study that names it. An empty `catalogue_term` means no label here has
-# that ingredient alone.
+# Brands sold in Palestine, each with the source that names it. `catalogue_term` is what its labels are
+# searched by; `names` checks whether the catalogue has one.
 with (Path(__file__).parents[1] / "data" / "brands_in_palestine.csv").open(encoding="utf-8", newline="") as _file:
     LOCAL_BRANDS: list[dict[str, str]] = list(csv.DictReader(_file))
 WELL_KNOWN = frozenset(brand.lower() for brand, _ in MISSING)
-MISSING.update({(b["brand"], b["active_ingredient"]): "، ".join(filter(None, (b["brand_ar"], b["other_spellings"])))
-                for b in LOCAL_BRANDS if not b["catalogue_term"] and b["brand"].lower() not in WELL_KNOWN})
 
 # What a medicine without a label here is for, in a few words: its general group, not advice
 GROUPS: dict[str, tuple[str, str]] = {ingredient: (english, arabic) for ingredients, english, arabic in (
     ("bisacodyl", "Laxative for constipation", "ملين للإمساك"),
     ("loperamide", "For diarrhoea", "للإسهال"),
     ("bismuth subsalicylate", "For upset stomach and diarrhoea", "لاضطراب المعدة والإسهال"),
-    ("trimethoprim and sulfamethoxazole|ofloxacin|cefuroxime|ciprofloxacin|clarithromycin|erythromycin|cefdinir",
+    ("sulfamethoxazole and trimethoprim|ofloxacin|cefuroxime|ciprofloxacin|clarithromycin|erythromycin|cefdinir",
      "Antibiotic for bacterial infections", "مضاد حيوي للالتهابات البكتيرية"),
     ("metronidazole", "For some bacterial and parasite infections", "لبعض الالتهابات البكتيرية والطفيلية"),
     ("fluconazole|ketoconazole|terbinafine", "For fungal infections", "للالتهابات الفطرية"),
     ("mebendazole", "For intestinal worms", "لديدان الأمعاء"),
     ("enalapril|captopril|valsartan|candesartan|valsartan and hydrochlorothiazide", "For high blood pressure", "لارتفاع ضغط الدم"),
     ("atenolol|bisoprolol|propranolol|carvedilol", "Beta blocker for blood pressure and the heart", "من حاصرات بيتا لضغط الدم والقلب"),
-    ("furosemide|spironolactone|amiloride and hydrochlorothiazide", "Diuretic (water tablet)", "مدر للبول"),
+    ("furosemide|spironolactone|amiloride hydrochloride and hydrochlorothiazide", "Diuretic (water tablet)", "مدر للبول"),
     ("amiodarone", "For irregular heartbeat", "لعدم انتظام ضربات القلب"),
     ("isosorbide mononitrate", "To prevent angina (chest pain)", "للوقاية من الذبحة الصدرية"),
     ("dexamethasone", "Corticosteroid", "من الكورتيزونات"),
     ("haloperidol", "Antipsychotic", "مضاد للذهان"),
     ("betahistine", "For Ménière's disease and vertigo", "لداء منيير والدوار"),
     ("lorazepam|alprazolam", "Sedative for anxiety", "مهدئ للقلق"),
-    ("glimepiride|glibenclamide|sitagliptin", "For type 2 diabetes", "للسكري من النوع الثاني"),
+    ("glimepiride|glyburide|sitagliptin", "For type 2 diabetes", "للسكري من النوع الثاني"),
     ("insulin", "For diabetes", "للسكري"),
     ("esomeprazole", "Lowers stomach acid", "لتقليل حموضة المعدة"),
     ("diclofenac|celecoxib", "Anti-inflammatory painkiller", "مسكن ومضاد للالتهاب"),

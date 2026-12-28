@@ -21,6 +21,7 @@ os.environ.pop("STAFF_DATABASE_URL", None)
 os.environ["JWT_SECRET"] = "test-secret-test-secret-test-secret-0123"
 os.environ["OPENAI_API_KEY"] = ""
 os.environ["SERVE_FRONTEND"] = "true"
+os.environ["BUNDLED_UPDATES"] = "false"
 os.environ["CHAT_RATE_PER_MINUTE"] = "1000"
 os.environ["AUTH_RATE_PER_MINUTE"] = "1000"
 os.environ["IMAGE_RATE_PER_MINUTE"] = "1000"

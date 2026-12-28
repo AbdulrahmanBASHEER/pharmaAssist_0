@@ -160,6 +160,34 @@ class OffersResponse(BaseModel):
     note: str
 
 
+class LocalProduct(BaseModel):
+    id: int
+    name: str
+    scientific_name: str
+    price: float
+    currency: Literal["ILS"]
+    pack: str
+    company: str = Field(description="The maker for local products, and the maker or agent for imported ones")
+    origin: Literal["local", "imported"]
+    updated: str = Field(description="When the ministry last changed this row")
+
+
+class LocalSource(BaseModel):
+    title: str
+    url: str
+    read_on: str
+
+
+class LocalProducts(BaseModel):
+    query: str
+    matched: Literal["name", "sound", "ingredient"] | None
+    named: int = Field(description="How many of the products match by trade name; they come first")
+    total: int
+    products: list[LocalProduct]
+    essential: bool = Field(description="On the Palestinian essential medicines list")
+    source: LocalSource
+
+
 class ReviewedInteraction(BaseModel):
     first_medicine_id: UUID
     second_medicine_id: UUID
@@ -302,8 +330,9 @@ class ChatWarning(SafetyGroup):
 class ChatResponse(BaseModel):
     status: Literal["answered", "needs_selection", "needs_confirmation", "no_match", "urgent"]
     text: str
-    mode: Literal["llm", "general", "label_excerpt", "clarification", "safety"] = Field(
-        description="general: the model's own general knowledge, with no label behind it")
+    mode: Literal["llm", "general", "label_excerpt", "clarification", "safety", "price_list"] = Field(
+        description="general: the model's own general knowledge, with no label behind it. price_list: "
+                    "official prices from the Palestinian Ministry of Health list")
     confidence: Literal["high", "medium", "low"]
     medicine: MedicineBrief | None
     candidates: list[dict[str, Any]]

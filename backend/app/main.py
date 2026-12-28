@@ -11,6 +11,7 @@ from . import __version__
 from .config import get_settings
 from .db import close_pools
 from .routers import auth, chat, health, me, medicines, staff
+from .services import bundled
 
 DESCRIPTION = """
 The PharmaAssist API. It serves approved medicine labels from the PostgreSQL catalogue, explains them
@@ -28,6 +29,7 @@ General information only. Never a diagnosis, a prescription or a personal dose.
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    bundled.start()
     yield
     close_pools()
 

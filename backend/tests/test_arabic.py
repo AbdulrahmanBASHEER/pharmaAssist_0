@@ -214,8 +214,8 @@ def test_every_catalogue_label_has_an_arabic_summary(client, db):
 
 @pytest.mark.parametrize("typed, kind, query", [
     ("بدي دواء للصداع", "use", "الصداع"), ("حرقة معده", "use", "الحموضة والارتجاع"), ("الكسترول", "use", "الكوليسترول"),
-    ("headache", "use", "headache"), ("للبنادول", "regional_brand", "acetaminophen"), ("نيكسيوم", "not_available", "esomeprazole"),
-    ("nexium", "not_available", "esomeprazole"), ("بلافكس", "regional_brand", "clopidogrel"),
+    ("headache", "use", "headache"), ("للبنادول", "regional_brand", "acetaminophen"), ("نيكسيوم", "regional_brand", "esomeprazole"),
+    ("nexium", "regional_brand", "esomeprazole"), ("اوبتالجين", "not_available", "metamizole (dipyrone)"), ("بلافكس", "regional_brand", "clopidogrel"),
 ])
 def test_arabic_search_understands(client, typed, kind, query):
     found = client.get("/api/medicines/search", params={"q": typed}).json()["interpreted_as"]
@@ -238,26 +238,22 @@ def test_assistant_answers_a_need_without_choosing(client):
     body = client.post("/api/chat", json={"message": "بدي اشي للحموضة", "language": "ar"}).json()
     assert body["status"] == "needs_selection" and "ليست توصية" in body["text"]
     body = client.post("/api/chat", json={"message": "نيكسيوم", "language": "ar"}).json()
-    assert body["status"] == "no_match" and "esomeprazole" in body["text"]
+    assert body["status"] == "needs_selection" and "esomeprazole" in body["text"]
 
 
-@pytest.mark.parametrize("typed, target", [
-    ("Febramol", "acetaminophen"), ("فيبرامول", "acetaminophen"), ("Sedmol", "acetaminophen"), ("Ultrafen LC", "ibuprofen"),
-    ("ميبرال", "omeprazole"), ("Clarestine", "loratadine"), ("كلارستين", "loratadine"),
+def results(client, q):
+    return client.get("/api/medicines/search", params={"q": q}).json()
+
+
+@pytest.mark.parametrize("typed, target, company", [
+    ("Febramol", "acetaminophen", "Birzeit"), ("فيبرامول", "acetaminophen", "Birzeit"), ("Sedmol", "acetaminophen", "Birzeit"),
+    ("Ultrafen LC", "ibuprofen", "Birzeit"), ("ميبرال", "omeprazole", "Birzeit"), ("كلارستين", "loratadine", "Birzeit"),
+    ("Trufen", "ibuprofen", "Jerusalem"), ("Dilax", "bisacodyl", "Birzeit"), ("Ogmin", "amoxicillin and clavulanate potassium", "Birzeit"),
 ])
-def test_birzeit_brands_show_the_same_ingredient(client, typed, target):
-    body = client.get("/api/medicines/search", params={"q": typed}).json()
-    found = body["interpreted_as"]
-    assert (found["kind"], found["query"]) == ("regional_brand", target) and body["results"]
-    assert "Birzeit Pharmaceutical Company" in found["note"]
-
-
-def test_birzeit_brands_without_a_label_or_a_name_of_their_own(client):
-    for typed in ("Dilax", "ديلاكس"):
-        body = client.get("/api/medicines/search", params={"q": typed}).json()
-        assert body["results"] == [] and body["interpreted_as"]["query"] == "bisacodyl"
-    slip = client.get("/api/medicines/search", params={"q": "asprin"}).json()["interpreted_as"]
-    assert slip["query"] == "aspirin" and "Birzeit" not in slip["note"]
+def test_local_brands_name_their_company(client, typed, target, company):
+    found = results(client, typed)["interpreted_as"]
+    assert (found["kind"], found["query"]) == ("regional_brand", target)
+    assert found["note"].startswith(f"Made by {company}")
 
 
 def test_brands_sold_in_palestine_find_their_own_ingredient(client):
@@ -265,26 +261,30 @@ def test_brands_sold_in_palestine_find_their_own_ingredient(client):
     assert len(arabic_terms.LOCAL_BRANDS) >= 150
     for brand in arabic_terms.LOCAL_BRANDS:
         term = brand["catalogue_term"]
-        assert brand["active_ingredient"] and brand["source"].startswith("https://"), brand
-        assert term or brand["active_ingredient"] in arabic_terms.GROUPS, brand
-        for name in [brand["brand"], *(arabic_terms.terms(brand[c])[0] for c in ("other_spellings", "brand_ar") if brand[c])]:
-            body = client.get("/api/medicines/search", params={"q": name}).json()
-            found = body["interpreted_as"]
-            if term:
+        assert brand["active_ingredient"] and term and brand["source"].startswith("https://"), brand
+        for name in [brand["brand"], *arabic_terms.terms(brand["other_spellings"]), *arabic_terms.terms(brand["brand_ar"])]:
+            body = results(client, name)
+            if term == "betahistine":                     # no US label has it
+                assert body["results"] == [] and body["interpreted_as"]["query"] == term and body["interpreted_as"]["note"].startswith("For Ménière")
+            else:
                 generics = {r["generic_name"].lower() for r in body["results"]}
                 assert generics and all(term.split(" ")[0] in g for g in generics), (name, generics)
-            else:
-                assert body["results"] == [] and (found["kind"], found["query"]) == ("not_available", brand["active_ingredient"]), (name, found)
 
 
-def test_a_brand_is_not_read_as_a_name_that_looks_like_it(client):
-    def read(q):
-        return client.get("/api/medicines/search", params={"q": q}).json()["interpreted_as"]
+def test_a_brand_is_not_read_as_a_name_that_looks_or_sounds_like_it(client):
+    read = lambda q: results(client, q)["interpreted_as"]
     assert read("فلوكسين")["query"] == "ciprofloxacin", "not fluoxetine"
     assert read("أورازول")["query"] == "ketoconazole", "not omeprazole"
-    assert read("Concor")["note"].startswith("Beta blocker") and read("Trufen")["note"].startswith("Made by Jerusalem")
-    assert read("Dexamol")["note"].startswith("Sold in Palestine.")
+    assert read("كونكور")["query"] == "bisoprolol", "not Gencare"
+    assert "Birzeit" not in read("asprin")["note"]
+    assert {r["generic_name"] for r in results(client, "Cipro")["results"]} == {"CIPROFLOXACIN"}, "not levofloxacin"
     for word in ("دكان", "نورمال", "فساد"):
         assert read(word) is None, word
-    chat = client.post("/api/chat", json={"message": "شو هو كونكور", "language": "ar"}).json()
-    assert "bisoprolol" in chat["text"] and "حاصرات بيتا" in chat["text"]
+
+
+def test_names_with_no_label_are_known_but_not_explained(client):
+    found = results(client, "بوسكوبان")
+    assert found["results"] == [] and found["interpreted_as"]["kind"] == "not_available"
+    assert found["interpreted_as"]["note"].startswith("For stomach cramps.")
+    chat = client.post("/api/chat", json={"message": "شو هو Viraserc", "language": "ar"}).json()
+    assert chat["status"] == "no_match" and "betahistine" in chat["text"] and "منيير" in chat["text"]

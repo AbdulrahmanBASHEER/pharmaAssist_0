@@ -1,6 +1,6 @@
 # PharmaAssist
 
-The PharmaAssist graduation project: a PostgreSQL medicine catalogue, a FastAPI backend, and the web frontend. The catalogue includes the three supplied openFDA snapshots, validation and import tools, and a versioned review-to-publication workflow. The backend reads the catalogue and exposes the HTTP API the frontend uses.
+The PharmaAssist graduation project: a PostgreSQL medicine catalogue, a FastAPI backend, and the web frontend. The catalogue includes three supplied openFDA snapshots and a fourth with medicines used in Palestine, validation and import tools, and a versioned review-to-publication workflow. The backend reads the catalogue and exposes the HTTP API the frontend uses.
 
 | Folder | What it is |
 | --- | --- |
@@ -35,9 +35,14 @@ On macOS or Linux, use `.venv/bin/python` in place of `& ./.venv/Scripts/python.
 | US Reference Catalogue | 408 | 400 |
 | openFDA Pilot | 56 | 52 |
 | Academic Review Sample | 6 | 6 |
-| **Total** | **470** | **458** |
+| Medicines Used in Palestine | 142 | 142 |
+| **Total** | **612** | **600** |
 
-The 458 memberships refer to 452 distinct label versions and 451 stable label sets. The academic sample overlaps the pilot. One label set appears in two versions across the pilot and reference batches. `data/openfda/` keeps all nine original JSON files, including source responses and coverage reports. The importer checks the original SHA-256 values and reconciles normalized fields, IDs, and counts against the raw data. The FDA provides the Structured Product Labeling snapshot data. [openFDA SPL dataset](https://open.fda.gov/data/spl/) · [openFDA terms](https://open.fda.gov/terms/)
+The 600 memberships refer to 594 distinct label versions and 593 stable label sets. The academic sample overlaps the pilot. One label set appears in two versions across the pilot and reference batches. `data/openfda/` keeps all twelve JSON files, including source responses and coverage reports. The importer checks the original SHA-256 values and reconciles normalized fields, IDs, and counts against the raw data. The FDA provides the Structured Product Labeling snapshot data. [openFDA SPL dataset](https://open.fda.gov/data/spl/) · [openFDA terms](https://open.fda.gov/terms/)
+
+The fourth snapshot was fetched on 28 December 2026: up to three oral labels for each of 49 ingredients that are common in Palestine and were missing here. `database/make_snapshot.py` builds a snapshot folder from saved openFDA responses. When the app starts, it adds snapshots that a demo database built with `dev-publish` does not have yet (`BUNDLED_UPDATES=false` turns this off). A database whose labels a pharmacist reviews is left alone.
+
+The backend also carries two public lists of the Palestinian Ministry of Health, with 2,745 priced products and 720 essential medicines: see [docs/medicines-in-palestine.md](docs/medicines-in-palestine.md).
 
 The initial import places all entries in the review queue. Use the internal preview to build against the reference batch in development. Public catalogue results become available after a pharmacist accepts a label version and an admin publishes it. The inputs provide US label text and identifiers. The curated alternatives, drug-pair interaction, and market offer tables start empty because those inputs require separate evidence.
 

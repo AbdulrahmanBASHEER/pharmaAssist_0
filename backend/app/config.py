@@ -72,6 +72,9 @@ class Settings(BaseSettings):
     photo_model_dir: str = ""            # empty: backend/models/box-classifier
     photo_min_confidence: float = Field(0.5, ge=0, le=1)
 
+    # At start, add label snapshots from data/openfda that a dev-publish database does not have yet
+    bundled_updates: bool = True
+
     # Pharmacy offers older than this are not shown
     offer_max_age_days: int = Field(30, ge=1, le=365)
 
