@@ -10,7 +10,7 @@ from fastapi import HTTPException, status
 from psycopg import Connection
 
 from ..config import get_settings
-from . import arabic_leaflets, catalogue, interactions, llm, translate
+from . import arabic_leaflets, arabic_terms, catalogue, interactions, llm, translate
 from .names import by_need, missing_in, terms_in_text
 
 GROUP_PATTERNS = {
@@ -548,8 +548,9 @@ def _known_request(conn: Connection, base: dict, message: str, ar: bool) -> dict
     missing = missing_in(message)
     if missing:
         brand, ingredient = missing
-        text = (f"أعرف هذا الدواء: {brand}، ومادته الفعالة {ingredient}، لكن نشرته غير موجودة في قائمتنا، فلا أستطيع شرحها. اسأل الصيدلي عنه." if ar else
-                f"I know this medicine: {brand}, with the active ingredient {ingredient}. Its label is not in our catalogue, so I "
+        group = arabic_terms.GROUPS.get(ingredient)
+        text = (f"أعرف هذا الدواء: {brand}، ومادته الفعالة {ingredient}{f' ({group[1]})' if group else ''}، لكن نشرته غير موجودة في قائمتنا، فلا أستطيع شرحها. اسأل الصيدلي عنه." if ar else
+                f"I know this medicine: {brand}, with the active ingredient {ingredient}{f' ({group[0]})' if group else ''}. Its label is not in our catalogue, so I "
                 "can't explain it. Ask your pharmacist about it.")
         return {**base, "status": "no_match", "text": text, "mode": "clarification", "confidence": "medium"}
     return None

@@ -34,7 +34,7 @@ KIND_NOTE = {
     "use": "Their labels name this use. This is not a recommendation: ask your pharmacist which one suits you.",
     "not_available": "We know this medicine, but its label is not in our catalogue. Ask your pharmacist about it.",
 }
-LOCAL_NOTE = ("Made by {maker}, Palestine. Its own leaflet is not here, so products with the same active ingredient are shown. "
+LOCAL_NOTE = ("{where}. Its own leaflet is not here, so products with the same active ingredient are shown. "
               "Check the strength on your pack.")
 
 
@@ -62,14 +62,6 @@ def _aliases(conn: Connection) -> dict[str, dict]:
         for word in arabic_terms.terms(words):
             aliases.setdefault(normalize(word), {"alias": word, "language": "ar", "kind": "regional_brand", "target": target,
                                                 "shown": shown[target, arabic_terms.sound(word)]})
-    for brand in arabic_terms.LOCAL_BRANDS:
-        target = brand["catalogue_term"]
-        # A brand spelled almost like its ingredient (Asprin) is more often a slip, so no company is named for it
-        maker = brand["company"] if SequenceMatcher(None, brand["brand"].lower(), target).ratio() < 0.85 else None
-        for language, column in (("en", "brand"), ("en", "other_spellings"), ("ar", "brand_ar")):
-            for word in arabic_terms.terms(brand[column]) if target else []:
-                aliases.setdefault(normalize(word), {"alias": word, "language": language, "kind": "regional_brand", "target": target,
-                                                    "shown": arabic_terms.terms(brand[column])[0], "maker": maker})
     # Names on the labels themselves, by the sound of their first word: advil -> dfl
     brands: dict[str, str] = {}
     names: dict[str, str] = {}
@@ -81,6 +73,19 @@ def _aliases(conn: Connection) -> dict[str, dict]:
         word = (row["brand"] or "").lower().split(" ")[0]
         if len(word) >= 5 and word.isalpha() and word not in generic and word not in _PLAIN:
             brands.setdefault(arabic_terms.sound(word), word)
+    for brand in arabic_terms.LOCAL_BRANDS:           # sold here, and with a label of the same ingredient
+        name, target, company = brand["brand"].lower(), brand["catalogue_term"], brand["company"]
+        if not target or any(n.split(" ")[0] == name for n in names):   # no label, or its own label is here
+            continue
+        # A brand spelled almost like its ingredient (Asprin) is more often a slip, so it gets the general note
+        note = None if SequenceMatcher(None, name, target).ratio() >= 0.85 else LOCAL_NOTE.format(
+            where=f"Made by {company}, Palestine" if company and brand["origin"] == "local" else "Sold in Palestine")
+        for language, column in (("en", "brand"), ("en", "other_spellings"), ("ar", "brand_ar")):
+            for word in arabic_terms.terms(brand[column]):
+                row = aliases.setdefault(normalize(word), {"alias": word, "language": language, "kind": "regional_brand",
+                                                           "target": target, "shown": arabic_terms.terms(brand[column])[0]})
+                if row["target"] == target and row["kind"] == "regional_brand":
+                    row["note"] = note
     for row in aliases.values():      # an Arabic brand the catalogue does have is searched by its own name
         own = brands.get(arabic_terms.sound(row["alias"])) if row["kind"] == "regional_brand" and row["language"] == "ar" else None
         if own and len(arabic_terms.sound(own)) >= 3:
@@ -148,12 +153,22 @@ def need_in(query: str) -> tuple[str, tuple[str, ...]] | None:
 
 def missing_in(query: str) -> tuple[str, str] | None:
     """A well-known medicine that has no label here, as (brand, ingredient)."""
-    known = _missing()
-    for word in _content(query):
-        for option in [word, *_bare(word)]:
-            if option in known:
-                return known[option]
+    known, words = _missing(), _content(query)
+    for size in range(min(3, len(words)), 0, -1):
+        for start in range(len(words) - size + 1):
+            phrase = " ".join(words[start:start + size])
+            for option in [phrase, *_bare(phrase)]:
+                if option in known:
+                    return known[option]
     return None
+
+
+@lru_cache
+def _listed_only() -> frozenset[str]:
+    """Names that only the list of brands sold here has."""
+    words = {normalize(w) for b in arabic_terms.LOCAL_BRANDS if b["brand"].lower() not in arabic_terms.WELL_KNOWN
+             for w in [b["brand"], *arabic_terms.terms(b["other_spellings"]), *arabic_terms.terms(b["brand_ar"])]}
+    return frozenset(words - {normalize(w) for text in arabic_terms.BRANDS.values() for w in arabic_terms.terms(text)})
 
 
 def _by_sound(aliases: dict[str, dict], word: str) -> dict | None:
@@ -165,6 +180,7 @@ def _by_sound(aliases: dict[str, dict], word: str) -> dict | None:
     pool = [(arabic_terms.sound(a), row) for a, row in aliases.items() if ARABIC.search(a) and " " not in a]
     pool += [(arabic_terms.sound(k), {"alias": k, "kind": "not_available", "target": v[1], "brand": v[0]})
              for k, v in _missing().items() if " " not in k]
+    pool = [(code, row) for code, row in pool if len(code) >= 5 or normalize(row["alias"]) not in _listed_only()]   # Dican is not دكان
     pool += [(code, {"alias": name, "kind": "catalogue_brand", "target": name}) for code, name in _cache["brands"].items()]
     for option in options:
         same = {row["target"]: row for code, row in pool if code == option}
@@ -225,6 +241,8 @@ def _lookup(aliases: dict[str, dict], phrase: str) -> dict | None:
     key = normalize(phrase)
     if key in aliases:
         return aliases[key]
+    if any(k in _missing() for k in [key, *_bare(key)]):   # Floxin is a name of its own, not a slip in fluoxetine
+        return None
     if ARABIC.search(key):
         for bare in _bare(key):                            # الباراسيتامول، للبنادول، وبروفين
             if bare in aliases:
@@ -296,7 +314,8 @@ def by_need(conn: Connection, text: str, limit: int) -> tuple[str, list[dict]] |
 
 
 def _interpreted(query: str, alias: str, kind: str) -> dict:
-    return {"query": query, "alias": alias, "kind": kind, "note": KIND_NOTE[kind]}
+    group = arabic_terms.GROUPS.get(query) if kind == "not_available" else None
+    return {"query": query, "alias": alias, "kind": kind, "note": f"{group[0]}. {KIND_NOTE[kind]}" if group else KIND_NOTE[kind]}
 
 
 def _for_need(conn: Connection, targets: tuple[str, ...], limit: int) -> list[dict]:
@@ -335,8 +354,8 @@ def search(conn: Connection, q: str, limit: int) -> tuple[list[dict], dict | Non
         english = row["target"]
         results = catalogue.search(conn, english, limit)
     interpreted = _interpreted(english, row["typed"], row["kind"])
-    if row.get("maker"):
-        interpreted["note"] = LOCAL_NOTE.format(maker=row["maker"])
+    if row.get("note") and row["kind"] == "regional_brand":
+        interpreted["note"] = row["note"]
     if not ARABIC.search(q):
         exact = [r for r in catalogue.search(conn, q, limit) if r["match_kind"] == "exact_name"]
         known = {r["medicine_id"] for r in results}

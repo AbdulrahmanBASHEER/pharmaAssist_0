@@ -114,10 +114,46 @@ def terms(text: str) -> list[str]:
     return [t for t in _SPLIT.split(text) if t]
 
 
-# Medicines made in Palestine. An empty `catalogue_term` means no label here has that ingredient.
-with (Path(__file__).parents[1] / "data" / "palestinian_brands.csv").open(encoding="utf-8", newline="") as _file:
+# Brands sold in Palestine, each with the study that names it. An empty `catalogue_term` means no label here has
+# that ingredient alone.
+with (Path(__file__).parents[1] / "data" / "brands_in_palestine.csv").open(encoding="utf-8", newline="") as _file:
     LOCAL_BRANDS: list[dict[str, str]] = list(csv.DictReader(_file))
-MISSING.update({(b["brand"], b["active_ingredient"]): b["brand_ar"] for b in LOCAL_BRANDS if not b["catalogue_term"]})
+WELL_KNOWN = frozenset(brand.lower() for brand, _ in MISSING)
+MISSING.update({(b["brand"], b["active_ingredient"]): "، ".join(filter(None, (b["brand_ar"], b["other_spellings"])))
+                for b in LOCAL_BRANDS if not b["catalogue_term"] and b["brand"].lower() not in WELL_KNOWN})
+
+# What a medicine without a label here is for, in a few words: its general group, not advice
+GROUPS: dict[str, tuple[str, str]] = {ingredient: (english, arabic) for ingredients, english, arabic in (
+    ("bisacodyl", "Laxative for constipation", "ملين للإمساك"),
+    ("loperamide", "For diarrhoea", "للإسهال"),
+    ("bismuth subsalicylate", "For upset stomach and diarrhoea", "لاضطراب المعدة والإسهال"),
+    ("trimethoprim and sulfamethoxazole|ofloxacin|cefuroxime|ciprofloxacin|clarithromycin|erythromycin|cefdinir",
+     "Antibiotic for bacterial infections", "مضاد حيوي للالتهابات البكتيرية"),
+    ("metronidazole", "For some bacterial and parasite infections", "لبعض الالتهابات البكتيرية والطفيلية"),
+    ("fluconazole|ketoconazole|terbinafine", "For fungal infections", "للالتهابات الفطرية"),
+    ("mebendazole", "For intestinal worms", "لديدان الأمعاء"),
+    ("enalapril|captopril|valsartan|candesartan|valsartan and hydrochlorothiazide", "For high blood pressure", "لارتفاع ضغط الدم"),
+    ("atenolol|bisoprolol|propranolol|carvedilol", "Beta blocker for blood pressure and the heart", "من حاصرات بيتا لضغط الدم والقلب"),
+    ("furosemide|spironolactone|amiloride and hydrochlorothiazide", "Diuretic (water tablet)", "مدر للبول"),
+    ("amiodarone", "For irregular heartbeat", "لعدم انتظام ضربات القلب"),
+    ("isosorbide mononitrate", "To prevent angina (chest pain)", "للوقاية من الذبحة الصدرية"),
+    ("dexamethasone", "Corticosteroid", "من الكورتيزونات"),
+    ("haloperidol", "Antipsychotic", "مضاد للذهان"),
+    ("betahistine", "For Ménière's disease and vertigo", "لداء منيير والدوار"),
+    ("lorazepam|alprazolam", "Sedative for anxiety", "مهدئ للقلق"),
+    ("glimepiride|glibenclamide|sitagliptin", "For type 2 diabetes", "للسكري من النوع الثاني"),
+    ("insulin", "For diabetes", "للسكري"),
+    ("esomeprazole", "Lowers stomach acid", "لتقليل حموضة المعدة"),
+    ("diclofenac|celecoxib", "Anti-inflammatory painkiller", "مسكن ومضاد للالتهاب"),
+    ("metamizole (dipyrone)", "For pain and fever", "للألم والحرارة"),
+    ("hyoscine butylbromide", "For stomach cramps", "لمغص البطن"),
+    ("domperidone", "For nausea and vomiting", "للغثيان والتقيؤ"),
+    ("pregabalin", "For nerve pain and epilepsy", "لألم الأعصاب والصرع"),
+    ("tramadol", "Opioid painkiller", "مسكن أفيوني"),
+    ("desloratadine", "For allergies", "للحساسية"),
+    ("montelukast", "For asthma and allergies", "للربو والحساسية"),
+    ("sildenafil", "For erectile dysfunction", "لضعف الانتصاب"),
+) for ingredient in ingredients.split("|")}
 
 
 # --- names that sound alike -------------------------------------------------------------------

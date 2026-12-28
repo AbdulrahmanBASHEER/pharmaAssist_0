@@ -260,9 +260,31 @@ def test_birzeit_brands_without_a_label_or_a_name_of_their_own(client):
     assert slip["query"] == "aspirin" and "Birzeit" not in slip["note"]
 
 
-def test_every_local_brand_names_its_source_and_a_label_here(client):
+def test_brands_sold_in_palestine_find_their_own_ingredient(client):
     from app.services import arabic_terms
+    assert len(arabic_terms.LOCAL_BRANDS) >= 150
     for brand in arabic_terms.LOCAL_BRANDS:
-        assert brand["company"] and brand["active_ingredient"] and brand["source"].startswith("https://"), brand
-        if brand["catalogue_term"]:
-            assert client.get("/api/medicines/search", params={"q": brand["brand"]}).json()["results"], brand["brand"]
+        term = brand["catalogue_term"]
+        assert brand["active_ingredient"] and brand["source"].startswith("https://"), brand
+        assert term or brand["active_ingredient"] in arabic_terms.GROUPS, brand
+        for name in [brand["brand"], *(arabic_terms.terms(brand[c])[0] for c in ("other_spellings", "brand_ar") if brand[c])]:
+            body = client.get("/api/medicines/search", params={"q": name}).json()
+            found = body["interpreted_as"]
+            if term:
+                generics = {r["generic_name"].lower() for r in body["results"]}
+                assert generics and all(term.split(" ")[0] in g for g in generics), (name, generics)
+            else:
+                assert body["results"] == [] and (found["kind"], found["query"]) == ("not_available", brand["active_ingredient"]), (name, found)
+
+
+def test_a_brand_is_not_read_as_a_name_that_looks_like_it(client):
+    def read(q):
+        return client.get("/api/medicines/search", params={"q": q}).json()["interpreted_as"]
+    assert read("فلوكسين")["query"] == "ciprofloxacin", "not fluoxetine"
+    assert read("أورازول")["query"] == "ketoconazole", "not omeprazole"
+    assert read("Concor")["note"].startswith("Beta blocker") and read("Trufen")["note"].startswith("Made by Jerusalem")
+    assert read("Dexamol")["note"].startswith("Sold in Palestine.")
+    for word in ("دكان", "نورمال", "فساد"):
+        assert read(word) is None, word
+    chat = client.post("/api/chat", json={"message": "شو هو كونكور", "language": "ar"}).json()
+    assert "bisoprolol" in chat["text"] and "حاصرات بيتا" in chat["text"]
