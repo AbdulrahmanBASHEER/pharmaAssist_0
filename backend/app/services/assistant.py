@@ -10,8 +10,8 @@ from fastapi import HTTPException, status
 from psycopg import Connection
 
 from ..config import get_settings
-from . import catalogue, interactions, llm, translate
-from .names import terms_in_text
+from . import arabic_leaflets, catalogue, interactions, llm, translate
+from .names import by_need, missing_in, terms_in_text
 
 GROUP_PATTERNS = {
     "pregnancy": re.compile(r"pregnan|trimester|expecting a baby|breast[- ]?feed|nursing|حامل|الحمل|حمل|رضاعة|مرضع", re.I),
@@ -57,6 +57,7 @@ PAIR_STRONG = re.compile(r"\bwith\b|together|interact|combin|\bmix|\bمع\b|مع
 CONTEXT_REF = re.compile(r"\b(it|this|that|them|these|those)\b|هذا|هذه|معه|معها|نفسه", re.I)
 
 _EN_QUOTE_NOTE = "(نص النشرة بالإنجليزية)"
+_LEAFLET_NOTE = "(ملخص عربي مبسّط، لم يراجعه صيدلي بعد)"
 _MT_NOTE = "(ترجمة آلية لنص النشرة الإنجليزي)"
 SECTION_TITLES_AR = {
     "boxed_warning": "التحذير المؤطر", "contraindications": "موانع الاستعمال", "do_not_use": "لا تستخدمه",
@@ -69,16 +70,19 @@ SEVERITY_AR = {"contraindicated": "ممنوع الجمع", "major": "شديد", 
 
 class _Quotes:
     """Collects quoted English label text in Arabic answers so it can be machine-translated in one
-    call. Without a translation provider the English quotes stay."""
+    call. Without a translation the plain Arabic summary of that section takes its place, and only a
+    section without one stays English."""
 
     def __init__(self, active: bool):
         self.active = active
         self.items: list[str] = []
+        self.arabic: list[str | None] = []
 
-    def __call__(self, text: str | None) -> str | None:
+    def __call__(self, text: str | None, arabic: str | None = None) -> str | None:
         if not self.active or not text:
             return text
         self.items.append(text)
+        self.arabic.append(arabic)
         return f"\x00{len(self.items) - 1}\x00"
 
     def render(self, conn: Connection, text: str) -> tuple[str, bool]:
@@ -88,8 +92,14 @@ class _Quotes:
                 values, translated = translate.translate_texts(conn, self.items, "ar"), True
             except translate.TranslationUnavailable:
                 pass
+        summarised = not translated and any(self.arabic)
+        if summarised:
+            values = [plain or english for plain, english in zip(self.arabic, self.items)]
         out = re.sub(r"\x00(\d+)\x00", lambda m: values[int(m.group(1))], text)
-        return (out.replace(_EN_QUOTE_NOTE, _MT_NOTE) if translated else out), translated
+        note = _MT_NOTE if translated else _LEAFLET_NOTE if summarised else _EN_QUOTE_NOTE
+        if summarised:
+            out = out.replace("هذا ما تقوله النشرة المعتمدة", "معلومات من نشرات مادته الفعالة")
+        return out.replace(_EN_QUOTE_NOTE, note), translated
 
 
 def detect(text: str) -> tuple[list[str], list[str]]:
@@ -232,6 +242,8 @@ def _fallback_answer(conn: Connection, summary: dict, sources: list[dict], group
     lines: list[str] = []
     ar = language == "ar"
     q = _Quotes(ar)
+    leaflet = (arabic_leaflets.for_label(summary) if ar else None) or {"fields": {}, "safety": {}}
+    plain = leaflet["fields"].get
 
     def cite(section: str) -> str:
         return f" [{by_section[section]['n']}]" if section in by_section else ""
@@ -246,7 +258,7 @@ def _fallback_answer(conn: Connection, summary: dict, sources: list[dict], group
     uses_section = "indications_and_usage" if "indications_and_usage" in by_section else "purpose"
     uses = _first_sentences(summary["uses"])
     if uses:
-        lines.append(("الاستخدامات: " if ar else "Uses: ") + q(uses) + cite(uses_section))
+        lines.append(("الاستخدامات: " if ar else "Uses: ") + q(uses, plain("uses")) + cite(uses_section))
 
     group_titles = {
         "en": {"pregnancy": "Pregnancy", "children": "Children", "older_adults": "Older adults",
@@ -258,7 +270,7 @@ def _fallback_answer(conn: Connection, summary: dict, sources: list[dict], group
         if excerpts:
             first = excerpts[0]
             n = next((s["n"] for s in sources if s["text"] == first["text"]), None)
-            lines.append(f"{group_titles[group]}: {q(first['text'])}" + (f" [{n}]" if n else ""))
+            lines.append(f"{group_titles[group]}: {q(first['text'], leaflet['safety'].get(group))}" + (f" [{n}]" if n else ""))
         else:
             lines.append(f"{group_titles[group]}: " + (
                 "لا تذكر النشرة المعتمدة معلومات خاصة بهذه الحالة. اسأل الصيدلي قبل الاستخدام." if ar else
@@ -269,15 +281,15 @@ def _fallback_answer(conn: Connection, summary: dict, sources: list[dict], group
         forms = _first_sentences(summary["dosage_forms"], 1)
         lines.append(("لا أستطيع تحديد جرعة شخصية. اتبع النشرة واسأل الصيدلي عن الكمية المناسبة لك."
                       if ar else "I can't give a personal dose. Follow your leaflet and ask your pharmacist how much is right for you.")
-                     + ((" " + ("الأشكال والتراكيز في النشرة: " if ar else "The label lists: ") + q(forms) + cite(forms_section))
+                     + ((" " + ("الأشكال والتراكيز في النشرة: " if ar else "The label lists: ") + q(forms, plain("dosage_forms")) + cite(forms_section))
                         if forms else ""))
     if "side_effects" in intents:
         text = _first_sentences(summary["side_effects"], 2)
-        lines.append(("الآثار الجانبية: " if ar else "Side effects: ") + (q(text) + cite("adverse_reactions") if text else (
+        lines.append(("الآثار الجانبية: " if ar else "Side effects: ") + (q(text, plain("side_effects")) + cite("adverse_reactions") if text else (
             "غير متوفرة في النشرة المعتمدة." if ar else "not listed in the approved label.")))
     if "interactions" in intents:
         text = _first_sentences(summary["interactions"], 2)
-        lines.append(("التداخلات الدوائية: " if ar else "Drug interactions: ") + (q(text) + cite("drug_interactions") if text else (
+        lines.append(("التداخلات الدوائية: " if ar else "Drug interactions: ") + (q(text, plain("interactions")) + cite("drug_interactions") if text else (
             "غير متوفرة في النشرة المعتمدة." if ar else "not listed in the approved label.")))
     if "alternatives" in intents:
         if "same_ingredient_products" in by_section:
@@ -291,7 +303,7 @@ def _fallback_answer(conn: Connection, summary: dict, sources: list[dict], group
         text = _first_sentences(summary["contraindications"], 1)
         section = "contraindications" if "contraindications" in by_section else "do_not_use"
         if text:
-            lines.append(("لا تستخدمه إذا: " if ar else "Do not use: ") + q(text) + cite(section))
+            lines.append(("لا تستخدمه إذا: " if ar else "Do not use: ") + q(text, plain("contraindications")) + cite(section))
     if summary["has_boxed_warning"]:
         lines.append(("لهذا الدواء تحذير مؤطر (أعلى مستوى تحذير)." if ar else
                       "This medicine carries a boxed warning, the label's most serious warning.") + cite("boxed_warning"))
@@ -465,12 +477,18 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
                         "disclaimer": GENERAL_DISCLAIMER[language],
                         "text": llm.converse(language, history, message)}
             except llm.LLMUnavailable:
+                known = _known_request(conn, base, message, ar)
+                if known:
+                    return {**known, "ai_busy": True}
                 text = ("نموذج الذكاء الاصطناعي مشغول الآن. حاول مرة أخرى بعد قليل، أو اكتب اسم الدواء كما هو على العلبة لأعرض "
                         "نشرته." if ar else
                         "The AI model is busy right now. Try again in a moment, or type a medicine name as written on the "
                         "pack to see its label.")
                 return {**base, "status": "no_match", "text": text, "mode": "clarification", "confidence": "low",
                         "ai_busy": True}
+        known = _known_request(conn, base, message, ar)
+        if known:
+            return known
         text = ("لم أجد دواءً معتمدًا في سؤالك. اكتب الاسم التجاري أو المادة الفعالة كما هي على العلبة، أو استخدم البحث." if ar else
                 "I couldn't find an approved medicine in your question. Type the brand name or active ingredient "
                 "as written on the pack, or use the medicine search.")
@@ -514,6 +532,27 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         "translated": translated,
         "ai_busy": mode == "label_excerpt" and get_settings().llm_enabled,
     }
+
+
+def _known_request(conn: Connection, base: dict, message: str, ar: bool) -> dict | None:
+    """Without a model: a need (`دواء للصداع`) lists labels that name it, and a well-known medicine the
+    catalogue lacks is named as such."""
+    found = by_need(conn, message, 6)
+    if found:
+        need, rows = found
+        text = (f"هذه أدوية تذكر نشراتها استخدامها في: {need}. هذه ليست توصية، فاسأل الصيدلي أيها يناسبك. اختر دواءً لأشرح نشرته." if ar else
+                "The labels of these medicines name this use. This is not a recommendation, so ask a pharmacist which one "
+                "suits you. Pick one and I'll explain its label.")
+        return {**base, "status": "needs_selection", "text": text, "mode": "clarification", "confidence": "medium",
+                "candidates": _candidate_view(conn, rows)}
+    missing = missing_in(message)
+    if missing:
+        brand, ingredient = missing
+        text = (f"أعرف هذا الدواء: {brand}، ومادته الفعالة {ingredient}، لكن نشرته غير موجودة في قائمتنا، فلا أستطيع شرحها. اسأل الصيدلي عنه." if ar else
+                f"I know this medicine: {brand}, with the active ingredient {ingredient}. Its label is not in our catalogue, so I "
+                "can't explain it. Ask your pharmacist about it.")
+        return {**base, "status": "no_match", "text": text, "mode": "clarification", "confidence": "medium"}
+    return None
 
 
 def _follow_ups(summary: dict, language: str) -> list[str]:

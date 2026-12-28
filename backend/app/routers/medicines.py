@@ -6,10 +6,10 @@ from fastapi.concurrency import run_in_threadpool
 
 from ..config import get_settings
 from ..ratelimit import RateLimiter, client_key
-from ..schemas import (AlternativesResponse, ImageSearchResponse, InteractionResponse, Language, MedicineDetail,
-                       OffersResponse, SearchResponse, TranslationResponse)
+from ..schemas import (AlternativesResponse, ArabicLeaflet, ImageSearchResponse, InteractionResponse, Language,
+                       MedicineDetail, OffersResponse, SearchResponse, Suggestion, TranslationResponse)
 from ..security import Db, OptionalUser
-from ..services import catalogue, image_search, interactions, names, translate
+from ..services import arabic_leaflets, catalogue, image_search, interactions, names, translate
 
 router = APIRouter(prefix="/api", tags=["catalogue"])
 image_limiter = RateLimiter("image", get_settings().image_rate_per_minute)
@@ -48,6 +48,13 @@ def search_medicines(
     }
 
 
+@router.get("/medicines/suggest", response_model=list[Suggestion], summary="Suggestions while typing")
+def suggest_medicines(conn: Db, q: Annotated[str, Query(min_length=1, max_length=120)],
+                      limit: Annotated[int, Query(ge=1, le=12)] = 6):
+    """Arabic or English names and needs that start like `q`, then names that sound like it."""
+    return names.suggest(conn, q, limit)
+
+
 @router.post("/medicines/search-by-image", response_model=ImageSearchResponse, summary="Search from a photo of the box",
              openapi_extra={"requestBody": {"required": True, "content": {
                  t: {"schema": {"type": "string", "format": "binary"}} for t in sorted(image_search.IMAGE_TYPES)}}})
@@ -82,6 +89,17 @@ async def search_by_image(request: Request, conn: Db, limit: Annotated[int, Quer
 def medicine_detail(conn: Db, medicine_id: UUID):
     row = _medicine_or_404(conn, medicine_id)
     return {**row, "summary": catalogue.summarize(row)}
+
+
+@router.get("/medicines/{medicine_id}/arabic", response_model=ArabicLeaflet, summary="Plain Arabic summary of a label")
+def medicine_arabic(conn: Db, medicine_id: UUID):
+    """A short Arabic summary of the sections this label has, written per active ingredient. It needs no
+    translation service, holds no doses, and is not pharmacist-reviewed yet. 404 when an ingredient is
+    not covered."""
+    leaflet = arabic_leaflets.for_label(catalogue.summarize(_medicine_or_404(conn, medicine_id)))
+    if leaflet is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No Arabic summary for this medicine")
+    return {"medicine_id": medicine_id, **leaflet, "note": arabic_leaflets.NOTE}
 
 
 @router.get("/medicines/{medicine_id}/alternatives", response_model=AlternativesResponse)

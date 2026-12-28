@@ -82,6 +82,8 @@ All routes are under `/api`. Signed-in routes take `Authorization: Bearer <acces
 | `GET /medicines/{medicine_id}` | The published label: attributes, sections, and a patient `summary` with uses, warnings and safety excerpts for pregnancy, children, older adults and chronic conditions. `404` when not published |
 | `GET /medicines/{medicine_id}/alternatives` | Pharmacist-verified alternatives, plus other published products with the same active ingredients, marked unverified |
 | `GET /medicines/{medicine_id}/offers` | Pharmacy availability: the latest report from each pharmacy in the last `OFFER_MAX_AGE_DAYS`, in stock first, then cheapest. `status` is `listed` or `none` |
+| `GET /api/medicines/{id}/arabic` | Plain Arabic summary of the label's sections, written per active ingredient in `app/services/arabic_leaflets.py`; needs no translation service, holds no doses, not pharmacist-reviewed yet |
+| `GET /api/medicines/suggest?q=` | Suggestions while typing, Arabic or English: names, needs (`الصداع`) and names that sound alike (`app/services/arabic_terms.py`) |
 | `GET /medicines/{medicine_id}/translation?language=ar` | Machine translation of the label: the start of every section and all safety excerpts, or one whole section with `&field=warnings`; `503` when no translation provider is set |
 | `GET /interactions?first=&second=` | Two-medicine check: pharmacist-reviewed records, shared active ingredients, and label passages that name the other medicine, its ingredient or its drug class. `status` is `reviewed`, `label_mentions` or `none_found` |
 | `POST /chat` | The assistant (below) |
@@ -165,7 +167,7 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 .venv/bin/python -m pytest
 ```
 
-115 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
+131 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, and real Tesseract OCR when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
 
 ## Still needs real-world input
 

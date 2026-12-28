@@ -25,7 +25,21 @@ class SearchResult(BaseModel):
 class SearchInterpretation(BaseModel):
     query: str = Field(description="The English search that was run")
     alias: str = Field(description="The name the person typed")
-    kind: Literal["ingredient_name", "international_name", "regional_brand"]
+    kind: Literal["ingredient_name", "international_name", "regional_brand", "catalogue_brand", "use", "not_available"]
+    note: str
+
+
+class Suggestion(BaseModel):
+    text: str = Field(description="What to put in the search box")
+    kind: str = Field(description="use: a need such as headache; otherwise the kind of name")
+    ingredient: str | None = None
+
+
+class ArabicLeaflet(BaseModel):
+    medicine_id: UUID
+    ingredients: list[str]
+    fields: dict[str, str | None]
+    safety: dict[str, str | None]
     note: str
 
 

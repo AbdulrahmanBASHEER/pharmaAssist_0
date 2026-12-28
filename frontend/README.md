@@ -43,7 +43,7 @@ In the repository settings, open **Pages**, choose **Deploy from a branch**, pic
 - The search runs the five levels from the project report: exact name, spelling correction, active ingredient, possible alternatives, then an AI explanation.
 - The assistant detects pregnancy, children, older adults and chronic conditions in a question and shows the matching warnings. It refuses personal dosing questions, and urgent messages get emergency contacts instead of medicine content.
 - Pharmacist and admin screens are left out for now and will be added later.
-- Arabic covers every page. Texts are written once in English and `L()` in `prototype/index.html` looks each one up in the `AR` table when it is drawn, so a new text needs one new line there. Product and company names stay as printed on the box. In Arabic, label text is machine-translated by itself when the backend has a translation provider, with the English one tap away.
+- Arabic covers every page. Texts are written once in English and `L()` in `prototype/index.html` looks each one up in the `AR` table when it is drawn, so a new text needs one new line there. Product and company names stay as printed on the box. In Arabic a medicine page opens on the backend's plain Arabic summary; the full machine translation (when the backend has a provider) and the English label are one tap away.
 
 ## Website notes
 

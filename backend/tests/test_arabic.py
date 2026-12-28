@@ -86,7 +86,7 @@ def test_translation_failure_keeps_english(client, monkeypatch):
     body = client.post("/api/chat", json={"message": "ما استخدامات هذا الدواء؟", "language": "ar",
                                           "medicine_id": mid}).json()
     assert body["status"] == "answered" and body["translated"] is False
-    assert "نص النشرة بالإنجليزية" in body["text"]
+    assert "ملخص عربي مبسّط" in body["text"] and "treats" not in body["text"].lower()
     assert client.get(f"/api/medicines/{mid}/translation").status_code == 502
 
 
@@ -189,7 +189,53 @@ def test_model_translation_gets_room_for_a_whole_label(monkeypatch):
 def test_one_slip_in_a_regional_brand_is_understood(client):
     body = client.get("/api/medicines/search", params={"q": "pandol"}).json()
     assert body["interpreted_as"]["query"] == "acetaminophen" and body["results"]
-    assert client.get("/api/medicines/search", params={"q": "lasix"}).json()["interpreted_as"] is None, "not Losec"
+    assert client.get("/api/medicines/search", params={"q": "lasix"}).json()["interpreted_as"]["query"] == "furosemide", "not Losec"
     chat = client.post("/api/chat", json={"message": "pandol", "language": "ar"}).json()
     assert chat["status"] == "needs_selection" and chat["candidates"]
     assert "panadol" in chat["text"] and "acetaminophen" in chat["text"]
+
+
+def test_every_catalogue_label_has_an_arabic_summary(client, db):
+    from app.services import arabic_leaflets, catalogue
+    latin = arabic_leaflets.re.compile(r"[A-Za-z]{4,}")
+    for row in db.execute("SELECT medicine_id FROM pharma_api.medicines").fetchall():
+        summary = catalogue.summarize(catalogue.get_medicine(db, row["medicine_id"]))
+        leaflet = arabic_leaflets.for_label(summary)
+        assert leaflet, summary["name"]
+        for key in arabic_leaflets._FIELD:
+            if key != "boxed_warning" and summary[key]:
+                assert leaflet["fields"][key] and not latin.search(leaflet["fields"][key]), (summary["name"], key)
+        assert bool(leaflet["fields"].get("boxed_warning")) == summary["has_boxed_warning"], summary["name"]
+        for group, part in summary["safety"].items():
+            assert bool(leaflet["safety"].get(group)) == bool(part["excerpts"])
+    mid = medicine_id(client, "Tylenol Extra Strength")
+    assert client.get(f"/api/medicines/{mid}/arabic").json()["ingredients"] == ["الباراسيتامول"]
+
+
+@pytest.mark.parametrize("typed, kind, query", [
+    ("بدي دواء للصداع", "use", "الصداع"), ("حرقة معده", "use", "الحموضة والارتجاع"), ("الكسترول", "use", "الكوليسترول"),
+    ("headache", "use", "headache"), ("للبنادول", "regional_brand", "acetaminophen"), ("نيكسيوم", "not_available", "esomeprazole"),
+    ("nexium", "not_available", "esomeprazole"), ("بلافكس", "regional_brand", "clopidogrel"),
+])
+def test_arabic_search_understands(client, typed, kind, query):
+    found = client.get("/api/medicines/search", params={"q": typed}).json()["interpreted_as"]
+    assert (found["kind"], found["query"]) == (kind, query)
+
+
+def test_other_words_are_not_read_as_medicines(client):
+    for typed in ("كيف حالك", "سيارة", "قطة", "برنامج", "ايس كريم"):
+        body = client.get("/api/medicines/search", params={"q": typed}).json()
+        assert body["results"] == [] and body["interpreted_as"] is None, typed
+
+
+def test_suggestions_while_typing(client):
+    texts = lambda q: [s["text"] for s in client.get("/api/medicines/suggest", params={"q": q}).json()]  # noqa: E731
+    assert texts("برو")[0] == "بروفين" and "الصداع" in texts("دواء للص") and texts("غلو")[0] == "جلوكوفاج"
+    assert "Panadol" in texts("pan") and texts("ق") == []
+
+
+def test_assistant_answers_a_need_without_choosing(client):
+    body = client.post("/api/chat", json={"message": "بدي اشي للحموضة", "language": "ar"}).json()
+    assert body["status"] == "needs_selection" and "ليست توصية" in body["text"]
+    body = client.post("/api/chat", json={"message": "نيكسيوم", "language": "ar"}).json()
+    assert body["status"] == "no_match" and "esomeprazole" in body["text"]
