@@ -2,8 +2,10 @@
 needs such as `صداع` or `حموضة`, well-known medicines the catalogue does not have, and spelling that
 only sounds right. Everything is matched after `names.normalize`."""
 
+import csv
 import re
 from difflib import SequenceMatcher
+from pathlib import Path
 
 # English search term -> names people use for it. Brands here have that active ingredient.
 BRANDS: dict[str, str] = {
@@ -110,6 +112,12 @@ _SPLIT = re.compile(r"\s*[،,]\s*")
 
 def terms(text: str) -> list[str]:
     return [t for t in _SPLIT.split(text) if t]
+
+
+# Medicines made in Palestine. An empty `catalogue_term` means no label here has that ingredient.
+with (Path(__file__).parents[1] / "data" / "palestinian_brands.csv").open(encoding="utf-8", newline="") as _file:
+    LOCAL_BRANDS: list[dict[str, str]] = list(csv.DictReader(_file))
+MISSING.update({(b["brand"], b["active_ingredient"]): b["brand_ar"] for b in LOCAL_BRANDS if not b["catalogue_term"]})
 
 
 # --- names that sound alike -------------------------------------------------------------------

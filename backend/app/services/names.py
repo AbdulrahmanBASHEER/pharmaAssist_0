@@ -34,6 +34,8 @@ KIND_NOTE = {
     "use": "Their labels name this use. This is not a recommendation: ask your pharmacist which one suits you.",
     "not_available": "We know this medicine, but its label is not in our catalogue. Ask your pharmacist about it.",
 }
+LOCAL_NOTE = ("Made by {maker}, Palestine. Its own leaflet is not here, so products with the same active ingredient are shown. "
+              "Check the strength on your pack.")
 
 
 def normalize(text: str) -> str:
@@ -60,6 +62,14 @@ def _aliases(conn: Connection) -> dict[str, dict]:
         for word in arabic_terms.terms(words):
             aliases.setdefault(normalize(word), {"alias": word, "language": "ar", "kind": "regional_brand", "target": target,
                                                 "shown": shown[target, arabic_terms.sound(word)]})
+    for brand in arabic_terms.LOCAL_BRANDS:
+        target = brand["catalogue_term"]
+        # A brand spelled almost like its ingredient (Asprin) is more often a slip, so no company is named for it
+        maker = brand["company"] if SequenceMatcher(None, brand["brand"].lower(), target).ratio() < 0.85 else None
+        for language, column in (("en", "brand"), ("en", "other_spellings"), ("ar", "brand_ar")):
+            for word in arabic_terms.terms(brand[column]) if target else []:
+                aliases.setdefault(normalize(word), {"alias": word, "language": language, "kind": "regional_brand", "target": target,
+                                                    "shown": arabic_terms.terms(brand[column])[0], "maker": maker})
     # Names on the labels themselves, by the sound of their first word: advil -> dfl
     brands: dict[str, str] = {}
     names: dict[str, str] = {}
@@ -325,6 +335,8 @@ def search(conn: Connection, q: str, limit: int) -> tuple[list[dict], dict | Non
         english = row["target"]
         results = catalogue.search(conn, english, limit)
     interpreted = _interpreted(english, row["typed"], row["kind"])
+    if row.get("maker"):
+        interpreted["note"] = LOCAL_NOTE.format(maker=row["maker"])
     if not ARABIC.search(q):
         exact = [r for r in catalogue.search(conn, q, limit) if r["match_kind"] == "exact_name"]
         known = {r["medicine_id"] for r in results}

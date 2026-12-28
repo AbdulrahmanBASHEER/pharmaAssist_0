@@ -239,3 +239,30 @@ def test_assistant_answers_a_need_without_choosing(client):
     assert body["status"] == "needs_selection" and "ليست توصية" in body["text"]
     body = client.post("/api/chat", json={"message": "نيكسيوم", "language": "ar"}).json()
     assert body["status"] == "no_match" and "esomeprazole" in body["text"]
+
+
+@pytest.mark.parametrize("typed, target", [
+    ("Febramol", "acetaminophen"), ("فيبرامول", "acetaminophen"), ("Sedmol", "acetaminophen"), ("Ultrafen LC", "ibuprofen"),
+    ("ميبرال", "omeprazole"), ("Clarestine", "loratadine"), ("كلارستين", "loratadine"),
+])
+def test_birzeit_brands_show_the_same_ingredient(client, typed, target):
+    body = client.get("/api/medicines/search", params={"q": typed}).json()
+    found = body["interpreted_as"]
+    assert (found["kind"], found["query"]) == ("regional_brand", target) and body["results"]
+    assert "Birzeit Pharmaceutical Company" in found["note"]
+
+
+def test_birzeit_brands_without_a_label_or_a_name_of_their_own(client):
+    for typed in ("Dilax", "ديلاكس"):
+        body = client.get("/api/medicines/search", params={"q": typed}).json()
+        assert body["results"] == [] and body["interpreted_as"]["query"] == "bisacodyl"
+    slip = client.get("/api/medicines/search", params={"q": "asprin"}).json()["interpreted_as"]
+    assert slip["query"] == "aspirin" and "Birzeit" not in slip["note"]
+
+
+def test_every_local_brand_names_its_source_and_a_label_here(client):
+    from app.services import arabic_terms
+    for brand in arabic_terms.LOCAL_BRANDS:
+        assert brand["company"] and brand["active_ingredient"] and brand["source"].startswith("https://"), brand
+        if brand["catalogue_term"]:
+            assert client.get("/api/medicines/search", params={"q": brand["brand"]}).json()["results"], brand["brand"]

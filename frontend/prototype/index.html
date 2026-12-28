@@ -841,6 +841,7 @@ const AR={
 };
 const arN=(n,one,two,few,many)=>{n=+n;return n===1?one:n===2?two:n>=3&&n<=10?n+' '+few:n+' '+many};
 const AR_RULES=[
+ [/^Made by (.+), Palestine\. Its own leaflet is not here, so products with the same active ingredient are shown\. Check the strength on your pack\.$/,m=>'من إنتاج '+(m[1]==='Birzeit Pharmaceutical Company'?'شركة بيرزيت للأدوية':m[1])+'، فلسطين. نشرته ليست لدينا، لذلك نعرض منتجات بنفس المادة الفعالة. تأكد من التركيز على علبتك.'],
  [/^PharmaAssistant does not give personal dosage instructions; follow your pharmacist's advice\.$/,()=>'لا يعطي فارما أسيستنت جرعات شخصية، فاتبع نصيحة الصيدلي.'],
  [/^≠ (.+)$/,m=>'≠ '+L(m[1])],[/^Can I take (.+) with a cold remedy\?$/,m=>'هل يمكنني تناول '+m[1]+' مع دواء للرشح؟'],[/^L([1-5])$/,m=>'مستوى '+m[1]],[/^L([1-5]) (.+)$/,m=>'مستوى '+m[1]+': '+L(m[2])],
  [/^(\d+) results?$/,m=>m[1]==='0'?'لا نتائج':arN(m[1],'نتيجة واحدة','نتيجتان','نتائج','نتيجة')],[/^(\d+) results?, (.+)$/,m=>L(m[1]+' results')+'، '+m[2]],
