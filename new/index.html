@@ -1100,7 +1100,7 @@ const QW=/^(what|what's|whats|which|who|how|can|could|is|are|am|should|shall|doe
 const QA=/^(هل|ما|ماذا|كيف|متى|لماذا|لم|أي|كم|ممكن|يمكن|اشرح|أين)(\s|$)/;
 const isQ=x=>{x=(x||'').trim();return !!x&&(/[?؟]/.test(x)||QW.test(x)||QA.test(x)||/alternativ|بدائل|بديل/i.test(x)||x.split(/\s+/).length>=4)};
 const UNI={en:'Graduation project, Faculty of IT',ar:'مشروع تخرج، كلية تكنولوجيا المعلومات'};
-const LOOK=(new URLSearchParams(location.search).get('design')||'1').replace(/[^1-5]/g,'')||'1';document.documentElement.dataset.look=LOOK==='2'?'1':LOOK;
+const URLP=new URLSearchParams(location.search);const LOOK=(new URLSearchParams(location.search).get('design')||'1').replace(/[^1-5]/g,'')||'1';document.documentElement.dataset.look=LOOK==='2'?'1':LOOK;
 /* The pharmacy behind every page: two pictures of one room, lights down and lights up. Each page looks at another shelf. */
 function Shop({route,dark}){const [on,setOn]=useState(()=>!!window.__lit||reduced());
  useEffect(()=>{window.__lit=true;const id=setTimeout(()=>setOn(true),on?0:700);return()=>clearTimeout(id)},[]);
@@ -1791,7 +1791,7 @@ const ROUTES=['home','assistant','search','alternatives','dashboard','details','
 function App(){
  const rd=()=>{const h=location.hash.slice(1).split('?')[0];return ROUTES.includes(h)?h:'home'};
  const [route,setRoute]=useState(rd);const [p,setP]=useState({});
- const [lang,setLangS]=useState(()=>store.get('pa.lang')==='ar'?'ar':'en');const [role,setRole]=useState('guest');const [q,setQ]=useState('brufin 400');
+ const [lang,setLangS]=useState(()=>(URLP.get('lang')||store.get('pa.lang'))==='ar'?'ar':'en');const [role,setRole]=useState('guest');const [q,setQ]=useState('brufin 400');
  const [chats,setChats]=useState([]);const [cur,setCur]=useState('c0');const [saved,setSaved]=useState([]);const [pending,setPending]=useState(null);
  const [msg,setMsg]=useState('');const [dark,setDarkS]=useState(()=>LOOK==='1'?store.get('pa.theme')!=='light':LOOK==='3');const [searches,setSearches]=useState([]);
  useEffect(()=>{const n=norm(q);if(route!=='search'||n.length<2)return;const tm=setTimeout(()=>setSearches(s=>s.includes(n)?s:[...s,n]),800);return()=>clearTimeout(tm)},[q,route]);
@@ -1814,6 +1814,8 @@ function App(){
   api('/api/health',{auth:false}).then(h=>{const ok=!!h&&h.status==='ok'&&h.published_medicines>0;setHealth(h);setLive(ok);
    if(ok){setQ(v=>v==='brufin 400'?'ibuprofn':v==='بروفين 400'?'بروفين':v);if(TOKEN)api('/api/me').then(loadUser,e=>{if(e.status===401)setToken(null)})}},()=>setLive(false))},[]);
  const go=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;if(r!=='reset'&&location.hash.includes('token='))location.hash=r;setRoute(r);window.scrollTo(0,0)};
+ /* a name or a question typed on the opening page arrives here */
+ useEffect(()=>{const x=(URLP.get('q')||'').trim();if(!x)return;history.replaceState(null,'',location.pathname+location.search.replace(/&q=[^&]*/,'')+location.hash);if(isQ(x))go('assistant',{ask:x});else{setQ(x);go('search')}},[]);
  useEffect(()=>{const f=()=>setRoute(rd());addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
  useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'},[lang]);
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark]);
@@ -1835,7 +1837,7 @@ function App(){
  else if(route==='reset')page=html`<${Reset} go=${go}/>`;
  else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} searches=${searches} name=${demoUser.display_name} setQ=${setQ}/>`;
  return html`<${Ctx.Provider} value=${ctx}><header className="top"><div className="wrap">
-  <a className="logo" href="#home" aria-label=${lang==='ar'?'فارما أسيستنت، الرئيسية':'PharmaAssistant home'} onClick=${e=>{e.preventDefault();go('home')}}><${Logo} lang=${lang}/></a>
+  <a className="logo" href="./mix.html" aria-label=${lang==='ar'?'فارما أسيستنت، الرئيسية':'PharmaAssistant home'}><${Logo} lang=${lang}/></a>
   <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}><${Ic} n=${navIc[i]} s=${22}/><span>${t.nav[i]}</span>${route===r&&FM&&html`<${FM.motion.span} layoutId="nav-ul" className="nav-ul" transition=${SPRING}/>`}</a>`)}</nav>
   <div className="tools"><button className="btn s icon-btn theme-btn" aria-label=${dark?'Light mode':'Dark mode'} title=${dark?'Light mode':'Dark mode'} onClick=${e=>setDark(!dark,e)}><${Ic} n=${dark?'sun':'moon'} s=${20}/></button><button className="btn s" lang=${lang==='en'?'ar':'en'} onClick=${()=>setLang(lang==='en'?'ar':'en')}>${t.lang}</button>
    ${effRole==='guest'?html`<button className="btn p" onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<${AccountMenu} acct=${acct} go=${go} lang=${lang}/>`}</div></div></header>
