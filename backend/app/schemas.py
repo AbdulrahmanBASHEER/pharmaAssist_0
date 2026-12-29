@@ -175,12 +175,14 @@ class LocalProduct(BaseModel):
     origin: Literal["local", "imported"]
     registered: bool = Field(description="Found in the ministry's register of medicines")
     listed: bool = Field(description="On the ministry's list of medicines on the market")
+    registered_until: str | None = Field(None, description="When its registration ends or ended, as the register showed it")
 
 
 class LocalFact(BaseModel):
     name: str
     name_ar: str
     pages: list[int] = Field([], description="Pages of the national formulary")
+    leaflets: list[str] = Field([], description="The leaflets that say it, when the formulary does not have the medicine")
 
 
 class LocalForm(BaseModel):
@@ -197,9 +199,11 @@ class LocalPage(BaseModel):
 
 
 class LocalMedicine(BaseModel):
-    """A medicine in the Palestinian National Formulary (2013). Not reviewed by a pharmacist yet."""
+    """A medicine in the Palestinian National Formulary (2013), or one it does not have, from the leaflets
+    of the companies here or the ministry's register. Not reviewed by a pharmacist yet."""
 
     id: str
+    basis: Literal["formulary", "leaflet", "register"] = Field(description="Where the facts come from")
     name: str
     name_ar: str
     essential: bool
@@ -216,6 +220,19 @@ class LocalMedicine(BaseModel):
     storage: list[LocalFact]
 
 
+class LocalLeaflet(BaseModel):
+    """A leaflet on the company's own site. Its text is not kept here."""
+
+    id: int
+    name: str
+    company: str
+    company_ar: str
+    source: str
+    url: str
+    languages: list[str]
+    revised: str | None = Field(description="Year and month printed on it, when found")
+
+
 class LocalFinding(BaseModel):
     text: str
     text_ar: str
@@ -224,7 +241,7 @@ class LocalFinding(BaseModel):
 
 class LocalSource(BaseModel):
     source: str
-    kind: Literal["official", "university", "study"]
+    kind: Literal["official", "university", "study", "company"]
     title: str
     title_ar: str
     publisher: str
@@ -243,6 +260,7 @@ class LocalInformation(BaseModel):
     essential: bool = Field(description="On the Palestinian essential medicines list")
     medicine: LocalMedicine | None
     products: list[LocalProduct]
+    leaflets: list[LocalLeaflet]
     findings: list[LocalFinding]
     sources: list[LocalSource]
 

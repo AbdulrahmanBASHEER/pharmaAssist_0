@@ -1,0 +1,105 @@
+ingredient_key,change,term
+hepatitis vaccine,remove,*
+hepatitis vaccine,add,vaccination
+normal immunoglobulin,remove,*
+normal immunoglobulin,add,immune-lack
+immunoglobulin+normal immunoglobulin,remove,*
+immunoglobulin+normal immunoglobulin,add,immune-lack
+varicella virus vaccine,remove,herpes
+azacitidine,remove,anaemia
+azacitidine,remove,transplant
+azacitidine,remove,low-white-cells
+bortezomib,remove,transplant
+brentuximab vedotin,remove,transplant
+polatuzumab,remove,transplant
+polatuzumab,remove,fungal
+eltrombopag,remove,transplant
+eltrombopag,remove,hepatitis
+ticagrelor,remove,transplant
+valaciclovir,remove,transplant
+valaciclovir,remove,nerve-pain
+valaciclovir,remove,pain
+voriconazole,remove,transplant
+voriconazole,remove,low-white-cells
+voriconazole,remove,bacterial
+apixaban,remove,heart-failure
+apixaban,remove,hypertension
+rivaroxaban,remove,heart-failure
+rivaroxaban,remove,hypertension
+dabigatran etexilate,remove,heart-failure
+dabigatran etexilate,remove,hypertension
+orlistat,remove,hypertension
+orlistat,remove,cholesterol
+orlistat,remove,diabetes-2
+dexlansoprazole,remove,burns
+dexlansoprazole,remove,throat
+dexchlorpheniramine,remove,burns
+dexchlorpheniramine,remove,hiv
+phenazopyridine,remove,burns
+omalizumab,remove,throat
+omalizumab,remove,phlegm
+botulinum toxin type,remove,eye-infection
+botulinum toxin type,remove,ms
+botulinum toxin type,remove,headache
+clostridium botulinum type toxin haemagglutinin coplex,remove,eye-infection
+clostridium botulinum type toxin haemagglutinin coplex,remove,stroke
+clostridium botulinum type toxin haemagglutinin coplex,remove,gut-spasm
+ketoprofen,remove,cancer
+dalteparin,remove,cancer
+dalteparin,remove,kidney-dialysis
+dalteparin,remove,surgery-prevention
+atorvastatin+ezetimibe,remove,pain
+aprepitant,remove,cancer
+darbepoetin alfa,remove,cancer
+tamsulosin,remove,cancer
+tocilizumab,remove,cancer
+vedolizumab,remove,cancer
+gadoteric,remove,cancer
+dorzolamide,remove,vitamin-lack
+cyanocobalamin,remove,adrenal
+crisaborole,remove,asthma
+clonidine,remove,headache
+cinnarizine,remove,ear
+ertapenem,remove,labour
+ertapenem,remove,pregnancy-end
+tobramycin,remove,pancreas
+valganciclovir,remove,hiv
+vasopressin,remove,diabetes
+vasopressin,remove,bleeding
+sulfasalazine,remove,eczema
+sulfasalazine,remove,skin-infection
+imiglucerase,remove,anaemia
+imiglucerase,remove,vitamin-lack
+imiglucerase,remove,iron
+imiglucerase,remove,diabetes-1
+velaglucerase alfa,remove,diabetes-1
+velaglucerase alfa,remove,anaemia
+taliglucerase alfa,remove,diabetes-1
+taliglucerase alfa,remove,anaemia
+miglustat,remove,diabetes-1
+terlipressin,remove,diabetes-1
+carbo vegetab+fol sennae,remove,poisoning
+coagulation factors,remove,poisoning
+cetylpyridinium,remove,bleeding
+lansoprazole,remove,bacterial
+progesterone,remove,pregnancy-end
+allylestranol,remove,pregnancy-end
+dydrogesterone,remove,pregnancy-end
+infliximab,remove,imaging
+after reconstitution+infliximab,remove,imaging
+secukinumab,remove,imaging
+etanercept,remove,imaging
+cladribine,remove,imaging
+citric+oxide+picosulfate,remove,imaging
+pemetrexed,remove,fungal
+selexipag,remove,fungal
+upadacitinib,remove,fungal
+mycophenolate mycophenolic,remove,fungal
+guselkumab,remove,fungal
+risankizumab,remove,fungal
+after reconstitution+glucagon,remove,diabetes
+cefditoren,remove,burns
+dimethindene maleic,remove,burns
+acyclovir+hydrocortisone,add,herpes
+raloxifene,remove,cancer
+chlorpheniramine+ibuprofen+pseudoephedrine,remove,itching

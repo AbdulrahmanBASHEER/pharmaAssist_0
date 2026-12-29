@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
 """Join the ministry's register of medicines and its list of medicines on the market into `products.csv`.
 
-    python database/palestine/merge_products.py register.tsv list.csv
+    python database/palestine/merge_products.py register.tsv list.csv details.json
 
 `register.tsv` has the columns id, name, maker/country, form, category, origin and `list.csv` the columns
 id, name, scientific_name, pack, company, origin, as the tables on pharmacy.moh.ps gave them (the pages are in
-docs/medicines-in-palestine.md). Both were read by hand in a browser and are not kept here. Prices are ignored.
+docs/medicines-in-palestine.md). `details.json` holds each registered product's own page: id, active (its composition),
+use and until (when its registration ends). They were read in a browser and are not kept here. Prices are ignored. The
+ministry's text about uses is only compared with the terms in `terms.csv`, as for the formulary.
 A product is joined when its name is the same after leaving out spaces, forms and units. Run it from an
 environment with the backend's packages."""
 
-import csv, re, sys
+import csv
+import importlib.util
+import json, re, sys
 from pathlib import Path
 from collections import Counter, defaultdict
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-if len(sys.argv) != 3:
+if len(sys.argv) != 4:
     sys.exit(__doc__)
-from app.services.medicine_keys import key_of
+from app.services.medicine_keys import composition_key, key_of
 
 D = str(ROOT / "data" / "palestine") + "/"
 pr = list(csv.DictReader(open(sys.argv[2], encoding="utf-8")))
@@ -78,6 +82,34 @@ def country(c):
     c = re.sub(r"(?i)\s+or pharmacare.*", "", c).strip(" .")
     c = re.sub(r"\s+", " ", c).title()
     return CT.get(c, c)
+
+
+spec = importlib.util.spec_from_file_location("formulary", Path(__file__).with_name("extract_formulary.py"))
+formulary = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(formulary)
+use_terms = [(r["term"], re.compile(r["pattern"], re.I)) for r in csv.DictReader(open(D + "terms.csv", encoding="utf-8")) if r["kind"] == "use"]
+details = {str(d["id"]): d for d in json.load(open(sys.argv[3], encoding="utf-8"))}
+
+def uses(text):
+    """The uses a product's page names, in the shared vocabulary. Who may have it ("with risk factors such as hypertension") is no use."""
+    text = re.sub(r"(?i)\b(with|and) (one or more |at least one |additional |other )*risk factors?[^.;•]*", " ", text)
+    found = []
+    for sentence in formulary.sentences(re.sub(r"\s*(•|\uf0b7| - |-(?=[A-Z]))\s*", "\n- ", text)):
+        stop = formulary.NOT_A_USE.search(sentence)
+        sentence = formulary.EXCEPT.sub("", sentence[: stop.start()] if stop else sentence)
+        found += [t for t, p in use_terms if t not in found and p.search(sentence)]
+    return [t for t in found if t != "diabetes" or not {"diabetes-1", "diabetes-2"} & set(found)]
+
+
+corrections = defaultdict(list)                            # uses read by hand after the first run
+for r in csv.DictReader(open(Path(__file__).with_name("product_corrections.csv"), encoding="utf-8")):
+    corrections[r["ingredient_key"]].append((r["change"], r["term"]))
+
+
+def corrected(key, found):
+    for change, term in corrections[key]:
+        found = found + [term] if change == "add" and term not in found else [f for f in found if change == "add" or term not in (f, "*")]
+    return found
 
 
 out = []
@@ -211,6 +243,18 @@ print(
     sum(not x["form"] for x in out),
     Counter(x["origin"] for x in out),
 )
+parts = {p for x in out for p in x["ingredient_key"].split("+") if x["ingredient_key"] and x["linked_by"] == "list"}
+parts |= {p for r in csv.DictReader(open(D + "ingredients.csv", encoding="utf-8")) for p in (key_of(r["name_en"]) or "").split("+")}
+for x in out:
+    x["uses"] = x["registered_until"] = ""
+    page = details.get(x["registered"])
+    if not page:
+        continue
+    key = composition_key(page.get("active", ""))
+    if key and all(p in parts for p in key.split("+")):  # the register's own composition wins over a guess from the name
+        x["ingredient_key"], x["linked_by"] = key, "register"
+    x["scientific_name"] = x["scientific_name"] or re.sub(r"\s+", " ", page.get("active", "")).strip()[:200]
+    x["uses"], x["registered_until"] = " ".join(corrected(x["ingredient_key"], uses(page.get("use", "")))), page.get("until", "")
 var = defaultdict(Counter)
 simple = lambda c: re.sub(
     r"[^a-z0-9]+", " ", re.sub(r"\b(ltd|limited|gmbh|s ?\.? ?p ?\.? ?a|s ?\.? ?a|co|inc|plc|company|industries|kg|kgaa|ag)\b\.?", "", c.lower())

@@ -135,13 +135,14 @@ def medicine_local(conn: Db, medicine_id: UUID, limit: Annotated[int, Query(ge=1
     """What the Palestinian national formulary and universities say about its active ingredients, and
     the products here with the same ones, local ones first. Strength and form can differ from the label."""
     summary = catalogue.summarize(_medicine_or_404(conn, medicine_id))
-    return palestine.for_label(conn, summary["name"] or "", arabic_leaflets.ingredients(summary), limit)
+    return palestine.for_label(conn, summary, limit)
 
 
 @router.get("/local/medicines", response_model=LocalInformation, summary="Search medicines in Palestine")
 def local_medicines(conn: Db, q: Annotated[str, Query(min_length=1, max_length=120)], limit: Annotated[int, Query(ge=1, le=60)] = 12):
     """The Palestinian database by trade name, active ingredient or formulary name, in English or Arabic:
-    information from the national formulary, products sold here, and university study findings."""
+    information from the national formulary, products sold here, their companies' leaflets, and university study
+    findings."""
     return palestine.find(conn, q, names.target_of(conn, q), limit)
 
 

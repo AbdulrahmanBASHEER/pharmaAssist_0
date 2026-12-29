@@ -85,3 +85,17 @@ budesonide,avoid,asthma-attack,add
 fluorescein,use,eye-exam,add
 amitriptyline,side_effect,depression,remove
 methyldopa,side_effect,high-pressure,remove
+losartan,use,diabetes,remove
+labetalol,use,diabetes,remove
+hydrochlorothiazide,use,diabetes,remove
+bisoprolol,use,diabetes,remove
+amlodipine,use,diabetes,remove
+colchicine,use,gallstones,remove
+calamine-zinc-oxide,use,hair,remove
+zidovudine,use,dementia,remove
+megestrol,use,obesity,remove
+metformin,use,obesity,remove
+acitretin,use,infertility,remove
+promethazine,use,eye-surgery,remove
+phenylephrine,use,haemorrhoids,remove
+fluorescein,use,retina,remove

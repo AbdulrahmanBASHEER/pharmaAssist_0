@@ -426,8 +426,8 @@ _AVAILABLE_FILLER = frozenset("""متوفر متوفرة مسجل مسجلة م�
 انتاج إنتاج محلي محلية هل هو هي دواء الدواء عندنا عنا بالضفة غزة وزارة الصحة كم ما
 is are the a an in palestine available sold registered who makes which company manufacturer of local brand brands product products medicine there any do you have""".split())
 PALESTINE_DISCLAIMER = {
-    "en": "From the Palestinian national formulary (2013) and Ministry of Health lists. The facts were sorted by software and no pharmacist has reviewed them yet. Not medical advice.",
-    "ar": "من دليل الأدوية الوطني الفلسطيني (2013) وقوائم وزارة الصحة. رُتبت المعلومات آليًا ولم يراجعها صيدلي بعد. وليست نصيحة طبية.",
+    "en": "From Palestinian sources: the national formulary (2013), the companies' own leaflets and Ministry of Health lists. The facts were sorted by software and no pharmacist has reviewed them yet. Not medical advice.",
+    "ar": "من مصادر فلسطينية: دليل الأدوية الوطني (2013) ونشرات الشركات نفسها وقوائم وزارة الصحة. رُتبت المعلومات آليًا ولم يراجعها صيدلي بعد. وليست نصيحة طبية.",
 }
 
 
@@ -474,7 +474,8 @@ def _available_answer(conn: Connection, base: dict, message: str, ar: bool) -> d
 
 
 def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, groups: list[str], intents: list[str]) -> dict | None:
-    """A medicine without a label here, explained from the Palestinian national formulary."""
+    """A medicine without a label here, explained from the Palestinian national formulary, or from the leaflets
+    and register for one the formulary does not have."""
     key, brand = palestine.key_in_text(conn, message)
     info = palestine.medicine(conn, key)
     if info is None:
@@ -484,7 +485,7 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
     def line(title_ar: str, title_en: str, facts: list[dict], limit: int = 8) -> str | None:
         if not facts:
             return None
-        pages = sorted({p for f in facts[:limit] for p in f["pages"]})
+        pages = sorted({p for f in facts[:limit] for p in f.get("pages", [])})
         where = f" (ص {'، '.join(map(str, pages))})" if ar else f" (p. {', '.join(map(str, pages))})"
         return f"• {title_ar if ar else title_en}: {comma.join(f[label] for f in facts[:limit])}{where if pages else ''}"
 
@@ -496,7 +497,9 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
     if "pregnancy" in groups:
         warned = next((f for f in info["avoid"] + info["cautions"] if f["name"] == "Pregnancy"), None)
         if warned:
-            parts.append(f"• {'الحمل: يذكره الدليل ضمن التحذيرات' if ar else 'Pregnancy: the formulary names it among its warnings'} ({'ص' if ar else 'p.'} {warned['pages'][0]})")
+            page = f" ({'ص' if ar else 'p.'} {warned['pages'][0]})" if warned.get("pages") else ""
+            who = ("الدليل يذكره", "the formulary names it among its warnings") if info["basis"] == "formulary" else ("النشرة تذكره", "the leaflet names it among its warnings")
+            parts.append(f"• {f'الحمل: {who[0]} ضمن التحذيرات' if ar else f'Pregnancy: {who[1]}'}{page}")
         if info["pregnancy_category"]:
             parts.append(f"• {'فئة الحمل في الدليل (التصنيف الأمريكي القديم)' if ar else 'Pregnancy category in the formulary (the old US letters)'}: {info['pregnancy_category']}")
         parts += [feeding]
@@ -514,7 +517,18 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
     title = (f"{info['name_ar']} (\u2068{info['name']}\u2069)" if ar else info["name"][:1].upper() + info["name"][1:])
     if brand:
         title = f"\u2068{brand}\u2069، ومادته الفعالة {title}" if ar else f"{brand}, with the active ingredient {info['name']}"
-    title += "، من دليل الأدوية الوطني الفلسطيني:" if ar else ", from the Palestinian national formulary:"
+    if info["basis"] == "register":
+        parts = [uses, *(p for p in parts if p and p != uses),
+                 "لا توجد لدينا نشرة لهذا الدواء تذكر آثاره وموانعه. اسأل الصيدلي أو اقرأ النشرة داخل العلبة." if ar else
+                 "We have no leaflet for it that gives its side effects and warnings. Ask a pharmacist, or read the leaflet in the box."]
+        title += "، من سجل الأدوية في وزارة الصحة الفلسطينية:" if ar else ", from the Palestinian Ministry of Health register:"
+    elif info["basis"] == "leaflet":
+        own = palestine.leaflets(conn, key, [brand] if brand else [])
+        named = ("، " if ar else ", ").join(f"\u2068{r['name']}\u2069" for r in own[:3])
+        title += f"، من نشرات منتجات فلسطينية فيها المادة نفسها ({named}):" if ar else f", from the leaflets of products here with the same ingredient ({named}):"
+        parts.append(f"نشرة \u2068{own[0]['name']}\u2069 على موقع الشركة: {own[0]['url']}" if ar else f"The leaflet of {own[0]['name']} on the company's site: {own[0]['url']}")
+    else:
+        title += "، من دليل الأدوية الوطني الفلسطيني:" if ar else ", from the Palestinian national formulary:"
     return {**base, "status": "answered", "mode": "palestine", "confidence": "medium", "text": "\n".join([title, *(p for p in parts if p)]),
             "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
 

@@ -1,7 +1,7 @@
 """Medicines in Palestine: the `palestine` part of the database.
 
 Its rows come from `data/palestine`: the national formulary, the Ministry of Health register and lists,
-and what Palestinian universities published (docs/medicines-in-palestine.md). `update` loads them into the
+the leaflets local companies publish, and what Palestinian universities published (docs/medicines-in-palestine.md). `update` loads them into the
 database; everything else here reads the database. Without the tables the app works as before and these
 functions return nothing."""
 
@@ -16,15 +16,17 @@ import psycopg
 from psycopg import Connection
 
 from ..config import REPO_DIR
-from . import arabic_terms
+from . import arabic_leaflets, arabic_terms
 from .medicine_keys import key_for_label, key_of
 from .names import ARABIC, _bare, _filler, normalize
 
 logger = logging.getLogger("pharmaassist")
 DATA = REPO_DIR / "data" / "palestine"
-MIGRATION = REPO_DIR / "database" / "migrations" / "008_palestine.sql"
+MIGRATIONS = [REPO_DIR / "database" / "migrations" / name for name in ("008_palestine.sql", "009_leaflets.sql")]
 LOCK = 7_240_116
 _FACT_TERMS = {"use": "use", "avoid": "state", "caution": "state", "side_effect": "side", "interaction": "interacts"}
+_ACIDS = {"ascorbic": "ascorbic acid", "zoledronic": "zoledronic acid", "salicylic": "salicylic acid", "mycophenolic": "mycophenolic acid", "ursodeoxycholic": "ursodeoxycholic acid",
+          "citric": "citric acid", "boric": "boric acid", "tannic": "tannic acid", "azelaic": "azelaic acid", "ferrous": "iron", "ammonium": "ammonium chloride", "benzoate": "sodium benzoate"}
 _LISTS = {"use": "uses", "avoid": "avoid", "caution": "cautions", "side_effect": "side_effects", "interaction": "interactions"}
 
 _cache: dict = {"products": None, "names": None}
@@ -50,6 +52,9 @@ def _tables() -> list[tuple[str, tuple[str, ...], list[tuple]]]:
     facts = [(int(r["entry"]), r["kind"], r["term"], _FACT_TERMS[r["kind"]], i) for i, r in enumerate(_rows("formulary_facts.csv"), 1)]
     brands = {(r["brand"], r["active_ingredient"]): (r["brand"], r["other_spellings"], r["brand_ar"], r["active_ingredient"], key_of(r["active_ingredient"]),
                                                      r["company"], r["origin"], r["source"]) for r in _rows("brands.csv")}
+    arabic = {r["company"]: r["company_ar"] for r in _rows("products.csv") if r["company_ar"]}
+    leaflets = [(int(r["leaflet"]), r["name"], r["ingredient_key"], r["company"], arabic.get(r["company"], r["company"]), r["source"], r["url"], r["page_url"],
+                 (r["languages"] or "").split(), r["revised"]) for r in _rows("leaflets.csv")]
     return [
         ("sources", ("source", "kind", "title_en", "title_ar", "publisher_en", "publisher_ar", "year", "url", "read_on", "used_for", "read_as"),
          [tuple(r.values()) for r in _rows("sources.csv")]),
@@ -63,9 +68,13 @@ def _tables() -> list[tuple[str, tuple[str, ...], list[tuple]]]:
         ("formulary_forms", ("entry", "position", "presentation", "form"),
          [(r["entry"], i, r["presentation"], r["form"]) for i, r in enumerate(_rows("formulary_forms.csv"), 1)]),
         ("products", ("product", "name", "scientific_name", "ingredient_key", "company", "company_ar", "country", "agent", "form", "pack", "origin",
-                      "registered", "listed", "linked_by"),
+                      "registered", "listed", "linked_by", "uses", "registered_until"),
          [(*[r[k] for k in ("product", "name", "scientific_name", "ingredient_key", "company", "company_ar", "country", "agent", "form", "pack", "origin",
-                            "registered")], r["listed"] == "yes", r["linked_by"]) for r in _rows("products.csv")]),
+                            "registered")], r["listed"] == "yes", r["linked_by"], (r["uses"] or "").split(), r["registered_until"]) for r in _rows("products.csv")]),
+        ("ingredient_names", ("ingredient_key", "name_ar"), [tuple(r.values()) for r in _rows("names_ar.csv")]),
+        ("leaflets", ("leaflet", "name", "ingredient_key", "company", "company_ar", "source", "url", "page_url", "languages", "revised"), leaflets),
+        ("leaflet_facts", ("leaflet", "kind", "term", "term_kind", "position"),
+         [(int(r["leaflet"]), r["kind"], r["term"], _FACT_TERMS[r["kind"]], i) for i, r in enumerate(_rows("leaflet_facts.csv"), 1)]),
         ("essential_medicines", ("item", "code", "name", "ingredient_key", "form", "medicine_group"), essential),
         ("brands", ("brand", "other_spellings", "brand_ar", "ingredient", "ingredient_key", "company", "origin", "source_urls"), list(brands.values())),
         ("study_findings", ("finding", "ingredient_key", "source", "text_en", "text_ar"),
@@ -76,14 +85,15 @@ def _tables() -> list[tuple[str, tuple[str, ...], list[tuple]]]:
 def files_digest() -> str:
     """Changes when a data file, the tables or the ingredient matching change."""
     digest = hashlib.sha256()
-    for path in (*sorted(DATA.glob("*.csv")), MIGRATION, Path(__file__).with_name("medicine_keys.py")):
+    for path in (*sorted(DATA.glob("*.csv")), *MIGRATIONS, Path(__file__).with_name("medicine_keys.py")):
         digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
 
 def load(conn: Connection) -> dict[str, int]:
     """Create the tables if needed and fill them from the files, in the caller's transaction."""
-    conn.execute(MIGRATION.read_text(encoding="utf-8"))
+    for migration in MIGRATIONS:
+        conn.execute(migration.read_text(encoding="utf-8"))
     tables = _tables()
     conn.execute("TRUNCATE {} CASCADE".format(", ".join(f"palestine.{name}" for name, *_ in tables)))
     with conn.cursor() as cur:
@@ -139,7 +149,8 @@ def products(conn: Connection) -> tuple[dict, ...]:
     if not _ready(conn):
         return ()
     rows = conn.execute("""SELECT p.product AS id, p.name, p.scientific_name, p.ingredient_key, p.company, p.company_ar, p.country, p.agent,
-                                  t.name_en AS form, t.name_ar AS form_ar, p.pack, p.origin, p.registered IS NOT NULL AS registered, p.listed
+                                  t.name_en AS form, t.name_ar AS form_ar, p.pack, p.origin, p.registered IS NOT NULL AS registered, p.listed,
+                                  p.registered_until::text
                            FROM palestine.products p LEFT JOIN palestine.terms t ON t.kind = 'form' AND t.term = p.form""").fetchall()
     out = []
     for row in rows:
@@ -163,6 +174,9 @@ def _names(conn: Connection) -> dict[str, dict]:
     for row in conn.execute("SELECT ingredient, name_en, name_ar, ingredient_key FROM palestine.ingredients ORDER BY ingredient").fetchall():
         for word in (row["name_en"], row["name_ar"], re.sub(r"\s*\(.*?\)", "", row["name_en"]), re.sub(r"\s*\(.*?\)", "", row["name_ar"]), row["ingredient_key"]):
             names.setdefault(normalize(word), row)
+    for row in conn.execute("SELECT ingredient_key, name_ar FROM palestine.ingredient_names").fetchall():
+        for word in (row["ingredient_key"], row["name_ar"], re.sub(r"\s*\(.*?\)", "", row["name_ar"])):
+            names.setdefault(normalize(word), {"ingredient": row["ingredient_key"], "name_en": row["ingredient_key"], **row})
     with _lock:
         _cache["names"] = names
     return names
@@ -199,6 +213,8 @@ def key_in_text(conn: Connection, text: str) -> tuple[str | None, str | None]:
         keys = {r["ingredient_key"] for r in rows if ARABIC.search(word) or r["_first"] == word.lower()}
         if len(keys) == 1:
             return next(iter(keys)), rows[0]["_first"].title() if ARABIC.search(word) else word
+        if key := _by_leaflet(conn, word):
+            return key, word
     return None, None
 
 
@@ -217,8 +233,12 @@ def by_name(conn: Connection, query: str) -> tuple[list[dict], str | None]:
     if not typed:
         return [], None
     if ARABIC.search(typed):
-        code = arabic_terms.sound(max(typed.split(), key=len))
-        rows = [r for r in products(conn) if r["_sound"] == code] if len(code) >= 5 else []
+        word = max(typed.split(), key=len)
+        code = arabic_terms.sound(word)
+        rows = [r for r in products(conn) if r["_sound"] == code] if len(code) >= (3 if len(word) >= 5 else 5) else []
+        if len(code) < 5 and rows:                       # a short sound fits many names, so the vowels must agree too
+            near = {first: arabic_terms.spelled_alike(word, first) for first in {r["_first"] for r in rows}}
+            rows = [r for r in rows if near[r["_first"]] >= 0.85 and near[r["_first"]] == max(near.values())]
         return (sorted(rows, key=_order), "sound") if len({r["_first"] for r in rows}) == 1 else ([], None)
     if len(typed) < 3:
         return [], None
@@ -227,19 +247,80 @@ def by_name(conn: Connection, query: str) -> tuple[list[dict], str | None]:
     return sorted(rows, key=lambda r: (r["_first"] != first, *_order(r))), "name" if rows else None
 
 
+def leaflets(conn: Connection, key: str | None, names: list[str] = ()) -> list[dict]:
+    """The companies' own leaflets for these active ingredients, those of the named products first."""
+    if not key or not _ready(conn):
+        return []
+    rows = conn.execute("""SELECT leaflet AS id, name, company, company_ar, source, url, languages, revised FROM palestine.leaflets
+                           WHERE ingredient_key = %s ORDER BY name""", (key,)).fetchall()
+    firsts = {name.lower().split()[0] for name in names if name.split()}
+    return sorted(rows, key=lambda r: re.split(r"[\s\-]", r["name"].lower())[0] not in firsts)
+
+
+def _names_of(conn: Connection, key: str) -> tuple[str, str | None]:
+    """A readable name for a key in English and, when every ingredient has one, in Arabic."""
+    parts = key.split("+")
+    known = {r["ingredient_key"]: (r["name_en"], r["name_ar"]) for r in conn.execute(
+        "SELECT ingredient_key, min(name_en) AS name_en, min(name_ar) AS name_ar FROM palestine.ingredients WHERE ingredient_key = ANY(%s) GROUP BY 1", (parts,)).fetchall()}
+    known |= {r["ingredient_key"]: (r["ingredient_key"], r["name_ar"]) for r in conn.execute(
+        "SELECT ingredient_key, name_ar FROM palestine.ingredient_names WHERE ingredient_key = ANY(%s)", (parts,)).fetchall()}
+    english = [_ACIDS.get(p, known[p][0] if p in known else p) for p in parts]
+    arabic = [known[p][1] if p in known else arabic_leaflets.NAMES_AR.get(p) for p in parts]
+    return " + ".join(english), " + ".join(arabic) if all(arabic) else None
+
+
+def _from_leaflets(conn: Connection, key: str) -> dict | None:
+    """A medicine the formulary does not have, from the companies' leaflets, or else the uses in the ministry's register."""
+    out = {"id": key, "essential": False, "birzeit_manual": False, **{name: [] for name in _LISTS.values()}, "pages": [], "forms": [],
+           "pregnancy_category": None, "breastfeeding": None, "storage": []}
+    out["name"], out["name_ar"] = _names_of(conn, key)
+    out["name_ar"] = out["name_ar"] or out["name"]
+    facts = conn.execute("""SELECT f.kind, f.term, t.name_en, t.name_ar, array_agg(l.name ORDER BY l.name) AS leaflets
+                            FROM palestine.leaflet_facts f JOIN palestine.leaflets l USING (leaflet) JOIN palestine.terms t ON (t.kind, t.term) = (f.term_kind, f.term)
+                            WHERE l.ingredient_key = %s GROUP BY f.kind, f.term, t.name_en, t.name_ar ORDER BY count(*) DESC, min(f.position)""", (key,)).fetchall()
+    avoided = {f["term"] for f in facts if f["kind"] == "avoid"}
+    for f in facts:
+        if f["kind"] != "caution" or f["term"] not in avoided:
+            out[_LISTS[f["kind"]]].append({"name": f["name_en"], "name_ar": f["name_ar"], "leaflets": f["leaflets"]})
+    if not out["uses"]:                                  # a use that only one product of many names is left out
+        out["uses"] = conn.execute("""WITH p AS (SELECT uses FROM palestine.products WHERE ingredient_key = %s AND uses <> '{}')
+                                      SELECT t.name_en AS name, t.name_ar FROM p, unnest(p.uses) AS used JOIN palestine.terms t ON t.kind = 'use' AND t.term = used
+                                      GROUP BY t.term, t.name_en, t.name_ar HAVING count(*) * 3 >= (SELECT count(*) FROM p) ORDER BY count(*) DESC, t.name_en LIMIT 8""",
+                                   (key,)).fetchall()
+        kinds = {"Type 2 diabetes", "Diabetes that needs insulin"} & {u["name"] for u in out["uses"]}
+        out["uses"] = [u for u in out["uses"] if not kinds or u["name"] != "Diabetes"]
+    out["basis"] = "leaflet" if facts else "register"
+    return out if facts or out["uses"] else None
+
+
+def _by_leaflet(conn: Connection, query: str) -> str | None:
+    """The ingredients of a leaflet with this trade name: some medicines have one but are on neither ministry list."""
+    typed = _plain(query)
+    if len(typed) < 4 or not _ready(conn):
+        return None
+    word = typed.split()[0]
+    rows = conn.execute("SELECT lower(name) AS name, ingredient_key FROM palestine.leaflets ORDER BY length(name), name").fetchall()
+    if ARABIC.search(typed):
+        found = [r for r in rows if arabic_terms.spelled_alike(typed.replace(" ", ""), re.split(r"[\s\-]", r["name"])[0]) >= 0.85]
+    else:
+        found = [r for r in rows if _plain(r["name"]).startswith(typed)] or [r for r in rows if _plain(r["name"]).split()[0] == word]
+    return found[0]["ingredient_key"] if found else None
+
+
 def medicine(conn: Connection, key: str | None) -> dict | None:
-    """What the national formulary says about a medicine, each fact with its page."""
+    """What the national formulary says about a medicine, each fact with its page. Where the formulary does
+    not have it: what the companies' leaflets say, or the uses in the ministry's register."""
     if not key or not _ready(conn):
         return None
     head = conn.execute("SELECT * FROM palestine.ingredients WHERE ingredient_key = %s ORDER BY ingredient LIMIT 1", (key,)).fetchone()
     if head is None:
-        return None
+        return _from_leaflets(conn, key)
     entries = conn.execute("""SELECT e.*, c.name_en AS chapter_en, c.name_ar AS chapter_ar FROM palestine.formulary_entries e
                               JOIN palestine.formulary_chapters c USING (chapter) WHERE e.ingredient = %s ORDER BY e.page""", (head["ingredient"],)).fetchall()
     terms = {(r["kind"], r["term"]): r for r in conn.execute(
         "SELECT kind, term, name_en, name_ar FROM palestine.terms WHERE kind IN ('storage', 'breastfeeding', 'form')").fetchall()}
     named = lambda kind, term: {"name": terms[kind, term]["name_en"], "name_ar": terms[kind, term]["name_ar"]}     # noqa: E731
-    out = {"id": head["ingredient"], "name": head["name_en"], "name_ar": head["name_ar"], "essential": head["essential"],
+    out = {"id": head["ingredient"], "basis": "formulary", "name": head["name_en"], "name_ar": head["name_ar"], "essential": head["essential"],
            "birzeit_manual": head["birzeit_manual"], **{name: [] for name in _LISTS.values()},
            "pages": [{"page": e["page"], "chapter": e["chapter_en"], "chapter_ar": e["chapter_ar"]} for e in entries]}
     facts = conn.execute("""SELECT f.kind, f.term, t.name_en, t.name_ar, array_agg(DISTINCT e.page ORDER BY e.page) AS pages
@@ -270,21 +351,22 @@ def _answer(conn: Connection, query: str, key: str | None, rows: list[dict], how
     info = medicine(conn, key)
     essential = bool(ready and key and conn.execute(
         "SELECT EXISTS (SELECT 1 FROM palestine.essential_medicines WHERE ingredient_key = %s) AS ok", (key,)).fetchone()["ok"])
-    used = {f["source"] for f in findings} | ({"pnf-2013"} if info else set()) | ({"birzeit-2003"} if info and info["birzeit_manual"] else set())
+    own = leaflets(conn, key, [r["name"] for r in (rows[:named] if named else [])])
+    used = {f["source"] for f in findings} | ({"pnf-2013"} if info and info["basis"] == "formulary" else set()) | {r["source"] for r in own} | ({"birzeit-2003"} if info and info["birzeit_manual"] else set())
     used |= {"moh-essential"} if essential else set()
-    used |= {"moh-register"} if any(r["registered"] for r in rows) else set()
+    used |= {"moh-register"} if any(r["registered"] for r in rows) or info and info["basis"] == "register" else set()
     used |= {"moh-list"} if any(r["listed"] for r in rows) else set()
     sources = conn.execute("""SELECT source, kind, title_en AS title, title_ar, publisher_en AS publisher, publisher_ar, year, url, read_on::text, read_as
                               FROM palestine.sources WHERE source = ANY(%s) ORDER BY kind, source""", (sorted(used),)).fetchall() if used else []
-    return {"query": query, "matched": how, "named": named, "total": len(rows), "essential": essential, "medicine": info, "findings": findings,
+    return {"query": query, "matched": how, "named": named, "total": len(rows), "essential": essential, "medicine": info, "leaflets": own, "findings": findings,
             "products": [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows[:limit]], "sources": sources}
 
 
-def for_label(conn: Connection, name: str, keys: list[str], limit: int) -> dict:
+def for_label(conn: Connection, summary: dict, limit: int) -> dict:
     """Everything here about the active ingredients of a US label."""
-    key = key_for_label(keys)
+    key = key_for_label(summary)
     rows = by_key(conn, key)
-    return _answer(conn, name, key, rows, "ingredient" if rows else None, 0, limit)
+    return _answer(conn, summary["name"] or "", key, rows, "ingredient" if rows else None, 0, limit)
 
 
 def find(conn: Connection, query: str, target: str | None, limit: int) -> dict:
@@ -301,7 +383,7 @@ def find(conn: Connection, query: str, target: str | None, limit: int) -> dict:
         how = "sound" if named else None
     if not key:
         keys = {r["ingredient_key"] for r in named}
-        key = next(iter(keys)) if len(keys) == 1 else None
+        key = next(iter(keys)) if len(keys) == 1 else _by_leaflet(conn, query)
     seen = {r["id"] for r in named}
     others = [r for r in by_key(conn, key) if r["id"] not in seen]
     return _answer(conn, query, key, named + others, how or ("ingredient" if others or key else None), len(named), limit)

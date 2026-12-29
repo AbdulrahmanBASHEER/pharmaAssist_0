@@ -167,7 +167,6 @@ entry,kind,term
 9,use,arrhythmia
 9,avoid,allergy-to-it
 9,avoid,bleeding
-9,avoid,kidney
 9,avoid,surgery
 9,avoid,high-pressure
 9,avoid,myasthenia
@@ -348,7 +347,6 @@ entry,kind,term
 14,caution,bleeding
 14,caution,children
 14,caution,diabetes
-14,caution,kidney
 14,side_effect,nausea
 14,side_effect,stomach-pain
 14,side_effect,dizziness
@@ -404,6 +402,7 @@ entry,kind,term
 15,side_effect,confusion
 15,side_effect,depression
 15,side_effect,seizures
+15,side_effect,swelling
 15,side_effect,numbness
 15,side_effect,vision
 15,side_effect,high-pressure
@@ -706,9 +705,9 @@ entry,kind,term
 24,avoid,ulcer
 24,avoid,depression
 24,avoid,bones
-24,caution,kidney
 24,caution,children
 24,caution,older-adults
+24,caution,kidney
 24,caution,liver
 24,caution,heart
 24,caution,high-pressure
@@ -719,6 +718,7 @@ entry,kind,term
 24,caution,glaucoma
 24,caution,depression
 24,caution,bones
+24,side_effect,swelling
 24,side_effect,high-pressure
 24,side_effect,bones
 24,side_effect,high-sugar
@@ -730,7 +730,6 @@ entry,kind,term
 24,side_effect,dependence
 24,side_effect,acne
 24,side_effect,infection
-24,side_effect,kidney
 24,side_effect,stomach-pain
 24,side_effect,stomach-bleeding
 24,side_effect,pancreas
@@ -753,7 +752,6 @@ entry,kind,term
 25,use,arrhythmia
 25,avoid,high-pressure
 25,avoid,glaucoma
-25,caution,kidney
 25,caution,heart-rhythm
 25,caution,children
 25,caution,older-adults
@@ -784,9 +782,9 @@ entry,kind,term
 26,avoid,diabetes
 26,avoid,ulcer
 26,avoid,pregnancy
-26,caution,kidney
 26,caution,children
 26,caution,older-adults
+26,caution,kidney
 26,caution,liver
 26,caution,heart
 26,caution,high-pressure
@@ -797,6 +795,7 @@ entry,kind,term
 26,caution,glaucoma
 26,caution,depression
 26,caution,bones
+26,side_effect,swelling
 26,side_effect,high-pressure
 26,side_effect,bones
 26,side_effect,high-sugar
@@ -806,7 +805,6 @@ entry,kind,term
 26,side_effect,seizures
 26,side_effect,dependence
 26,side_effect,acne
-26,side_effect,kidney
 26,side_effect,stomach-pain
 26,side_effect,stomach-bleeding
 26,side_effect,pancreas
@@ -850,9 +848,9 @@ entry,kind,term
 28,avoid,infection
 28,avoid,pregnancy
 28,avoid,breastfeeding
-28,caution,kidney
 28,caution,children
 28,caution,older-adults
+28,caution,kidney
 28,caution,liver
 28,caution,heart
 28,caution,high-pressure
@@ -865,6 +863,7 @@ entry,kind,term
 28,caution,bones
 28,side_effect,bones
 28,side_effect,high-sugar
+28,side_effect,swelling
 28,side_effect,high-pressure
 28,side_effect,insomnia
 28,side_effect,mood
@@ -872,7 +871,6 @@ entry,kind,term
 28,side_effect,seizures
 28,side_effect,dependence
 28,side_effect,acne
-28,side_effect,kidney
 28,side_effect,stomach-pain
 28,side_effect,stomach-bleeding
 28,side_effect,pancreas
@@ -901,7 +899,6 @@ entry,kind,term
 29,caution,epilepsy
 29,caution,glaucoma
 29,caution,prostate
-29,caution,kidney
 29,caution,children
 29,caution,low-pressure
 29,side_effect,drowsiness
@@ -1035,6 +1032,7 @@ entry,kind,term
 35,side_effect,vomiting
 35,side_effect,flushing
 35,side_effect,mood
+35,side_effect,high-pressure
 35,side_effect,seizures
 36,use,poisoning
 36,use,herpes
@@ -1225,6 +1223,7 @@ entry,kind,term
 43,caution,liver
 43,caution,tests
 43,side_effect,rash
+43,side_effect,vomiting
 43,side_effect,diarrhoea
 43,side_effect,headache
 43,side_effect,dizziness
@@ -2852,7 +2851,9 @@ entry,kind,term
 105,caution,heart
 105,caution,bleeding
 105,side_effect,dizziness
+105,side_effect,fast-heart
 105,side_effect,vision
+105,side_effect,sexual
 105,side_effect,fever
 105,side_effect,cough
 105,side_effect,infection
@@ -2866,6 +2867,7 @@ entry,kind,term
 105,side_effect,eye-irritation
 105,side_effect,rash
 105,side_effect,skin-irritation
+105,side_effect,face-swelling
 105,side_effect,high-pressure
 105,side_effect,heart-rhythm
 105,side_effect,chest-pain
@@ -2874,7 +2876,6 @@ entry,kind,term
 105,side_effect,insomnia
 105,side_effect,depression
 105,side_effect,numbness
-105,side_effect,sexual
 105,side_effect,diarrhoea
 105,side_effect,stomach-bleeding
 105,side_effect,mouth-sores
@@ -2960,6 +2961,7 @@ entry,kind,term
 110,side_effect,vomiting
 110,side_effect,headache
 110,side_effect,dizziness
+110,side_effect,insomnia
 110,side_effect,tiredness
 110,side_effect,allergic-reaction
 110,side_effect,vision
@@ -2991,6 +2993,7 @@ entry,kind,term
 111,caution,diabetes
 111,caution,thyroid
 111,caution,blood-cells
+111,side_effect,insomnia
 111,side_effect,tiredness
 111,side_effect,mood
 111,side_effect,vision
@@ -3003,6 +3006,7 @@ entry,kind,term
 111,interaction,theophylline
 111,interaction,hiv-medicines
 112,use,hepatitis
+112,use,rsv
 112,avoid,allergy-to-it
 112,avoid,liver
 112,avoid,heart
@@ -3024,6 +3028,7 @@ entry,kind,term
 112,interaction,vaccines
 113,use,gut-infection
 113,use,std
+113,use,bacterial
 113,avoid,allergy-to-it
 113,caution,pregnancy
 113,caution,breastfeeding
@@ -3106,9 +3111,11 @@ entry,kind,term
 116,caution,children
 116,caution,heart-rhythm
 116,caution,high-pressure
+116,caution,low-sugar
 116,caution,diabetes
 116,caution,kidney
 116,caution,liver
+116,caution,stop-suddenly
 116,side_effect,low-pressure
 116,side_effect,slow-heart
 116,side_effect,heart-failure
@@ -3776,7 +3783,6 @@ entry,kind,term
 148,side_effect,hair-growth
 148,side_effect,allergic-reaction
 148,side_effect,liver
-148,side_effect,kidney
 148,side_effect,high-sugar
 148,side_effect,low-blood-cells
 149,use,cancer
@@ -4052,7 +4058,6 @@ entry,kind,term
 162,interaction,opioids
 162,interaction,warfarin
 163,use,cancer
-163,use,menopause
 163,avoid,pregnancy
 163,avoid,allergy-to-it
 163,caution,driving
@@ -4162,6 +4167,8 @@ entry,kind,term
 167,use,heavy-periods
 167,use,infertility
 167,use,hormone-replacement
+167,use,prolactin
+167,use,acromegaly
 167,avoid,allergy-to-it
 167,avoid,depression
 167,avoid,pregnancy
@@ -4835,6 +4842,7 @@ entry,kind,term
 193,side_effect,taste
 193,side_effect,headache
 193,side_effect,dizziness
+193,side_effect,insomnia
 193,side_effect,tiredness
 193,side_effect,hair-loss
 193,side_effect,sexual
@@ -5244,7 +5252,6 @@ entry,kind,term
 207,use,asthma
 207,avoid,high-pressure
 207,avoid,glaucoma
-207,caution,kidney
 207,caution,heart-rhythm
 207,caution,children
 207,caution,older-adults
@@ -5384,6 +5391,7 @@ entry,kind,term
 212,use,fever
 212,use,arthritis
 212,use,gout
+212,avoid,ulcer
 212,avoid,bleeding
 212,avoid,alcohol
 212,avoid,allergy-to-it
@@ -5570,7 +5578,6 @@ entry,kind,term
 222,side_effect,infection
 222,side_effect,rash
 222,side_effect,acne
-222,side_effect,kidney
 223,use,itching
 223,use,psoriasis
 223,use,eczema
@@ -5579,12 +5586,12 @@ entry,kind,term
 223,avoid,allergy-to-it
 223,caution,broken-skin
 223,caution,children
-223,caution,kidney
 223,side_effect,infection
 223,side_effect,rash
 223,side_effect,acne
 223,side_effect,numbness
 223,side_effect,itching
+223,side_effect,skin-irritation
 223,side_effect,hair-growth
 224,use,eczema
 224,use,itching
@@ -5595,7 +5602,6 @@ entry,kind,term
 224,side_effect,infection
 224,side_effect,rash
 224,side_effect,acne
-224,side_effect,kidney
 224,side_effect,itching
 224,side_effect,hair-growth
 224,side_effect,skin-irritation
@@ -5657,8 +5663,10 @@ entry,kind,term
 229,caution,children
 229,side_effect,rash
 229,side_effect,itching
+229,side_effect,skin-irritation
 229,side_effect,swelling
 230,use,dry-skin
+230,side_effect,skin-irritation
 231,avoid,allergy-to-it
 231,caution,low-pressure
 231,caution,allergy-to-it
@@ -5673,8 +5681,8 @@ entry,kind,term
 232,caution,glaucoma
 232,caution,driving
 232,caution,children
-232,side_effect,eye-irritation
 232,side_effect,skin-irritation
+232,side_effect,eye-irritation
 232,side_effect,swelling
 232,side_effect,rash
 233,use,imaging
@@ -5832,8 +5840,8 @@ entry,kind,term
 242,caution,kidney
 242,caution,gout
 242,caution,diabetes
+242,caution,low-sugar
 242,caution,high-pressure
-242,caution,thyroid
 242,caution,low-pressure
 242,side_effect,uric-acid
 242,side_effect,low-potassium
@@ -6104,18 +6112,22 @@ entry,kind,term
 252,interaction,aspirin
 252,interaction,digoxin
 253,use,itching
+253,use,haemorrhoids
 253,use,bowel-inflammation
 253,avoid,depression
 253,avoid,infection
 253,caution,allergy-to-it
 253,caution,kidney
+253,caution,high-pressure
 253,caution,diabetes
 253,caution,thyroid
+253,caution,ulcer
 253,caution,infection
 253,caution,heart
 253,side_effect,rash
 253,side_effect,itching
 253,side_effect,allergic-reaction
+253,side_effect,face-swelling
 253,side_effect,breathing
 253,side_effect,infection
 253,side_effect,bleeding
@@ -6138,8 +6150,10 @@ entry,kind,term
 254,caution,allergy-to-it
 254,caution,infection
 254,caution,surgery
+254,caution,weak-immunity
 254,caution,kidney
 254,caution,liver
+254,caution,high-pressure
 254,caution,thyroid
 254,caution,glaucoma
 254,side_effect,sweating
@@ -6213,6 +6227,7 @@ entry,kind,term
 260,avoid,bleeding
 260,avoid,heart
 260,avoid,heart-rhythm
+260,avoid,asthma-lung
 260,caution,children
 260,caution,older-adults
 260,caution,kidney
@@ -6264,10 +6279,10 @@ entry,kind,term
 262,avoid,allergy-to-it
 262,caution,children
 262,caution,older-adults
-262,caution,kidney
 262,caution,low-pressure
 262,caution,stop-suddenly
 262,caution,infection
+262,caution,kidney
 262,caution,liver
 262,caution,heart
 262,caution,high-pressure
@@ -6287,7 +6302,6 @@ entry,kind,term
 262,side_effect,bones
 262,side_effect,hair-growth
 262,side_effect,acne
-262,side_effect,kidney
 262,side_effect,high-sugar
 262,side_effect,low-potassium
 262,side_effect,salts
@@ -6332,13 +6346,13 @@ entry,kind,term
 263,caution,bones
 263,caution,low-pressure
 263,caution,stop-suddenly
+263,side_effect,swelling
 263,side_effect,high-pressure
 263,side_effect,low-potassium
 263,side_effect,headache
 263,side_effect,dizziness
 263,side_effect,stomach-bleeding
 263,side_effect,acne
-263,side_effect,kidney
 263,side_effect,infection
 263,side_effect,growth
 263,interaction,nsaids
@@ -6453,7 +6467,7 @@ entry,kind,term
 270,avoid,ketoacidosis
 270,avoid,allergy-to-it
 270,caution,older-adults
-270,caution,diabetes
+270,caution,low-sugar
 270,caution,breastfeeding
 270,caution,kidney
 270,caution,liver
@@ -6488,8 +6502,7 @@ entry,kind,term
 271,use,low-sugar
 271,avoid,adrenal-tumour
 271,avoid,allergy-to-it
-271,caution,diabetes
-271,caution,kidney
+271,caution,low-sugar
 271,side_effect,nausea
 271,side_effect,vomiting
 271,side_effect,diarrhoea
@@ -6503,7 +6516,7 @@ entry,kind,term
 272,caution,surgery
 272,caution,pregnancy
 272,caution,children
-272,caution,diabetes
+272,caution,low-sugar
 272,caution,driving
 272,caution,tests
 272,side_effect,low-sugar
@@ -6539,7 +6552,7 @@ entry,kind,term
 273,caution,surgery
 273,caution,pregnancy
 273,caution,children
-273,caution,diabetes
+273,caution,low-sugar
 273,caution,driving
 273,caution,tests
 273,caution,allergy-to-it
@@ -6576,7 +6589,7 @@ entry,kind,term
 274,caution,surgery
 274,caution,pregnancy
 274,caution,children
-274,caution,diabetes
+274,caution,low-sugar
 274,caution,driving
 274,caution,tests
 274,side_effect,low-sugar
@@ -6646,7 +6659,6 @@ entry,kind,term
 276,avoid,bleeding
 276,avoid,cancer-hormone
 276,avoid,pregnancy
-276,avoid,kidney
 276,avoid,thyroid
 276,avoid,brain-pressure
 276,caution,pregnancy
@@ -6778,7 +6790,6 @@ entry,kind,term
 281,use,cancer
 281,use,newborn
 281,avoid,heart
-281,avoid,kidney
 281,caution,pregnancy
 281,caution,tests
 281,caution,breastfeeding
@@ -6787,7 +6798,6 @@ entry,kind,term
 281,caution,allergy-to-it
 281,caution,older-adults
 281,caution,diabetes
-281,caution,kidney
 281,side_effect,stomach-pain
 281,side_effect,fast-heart
 281,side_effect,heart-rhythm
@@ -6848,6 +6858,7 @@ entry,kind,term
 283,side_effect,tiredness
 283,side_effect,mood
 283,side_effect,fever
+283,side_effect,muscle-pain
 283,side_effect,sexual
 283,side_effect,rash
 283,side_effect,serious-skin
@@ -6866,6 +6877,7 @@ entry,kind,term
 283,interaction,epilepsy-medicines
 283,interaction,transplant-medicines
 284,use,cancer
+284,use,acromegaly
 284,avoid,allergy-to-it
 284,avoid,liver
 284,avoid,pancreas
@@ -6873,6 +6885,7 @@ entry,kind,term
 284,avoid,heart-rhythm
 284,avoid,thyroid
 284,caution,tests
+284,caution,low-sugar
 284,caution,diabetes
 284,caution,thyroid
 284,caution,stop-suddenly
@@ -6945,7 +6958,6 @@ entry,kind,term
 288,use,tetanus
 289,use,bites
 289,avoid,allergy-to-it
-289,caution,kidney
 289,side_effect,itching
 289,side_effect,allergic-reaction
 289,side_effect,low-pressure
@@ -6953,7 +6965,6 @@ entry,kind,term
 290,use,poisoning
 290,use,bites
 290,avoid,allergy-to-it
-290,caution,kidney
 290,side_effect,itching
 290,side_effect,allergic-reaction
 290,side_effect,low-pressure
@@ -7095,6 +7106,7 @@ entry,kind,term
 308,avoid,bleeding
 308,caution,kidney
 308,side_effect,fever
+309,use,influenza
 309,use,vaccination
 309,avoid,allergy-to-it
 309,caution,weak-immunity
@@ -7180,6 +7192,7 @@ entry,kind,term
 312,side_effect,fast-heart
 312,side_effect,rash
 312,side_effect,itching
+312,side_effect,skin-irritation
 312,side_effect,tiredness
 312,side_effect,muscle-pain
 312,side_effect,breathing
@@ -7268,6 +7281,7 @@ entry,kind,term
 315,interaction,antacids
 316,use,herpes
 316,use,eye-infection
+316,side_effect,skin-irritation
 317,use,eye-infection
 317,use,bacterial
 317,use,ear
@@ -7279,11 +7293,14 @@ entry,kind,term
 317,caution,liver
 317,side_effect,allergic-reaction
 317,side_effect,itching
+317,side_effect,skin-irritation
 318,use,eye-infection
 318,use,bacterial
+318,use,eye-inflammation
 318,avoid,allergy-to-it
 318,caution,children
 318,caution,blood-cells
+318,side_effect,skin-irritation
 318,side_effect,vision
 318,side_effect,allergic-reaction
 318,side_effect,low-blood-cells
@@ -7294,9 +7311,9 @@ entry,kind,term
 319,side_effect,allergic-reaction
 319,side_effect,infection
 319,interaction,penicillins
+320,use,eye-inflammation
 320,use,allergy
 320,use,eye-infection
-320,use,eye-inflammation
 320,avoid,infection
 320,avoid,glaucoma
 320,caution,infection
@@ -7304,16 +7321,19 @@ entry,kind,term
 320,side_effect,vision
 321,use,allergy
 321,use,eye-infection
+321,use,eye-irritation
 321,avoid,glaucoma
 321,avoid,allergy-to-it
 321,caution,children
 321,side_effect,vision
+321,side_effect,skin-irritation
 321,side_effect,eye-irritation
 322,use,anaesthesia
 322,use,eye-exam
 322,avoid,allergy-to-it
 322,caution,surgery
 322,side_effect,allergic-reaction
+322,side_effect,skin-irritation
 322,side_effect,nausea
 322,side_effect,vomiting
 323,use,glaucoma
@@ -7396,8 +7416,8 @@ entry,kind,term
 326,caution,glaucoma
 326,caution,driving
 326,caution,children
-326,side_effect,eye-irritation
 326,side_effect,skin-irritation
+326,side_effect,eye-irritation
 326,side_effect,swelling
 326,side_effect,rash
 326,side_effect,constipation
@@ -7476,6 +7496,7 @@ entry,kind,term
 330,side_effect,high-pressure
 330,side_effect,clots
 330,side_effect,breathing
+330,side_effect,muscle-pain
 330,side_effect,vision
 330,side_effect,hearing
 330,side_effect,cough
@@ -8279,6 +8300,7 @@ entry,kind,term
 355,side_effect,heart-rhythm
 355,side_effect,breathing
 355,side_effect,urine
+355,side_effect,muscle-pain
 355,side_effect,rash
 355,side_effect,serious-skin
 355,side_effect,allergic-reaction
@@ -8397,6 +8419,7 @@ entry,kind,term
 361,use,low-sugar
 361,use,newborn
 361,use,shock
+361,use,potassium-high
 361,use,nutrition
 361,avoid,ketoacidosis
 361,avoid,kidney
@@ -8499,6 +8522,7 @@ entry,kind,term
 366,interaction,diuretics
 366,interaction,transplant-medicines
 367,use,fluids
+367,use,potassium-high
 367,caution,low-pressure
 367,caution,tests
 367,side_effect,lung
@@ -8522,8 +8546,10 @@ entry,kind,term
 369,caution,children
 369,side_effect,fever
 369,side_effect,rash
+369,side_effect,itching
 369,side_effect,injection-site
 369,side_effect,allergic-reaction
+369,side_effect,face-swelling
 369,side_effect,breathing
 370,use,vitamin-lack
 370,use,kidney-dialysis
@@ -8638,6 +8664,7 @@ entry,kind,term
 383,caution,breastfeeding
 383,side_effect,stomach-pain
 383,side_effect,headache
+383,side_effect,nausea
 383,side_effect,rash
 383,side_effect,itching
 383,side_effect,swelling
@@ -8646,6 +8673,7 @@ entry,kind,term
 383,side_effect,breathing
 383,interaction,antihistamines
 384,use,newborn
+384,use,erection
 384,avoid,allergy-to-it
 384,avoid,prostate
 384,avoid,blood-cells

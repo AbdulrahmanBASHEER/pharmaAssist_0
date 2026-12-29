@@ -195,9 +195,19 @@ def test_one_slip_in_a_regional_brand_is_understood(client):
     assert "panadol" in chat["text"] and "acetaminophen" in chat["text"]
 
 
+def test_a_label_without_a_written_summary_lists_its_own_terms(client):
+    """Read by eye on the vardenafil and capecitabine labels."""
+    body = client.get(f"/api/medicines/{medicine_id(client, 'vardenafil')}/arabic").json()
+    assert body["ingredients"] == ["فاردينافيل"] and body["fields"]["uses"] == "ضعف الانتصاب."
+    assert "النترات" in body["fields"]["contraindications"] and "الصداع" in body["fields"]["side_effects"]
+    capecitabine = client.get(f"/api/medicines/{medicine_id(client, 'capecitabine')}/arabic").json()
+    assert "السرطان" in capecitabine["fields"]["uses"] and "قد يضر الجنين" in capecitabine["safety"]["pregnancy"]
+
+
 def test_every_catalogue_label_has_an_arabic_summary(client, db):
-    from app.services import arabic_leaflets, catalogue
+    from app.services import arabic_leaflets, catalogue, label_terms
     latin = arabic_leaflets.re.compile(r"[A-Za-z]{4,}")
+    unread = 0
     for row in db.execute("SELECT medicine_id FROM pharma_api.medicines").fetchall():
         summary = catalogue.summarize(catalogue.get_medicine(db, row["medicine_id"]))
         leaflet = arabic_leaflets.for_label(summary)
@@ -205,9 +215,11 @@ def test_every_catalogue_label_has_an_arabic_summary(client, db):
         for key in arabic_leaflets._FIELD:
             if key != "boxed_warning" and summary[key]:
                 assert leaflet["fields"][key] and not latin.search(leaflet["fields"][key]), (summary["name"], key)
+        unread += leaflet["fields"].get("uses") == label_terms.SEE_LABEL
         assert bool(leaflet["fields"].get("boxed_warning")) == summary["has_boxed_warning"], summary["name"]
         for group, part in summary["safety"].items():
             assert bool(leaflet["safety"].get(group)) == bool(part["excerpts"])
+    assert unread <= 3, "nearly every label's uses are in Arabic"
     mid = medicine_id(client, "Tylenol Extra Strength")
     assert client.get(f"/api/medicines/{mid}/arabic").json()["ingredients"] == ["الباراسيتامول"]
 
@@ -277,7 +289,7 @@ def test_a_brand_is_not_read_as_a_name_that_looks_or_sounds_like_it(client):
     assert read("أورازول")["query"] == "ketoconazole", "not omeprazole"
     assert read("كونكور")["query"] == "bisoprolol", "not Gencare"
     assert "Birzeit" not in read("asprin")["note"]
-    assert {r["generic_name"] for r in results(client, "Cipro")["results"]} == {"CIPROFLOXACIN"}, "not levofloxacin"
+    assert {r["generic_name"] for r in results(client, "Cipro")["results"]} <= {"CIPROFLOXACIN", "CIPROFLOXACIN AND DEXAMETHASONE"}, "not levofloxacin"
     for word in ("دكان", "نورمال", "فساد"):
         assert read(word) is None, word
 

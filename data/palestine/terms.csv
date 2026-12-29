@@ -1,35 +1,35 @@
 kind,term,name_en,name_ar,pattern
-use,hypertension,High blood pressure,ارتفاع ضغط الدم,\bhypertension(?! crisis)|hypertensive (emergen|cris)
+use,hypertension,High blood pressure,ارتفاع ضغط الدم,(?<!ocular )(?<!pulmonary arterial )(?<!pulmonary )(?<!portal )(?<!intraocular )\bhypertension(?! crisis)|hypertensive (emergen|cris)|high blood pressure|anti-? ?hypertens
 use,heart-failure,Heart failure,قصور القلب,(heart|cardiac) failure
 use,angina,Angina (chest pain),الذبحة الصدرية,\bangina\b
-use,heart-attack,After a heart attack,بعد الجلطة القلبية,myocardial infarction
+use,heart-attack,After a heart attack,بعد الجلطة القلبية,myocardial infarction|coronary (heart|artery) disease
 use,arrhythmia,Irregular heartbeat,اضطراب نظم القلب,arrhythmia|fibrillation|tachycardia|atrial flutter
-use,clots,"Blood clots, treatment or prevention",علاج الجلطات أو الوقاية منها,thrombo(sis|embol)|embol(ism|iz)
+use,clots,"Blood clots, treatment or prevention",علاج الجلطات أو الوقاية منها,thrombo(sis|embol)|embol(ism|iz)|platelet aggregation|blood coagulation|thrombotic
 use,stroke,Stroke prevention,الوقاية من السكتة الدماغية,\bstroke|transient isch
 use,shock,Shock,الصدمة,(?<!anaphylactic )(?<!hypoglycemic )\bshock\b
 use,low-blood-pressure,Low blood pressure,هبوط ضغط الدم,(?<!controlled )(?<!the )\bhypotension
-use,cholesterol,High cholesterol,ارتفاع الكوليسترول,cholesterol|lipid(a)?emia
-use,oedema,Fluid retention (oedema),احتباس السوائل,(?<!quincke )(?<!angio)(?<!quincke’s )\bo?edema|ascites
+use,cholesterol,High cholesterol,ارتفاع الكوليسترول,cholesterol|lipid(a)?emia|antihyperl|antihperl
+use,oedema,Fluid retention (oedema),احتباس السوائل,(?<!quincke )(?<!angio)(?<!macular )(?<!quincke’s )\bo?edema|ascites|^diuretic|excess fluid
 use,diabetes-2,Type 2 diabetes,السكري من النوع الثاني,non-insulin|type (2|ii) diabetes|type 2|niddm
-use,diabetes-1,Diabetes that needs insulin,السكري المعتمد على الإنسولين,(?<!non-)insulin[- ]dependent|type (1|i)\b|\biddm|ketoacidosis
+use,diabetes-1,Diabetes that needs insulin,السكري المعتمد على الإنسولين,"(?<!non-)insulin[- ]dependent|(diabet\w*( mellitus)?,? |^|with )type (1|i)\b(?! (gaucher|hepato|hrs|sma))|type (1|i) diabet|\biddm|ketoacidosis"
 use,low-sugar,Low blood sugar,هبوط سكر الدم,hypoglyc
 use,thyroid-low,Underactive thyroid,قصور الغدة الدرقية,hypothyroid|myxo?edema|cretin
 use,thyroid-high,Overactive thyroid,فرط الغدة الدرقية,hyperthyroid|thyrotoxicosis|graves
 use,adrenal,Adrenal gland insufficiency,قصور الغدة الكظرية,adreno?cortical insuff|adrenal (insuff|hyperpl|cris)|addison
-use,pain,Pain,الألم,\bpain\b|analges
+use,pain,Pain,الألم,\bpain\b|analges|\bpains\b
 use,headache,Headache,الصداع,\bheadache
 use,migraine,Migraine,الشقيقة,migraine
 use,fever,Fever,الحرارة,"pyrexia|antipyretic|^fever\b(?!.{0,4}rheum)|(reduc\w*|relief of|relieve|pain,?|and|or) (high )?fever\b"
 use,arthritis,Joint inflammation,التهاب المفاصل,arthritis|osteoarthr|spondyl|rheumatic disease
 use,gout,Gout and high uric acid,النقرس وارتفاع حمض اليوريك,\bgout|hyperuric
-use,period-pain,Period pain,آلام الدورة,dysmenorrh
+use,period-pain,Period pain,آلام الدورة,dysmenorrh|(menstrual|period) (pain|cramp)
 use,muscle-spasm,Muscle spasm and stiffness,تشنج العضلات وتيبسها,spasticity|(?<!smooth )muscle spasm|skeletal muscle relax
 use,anaesthesia,Anaesthesia,التخدير,an(a)?esthesia|tracheal intubation
 use,sedation,Sedation before procedures,التهدئة قبل الإجراءات,sedation|premedication
-use,allergy,Allergic reactions,الحساسية,allerg|hay fever|urticaria
+use,allergy,Allergic reactions,الحساسية,allerg|hay fever|urticaria|antihistamin
 use,anaphylaxis,Severe allergic reaction (anaphylaxis),الصدمة التحسسية,anaphyla
 use,itching,Itching,الحكة,prurit|\bitch
-use,asthma,Asthma,الربو,asthma(ticus)?|bronchospas|reversible airways
+use,asthma,Asthma,الربو,asthma(ticus)?|bronchospas|reversible airways|bronchodilat
 use,copd,Chronic lung disease (COPD),الانسداد الرئوي المزمن,\bcopd|obstructive (pulmonary|airway)|chronic bronchitis
 use,cough,Cough,السعال,\bcough
 use,nose-congestion,Blocked nose,احتقان الأنف,nasal|rhinitis|sinusitis
@@ -37,7 +37,7 @@ use,croup,Croup,الخناق (كروب),\bcroup|laryngitis
 use,ear,Ear infection,التهاب الأذن,otitis|\bear\b
 use,throat,Throat and tonsil infection,التهاب الحلق واللوزتين,pharyngitis|tonsill|throat
 use,pneumonia,Lung infection,الالتهاب الرئوي,(?<!s\. )(?<!lead to )(?<!klebsiella )(?<!streptococcus )(?<!pneumocystis )(?<!pneumocystis carinii )pneumonia(?!e)|(lower )?respiratory(-| )(tract )?infection
-use,urine-infection,Urinary tract infection,التهاب المسالك البولية,urinary(-| )?(tract)?( |-)?infection|pyelonephritis|(?<!hemorrhagic )cystitis(?! prevention)
+use,urine-infection,Urinary tract infection,التهاب المسالك البولية,urinary(-| )?(tract)?( |-)?infection|pyelonephritis|(?<!hemorrhagic )\bcystitis(?! prevention)|infections of the (bladder|kidney|urinary)
 use,skin-infection,Skin infection,التهاب الجلد البكتيري,"skin (and|&)?.{0,25}infection|cellulitis|impetigo|soft-tissue infection|pyoderma"
 use,bone-infection,Bone and joint infection,التهاب العظام والمفاصل,"osteomyelitis|bone.{0,14}infection|septic arthritis"
 use,blood-infection,Blood infection,تسمم الدم,septic(a)?emi|\bsepsis|bacteremia
@@ -50,38 +50,38 @@ use,brucellosis,Brucellosis,الحمى المالطية,brucell
 use,tuberculosis,Tuberculosis,السل,tubercul
 use,surgery-prevention,Preventing infection around surgery,الوقاية من العدوى حول العمليات,"surgical prophyl|prophylaxis.{0,40}surg|surg.{0,30}prophyl"
 use,rheumatic-fever,Rheumatic fever,الحمى الروماتيزمية,rheumatic fever
-use,fungal,Fungal infection,الالتهابات الفطرية,fung(?!oides)|candid|tinea|(?<!actino)mycos(?!is fungoides)|aspergill|cryptococ|thrush|moniliasis
+use,fungal,Fungal infection,الالتهابات الفطرية,fung(?!oides)|candid(?!at)|tinea|(?<!actino)mycos(?!is fungoides)|aspergill|cryptococ|thrush|moniliasis|yeast|antimycotic
 use,worms,Worms,الديدان,(?<!ring)worm|ascari|helminth|oxyur|trichuri|echinococ|hydatid|taenia
 use,scabies-lice,Scabies and lice,الجرب والقمل,scabies|\blice\b|pediculosis
 use,leishmania,Leishmaniasis,اللشمانيا,leishman
 use,malaria,Malaria,الملاريا,malaria
 use,herpes,"Herpes, chickenpox and shingles",الهربس والجدري المائي والحزام الناري,herpes|varicella|zoster|chickenpox
-use,hiv,HIV infection,عدوى فيروس نقص المناعة,\bhiv|acquired immun|antiretroviral
+use,hiv,HIV infection,عدوى فيروس نقص المناعة,\bhiv\b|acquired immun|antiretroviral
 use,hepatitis,Viral hepatitis,التهاب الكبد الفيروسي,hepatitis (b|c)\b|chronic hepatitis
 use,acne,Acne,حب الشباب,\bacne\b
 use,psoriasis,Psoriasis,الصدفية,psoria
-use,eczema,Eczema and skin inflammation,الإكزيما والتهاب الجلد,eczema|dermati(t|c)
-use,burns,Burns and wounds,الحروق والجروح,\bburn(?!etii)|wound
+use,eczema,Eczema and skin inflammation,الإكزيما والتهاب الجلد,eczema|dermati(t|c)|skin irritat|inflammations? of (the )?(skin|scalp)|dermatos[ei]s|inflammatory skin
+use,burns,Burns and wounds,الحروق والجروح,\bburns?\b|wound
 use,antisepsis,Disinfecting skin or tools,تعقيم الجلد أو الأدوات,disinfect|antisep|skin preparation
-use,eye-infection,Eye infection,التهاب العين,conjunctivitis|keratitis|blephar|trachoma|eye infection|ocular infection
-use,glaucoma,High eye pressure (glaucoma),ارتفاع ضغط العين (الجلوكوما),glaucoma|intraocular
+use,eye-infection,Eye infection,التهاب العين,conjunctivitis|keratitis|blepharit|blepharo-?conj|trachoma|eye infection|ocular infection
+use,glaucoma,High eye pressure (glaucoma),ارتفاع ضغط العين (الجلوكوما),glaucoma|intraocular|glucoma|pressure in(side)? the eye
 use,eye-exam,Eye examination,فحص العين,"mydria|cyclopleg|fundus|eye exam|ophthalm.{0,20}(exam|proced)|refraction"
 use,ulcer,Stomach or duodenal ulcer,قرحة المعدة أو الاثني عشر,"(peptic|gastric|duoden).{0,14}ulcer|zollinger"
 use,reflux,Heartburn and reflux,الحرقة والارتجاع,reflux|heartburn|esophagitis|dyspepsia|antacid|hyperacid
 use,nausea,Nausea and vomiting,الغثيان والتقيؤ,nausea|vomit|emesis|motion sickness
-use,constipation,Constipation or bowel cleaning,الإمساك أو تفريغ الأمعاء,constipat|bowel (evac|clean|prep)|laxative|evacuation
+use,constipation,Constipation or bowel cleaning,الإمساك أو تفريغ الأمعاء,constipat|bowel (evac|clean|prep)|laxative|evacuation|clean\w* (of )?(the )?bowel|empty\w* the bowel
 use,diarrhoea,Diarrhoea and dehydration,الإسهال والجفاف,diarrh|dehydrat|rehydrat
-use,gut-spasm,Stomach and bowel cramps,مغص البطن,"(gastro|intestin|abdom|colic|biliary|renal).{0,25}(spasm|cramp|colic)|\bcolic\b|antispasm|smooth muscle spasm|irritable bowel"
+use,gut-spasm,Stomach and bowel cramps,مغص البطن,"(gastro|intestin|abdom|colic|biliary|renal).{0,25}(spasm|cramp|colic)|\bcolic\b|antispasm|smooth muscle spasm|irritable bowel|spasms? of smooth|cramps in the muscles|spasmodic"
 use,bowel-inflammation,Ulcerative colitis and Crohn's disease,التهاب القولون التقرحي وداء كرون,ulcerative colitis|crohn
 use,pancreas,Pancreas insufficiency,قصور البنكرياس,pancreatic (insuff|exocrine)|cystic fibrosis
 use,epilepsy,Epilepsy and seizures,الصرع والتشنجات,epilep|seizure|convulsi
 use,parkinson,Parkinson's disease,مرض باركنسون,parkinson
-use,depression,Depression,الاكتئاب,"(?<!respiratory )(?<!manic )depress(ion|ive)(?!.{0,20}(respir|bone))"
+use,depression,Depression,الاكتئاب,"(?<!respiratory )(?<!manic )depress(ion|ive)(?!.{0,20}(respir|bone))|antidepress|depresive"
 use,anxiety,Anxiety and panic,القلق والهلع,anxiety|panic|phobi
 use,ocd,Obsessive compulsive disorder,الوسواس القهري,obsessive
-use,psychosis,Schizophrenia and psychosis,الفصام والذهان,schizophren|psychos|psychotic
+use,psychosis,Schizophrenia and psychosis,الفصام والذهان,schizophren|psychos|psychotic|neurolept|mental and emotional
 use,bipolar,Bipolar disorder,الاضطراب ثنائي القطب,bipolar|\bmania\b|\bmanic\b
-use,insomnia,Trouble sleeping,الأرق,insomnia|hypnotic
+use,insomnia,Trouble sleeping,الأرق,insomnia|hypnotic|sleep(ing)? (dist|diff|disor)|falling asleep
 use,adhd,Attention deficit disorder,اضطراب نقص الانتباه,"attention.{0,3}deficit|narcolep"
 use,nerve-pain,Nerve pain,ألم الأعصاب,neuralgi|neuropath
 use,ms,Multiple sclerosis,التصلب المتعدد,multiple sclerosis
@@ -95,100 +95,131 @@ use,thalassaemia,Iron overload and thalassaemia,زيادة الحديد والث
 use,bleeding,Bleeding,النزيف,h(a)?emorrhag|bleeding|h(a)?emostas
 use,haemophilia,Haemophilia,الهيموفيليا,h(a)?emophilia|factor (viii|ix) defic|christmas
 use,low-white-cells,Low white blood cells,نقص خلايا الدم البيضاء,neutropeni
-use,transplant,Preventing organ rejection,منع رفض الأعضاء المزروعة,transplant|rejection|graft
+use,transplant,Preventing organ rejection,منع رفض الأعضاء المزروعة,(?<!eligible for )transplant(?!ation[- ](inel|elig))|rejection|graft
 use,cancer,Cancer,السرطان,cancer|carcinoma|leuk(a)?emi|lymphom|tumou?r|sarcoma|myelom|melanom|neoplas|malignan|hodgkin
 use,endometriosis,Endometriosis,بطانة الرحم المهاجرة,endometriosis
-use,heavy-periods,Heavy or irregular periods,غزارة الدورة أو اضطرابها,menorrhag|uterine bleeding|amenorr|menstrua
-use,contraception,Contraception,منع الحمل,contracept
-use,infertility,Infertility,العقم وتأخر الإنجاب,infertil|ovulat
-use,menopause,Menopause symptoms,أعراض سن اليأس,menopaus
-use,labour,Labour and delivery,الولادة,\blabou?r\b|(labou?r and|during|after|at) delivery|childbirth|postpartum|cervical ripen
+use,heavy-periods,Heavy or irregular periods,غزارة الدورة أو اضطرابها,menorrhag|uterine bleeding|amenorr|menstrua(?!l (pain|cramp))
+use,contraception,Contraception,منع الحمل,contracept|prevent pregnancy|birth control
+use,infertility,Infertility,العقم وتأخر الإنجاب,infertil|ovulat|ovarian stimul|follicular develop|multiple follic|assisted reproduc|in vitro fert
+use,menopause,Menopause symptoms,أعراض سن اليأس,(?<!post)(?<!post-)menopaus(?!al (women|patients) with)|postmenopausal (symptom|complaint|atroph|vagin)|o?estrogen defic|vulvo-?vaginal comp
+use,labour,Labour and delivery,الولادة,\blabou?r\b|(labou?r and|during|after|at) delivery|childbirth|postpartum|cervical ripen|pre-?term (birth|labou)
 use,pre-eclampsia,Seizures in pregnancy (eclampsia),تسمم الحمل,eclamps
 use,growth,Growth hormone deficiency,نقص هرمون النمو,growth (hormone|failure|retard)
-use,bones,Osteoporosis and bone disease,هشاشة العظام وأمراضها,osteopor|paget|rickets|osteomalac
+use,bones,Osteoporosis and bone disease,هشاشة العظام وأمراضها,osteopor|paget|rickets|osteomalac|(spine|hip|bone) (and hip )?fracture
 use,vitamin-lack,Vitamin or mineral deficiency,نقص الفيتامينات أو المعادن,"deficien.{0,25}(vitamin|calcium|folic|zinc|b12|b6|potass)|(vitamin|folate|folic acid|calcium|potassium).{0,25}defic|hypocalc|hypokal|hypomagn"
 use,neural-tube,Preventing neural tube defects in pregnancy,الوقاية من تشوهات الأنبوب العصبي,neural tube
 use,nutrition,Feeding support,الدعم الغذائي,parenteral nutrition|nutrition|malnut|malabsor|dietary management|phenylketon
-use,fluids,Fluid and salt replacement,تعويض السوائل والأملاح,fluid (replac|loss)|electrolyt|hypovol|plasma volume|acidosis
+use,fluids,Fluid and salt replacement,تعويض السوائل والأملاح,fluid (replac|loss)|electrolyt|hypovol|plasma volume|acidosis|source of (water|fluid)|circulating blood volume|blood volume
 use,poisoning,Poisoning or overdose,التسمم أو الجرعة الزائدة,poison|overdos|intoxic|antidote|narcotic depression|organophosph
 use,bites,Snake and scorpion bites,لدغات الأفاعي والعقارب,snake|scorpion
 use,vaccination,Immunisation,التحصين والوقاية بالمطاعيم,immuni[sz]ation|vaccinat|vaccine|prevention of (diph|tetan|measl|polio|rubel|pertus|mump|hepatitis)|exposure to measles
 use,immune-lack,Weak immunity,نقص المناعة,(?<!acquired )immunodefici|hypogamma|agamma
 use,lupus,Lupus,الذئبة,lupus
-use,imaging,Imaging with contrast,التصوير بالصبغة,radiograph|contrast|imaging|x-ray|\bct\b|urograph|range of diagnostic proced
-use,newborn,Newborn care,العناية بحديثي الولادة,neonat|premature|ductus|apnea of prem|infant apnea|respiratory distress syndrome
+use,imaging,Imaging with contrast,التصوير بالصبغة,radiograph(?!ic (evid|prog|dam|sign))|(?<!in )contrast(?! to)|(?<!resonance )(?<!mr )imaging(?! (feat|evid|find))|x-ray(?! evid)|\bct\b|urograph|range of diagnostic proced
+use,newborn,Newborn care,العناية بحديثي الولادة,neonat|premature(?! (ejac|birth))|ductus|apnea of prem|infant apnea|respiratory distress syndrome
 use,kidney-dialysis,Kidney failure and dialysis,الفشل الكلوي والغسيل,dialysis|renal failure|kidney failure
 use,liver-coma,Liver encephalopathy,اعتلال الدماغ الكبدي,hepatic (coma|enceph)
 use,alcohol-withdrawal,Alcohol withdrawal,انسحاب الكحول,"alcohol.{0,12}withdraw"
 use,hiccup,Persistent hiccups,الفواق المستمر,hicc
-use,dry-eye,Dry eyes,جفاف العين,dry eye|tear
+use,dry-eye,Dry eyes,جفاف العين,dry(ness of the)? eye|(?<!the )(?<!watery )\btears?\b(?! sac)
 use,pulmonary-arterial,High pressure in lung arteries,ارتفاع ضغط شرايين الرئة,pulmonary (arterial )?hypertension
 use,prostate,Enlarged prostate,تضخم البروستاتا الحميد,"prostat(ic|e).{0,12}(hyperpl|hypertr|enlarg)|\bbph\b"
 use,slow-heart,Slow heartbeat,بطء القلب,bradycardia|heart block|a-?v block|asystole|cardiac arrest
 use,urine-retention,Trouble urinating,احتباس البول,"urinary retention|(neurogenic|atonic).{0,12}bladder"
 use,hormone-replacement,Hormone replacement,تعويض الهرمونات,hormone replacement|hypogonad|hypopituit
 use,saliva,Reducing saliva and secretions,تقليل اللعاب والإفرازات,secretions|sialorr|saliva
-use,mouth-care,Mouth and gum care,العناية بالفم واللثة,gingivitis|mouth ?wash|oral hygiene|dental plaque
+use,mouth-care,Mouth and gum care,العناية بالفم واللثة,gingivitis|mouth ?wash|oral hygiene|dental plaque|oral inflam|gum ulcer|dental infection
 use,sarcoid,Sarcoidosis and lung inflammation,الساركويد والتهاب الرئة,sarcoid
 use,pneumocystis,Pneumocystis lung infection,التهاب الرئة بالمتكيسات,pneumocystis|\bpcp\b
-use,pregnancy-end,Medical miscarriage care,العناية الطبية عند الإجهاض,abortion|miscarriage
-use,bacterial,Bacterial infection,العدوى البكتيرية,gram-? ?(neg|pos)|bacterial infection|anaerob|susceptible (organ|bact|strain|micro)|infections? (due to|caused by)
+use,pregnancy-end,Medical miscarriage care,العناية الطبية عند الإجهاض,(?<!threatened )(?<!habitual )(?<!recurrent )(?<!spontaneous )(?<!septic )(?<!postpartum )abortion|incomplete miscarriage|missed miscarriage
+use,bacterial,Bacterial infection,العدوى البكتيرية,gram-? ?(neg|pos)|bacterial infection|anaerob|susceptible (organ|bact|strain|micro)|infections? (due to|caused by)|kill\w* bacteria|\bantibiotic\b|infections? caused by bact|illnesses caused by bact|effective against bact
 use,dry-skin,Dry or thick skin,جفاف الجلد وسماكته,dry skin|hyperkerat|ichthy
 use,tb-test,Testing for tuberculosis,فحص السل,"diagnosis.{0,40}tubercle"
 use,mixing,Mixing injections or washing,تحضير الحقن أو الغسل,mixing with|irrigation|diluent|solvent
-use,eye-inflammation,Inflammation inside the eye,التهاب داخل العين,uveitis|iritis|ocular inflam
+use,eye-inflammation,Inflammation inside the eye,التهاب داخل العين,uveitis|iritis|ocular inflam|inflammations? (of|in) the eye|eye inflam
 use,reversal,Reversing muscle relaxants or sedation,إبطال مفعول مرخيات العضلات أو المهدئات,"reversal of.{0,60}(relax|block|sedat|benzod|anesth)|reverse.{0,40}(relax|block|sedat|benzod|heparin)"
 use,kidney-protection,Kidney protection in diabetes,حماية الكلى عند مرضى السكري,(?!)
 use,tetanus,Tetanus after a wound,الكزاز بعد الجروح,(?!)
 use,urine-output,Very low urine output,قلة البول الشديدة,(?!)
 use,low-oxygen,Low oxygen,نقص الأكسجين,(?!)
+use,erection,Erection problems,ضعف الانتصاب,erectile|impoten|importence|crectile
+use,ejaculation,Premature ejaculation,سرعة القذف,premature ejac
+use,bladder,Overactive bladder or urine leakage,فرط نشاط المثانة أو سلس البول,overactive bladder|incontinen|urinary (frequency|urgency)|passing water
+use,hair,Hair loss,تساقط الشعر,hair (loss|growth)|alopecia|balding|regrow hair
+use,dementia,Alzheimer's disease and dementia,الزهايمر والخرف,alzheimer|dementia
+use,prolactin,High prolactin or stopping breast milk,ارتفاع هرمون الحليب أو وقف إدرار الحليب,prolactin|suppression of lactation|breast milk production|milk prod
+use,gas,Gas and bloating,الغازات وانتفاخ البطن,bloating|flatulen|gas accum|caused by gas|gases
+use,phlegm,Thick phlegm,البلغم الكثيف,mucus|mucous\b(?! mem)|sputum|expector|phlegm|mucoly
+use,haemorrhoids,Haemorrhoids and anal fissure,البواسير والشق الشرجي,"h(a)?emorrhoid|anal .{0,10}fissure"
+use,potassium-high,High potassium,ارتفاع البوتاسيوم,hyperkal|high levels of potassium
+use,influenza,Influenza,الإنفلونزا,"(treat|prevent|prophylaxis|immuni)\w*(?:(?!meningitis|h(a)?emophilus).){0,40}(?<!h\. )(?<!hemophilus )influenza(?!e)"
+use,obesity,Obesity,السمنة,\bobes|weight manag
+use,rosacea,Rosacea,الوردية,rosacea
+use,opioid-dependence,Opioid dependence,الاعتماد على الأفيونات,opioid (drug )?depend|opioid addict
+use,sma,Spinal muscular atrophy,ضمور العضلات الشوكي,spinal muscular atrophy
+use,lung-scarring,Scarring of the lungs,تليف الرئة,pulmonary fibrosis
+use,nappy-rash,Nappy rash,طفح الحفاض,(diaper|nappy) rash
+use,acromegaly,Acromegaly,ضخامة الأطراف,acromegal
+use,diabetes,Diabetes,السكري,"anti-?diabet|treat\w*\s(of|for)?.{0,30}diabetes mellitus|treatment of diabetes|used to treat (people|patients|adults) with diabetes|reduce the (high )?blood sugar"
+use,eye-irritation,Red or irritated eyes,احمرار العين وتهيجها,"(eye|ocular).{0,30}irritation|redness (in|of) the eye"
+use,sunburn,Sunburn,حروق الشمس,sunburn
+use,blood-cancer-spleen,Myelofibrosis,تليف نخاع العظم,myelofibros
+use,neuromyelitis,Neuromyelitis optica,التهاب النخاع والعصب البصري,neuromyelitis
+use,rsv,Preventing RSV infection in babies,الوقاية من الفيروس المخلوي عند الرضع,respiratory syncytial
+use,eye-surgery,Eye surgery,جراحة العين,(cataract|ophthalmic|eye|ocular) surg
+use,retina,Retina disease (such as macular degeneration),أمراض الشبكية (مثل التنكس البقعي),macular (degen|o?edema)|retinal vein|retinopathy(?! of prem)
+use,warts,Warts,الثآليل,\bwarts?\b
+use,gallstones,Gallstones and bile duct disease,حصى المرارة وأمراض القنوات الصفراوية,gall-?stone|biliary cirrh|cholangitis
+use,enzyme,Inherited enzyme disease,أمراض نقص الإنزيمات الوراثية,gaucher|fabry|pompe|enzyme replacement
+use,restless-legs,Restless legs,تململ الساقين,restless legs
 state,allergy-to-it,Allergy to this medicine or its ingredients,حساسية من الدواء أو أحد مكوناته,hypersensitiv|allerg(y|ic) to|known allergy|sensitivity to|sensitive to
 state,pregnancy,Pregnancy,الحمل,pregnan|gestation
 state,breastfeeding,Breastfeeding,الرضاعة,breast-? ?feed|lactation|nursing mother
 state,children,Children (the book gives the ages),الأطفال (الأعمار في الدليل),\bchild|infant|neonat|p(a)?ediatric|newborn
 state,older-adults,Older adults,كبار السن,elderly|geriatric
-state,kidney,Kidney disease,أمراض الكلى,renal|kidney|nephr|anuri|dialysis
+state,kidney,Kidney disease,أمراض الكلى,(?<!ad)renal|kidney|nephr|anuri|dialysis
 state,liver,Liver disease,أمراض الكبد,hepat|liver|cirrhos|jaundice
-state,heart,Heart disease,أمراض القلب,heart (disease|fail)|cardiac (disease|fail|insuff|decomp)|cardiovascular|myocardial|coronary|cardiomyop|cardiogenic|ischemic heart
-state,heart-rhythm,Slow or irregular heartbeat,بطء القلب أو اضطراب نظمه,bradycardia|heart block|av block|sinus syndrome|arrhythm|tachycard|\bqt\b|fibrillat
-state,high-pressure,High blood pressure,ارتفاع ضغط الدم,(?<!intracranial )hypertension|hypertensive
-state,low-pressure,Low blood pressure or low blood volume,هبوط الضغط أو نقص السوائل,hypotens|hypovol|dehydrat|sodium depl
-state,asthma-lung,Asthma or lung disease,الربو أو أمراض الرئة,asthma|bronchosp|obstructive (airway|pulm)|respiratory (depress|insuff|disease|fail)|pulmonary (dis|insuff)|\bcopd|sleep apn
-state,diabetes,Diabetes,السكري,diabet(?!ic (coma|ketoacid))|hypoglyc
+state,heart,Heart disease,أمراض القلب,heart (disease|fail)|cardiac (disease|fail|insuff|decomp)|cardiovascular|myocardial|coronary|cardiomyop|cardiogenic|ischemic heart|heart (problem|condition|trouble|attack)
+state,heart-rhythm,Slow or irregular heartbeat,بطء القلب أو اضطراب نظمه,bradycardia|heart block|av block|sinus syndrome|arrhythm|tachycard|\bqt\b|fibrillat|(irregular|slow|fast|uneven) (heart|puls)
+state,high-pressure,High blood pressure,ارتفاع ضغط الدم,(?<!intracranial )hypertension|hypertensive|high blood pressure
+state,low-pressure,Low blood pressure or low blood volume,هبوط الضغط أو نقص السوائل,hypotens|hypovol|dehydrat|sodium depl|low blood pressure
+state,asthma-lung,Asthma or lung disease,الربو أو أمراض الرئة,asthma|bronchosp|obstructive (airway|pulm)|respiratory (depress|insuff|disease|fail)|pulmonary (dis|insuff)|\bcopd|sleep apn|breathing (problem|difficult)|difficulty (in )?breathing|lung disease|bronchit
+state,diabetes,Diabetes,السكري,diabet(?!ic (coma|ketoacid))
+state,low-sugar,Low blood sugar,هبوط سكر الدم,hypoglyc(?!emic (drug|agent|medic))|low blood sugar
 state,ketoacidosis,Diabetic coma or ketoacidosis,غيبوبة السكري أو الحماض الكيتوني,ketoacid|diabetic coma
 state,lactic-acidosis,Risk of lactic acidosis,خطر الحماض اللبني,lactic acid
-state,thyroid,Thyroid disease,أمراض الغدة الدرقية,thyroid|thyrotox
+state,thyroid,Thyroid disease,أمراض الغدة الدرقية,(?<!para)thyroid|thyrotox
 state,adrenal-tumour,Adrenal gland tumour (phaeochromocytoma),ورم الغدة الكظرية (فيوكروموسيتوما),ph(a)?eochrom
-state,ulcer,Stomach ulcer,قرحة المعدة,peptic ulc|gastric ulc|duodenal ulc|gastrointestinal ulc
+state,ulcer,Stomach ulcer,قرحة المعدة,peptic ulc|gastric ulc|duodenal ulc|gastrointestinal ulc|stomach (or duodenal |or intestinal )?ulcer|intestinal ulcer|(?<!skin )(?<!mouth )(?<!leg )\bulcers?\b(?! (in|of) the (mouth|leg|skin))
 state,bleeding,Bleeding or clotting problems,النزيف أو مشكلات التخثر,bleed|h(a)?emorrh|coagul|clotting|h(a)?emophil|thrombocytop
 state,blood-cells,Blood or bone marrow problems,مشكلات الدم أو نخاع العظم,bone marrow|blood (dyscras|disord|count)|leu[ck]openi|neutropeni|agranuloc|an(a)?emia|myelosup
 state,g6pd,G6PD deficiency (favism),نقص إنزيم G6PD (الفول),g-?6-?pd|glucose-6
 state,porphyria,Porphyria,البورفيريا,porphyr
-state,epilepsy,Epilepsy or seizures,الصرع أو التشنجات,epilep|seizure|convuls
+state,epilepsy,Epilepsy or seizures,الصرع أو التشنجات,epilep|seizure|convuls|\bfits\b
 state,glaucoma,High eye pressure (glaucoma),الجلوكوما (ضغط العين),glaucoma|intraocular
-state,prostate,Enlarged prostate or trouble urinating,تضخم البروستاتا أو صعوبة التبول,prosta|urinary (reten|obstr|outflow)|bladder neck
+state,prostate,Enlarged prostate or trouble urinating,تضخم البروستاتا أو صعوبة التبول,prosta|urinary (reten|obstr|outflow)|bladder neck|(passing|pass) (urine|water)
 state,myasthenia,Myasthenia gravis,الوهن العضلي,myasthenia
 state,parkinson,Parkinson's disease,مرض باركنسون,"parkinson(?!.{0,3}white)"
 state,depression,Depression or mental illness,الاكتئاب أو المرض النفسي,"(?<!respiratory )(?<!marrow )(?<!cns )(?<!system )(?<!severe respiratory )(?<!myelo)depressi(on|ve ill)(?!.{0,16}(respir|bone|marrow))|suicid|psycho(s|t|n)|schizo|mental"
 state,brain-pressure,Head injury or high brain pressure,إصابة الرأس أو ارتفاع ضغط الدماغ,intracranial|head injur|head trauma
-state,gut-blocked,Bowel obstruction,انسداد الأمعاء,"ileus|(intestin|bowel|gastro|pylor|gi).{0,12}(obstruct|perfor|stenos|atony)|toxic megacolon|appendic"
+state,gut-blocked,Bowel obstruction,انسداد الأمعاء,"ileus|(intestin|bowel|gastro|pylor|gi).{0,12}(obstruct|perfor|stenos|atony)|toxic megacolon|appendic|(block|obstruct)\w* (in|of) (your|the|their|\w+) (gut|bowel|intestin|stomach)"
 state,gut-inflamed,Bowel inflammation,التهاب الأمعاء أو القولون,colitis|crohn|inflammatory bowel
 state,pancreas,Pancreas inflammation,التهاب البنكرياس,pancreatit
 state,infection,Active infection,التهاب نشط,"(active|severe|acute|systemic|serious|untreated|viral|fungal|bacterial|current).{0,14}(?<!super)infection|tubercul|septic(a)?emi|\bherpes|varicella"
-state,weak-immunity,Weak immunity,ضعف المناعة,immunosup|immunocomp|immunodef|impaired immune|\baids\b
+state,weak-immunity,Weak immunity,ضعف المناعة,immunosup|immunocomp|immunodef|impaired immune|\baids\b|immune (system|defici)
 state,nsaid-allergy,Reaction to aspirin or similar painkillers,حساسية من الأسبرين أو المسكنات المشابهة,"aspirin.{0,60}(induc|precip|asthma|allerg|hypersens|urtic)|(asthma|urticaria|allerg|hypersens).{0,60}(aspirin|nsaid|salicyl)"
 state,penicillin-allergy,Penicillin allergy,حساسية من البنسلين,"penicillin.{0,25}(allerg|hypers|sensit)|(allerg|hypers|sensit).{0,30}penicillin"
 state,sulfa-allergy,Sulfa allergy,حساسية من السلفا,sul(ph|f)on(a|amide)
 state,alcohol,Alcohol use,شرب الكحول,alcohol
 state,gout,Gout,النقرس,\bgout|hyperuric
-state,potassium-high,High potassium,ارتفاع البوتاسيوم,hyperkal
-state,potassium-low,Low potassium,انخفاض البوتاسيوم,hypokal
-state,clots,Past or present blood clots,جلطات حالية أو سابقة,thrombo(phleb|emb|sis)|cerebrovascular|\bstroke
+state,potassium-high,High potassium,ارتفاع البوتاسيوم,"hyperkal|high.{0,12}potassium"
+state,potassium-low,Low potassium,انخفاض البوتاسيوم,"hypokal|low.{0,12}potassium"
+state,clots,Past or present blood clots,جلطات حالية أو سابقة,thrombo(phleb|emb|sis)|cerebrovascular|\bstroke|blood clots?\b
 state,cancer-hormone,Hormone-sensitive tumours,أورام تتأثر بالهرمونات,"(breast|genital|hormone|estrogen|oestrogen).{0,25}(cancer|carcin|tumou?r|neopl|depend)"
 state,vaginal-bleeding,Unexplained vaginal bleeding,نزيف مهبلي غير مفسر,vaginal bleed
 state,surgery,Recent or planned surgery,عملية حديثة أو قريبة,surg(ery|ical)|an(a)?esthe
 state,driving,Driving and using machines,القيادة وتشغيل الآلات,driv(e|ing)|skilled task|machin
-state,stop-suddenly,Stopping suddenly,الإيقاف المفاجئ,"abrupt|sudden.{0,10}withdraw|withdraw.{0,14}(gradual|slow)|gradual.{0,14}withdraw"
+state,stop-suddenly,Stopping suddenly,الإيقاف المفاجئ,"abrupt|sudden.{0,10}withdraw|withdraw.{0,14}(gradual|slow)|gradual.{0,14}withdraw|stop\w* .{0,30}sudden|sudden\w* stop"
 state,sunlight,Strong sunlight,التعرض للشمس,sun ?light|sunscreen|photosens|exposure to sun
 state,dependence,Dependence and misuse,الاعتماد وسوء الاستخدام,(?<!alcohol )(?<!insulin )dependen(ce|cy)|(?<!alcohol )abuse|addict
 state,bones,Osteoporosis,هشاشة العظام,osteopor
@@ -198,14 +229,14 @@ state,type-1-diabetes,Type 1 diabetes,السكري من النوع الأول,(?
 state,acute-gout,During a gout attack,أثناء نوبة النقرس,(?!)
 state,thyroid-over,Overactive thyroid,فرط نشاط الغدة الدرقية,(?!)
 state,asthma-attack,A sudden asthma attack,نوبة الربو المفاجئة,(?!)
-side,nausea,Nausea,الغثيان,nausea
-side,vomiting,Vomiting,التقيؤ,vomit
+side,nausea,Nausea,الغثيان,nausea|feeling (sick|of sick)|feel sick|sick feeling
+side,vomiting,Vomiting,التقيؤ,vomit|being sick|\bbe sick
 side,diarrhoea,Diarrhoea,الإسهال,diarrh
 side,constipation,Constipation,الإمساك,constipat
-side,stomach-pain,Stomach pain or discomfort,ألم أو انزعاج في المعدة,"abdominal (pain|cramp|discom)|gastr.{0,20}(discom|disturb|irrit|pain|upset)|epigastric|dyspeps|stomach|cramps|heartburn"
+side,stomach-pain,Stomach pain or discomfort,ألم أو انزعاج في المعدة,"abdominal (pain|cramp|discom)|gastr.{0,20}(discom|disturb|irrit|pain|upset)|epigastric|dyspeps|stomach|cramps|heartburn|indigestion|tummy"
 side,stomach-bleeding,Stomach bleeding or ulcer,نزيف أو قرحة في المعدة,"(gastro|gi|peptic|stomach|gastric).{0,30}(bleed|h(a)?emorrh|ulcer)|ulceration|mel(a)?ena"
 side,dry-mouth,Dry mouth,جفاف الفم,"dry(ness of (the )?)? ?mouth|dry, ?.{0,10}mouth"
-side,mouth-sores,Mouth sores,تقرحات الفم,stomatit|mucositis|glossit|mouth ulcer
+side,mouth-sores,Mouth sores,تقرحات الفم,stomatit|mucositis|glossit|mouth ulcer|sore mouth|mouth sore|(ulcer|inflammation) (in|of) (the |your )?mouth
 side,taste,Change in taste,تغير الطعم,\btaste|dysgeus
 side,appetite-loss,Loss of appetite,فقدان الشهية,anorexia|loss of appetite|appetite (loss|decr)
 side,weight-gain,Weight gain,زيادة الوزن,weight gain|increased? (in )?(body )?weight|gain in weight
@@ -213,13 +244,13 @@ side,weight-loss,Weight loss,نقص الوزن,weight loss
 side,headache,Headache,الصداع,headache
 side,dizziness,Dizziness,الدوخة,dizz|vertigo|lighthead|light-head
 side,drowsiness,Drowsiness,النعاس,drows|somnol|sedation|sleepiness
-side,insomnia,Trouble sleeping,الأرق واضطراب النوم,insomnia|sleep disturb|nightmare
-side,tiredness,Tiredness and weakness,التعب والضعف,fatigue|tired|asthenia|malaise|weakness|letharg
+side,insomnia,Trouble sleeping,الأرق واضطراب النوم,"insomnia|sleep disturb|nightmare|(difficulty|trouble|problems?).{0,8}sleep|sleeplessness"
+side,tiredness,Tiredness and weakness,التعب والضعف,fatigue|tired|asthenia|malaise|weakness|letharg|exhaust|weariness
 side,confusion,Confusion,التشوش,confus|disorient|hallucin|delir
 side,mood,Mood changes or anxiety,تغير المزاج أو القلق,mood|anxiety|agitat|nervous(ness)|irritab|restless|euphor
 side,depression,Depression,الاكتئاب,(?<!respiratory )(?<!marrow )(?<!cns )(?<!myocardial )(?<!cardiac )(?<!cardiovascular )depression
 side,tremor,Shaking (tremor),الرجفة,tremor
-side,seizures,Seizures,التشنجات,convuls|seizure|epilep
+side,seizures,Seizures,التشنجات,convuls|seizure|epilep|\bfits\b
 side,movement,Stiffness or uncontrolled movements,تيبس أو حركات لاإرادية,extrapyram|dyskines|dystoni|akathis|parkinsonism|ataxia
 side,numbness,Numbness or tingling,تنميل أو وخز,par(a)?esth|peripheral neurop|neuropathy|numb|tingl
 side,vision,Vision problems,مشكلات في الرؤية,(blurred|visual|vision)|optic neur|cataract|diplopia|corneal
@@ -229,50 +260,50 @@ side,flushing,Flushing,احمرار الوجه,flush
 side,sweating,Sweating,التعرق,sweat|diaphor
 side,fever,Fever or chills,الحرارة أو القشعريرة,\bfever|chills|pyrexia|flu-like|influenza-like
 side,rash,Skin rash,الطفح الجلدي,rash|erythema|exanth|dermatit|eruption
-side,itching,Itching or hives,الحكة أو الشرى,prurit|itch|urticar
+side,itching,Itching or hives,الحكة أو الشرى,prurit|itch|urticar|\bhives
 side,serious-skin,Serious skin reaction,تفاعل جلدي خطير,stevens|toxic epidermal|erythema multiforme|exfoliat|necroly
-side,sun-sensitivity,Sensitivity to sunlight,حساسية من الشمس,photosens|phototox
+side,sun-sensitivity,Sensitivity to sunlight,حساسية من الشمس,photosens|phototox|sensitiv\w* to (the )?sun
 side,hair-loss,Hair loss,تساقط الشعر,alopecia|hair loss
 side,hair-growth,Excess hair growth,زيادة نمو الشعر,hirsut|hypertrich
 side,acne,Acne,حب الشباب,\bacne
-side,skin-irritation,Skin irritation where it is used,تهيج الجلد في مكان الاستعمال,"(skin|local).{0,18}(irrit|react|burn|dry)|dry skin|peeling"
+side,skin-irritation,Skin irritation where it is used,تهيج الجلد في مكان الاستعمال,"(?<!severe )(?<!serious )(skin|local).{0,18}(irrit|react|burn|dry)|dry skin|peeling|burning sensation(?! in (the )?(hand|feet|mouth|eye|stomach))|stinging"
 side,injection-site,Reaction where it is injected,تفاعل في مكان الحقن,"(injection|infusion).{0,8}(site|pain)|pain (at|on).{0,18}inject|phlebitis|extravas|local reaction"
 side,allergic-reaction,Allergic reaction,تفاعل تحسسي,hypersensitiv|allerg|anaphyla
-side,face-swelling,Swelling of the face or throat,تورم الوجه أو الحلق,angio-?o?edema|quincke|facial (o)?edema
-side,swelling,Swelling of the legs or body,تورم القدمين أو الجسم,(?<!angio)(?<!pulmonary )\bo?edema|fluid retention
-side,low-pressure,Low blood pressure,هبوط ضغط الدم,hypotens
-side,high-pressure,High blood pressure,ارتفاع ضغط الدم,(?<!intracranial )hypertens
-side,fast-heart,Fast heartbeat or palpitations,تسارع القلب أو الخفقان,tachycard|palpitat
-side,slow-heart,Slow heartbeat,بطء القلب,bradycard
-side,heart-rhythm,Irregular heartbeat,اضطراب نظم القلب,arrhythm|heart block|av block|\bqt\b|torsad|ecg change|fibrill
+side,face-swelling,Swelling of the face or throat,تورم الوجه أو الحلق,angio-?o?edema|quincke|facial (o)?edema|swelling (of|in) (the |your |his |her )?(face|lip|tongue|throat|eyelid|mouth)|swollen (face|lip|tongue)
+side,swelling,Swelling of the legs or body,تورم القدمين أو الجسم,(?<!angio)(?<!facial )(?<!angioedema \()(?<!pulmonary )\bo?edema|fluid retention|swelling of (the |your )?(hand|feet|ankle|leg|limb|body)|swollen (ankle|feet|leg|hand)|water retention
+side,low-pressure,Low blood pressure,هبوط ضغط الدم,hypotens|low blood pressure|drop in blood pressure
+side,high-pressure,High blood pressure,ارتفاع ضغط الدم,(?<!intracranial )hypertens|(high|raised|increase\w*( in)?|rise in|elevated) blood pressure
+side,fast-heart,Fast heartbeat or palpitations,تسارع القلب أو الخفقان,"tachycard|palpitat|(fast|rapid|racing|pounding|increased).{0,12}(heart|puls)"
+side,slow-heart,Slow heartbeat,بطء القلب,"bradycard|slow.{0,8}(heart|puls)"
+side,heart-rhythm,Irregular heartbeat,اضطراب نظم القلب,"arrhythm|heart block|av block|\bqt\b|torsad|ecg change|fibrill|(irregular|uneven).{0,12}(heart|puls)"
 side,heart-failure,Heart failure,قصور القلب,(heart|cardiac) fail|cardiotox|cardiomyop
 side,chest-pain,Chest pain,ألم الصدر,chest pain|angina
-side,clots,Blood clots,الجلطات,thrombo(sis|emb|phleb)|embol
-side,breathing,Trouble breathing,صعوبة التنفس,dyspn|bronchosp|shortness of breath|breathing|respiratory distr|wheez|apnea
+side,clots,Blood clots,الجلطات,thrombo(sis|emb|phleb)|embol|blood clots?\b
+side,breathing,Trouble breathing,صعوبة التنفس,"dyspn|bronchosp|shortness of breath|breathing|respiratory distr|wheez|apnea|difficult\w* .{0,8}breath"
 side,slow-breathing,Slow or weak breathing,بطء التنفس,respiratory (depress|arrest)|hypoventil
 side,cough,Cough,السعال,\bcough
 side,lung,Lung damage,ضرر في الرئة,pulmonary (fibr|tox|o?edema|infil)|pneumonit|interstitial lung
 side,liver,Liver problems,مشكلات في الكبد,hepat|liver|jaundice|transaminase
 side,pancreas,Pancreas inflammation,التهاب البنكرياس,pancreatit
-side,kidney,Kidney problems,مشكلات في الكلى,renal|nephr|kidney|creatinine
-side,urine,Trouble urinating,صعوبة التبول,"urinary (reten|hesit)|difficult.{0,16}(micturit|urinat)|dysuria"
+side,kidney,Kidney problems,مشكلات في الكلى,(?<!ad)renal|nephr|kidney|creatinine
+side,urine,Trouble urinating,صعوبة التبول,"urinary (reten|hesit)|difficult.{0,16}(micturit|urinat)|dysuria|passing (urine|water)"
 side,bloody-urine,Blood in the urine,دم في البول,h(a)?ematuria|h(a)?emorrhagic cystitis
 side,bleeding,Bleeding,النزيف,h(a)?emorrh|bleed|epistax
 side,low-blood-cells,Low blood cells,نقص خلايا الدم,leu[ck]openi|neutropeni|thrombocytop|agranuloc|pancytop|myelosup|bone[- ]marrow|blood (disord|dyscr)|an(a)?emia|aplast
 side,infection,Infections,الالتهابات والعدوى,infection|superinf|candidias
-side,muscle-pain,Muscle or joint pain,ألم العضلات أو المفاصل,myalg|arthralg|muscle (pain|cramp|weak)|muscular|back pain|joint pain
+side,muscle-pain,Muscle or joint pain,ألم العضلات أو المفاصل,"myalg|arthralg|muscle (pain|cramp|weak)|muscular|back pain|joint pain|pain in (the |your )?(muscle|joint|back)|muscle.{0,20}pain|joints? pain|back ?ache"
 side,muscle-damage,Muscle damage,تلف العضلات,rhabdomy|myopath|myositis|creatine (phospho)?kin
 side,bones,Weak bones,هشاشة العظام,osteopor|bone loss|fracture
-side,high-sugar,High blood sugar,ارتفاع سكر الدم,hyperglyc|glucose (intol|toler)|diabet
-side,low-sugar,Low blood sugar,هبوط سكر الدم,hypoglyc
-side,low-potassium,Low potassium,نقص البوتاسيوم,hypokal
-side,high-potassium,High potassium,ارتفاع البوتاسيوم,hyperkal
+side,high-sugar,High blood sugar,ارتفاع سكر الدم,hyperglyc|glucose (intol|toler)|diabet|high blood sugar|(increase|rise)\w* (in |of )?blood sugar
+side,low-sugar,Low blood sugar,هبوط سكر الدم,hypoglyc|low blood sugar
+side,low-potassium,Low potassium,نقص البوتاسيوم,"hypokal|low.{0,16}potassium"
+side,high-potassium,High potassium,ارتفاع البوتاسيوم,"hyperkal|high.{0,16}potassium"
 side,salts,Salt imbalance,اضطراب الأملاح,hyponat|hypernat|electrolyt|hypomagn|hypocalc|hypercalc|hypophos|acidosis|alkalosis
 side,uric-acid,High uric acid,ارتفاع حمض اليوريك,hyperuric|\bgout
 side,cholesterol,High blood fats,ارتفاع دهون الدم,hyperlipid|hypercholest|triglycer
 side,hormones,Period changes,اضطراب الدورة,amenorr|menstru|menorrh|spotting|breakthrough
 side,breast,Breast swelling or tenderness,تورم أو ألم الثدي,gyn(a)?ecomast|breast (tend|enlar|pain)|galactorr|mastalg
-side,sexual,Sexual problems,مشكلات جنسية,impoten|libido|ejacul|erectile|sexual
+side,sexual,Sexual problems,مشكلات جنسية,impoten|libido|ejacul|erectile|sexual|erection
 side,fertility,Reduced fertility,ضعف الخصوبة,infertil|azoosperm|steril|spermato
 side,gums,Overgrown gums,تضخم اللثة,gingival|gum hyper
 side,colour,Change in urine or stool colour,تغير لون البول أو البراز,"(discolou?r|colou?r|dark|black|orange|red).{0,25}(urine|stool|f(a)?eces|secret|tears)|(urine|stool|f(a)?eces).{0,25}(discol|dark|black|orange|red\b|colou?r)"
@@ -298,7 +329,7 @@ interacts,antiarrhythmics,Heart rhythm medicines (amiodarone),أدوية نظم 
 interacts,statins,Cholesterol medicines (statins),أدوية الكوليسترول (الستاتين),"statin(?!.{0,2}in\b)|hmg|fibrate|gemfibr|lipid-?(low|reg)"
 interacts,diabetes-medicines,Insulin and diabetes medicines,الإنسولين وأدوية السكري,insulin|antidiabet|anti-diab|hypoglyc(a)?emic (agent|drug)|sul(ph|f)onylur|metformin|gli(ben|py|pi|me)|tolbut|chlorprop
 interacts,thyroid,Thyroid hormone,هرمون الغدة الدرقية,thyrox|thyroid
-interacts,steroids,Cortisone medicines,الكورتيزونات,corticost|prednis|dexameth|hydrocort|glucocort|\bsteroid
+interacts,steroids,Cortisone medicines,الكورتيزونات,corticost|prednis|dexameth|hydrocort|glucocort|\b(?<!non-)(?<!non )(?<!non- )steroid
 interacts,contraceptives,Birth control pills and oestrogens,حبوب منع الحمل والإستروجين,contracept|(o)?estrogen|progest
 interacts,antacids,Antacids,مضادات الحموضة,antacid|alumin|magnesium (hydrox|contain|salt)|kaolin
 interacts,acid-reducers,"Stomach acid reducers (omeprazole, cimetidine)",مخفضات حمض المعدة,cimetid|ranitid|omepraz|proton|h2|ulcer-?heal|lansopr|esomepr
@@ -343,7 +374,7 @@ interacts,vitamins,"Vitamins (folic acid, B6, K)",الفيتامينات,vitamin
 interacts,herbs,Herbal medicines (St John's wort),الأعشاب مثل نبتة سانت جون,john|herb|ginkgo|echin|garlic
 interacts,grapefruit,Grapefruit,الجريب فروت,grapefr
 interacts,resins,Cholestyramine and charcoal,الكوليسترامين والفحم,cholestyr|colestip|exchange resin|charcoal|sucralf
-interacts,smoking,Smoking,التدخين,smok|tobacco|cigar
+interacts,smoking,Smoking,التدخين,smok(?!ed)|tobacco|cigar
 interacts,ergot,Ergotamine,الإرغوتامين,ergot
 form,eye,"Eye drops, gel or ointment",قطرة أو مرهم للعين,\beye|ophthal|ocular
 form,ear,Ear drops,قطرة للأذن,\bear\b|\botic

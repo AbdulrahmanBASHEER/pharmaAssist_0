@@ -8,4 +8,5 @@ BEGIN;
 \ir migrations/006_curation.sql
 \ir migrations/007_name_aliases.sql
 \ir migrations/008_palestine.sql
+\ir migrations/009_leaflets.sql
 COMMIT;

@@ -13,6 +13,7 @@ from threading import Lock
 from psycopg import Connection
 
 from . import arabic_leaflets, arabic_terms, catalogue
+from .medicine_keys import key_of
 
 _DIACRITICS = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
 ARABIC = re.compile(r"[؀-ۿ]")
@@ -36,6 +37,8 @@ KIND_NOTE = {
 }
 LOCAL_NOTE = ("{where}. Its own leaflet is not here, so products with the same active ingredient are shown. "
               "Check the strength on your pack.")
+LEAFLET_NOTE = ("{where}. Its company's own leaflet is linked below, with products that have the same active ingredient. "
+                "Check the strength on your pack.")
 
 
 def normalize(text: str) -> str:
@@ -91,6 +94,14 @@ def _aliases(conn: Connection) -> dict[str, dict]:
     for name, arabic in arabic_leaflets.NAMES_AR.items():      # the ingredient's own Arabic name
         if " " not in arabic and _has_label(generics, name):
             add(arabic.removeprefix("ال"), name, arabic.removeprefix("ال"), kind="ingredient_name")
+    by_key: dict[str, str] = {}                      # the same ingredient under the name used here: norethisterone, ساليبوتامول
+    for generic in sorted(generics, key=lambda g: (len(g), g)):
+        by_key.setdefault(key_of(generic) or "", generic)
+    for key, words in arabic_terms.ingredient_names():
+        target = by_key.get(key)
+        for word in words if target else []:
+            if not any(n.startswith(word) for n in names):
+                add(word, target, word, kind="ingredient_name")
     for brand in arabic_terms.LOCAL_BRANDS:           # sold here
         name, target, company = brand["brand"].lower(), brand["catalogue_term"], brand["company"]
         arabic = arabic_terms.terms(brand["brand_ar"])
@@ -103,7 +114,7 @@ def _aliases(conn: Connection) -> dict[str, dict]:
                 absent.append((brand["brand"], target, arabic[0]))
             continue
         # A brand spelled almost like its ingredient (Asprin) is more often a slip, so it gets the general note
-        note = None if SequenceMatcher(None, name, target).ratio() >= 0.85 else LOCAL_NOTE.format(
+        note = None if SequenceMatcher(None, name, target).ratio() >= 0.85 else (LEAFLET_NOTE if name.split(" ")[0] in arabic_terms.LEAFLET_BRANDS else LOCAL_NOTE).format(
             where=f"Made by {company}, Palestine" if company and brand["origin"] == "local" else "Sold in Palestine")
         for word in words:
             add(word, target, arabic[0] if ARABIC.search(word) else brand["brand"], note)

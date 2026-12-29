@@ -24,7 +24,8 @@ def names(facts):
 
 def test_the_files_load_whole(db):
     for file, table in (("products", "products"), ("ingredients", "ingredients"), ("formulary_facts", "formulary_facts"), ("terms", "terms"),
-                        ("essential_medicines", "essential_medicines"), ("study_findings", "study_findings"), ("sources", "sources"), ("brands", "brands")):
+                        ("essential_medicines", "essential_medicines"), ("study_findings", "study_findings"), ("sources", "sources"), ("brands", "brands"),
+                        ("leaflets", "leaflets"), ("leaflet_facts", "leaflet_facts"), ("names_ar", "ingredient_names")):
         with (palestine.DATA / f"{file}.csv").open(encoding="utf-8", newline="") as handle:
             expected = len(list(csv.DictReader(handle)))
         assert db.execute(f"SELECT count(*) AS n FROM palestine.{table}").fetchone()["n"] == expected > 0, table
@@ -51,6 +52,31 @@ def test_formulary_facts_match_the_book(client):
     paracetamol = local(client, "باراسيتامول")["medicine"]
     assert names(paracetamol["uses"]) == {"Pain", "Fever"} and paracetamol["pregnancy_category"] == "B"
     assert all(f["pages"] and f["name_ar"] for f in paracetamol["side_effects"])
+
+
+def test_a_medicine_outside_the_formulary_comes_from_its_leaflet(client):
+    """Read by eye in Beit Jala's leaflet for Etoflam."""
+    for word in ("Arcoxia", "أركوكسيا", "Etoflam", "etoricoxib", "إيتوريكوكسيب"):
+        found = local(client, word)
+        medicine = found["medicine"]
+        assert medicine["basis"] == "leaflet" and medicine["name_ar"] == "إيتوريكوكسيب", word
+        assert names(medicine["uses"]) == {"Pain", "Joint inflammation", "Gout and high uric acid"}
+        assert names(medicine["avoid"]) >= {"Pregnancy", "Breastfeeding", "Stomach ulcer", "Heart disease", "High blood pressure"}
+        assert found["leaflets"][0]["name"] == "Etoflam tablets" and found["leaflets"][0]["url"].startswith("https://beitjalapharma.com/")
+        assert "beit-jala-leaflets" in {s["source"] for s in found["sources"]} and "pnf-2013" not in {s["source"] for s in found["sources"]}
+    calcitra = local(client, "كالسيترا")
+    assert calcitra["products"] == [] and calcitra["leaflets"][0]["name"] == "Calcitra caplets", "a leaflet of a medicine on neither list"
+
+
+def test_the_named_brand_has_its_leaflet_first(client):
+    isofen = local(client, "Isofen")
+    assert isofen["medicine"]["basis"] == "formulary" and all(r["name"].startswith("Isofen") for r in isofen["leaflets"][:3])
+
+
+def test_uses_from_the_register_when_nothing_else_has_them(client):
+    cialis = local(client, "سياليس")["medicine"]
+    assert cialis["basis"] == "register" and names(cialis["uses"]) == {"Erection problems", "Enlarged prostate"} and cialis["side_effects"] == []
+    assert "High blood pressure" not in names(local(client, "Xarelto")["medicine"]["uses"]), "a risk factor is not a use"
 
 
 def test_products_by_name_sound_and_ingredient(client):
@@ -94,13 +120,17 @@ def test_study_findings_name_their_source(client):
 
 
 def test_the_assistant_explains_a_medicine_without_a_label(client):
-    reply = ask(client, "شو الآثار الجانبية لميروبينيم")
-    assert reply["mode"] == "palestine" and "الغثيان" in reply["text"] and "151" in reply["text"] and reply["disclaimer"].startswith("من دليل")
+    reply = ask(client, "شو الآثار الجانبية لتيكوبلانين")
+    assert reply["mode"] == "palestine" and "الطفح الجلدي" in reply["text"] and "176" in reply["text"] and reply["disclaimer"].startswith("من مصادر فلسطينية")
     assert "يُستعمل" not in reply["text"], "only what was asked"
-    pregnant = ask(client, "Is lithium safe in pregnancy?", "en")
+    pregnant = ask(client, "Is saquinavir safe in pregnancy?", "en")
     assert pregnant["mode"] == "palestine" and "category" in pregnant["text"] and "Ask your doctor" in pregnant["text"]
-    assert "We do not show doses" in ask(client, "What is the dose of meropenem?", "en")["text"]
+    assert "We do not show doses" in ask(client, "What is the dose of teicoplanin?", "en")["text"]
     assert ask(client, "كيف حالك")["mode"] != "palestine"
+    arcoxia = ask(client, "شو أركوكسيا")
+    assert "Etoflam" in arcoxia["text"] and "beitjalapharma.com" in arcoxia["text"] and "الدليل الوطني" not in arcoxia["text"]
+    domperidone = ask(client, "شو الآثار الجانبية لدومبيريدون")
+    assert domperidone["mode"] == "palestine" and "سجل الأدوية" in domperidone["text"] and "لا توجد لدينا نشرة" in domperidone["text"]
 
 
 def test_the_assistant_says_who_makes_a_medicine(client):

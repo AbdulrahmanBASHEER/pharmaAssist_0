@@ -122,8 +122,23 @@ def terms(text: str) -> list[str]:
 
 # Brands sold in Palestine, each with the source that names it. `catalogue_term` is what its labels are
 # searched by; `names` checks whether the catalogue has one.
-with (Path(__file__).parents[3] / "data" / "palestine" / "brands.csv").open(encoding="utf-8", newline="") as _file:
-    LOCAL_BRANDS: list[dict[str, str]] = list(csv.DictReader(_file))
+def _table(file: str) -> list[dict[str, str]]:
+    with (Path(__file__).parents[3] / "data" / "palestine" / file).open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+LOCAL_BRANDS = _table("brands.csv")
+LEAFLET_BRANDS = frozenset(re.split(r"[ \-]", row["name"].lower())[0] for row in _table("leaflets.csv"))     # their company publishes a leaflet
+
+
+def ingredient_names() -> list[tuple[str, list[str]]]:
+    """Each single ingredient's key with its names in the national formulary and in Arabic."""
+    from .medicine_keys import key_of
+    out = [(key_of(r["name_en"]), [r["name_en"], r["name_ar"]]) for r in _table("ingredients.csv")]
+    out += [(r["ingredient_key"], [r["ingredient_key"], r["name_ar"]]) for r in _table("names_ar.csv")]
+    return [(key, [w for word in words if (w := re.sub(r"\s*\(.*?\)", "", word).strip().lower()) and len(w) >= 4]) for key, words in out if key and "+" not in key]
+
+
 WELL_KNOWN = frozenset(brand.lower() for brand, _ in MISSING)
 
 # What a medicine without a label here is for, in a few words: its general group, not advice
@@ -182,3 +197,18 @@ def sound(text: str) -> str:
 
 def closeness(a: str, b: str) -> float:
     return SequenceMatcher(None, a, b).ratio()
+
+
+_LETTERS = {"ا": "a", "أ": "a", "إ": "i", "آ": "a", "ب": "b", "ت": "t", "ث": "th", "ج": "g", "ح": "h", "خ": "kh", "د": "d", "ذ": "d", "ر": "r", "ز": "z", "س": "s", "ش": "sh",
+            "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a", "غ": "g", "ف": "f", "ق": "k", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "ة": "a", "و": "o", "ي": "i", "ى": "a",
+            "ء": "", "ئ": "i", "ؤ": "o"}
+
+
+def spelled_alike(arabic: str, latin: str) -> float:
+    """How closely an Arabic word spells a trade name, vowels included: أركوكسيا and Arcoxia give 1.0."""
+    written = "".join(_LETTERS.get(c, "") for c in arabic)
+    name = latin.lower()
+    for a, b in (("ch", "k"), ("ph", "f"), ("ck", "k"), ("x", "ks"), ("ce", "se"), ("ci", "si"), ("cy", "si"), ("c", "k"), ("q", "k"), ("p", "b"), ("v", "f"), ("j", "g"),
+                 ("y", "i"), ("ee", "i"), ("u", "o"), ("e", "i")):
+        name = name.replace(a, b)
+    return closeness(re.sub(r"(.)\1", r"\1", written), re.sub(r"(.)\1", r"\1", name))

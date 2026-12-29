@@ -642,11 +642,12 @@ def _forms(text: str | None) -> str | None:
 
 
 def for_label(summary: dict) -> dict | None:
-    """The Arabic summary for one label: the same sections the label has, or None when an ingredient
-    is not covered. Several ingredients are listed one per line."""
+    """The Arabic summary for one label: the same sections the label has. Several ingredients are listed one
+    per line. Where an ingredient has no summary written by hand, the label's own terms are listed."""
     keys = ingredients(summary)
     if not keys or not all(any(k.split()[0] in i.lower() for k in keys) for i in summary["ingredients"] or []):
-        return None
+        from .label_terms import for_label as from_its_terms
+        return from_its_terms(summary)
 
     def merged(part: str) -> str | None:
         lines = [(NAMES_AR[k], LEAFLETS[k][part]) for k in keys if LEAFLETS[k].get(part)]
