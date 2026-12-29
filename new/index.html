@@ -399,71 +399,6 @@ footer{padding-block:28px 44px;font-size:15px;color:var(--soft)}footer .wrap{dis
 }
 @media(max-width:430px){.tools .theme-btn{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ic-shield .chk,.toast .ic path,.hx-wake .m{stroke-dashoffset:0}.hx-wake{display:none}}
-/* ---------- the room ---------- */
-#shop{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0B0705;--zoom:1;--sx:0%;--sy:0%;--dim:0}
-#shop .cam{position:absolute;inset:-3%;transform:translate(calc(var(--sx) + var(--px,0px)),calc(var(--sy) + var(--py,0px))) scale(var(--zoom));transition:transform 1.5s cubic-bezier(.65,0,.15,1)}
-#shop img,.counter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
-#shop img{opacity:0;transition:opacity 1s ease}#shop img.on{opacity:1}
-#shop .dim{position:absolute;inset:0;background:light-dark(#F1F4F2,#0E0A08);opacity:var(--dim);transition:opacity .9s ease,background-color .6s}
-/* the shelves light up one after another */
-#shop>i{position:absolute;inset-inline:0;height:20.5%;background:#070402;opacity:.93;transition:opacity 240ms}
-#shop>i:nth-of-type(1){top:0}#shop>i:nth-of-type(2){top:20%}#shop>i:nth-of-type(3){top:40%}#shop>i:nth-of-type(4){top:60%}#shop>i:nth-of-type(5){top:80%}
-#shop.is-on>i{animation:lamp 620ms steps(1) forwards}#shop.is-on>i:nth-of-type(2){animation-delay:.16s}#shop.is-on>i:nth-of-type(3){animation-delay:.34s}#shop.is-on>i:nth-of-type(4){animation-delay:.48s}#shop.is-on>i:nth-of-type(5){animation-delay:.62s}
-@keyframes lamp{0%{opacity:.4}14%{opacity:.93}30%{opacity:.25}46%{opacity:.8}62%,100%{opacity:0}}
-#shop[data-at=search]{--zoom:1.45;--sx:9%;--sy:9%;--dim:.62}#shop[data-at=details]{--zoom:1.8;--sx:-14%;--sy:12%;--dim:.72}#shop[data-at=alternatives]{--zoom:1.6;--sx:16%;--sy:4%;--dim:.72}
-#shop[data-at=assistant]{--zoom:1.3;--sx:-7%;--sy:7%;--dim:.72}#shop[data-at=dashboard]{--zoom:1.5;--sx:-10%;--sy:10%;--dim:.66}#shop:is([data-at=auth],[data-at=settings],[data-at=reset]){--zoom:1.7;--sx:6%;--sy:14%;--dim:.55}
-#stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-#root{position:relative}.top,.demo,main,footer{position:relative;z-index:2}.top{z-index:20}
-.bot{position:relative}.bot .robot{position:absolute;inset:0;display:grid;align-items:end}[data-stage] .bot .robot{display:none}
-
-/* ---------- header: the menu is a blister strip ---------- */
-.top{position:sticky;top:0;background:none!important;backdrop-filter:none!important;pointer-events:none}.top .wrap{min-height:92px}.top .wrap>*{pointer-events:auto}
-.nav{gap:7px;padding:8px 12px;border-radius:18px;background:
- linear-gradient(115deg,rgba(255,255,255,.75),rgba(255,255,255,0) 22%,rgba(255,255,255,.45) 41%,rgba(255,255,255,0) 58%,rgba(255,255,255,.5) 82%,rgba(255,255,255,.1)),
- repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.05) 0 1px,transparent 1px 4px),#BFC4C8;box-shadow:0 12px 26px -10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.18)}
-.nav a{min-height:46px;padding:0 20px;color:#1D2421!important;border-radius:999px;font-weight:600;font-size:15px;isolation:isolate;background:radial-gradient(120% 90% at 30% 8%,#fff 0 18%,rgba(255,255,255,0) 42%),linear-gradient(#FFFDF8,#E9E2D5 72%,#CFC5B4);box-shadow:0 0 0 3px rgba(255,255,255,.38),0 0 0 4px rgba(70,78,84,.25),0 5px 7px -2px rgba(0,0,0,.42),inset 0 -5px 8px -4px rgba(80,60,30,.4);transition:transform 480ms var(--spring),box-shadow var(--fast)}
-.nav a:hover{transform:translateY(-2px) scale(1.03)}.nav a:active{transform:scale(.93)}
-.nav a[aria-current=page]{color:#2A1600!important;background:none!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 3px rgba(255,255,255,.28)}
-.nav a>.nav-ul{inset:0;background:radial-gradient(110% 90% at 28% 8%,#FFF3DC 0 12%,rgba(255,243,220,0) 40%),linear-gradient(#FFC067,#F49A24 62%,#CF7208);box-shadow:0 10px 18px -5px rgba(0,0,0,.6),inset 0 -6px 9px -4px rgba(110,45,0,.55)}
-.tools .btn{backdrop-filter:none}.tools .s{background:light-dark(#fff,#2B2018);border-color:light-dark(#DBE2DD,#5A4630)}
-.demo{color:light-dark(#2B3832,#F3E5D2);padding-top:0;text-shadow:0 1px 8px light-dark(rgba(255,255,255,.9),rgba(0,0,0,.8))}
-
-/* ---------- home: the counter ---------- */
-.home-view{height:620vh;padding:0;margin:0;max-width:none;display:block;margin-top:-132px}
-.set{position:sticky;top:0;height:100vh;overflow:clip}
-#shop[data-at=home] .dim{opacity:1;background:light-dark(radial-gradient(60% 62% at 50% 46%,rgba(255,255,255,.30),rgba(255,255,255,.62)),radial-gradient(52% 60% at 50% 44%,rgba(20,10,4,.12),rgba(14,8,4,.66)))}
-.giant{position:absolute;inset-inline:0;top:17vh;display:grid;grid-template-columns:1fr min(35vw,52vh) 1fr;align-items:center;margin:0;font-size:min(5.9vw,12.4vh);white-space:nowrap;font-weight:600;letter-spacing:-.055em;line-height:1.05;color:light-dark(#12201A,#FFF9EF);transition:opacity .5s,transform .9s cubic-bezier(.65,0,.15,1);text-shadow:light-dark(0 0 50px rgba(255,255,255,.9),0 6px 60px rgba(0,0,0,.55))}
-[dir=rtl] .giant{letter-spacing:0;font-size:min(9.4vw,19vh)}
-.giant span:first-child{grid-column:1;text-align:end;}.giant span:last-child{grid-column:3;text-align:start}
-.hero-bot{position:absolute!important;height:61vh;width:48vh;left:calc(50% - 24vh);top:12.5vh;cursor:pointer;transition:none}
-.hero-beads{position:absolute;left:8%;width:84%;top:12vh;height:42vh;pointer-events:none}
-.counter{position:absolute;inset:0;z-index:2;pointer-events:none;transition:transform 1.1s cubic-bezier(.65,0,.15,1)}.counter img{inset:-3%;width:106%;height:106%;opacity:light-dark(1,0)}
-[data-theme=dark] .counter img:not(.n),[data-theme=light] .counter img.n{opacity:0}.counter img{opacity:1;transition:opacity 1s}
-.act{position:absolute;z-index:3;opacity:0;visibility:hidden;transform:translateY(60px);transition:opacity .35s,transform .5s ease-in,visibility 0s .4s}
-.act.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s .35s,transform .9s var(--spring) .3s,visibility 0s}
-.a0{inset-inline:0;bottom:2.6vh;display:grid;justify-items:center;gap:12px;padding-inline:20px;color:#fff;text-align:center}
-.a0 .lead{margin:0;font-size:17px;max-width:60em;color:#FFF4E4;text-shadow:0 1px 10px rgba(0,0,0,.75);background:none}
-[data-theme=light] .a0{background:linear-gradient(transparent,rgba(50,28,10,.50) 30%);bottom:0;padding-bottom:2.6vh}
-.a0 .hs{margin:0;width:min(780px,100%);max-width:none;box-shadow:0 24px 50px -14px rgba(0,0,0,.65);border-radius:999px}
-.a0 .hs-try{margin:0;justify-content:center}.a0 .hs-tryl{color:#FFF4E4}.a0 .hs-chip{background:rgba(20,11,5,.72);color:#FFF4E4}.a0 .hs-chip:hover{background:rgba(20,11,5,.95)}.a0 .hs-chip .ic{color:var(--amber)}
-.set:not([data-step="0"]):not([data-step="5"]) .counter{transform:translateY(60%)}
-.set:not([data-step="0"]) .giant{opacity:0;transform:scale(1.25)}
-.dots{position:absolute;z-index:4;inset-inline-end:18px;top:50%;transform:translateY(-50%);display:grid}
-.dots button{width:44px;height:36px;border:0;background:none;cursor:pointer;display:grid;place-items:center}.dots i{width:9px;height:9px;border-radius:9px;background:light-dark(#1A2420,#fff);opacity:.5;transition:height 420ms var(--spring),opacity .2s,background-color .2s}.dots [aria-current] i{height:26px;opacity:1;background:light-dark(#0B6B45,#FFAE4A)}
-/* the story: robot on one side, beads above the words on the other */
-.set:not([data-step="0"]):not([data-step="5"]) .hero-bot{left:4vw;top:16vh;height:78vh;width:53vh}
-[dir=rtl] .set:not([data-step="0"]):not([data-step="5"]) .hero-bot{left:calc(96vw - 53vh)}
-.set:not([data-step="0"]):not([data-step="5"]) .hero-beads{left:44vw;width:48vw;top:13vh;height:30vh}[dir=rtl] .set:not([data-step="0"]):not([data-step="5"]) .hero-beads{left:8vw}
-.a1,.a2,.a3,.a4{inset-inline-start:44vw;width:48vw;top:50vh}
-.act h2{font-size:clamp(30px,3.9vw,60px);letter-spacing:-.04em;line-height:1.08}[dir=rtl] .act h2{letter-spacing:0;line-height:1.35}
-.act>p{font-size:18px;color:var(--ink);margin:12px 0 20px;max-width:36em}
-.act .pill{background:var(--surf)}.act .pill[aria-pressed=true]{background:var(--act);color:var(--actInk)}
-.who-warn{margin-top:16px;min-height:130px;max-width:620px}.found{min-height:44px;font-size:20px!important}.act blockquote{margin:0;display:inline-block;padding:20px 34px;border-radius:999px;background:var(--act);color:var(--actInk);font-size:clamp(20px,2vw,28px);font-weight:500}
-.srcs{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}.srcs li{min-height:0;display:block;padding:10px 18px;border-radius:999px;background:var(--surf);color:var(--ink);font-size:16px;font-weight:500}.srcs li::before{content:none}
-.act.on .srcs li{animation:pop-in 520ms var(--spring) calc(.45s + var(--i)*70ms) both}
-.a5{inset-inline:0;bottom:4vh;text-align:center;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.7)}.a5 h2{font-size:clamp(28px,3.4vw,50px)}.end-act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.end-act .btn{min-height:58px;font-size:17px;padding-inline:30px;text-shadow:none}
-.is-opening .giant span,.is-opening .act.a0{animation:rise 900ms var(--ease) 2s both}.is-opening .giant span:last-child{animation-delay:2.15s}.is-opening .act.a0{animation-delay:2.4s}
-
 /* ---------- a medicine as a box ---------- */
 .pack-w{display:inline-block;perspective:900px;line-height:1.15;flex:none}
 .pack{--w:150px;--h:196px;--d:42px;position:relative;display:block;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(3deg) rotateY(-24deg);transition:transform 700ms var(--spring);text-align:start;color:#16201C}
@@ -482,99 +417,106 @@ footer{padding-block:28px 44px;font-size:15px;color:var(--soft)}footer .wrap{dis
 .pack.mini{--w:86px;--h:108px;--d:24px;margin:16px 14px 6px}.pack.mini .pf{padding:8px}.pack.mini b{font-size:12.5px}.pack.mini b:is(.sm,.xs){font-size:10px}.pack.mini i{display:none}.pack.mini.v0 .pf b{margin-top:25px}.pack.mini.v1 .pf{padding-inline-start:20px}.pack.mini u{width:36px;height:15px;bottom:13px;inset-inline-end:8px}
 @keyframes sway{50%{transform:rotateX(2deg) rotateY(-8deg)}}[dir=rtl] .pack.big{animation-name:sway-r}@keyframes sway-r{50%{transform:rotateX(2deg) rotateY(8deg)}}
 
-/* ---------- pages in the room ---------- */
-.search-head,.alt-head,.dash-hero{padding:14px clamp(4px,2vw,28px) 0;align-items:end}.search-head>div:not(.bot),.alt-head>div:not(.bot),.dash-hero>div:not(.bot){padding-bottom:30px}
-.head-bot{width:clamp(210px,20vw,300px);height:clamp(250px,24vw,350px)}
-.page h1{font-weight:600}
-:is(.search-head,.alt-head,.dash-hero) .soft{color:var(--ink)}
-.hs,.med-searchbar{filter:drop-shadow(0 18px 30px light-dark(rgba(60,40,20,.20),rgba(0,0,0,.5)))}
-.med-searchbar{box-shadow:none}.med-photo-btn{background:var(--surf);border-color:transparent}
+/* ---------- the pharmacy, calm: photographs taken on one marble counter carry each page, everything else stays quiet ---------- */
+@view-transition{navigation:auto}
+:root{--bg:light-dark(#F7F5F1,#110D0B);--surf:light-dark(#FFFFFF,#1C1613);--sunk:light-dark(#EFEBE4,#2B231E);--line:light-dark(#E3DDD3,#362C25);--line2:light-dark(#8B8276,#92795E);
+--act:light-dark(#B93C0B,#FFA743);--actHover:light-dark(#962F07,#FFBE70);--actInk:light-dark(#FFFFFF,#2A1600);--link:light-dark(#A2350A,#FFC27A);--brand:light-dark(#B93C0B,#FFA743);--cap:light-dark(#2A1D16,#FFE9CC);--tint:light-dark(#F3E9DD,#2B231E);--actL:#B93C0B;
+--ink:light-dark(#211A16,#FFF7EC);--soft:light-dark(#51473F,#DECFBC);--mute:light-dark(#6A5F55,#BBA88F);--inkL:#211A16;--softL:#51473F;--muteL:#6A5F55;--r2:18px;--r3:24px;--glide:cubic-bezier(.22,.8,.24,1)}
+html{scroll-behavior:smooth}#root{position:relative}.top,.demo,main,footer{position:relative;z-index:2}
+/* realistic icons: small photographs of real objects. Inside filled buttons and labels the plain line drawing stays, where a picture would not be readable */
+.icx{display:inline-grid;place-items:center;flex:none;line-height:0}.icx>.ic{display:none}.ri{display:block;object-fit:contain;transition:transform 520ms var(--glide);filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+:is(.btn.p,.chip,.med-search-btn) .icx>.ri{display:none}:is(.btn.p,.chip,.med-search-btn) .icx>.ic{display:block}
+:is(a,button):hover .ri{transform:translateY(-2px) scale(1.09)}
+.btn.s .ic-save:not(.on) .ri{filter:grayscale(1) opacity(.65)}
+.warn>.wi{width:38px;height:38px;flex:none;align-self:start}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;view-transition-name:top;background:color-mix(in srgb,var(--bg) 74%,transparent);backdrop-filter:blur(20px) saturate(1.5)}
+.top .wrap{min-height:76px}.nav{background:none;padding:0;gap:2px}
+.nav a{min-height:52px;padding:0 16px 0 12px;gap:9px;color:var(--ink);font-weight:500}[dir=rtl] .nav a{padding:0 12px 0 16px}
+.nav a .icx{display:inline-grid}.nav a[aria-current=page]{color:var(--ink)}.nav a>.nav-ul,.nav a[aria-current=page]:not(:has(.nav-ul)){background:light-dark(#fff,#2B221C);box-shadow:0 1px 0 light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07)) inset,0 6px 18px -8px rgba(0,0,0,.35)}
+.tools .s{background:light-dark(#fff,#241C17);border-color:var(--line)}
+.demo{color:var(--mute);padding-top:8px}
+/* the photograph at the head of a page: it melts into the page on the side where the words are */
+#shop{position:absolute;inset:0 0 auto;height:min(600px,72vh);z-index:0;overflow:hidden;pointer-events:none;view-transition-name:shop}
+#shop img{position:absolute;inset-block:0;inset-inline-end:0;width:min(66vw,1240px);height:112%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity 700ms ease,transform 1.6s var(--glide);--side:to right;-webkit-mask-image:linear-gradient(var(--side),transparent 2%,#000 52%),linear-gradient(to top,transparent 9%,#000 48%);-webkit-mask-composite:source-in;mask-image:linear-gradient(var(--side),transparent 2%,#000 52%),linear-gradient(to top,transparent 9%,#000 48%);mask-composite:intersect}
+[dir=rtl] #shop img{--side:to left}#shop img.on{opacity:light-dark(1,.86);transform:none}[data-theme=dark] #shop img.on{opacity:.86}
+#shop img[data-n=scan]{object-position:40% 55%}#shop img[data-n=alts]{object-position:50% 70%}#shop img[data-n=mix]{object-position:40% 60%}#shop img[data-n=week]{object-position:60% 50%}
+@supports(animation-timeline:scroll()){#shop img{animation:drift linear both;animation-timeline:scroll(root);animation-range:0 600px}@keyframes drift{to{translate:0 70px}}}
+
+/* moving between pages */
+::view-transition-old(root){animation:vt-out 170ms ease both}::view-transition-new(root){animation:vt-in 460ms var(--glide) 60ms both}
+::view-transition-group(pack-hero){animation-duration:560ms;animation-timing-function:var(--glide)}
+::view-transition-old(shop),::view-transition-new(shop){animation-duration:620ms}
+@keyframes vt-out{to{opacity:0}}@keyframes vt-in{from{opacity:0;transform:translateY(16px)}}
+.vt-on .page>:not(nav),.vt-on .ws>*,.vt-on .vz>div>*{animation:none}
+.pack.big{view-transition-name:pack-hero}
+
+/* ---------- home ---------- */
+.home2{padding:0;margin-top:-112px;overflow:clip}
+.hero2{position:relative;height:100vh;min-height:640px;max-height:1080px;display:grid;align-items:center;color:#fff}
+.hero2-bg{position:absolute;inset:0;overflow:hidden}.hero2-bg img{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:50% 46%;transform:translate(calc(var(--hx,0)*-14px),calc(var(--hy,0)*-9px)) scale(1.03);transition:transform 900ms var(--glide),opacity 800ms;opacity:0}
+[data-theme=dark] .hero2-bg .n,[data-theme=light] .hero2-bg .d{opacity:1}
+.hero2-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(14,8,4,.80),rgba(14,8,4,.44) 38%,transparent 66%),linear-gradient(to top,var(--bg),transparent 24%),linear-gradient(to bottom,rgba(14,8,4,.5),transparent 20%)}[dir=ltr] .hero2-bg::after{background:linear-gradient(to right,rgba(14,8,4,.80),rgba(14,8,4,.44) 38%,transparent 66%),linear-gradient(to top,var(--bg),transparent 24%),linear-gradient(to bottom,rgba(14,8,4,.5),transparent 20%)}
+.hero2-in{position:relative;width:100%;max-width:1400px;margin:0 auto;padding:90px clamp(18px,4vw,60px) 60px}.hero2 h1{font-size:clamp(56px,8.6vw,132px);line-height:1.02;letter-spacing:-.045em;font-weight:600;text-shadow:0 6px 60px rgba(0,0,0,.45)}[dir=rtl] .hero2 h1{letter-spacing:0;line-height:1.2}.hero2 h1 span{display:inline-block}
+.hero2 .lead{font-size:clamp(17px,1.4vw,20px);max-width:34em;margin:18px 0 0;color:#FFF1E0;text-shadow:0 1px 12px rgba(0,0,0,.7)}.hero2 .hs{margin-top:30px;width:min(720px,100%);filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.hero2 .hs-try{margin-top:16px}.hero2 .hs-tryl{color:#FFE9CF}.hero2 .hs-chip{background:rgba(24,14,8,.62);backdrop-filter:blur(8px);color:#FFF4E4}.hero2 .hs-chip:hover{background:rgba(24,14,8,.9)}.hs-ic{padding-inline-start:20px}
+/* over the picture the header is clear glass with light letters */
+body:has(.home2):not(.scrolled) .top{background:none;backdrop-filter:none;--logoA:#fff;--logoB:#7DF0E2}body:has(.home2):not(.scrolled) .nav a:not([aria-current=page]){color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}body:has(.home2):not(.scrolled) .demo{color:#FFF1E0;text-shadow:0 1px 8px rgba(0,0,0,.8)}.top{transition:background-color 300ms}
+body:has(.home2) #shop{display:none}
+.ways{position:relative;z-index:2;max-width:1400px;margin:-42px auto 0;padding-inline:clamp(12px,2.2vw,32px)}.ways ul{list-style:none;margin:0;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:var(--r3);background:var(--surf);box-shadow:0 30px 60px -34px rgba(0,0,0,.55)}
+.ways button{width:100%;height:100%;border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;gap:16px;padding:18px 16px;text-align:start;border-radius:16px;transition:background-color 260ms}.ways button:hover{background:var(--sunk)}.ways strong{display:block;font-size:17.5px;font-weight:600;line-height:1.35}.ways small{display:block;font-size:14px;color:var(--mute);line-height:1.5;margin-top:2px}
+.feat{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,88px);margin-block:clamp(84px,13vh,150px);padding-inline-end:max(clamp(18px,4vw,60px),calc((100vw - 1400px)/2 + 32px))}.feat.alt{grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);padding-inline:max(clamp(18px,4vw,60px),calc((100vw - 1400px)/2 + 32px)) 0}.feat.alt .shot{order:2}
+.shot{margin:0;overflow:hidden;aspect-ratio:3/2;border-start-end-radius:26px;border-end-end-radius:26px}.feat.alt .shot{border-radius:0;border-start-start-radius:26px;border-end-start-radius:26px}.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:scale 1.4s var(--glide)}.shot:hover img{scale:1.025}
+@supports(animation-timeline:view()){.shot img{animation:settle linear both;animation-timeline:view();animation-range:entry 0% cover 52%}.feat>div{animation:lift linear both;animation-timeline:view();animation-range:entry 8% cover 34%}@keyframes settle{from{transform:scale(1.16) translateY(3%)}to{transform:none}}@keyframes lift{from{opacity:0;transform:translateY(44px)}}}
+.feat h2{font-size:clamp(30px,3.5vw,54px);letter-spacing:-.035em;line-height:1.08;font-weight:600}[dir=rtl] .feat h2{letter-spacing:0;line-height:1.35}.feat p{font-size:18px;color:var(--soft);margin:14px 0 0;max-width:32em}.feat .btn{margin-top:24px}
+.feat .spell-ex,.feat .who-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.feat .pill{background:var(--surf)}.feat .pill[aria-pressed=true]{background:var(--act);color:var(--actInk)}
+.feat .found{min-height:46px;color:var(--ink);font-size:19px}.feat .who-warn{margin-top:16px;min-height:132px;max-width:600px}
+.feat blockquote{margin:24px 0 0;padding-block:4px;font-size:clamp(20px,1.9vw,27px);font-weight:600;color:var(--link);line-height:1.5;display:flex;gap:16px;align-items:center}
+.proof{max-width:1400px;margin:0 auto;padding:clamp(40px,8vh,90px) clamp(18px,4vw,60px);display:grid;grid-template-columns:auto 1fr;gap:clamp(22px,4vw,64px);align-items:center;border-block:1px solid var(--line)}.proof h2{font-size:clamp(28px,3vw,46px);font-weight:600}.proof p{color:var(--soft);font-size:18px;margin:8px 0 0}.proof ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 26px;margin:20px 0 0;padding:0}.proof li{font-weight:500;font-size:16px}
+/* ---------- pages ---------- */
+.search-head,.alt-head,.dash-hero{min-height:min(330px,40vh);display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:center;padding:20px 0 26px}.search-head>div,.alt-head>div,.dash-hero>div{max-width:min(860px,64%)}.page h1{font-weight:600}
+:is(.search-head,.alt-head,.dash-hero) .soft{color:var(--ink);max-width:40em}.med-searchbar{box-shadow:none;filter:drop-shadow(0 16px 26px light-dark(rgba(70,45,20,.18),rgba(0,0,0,.5)))}.med-photo-btn{background:var(--surf);border-color:transparent}
 section.results{background:none;padding:0}.res-h{padding:0 14px}
-/* the shelf: boards of oak, a lamp under each, and a price-rail label for every box */
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));row-gap:34px;margin-top:10px}
-.shelf .res{position:relative;flex-direction:column;align-items:center;gap:0;padding:26px 8px 0;border-radius:0;background:radial-gradient(70% 58% at 50% 34%,light-dark(rgba(255,244,222,.9),rgba(255,184,104,.20)),transparent);transition:none}.shelf .res:hover{background:radial-gradient(75% 62% at 50% 34%,light-dark(#FFEFD0,rgba(255,190,112,.40)),transparent)}
-.shelf .pack-w{position:relative;z-index:1}
-.shelf .res::before{content:"";order:1;align-self:stretch;margin:0 -8px;height:18px;background:linear-gradient(rgba(255,255,255,.28),transparent 22%,rgba(0,0,0,.32)),repeating-linear-gradient(92deg,#A9713F 0 26px,#B67D49 26px 61px,#A06A3A 61px 80px);box-shadow:0 12px 26px 2px light-dark(rgba(190,130,60,.35),rgba(255,176,92,.42)),0 2px 0 light-dark(#FFF3DD,#FFD9A6)}
-.tagl{order:2;flex:1;width:calc(100% - 14px);margin-top:14px;padding:12px 14px 14px;border-radius:10px;background:var(--surf);display:block;transition:transform 480ms var(--spring)}
-.tagl strong{font-size:16.5px;overflow-wrap:anywhere}.tagl .soft{font-size:14px!important}
-.shelf .res:is(:hover,:focus-visible) .pack{transform:translateY(-16px) rotateX(2deg) rotateY(16deg) scale(1.05)}[dir=rtl] .shelf .res:is(:hover,:focus-visible) .pack{transform:translateY(-16px) rotateX(2deg) rotateY(-16deg) scale(1.05)}
-.shelf .res:active .pack{transition-duration:120ms;transform:translateY(-4px) scale(.97)}
-.res-ask{margin-top:26px;padding:18px 22px;border-radius:var(--r3);background:var(--surf)}
-.sgrid>aside.card{background:var(--surf);padding:20px;border-radius:var(--r2)}
-/* one medicine */
-.dhead{padding:14px clamp(4px,2vw,28px) 26px}.dh{display:flex;gap:clamp(24px,4vw,72px);align-items:center;flex-wrap:wrap}.dh>.pack-w{margin:14px clamp(10px,2vw,30px)}
-.dh>div:nth-child(2){flex:1 1 340px!important}
-.facts{padding:20px 26px;border-radius:var(--r3);background:var(--surf);margin-top:28px}.panel .facts{padding:0;background:none}
-.dh+.facts{animation:rise 620ms var(--ease) 260ms both}
-nav[aria-label=Breadcrumb]{color:var(--ink)}
-.alt-head .rulebox{background:var(--surf)}
-/* talk to the robot */
-.empty-bot{width:min(300px,70%);height:min(300px,34vh);margin:0 auto}.panel-bot{width:220px;height:230px;margin:0 auto -4px;flex:none}.mini-bot{display:none;width:64px;height:72px}
-.comp{background:none}.comp form.vz{background:var(--surf);box-shadow:0 18px 44px -14px light-dark(rgba(40,40,30,.38),rgba(0,0,0,.75)),0 0 0 1.5px var(--line)}.comp .btn:disabled{background:var(--sunk);color:var(--mute)}.comp>p{color:var(--ink)!important}
-.msgs>div[style*="460"] .btn{background:var(--surf)}
-.panel>.muted:nth-child(2){padding:0 12px;font-size:15px!important;color:var(--ink)}
-/* panel */.panel>*{flex:none}
-/* sign in: the robot leans on the card */
-.auth-view{align-content:start;justify-items:center;padding-top:0}.auth-bot{width:300px;height:360px;margin-bottom:-120px;margin-top:6px;z-index:-1}
-.gx-card{z-index:1;min-height:600px;box-shadow:0 40px 90px -30px rgba(0,0,0,.7)}
-.gx-pane{background:linear-gradient(rgba(24,12,4,.35),rgba(24,12,4,.72)),url(pharmacy-night.webp) 50% 40%/auto 190%}
-.gx-pitch{padding-block:44px}.gx-pitch p{color:#FFF1DE}
-.guest-strip{--mint:var(--surf)}
-footer{color:var(--ink)}
+.shelf .res{position:relative;flex-direction:column;align-items:center;gap:0;padding:26px 8px 0;border-radius:0;background:radial-gradient(70% 58% at 50% 34%,light-dark(rgba(255,236,204,.85),rgba(255,184,104,.16)),transparent)}.shelf .res:hover{background:radial-gradient(75% 62% at 50% 34%,light-dark(#FFEBC8,rgba(255,190,112,.30)),transparent)}
+.shelf .pack-w{position:relative;z-index:1}.shelf .res::before{content:"";order:1;align-self:stretch;margin:0 -8px;height:26px;background:linear-gradient(rgba(255,255,255,.16),transparent 16%,transparent 70%,rgba(0,0,0,.45)),url(i/oak.webp) 0 50%/2400px 100%;box-shadow:0 16px 26px -4px light-dark(rgba(120,76,30,.35),rgba(0,0,0,.65))}
+.tagl{order:2;flex:1;width:calc(100% - 14px);margin-top:12px;padding:12px 14px 14px;border-radius:12px;background:var(--surf);display:block;transition:transform 480ms var(--glide)}.tagl strong{font-size:16.5px;overflow-wrap:anywhere}.tagl .soft{font-size:14px!important}
+.pack{transition:transform 620ms var(--glide)}.shelf .res:is(:hover,:focus-visible) .pack{transform:translateY(-10px) rotateX(2deg) rotateY(-12deg)}[dir=rtl] .shelf .res:is(:hover,:focus-visible) .pack{transform:translateY(-10px) rotateX(2deg) rotateY(12deg)}
+.pf{background:linear-gradient(100deg,rgba(255,255,255,.5),rgba(255,255,255,0) 26%,rgba(0,0,0,.035) 62%,rgba(0,0,0,.09)),#FBFAF6}
+.res-ask{margin-top:26px;padding:18px 22px;border-radius:var(--r3);background:var(--surf)}.sgrid>aside.card{background:var(--surf);padding:20px;border-radius:var(--r2)}
+.dhead{padding:14px 0 26px}.dh{display:flex;gap:clamp(24px,4vw,72px);align-items:center;flex-wrap:wrap}.dh>.pack-w{margin:14px clamp(10px,2vw,30px)}.dh>div:nth-child(2){flex:1 1 340px!important}
+.facts{padding:20px 26px;border-radius:var(--r3);background:var(--surf);margin-top:28px}.panel .facts{padding:0;background:none}nav[aria-label=Breadcrumb]{color:var(--ink)}.alt-head .rulebox{background:color-mix(in srgb,var(--surf) 88%,transparent);backdrop-filter:blur(10px)}
+.summary-icon,.start-card .summary-icon{background:none;width:auto;height:auto}:is(.summary-card,.start-card):hover .summary-icon{transform:none}.panel-title h2{gap:12px}
+.empty-shot{width:min(560px,100%);margin:0 auto;border-radius:24px;aspect-ratio:16/9}.empty-shot img{object-position:50% 34%}
+.comp form.vz{background:var(--surf);box-shadow:0 18px 44px -18px light-dark(rgba(60,40,20,.4),rgba(0,0,0,.75)),0 0 0 1.5px var(--line)}.comp .btn:disabled{background:var(--sunk);color:var(--mute)}.comp>p{color:var(--ink)!important}.msgs>div[style*="460"] .btn{background:var(--surf)}.panel>*{flex:none}
+.auth-view{padding-top:26px}.gx-card{box-shadow:0 40px 90px -40px rgba(0,0,0,.6)}.gx-pane{background:linear-gradient(to top,rgba(24,12,4,.88),rgba(24,12,4,.38)),url(p/mix.webp) 50% 60%/cover}[dir=rtl] .gx-pane{background-position:50% 60%}.gx-pitch p{color:#FFF1DE}.gx-in{padding-inline-start:16px}
+.guest-strip{--mint:var(--surf)}footer{color:var(--ink)}
+@media(max-width:1240px){.nav a{padding-inline:8px 12px!important;gap:6px}}
 @media(max-width:900px){
- .top{position:relative}.top .wrap{min-height:72px}.nav{background:repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 1px,transparent 1px 4px),linear-gradient(#D5D9DC,#A9AFB4);border-radius:22px;padding:7px;gap:5px;bottom:calc(8px + env(safe-area-inset-bottom))}.nav a{min-height:58px;padding:0 1px;font-size:11px;font-weight:600}
- .nav a[aria-current=page]{color:#2A1600!important}
- .panel-bot{display:none}.mini-bot{display:block}.home-view{margin-top:-120px}
- .dots{display:none}
+ .top{position:relative;background:none;backdrop-filter:none}.nav{padding:6px;background:light-dark(rgba(255,255,255,.92),rgba(34,26,21,.94));backdrop-filter:blur(16px);box-shadow:0 18px 44px -12px rgba(0,0,0,.55),0 0 0 1px var(--line);border-radius:26px}.nav a,[dir=rtl] .nav a{min-height:62px;padding:0 2px!important;font-size:11.5px;gap:2px;color:var(--ink);text-shadow:none!important}body:has(.home2):not(.scrolled) .nav a:not([aria-current=page]){color:var(--ink)}.nav a[aria-current=page]{color:var(--ink)}.nav a>.nav-ul{border-radius:20px;background:var(--sunk);box-shadow:none}
+ .ways ul{grid-template-columns:1fr 1fr}.feat,.feat.alt{grid-template-columns:1fr;padding-inline:0;gap:22px;margin-block:64px}.feat>div,.feat.alt>div{padding-inline:18px}.feat.alt .shot{order:0}.shot,.feat.alt .shot{border-radius:0}.empty-shot{border-radius:18px}
+ #shop{height:430px}#shop img{width:100%;-webkit-mask-image:linear-gradient(to top,transparent,#000 85%);mask-image:linear-gradient(to top,transparent,#000 85%);opacity:0}#shop img.on,[data-theme=dark] #shop img.on{opacity:.34}
+ .search-head,.alt-head,.dash-hero{min-height:0}.search-head>div,.alt-head>div,.dash-hero>div{max-width:none}
 }
 @media(max-width:700px){
- .giant,[dir=rtl] .giant{top:96px;grid-template-columns:1fr;font-size:17vw;text-align:center;line-height:1.1;row-gap:0}.giant span:first-child,.giant span:last-child{grid-column:1;text-align:center}
- .giant{display:flex;justify-content:center;gap:.22em;font-size:13.4vw!important}[dir=rtl] .giant{font-size:16vw!important}
- .hero-bot{height:52vh;width:40vh;left:calc(50% - 20vh);top:calc(96px + 17vw)}.hero-beads{left:-8%;width:116%;top:calc(96px + 17vw + 9vh);height:34vh}
- .a0{bottom:calc(92px + env(safe-area-inset-bottom))!important;padding-bottom:0!important}.a0 .lead{font-size:15px;line-height:1.5}.a0 .hs-try{display:none}.a0 .hs{flex-direction:row;border-radius:26px}
- .a0 .hs-in{border-radius:26px 8px 8px 26px!important}[dir=rtl] .a0 .hs-in{border-radius:8px 26px 26px 8px!important}.a0 .hs-go{border-radius:8px 26px 26px 8px!important;padding:0 18px!important}[dir=rtl] .a0 .hs-go{border-radius:26px 8px 8px 26px!important}.a0 .hs-go span{display:none}
- .set:not([data-step="0"]):not([data-step="5"]) .hero-bot,[dir=rtl] .set:not([data-step="0"]):not([data-step="5"]) .hero-bot{left:calc(50% - 12vh);width:24vh;height:25vh;top:20px}
- .set:not([data-step="0"]):not([data-step="5"]) .hero-beads,[dir=rtl] .set:not([data-step="0"]):not([data-step="5"]) .hero-beads{left:10%;width:80%;top:calc(34px + 25vh);height:12vh}
- .a1,.a2,.a3,.a4{inset-inline:18px;width:auto;top:calc(52px + 38vh)}.act h2{font-size:29px}.act>p{font-size:15.5px;margin:8px 0 12px}.srcs li{font-size:13.5px;padding:7px 13px}.act .pill{min-height:44px;padding:0 14px;font-size:14px}.a2 .warn{padding:12px 14px;font-size:14px}.a5{bottom:calc(100px + env(safe-area-inset-bottom))}
- .shelf{grid-template-columns:1fr 1fr}.pack{--w:118px;--h:154px;--d:32px}.pf{padding:10px}.pf b{font-size:17px}.pf b.sm{font-size:14px}.v0 .pf b{margin-top:36px}.pf u{width:46px;height:19px;bottom:18px;inset-inline-end:10px}.tagl{padding:10px;width:calc(100% - 4px)}.tagl .chip{font-size:12px;padding:3px 9px}
- .head-bot{width:170px;height:190px;justify-self:end;margin-top:-40px}.search-head>.head-bot{position:absolute;inset-inline-end:0;top:-10px;width:110px;height:124px;margin:0}.search-head h1{padding-inline-end:104px}
- .empty-bot{height:24vh}.tools .btn{white-space:nowrap;padding-inline:13px!important}.dash-hero .head-bot{margin-top:-6px}.dh{justify-content:center}.auth-bot{height:270px;width:220px;margin-bottom:-104px}
+ .hero2{align-items:end;height:92vh;min-height:600px}.hero2-bg img{object-position:34% 50%}[dir=ltr] .hero2-bg::after,.hero2-bg::after{background:linear-gradient(to top,var(--bg) 1%,rgba(14,8,4,.82) 26%,rgba(14,8,4,.12) 66%),linear-gradient(to bottom,rgba(14,8,4,.55),transparent 18%)}.hero2-in{padding:0 16px 66px}.hero2 h1,[dir=rtl] .hero2 h1{font-size:16.5vw}.hero2 .lead{font-size:16px;margin-top:8px}.hero2 .hs{margin-top:18px}.hero2 .hs-try{display:none}
+ .hero2 .hs{flex-direction:row}.hero2 .hs-in{border-radius:26px 8px 8px 26px!important}[dir=rtl] .hero2 .hs-in{border-radius:8px 26px 26px 8px!important}.hero2 .hs-go{border-radius:8px 26px 26px 8px!important;padding:0 18px!important}[dir=rtl] .hero2 .hs-go{border-radius:26px 8px 8px 26px!important}.hero2 .hs-go span:not(.icx){display:none}
+ .ways button{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 12px}.ways strong{font-size:16px}.ways small{font-size:13px}.feat p,.proof p{font-size:16.5px}.proof{grid-template-columns:1fr}
+ .shelf{grid-template-columns:1fr 1fr}.pack{--w:118px;--h:154px;--d:32px}.pf{padding:10px}.pf b{font-size:17px}.pf b.sm{font-size:14px}.v0 .pf b{margin-top:36px}.pf u{width:46px;height:19px;bottom:18px;inset-inline-end:10px}.tagl{padding:10px;width:calc(100% - 4px)}.tagl .chip{font-size:12px;padding:3px 9px}.dh{justify-content:center}.tools .btn{white-space:nowrap;padding-inline:13px!important}.search-head h1{padding-inline-end:0}
 }
-/* ---------- other looks, to choose from: ?design=1 to 5 ---------- */
-.deco{display:none}
-html:is([data-look="3"],[data-look="4"],[data-look="5"]) #shop :is(.cam,i,.dim){display:none}
-html:is([data-look="3"],[data-look="4"],[data-look="5"]) .counter{display:none}
-/* 3: sunset stage */
-html[data-look="3"]{color-scheme:dark;--bg:#170A2B;--surf:#2C1545;--sunk:#3D2059;--ink:#FFF5F0;--soft:#EBD3E0;--mute:#C9ACC4;--line:#4F2E69;--line2:#9A77A8;--act:#FF8F63;--actHover:#FFB08D;--actInk:#2B0A05;--link:#FFB596;--brand:#FF8F63;--cap:#FFE3D6;--capInk:#2B0A2B;--tint:#43225F;--tint2:#5A2A3E;--vact:#FF8F63;--vactH:#FFB08D;--vactInk:#2B0A05;--amber:#FF8F63}
-[data-look="3"] #shop{background:radial-gradient(58% 62% at 50% 88%,#FF8A55 0,#D8457A 26%,#7A2170 50%,#2D1150 74%,#150829 100%)}
-[data-look="3"] #shop:not([data-at=home]){background:radial-gradient(70% 60% at 82% 0,#A43A7E 0,#54206A 36%,#24104A 70%,#150829)}
-[data-look="3"] .nav,[data-look="4"] .nav,[data-look="5"] .nav{background:var(--navb);box-shadow:none;border-radius:999px;padding:6px;gap:2px}
-:is([data-look="3"],[data-look="4"],[data-look="5"]) .nav a{background:none!important;box-shadow:none;color:var(--navi)!important;font-weight:500}:is([data-look="3"],[data-look="4"],[data-look="5"]) .nav a[aria-current=page]{color:var(--nava)!important}
-:is([data-look="3"],[data-look="4"],[data-look="5"]) .nav a>.nav-ul{background:var(--navh);box-shadow:none}
-[data-look="3"]{--navb:rgba(30,10,45,.55);--navi:#FFE9E0;--navh:#FF8F63;--nava:#2B0A05}
-[data-look="3"] .set[data-step="0"] .giant{display:block;top:13vh;text-align:center;font-size:min(15.5vw,26vh);letter-spacing:-.06em;background:linear-gradient(#FFF6F0,#FFB79A);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}[dir=rtl][data-look="3"] .set[data-step="0"] .giant{letter-spacing:0;font-size:min(16vw,27vh);line-height:1.2}
-[data-look="3"] .giant span{display:inline}
-[data-look="3"] .set[data-step="0"] .hero-bot{top:37vh;height:57vh;width:46vh;left:calc(50% - 23vh)}[data-look="3"] .hero-beads{top:35vh;height:36vh}
-[data-look="3"] .a0 .lead{display:none}
-/* 4: poster */
-html[data-look="4"]{color-scheme:light;--bg:#FFC72E;--surf:#fff;--sunk:#FFF2CC;--ink:#1D1503;--soft:#4A3C17;--mute:#5E4F28;--line:#EFE0B4;--line2:#8C7B4E;--act:#D42A12;--actHover:#A81D09;--actInk:#fff;--link:#A81D09;--brand:#D42A12;--cap:#1D1503;--capInk:#FFC72E;--tint:#FFE9AE;--tint2:#FFD0BD;--vact:#1D1503;--vactInk:#fff;--amber:#FFC72E;--navb:#1D1503;--navi:#FFF2CC;--navh:#FFC72E;--nava:#1D1503;--logoB:#006F66}
-[data-look="4"] #shop{background:#FFC72E}[data-look="4"] #shop::before{content:"";position:absolute;width:86vh;height:86vh;border-radius:50%;background:#EE4A2B;inset-inline-end:5vw;top:16vh;transition:transform 1.2s cubic-bezier(.65,0,.15,1),opacity .6s}[data-look="4"] #shop:not([data-at=home])::before{transform:translate(20vw,-60vh)}
-[data-look="4"] .set[data-step="0"] .giant{display:block;top:15vh;inset-inline:6vw auto;font-size:min(13vw,25vh);line-height:.95;letter-spacing:-.07em;color:#1D1503;text-shadow:none;font-weight:700}[data-look="4"] .giant span{display:block;text-align:start!important}[dir=rtl][data-look="4"] .set[data-step="0"] .giant{letter-spacing:0;line-height:1.12;font-size:min(14vw,27vh)}
-[data-look="4"] .set[data-step="0"] .hero-bot{height:80vh;width:62vh;top:13vh;left:auto;inset-inline-end:calc(5vw + 12vh)}
-[data-look="4"] .a0{justify-items:start;text-align:start;inset-inline:6vw auto;width:min(50vw,720px);bottom:7vh;padding:0;color:#1D1503;background:none!important}[data-look="4"] .a0 .lead{color:#1D1503;text-shadow:none;font-weight:500}[data-look="4"] .a0 .hs{box-shadow:none}[data-look="4"] .a0 .hs-try{justify-content:flex-start}[data-look="4"] .a0 .hs-tryl{color:#1D1503}[data-look="4"] .a0 .hs-chip{background:#1D1503}
-[data-look="4"] .hero-beads{opacity:0}[data-look="4"] .a5{color:#1D1503;text-shadow:none}
-/* 5: ice glass */
-html[data-look="5"]{color-scheme:light;--bg:#E3EFFB;--surf:rgba(255,255,255,.82);--sunk:#E9F2FC;--ink:#0D2344;--soft:#37507A;--mute:#4C6288;--line:#CFE0F2;--line2:#7F97BB;--act:#1657D9;--actHover:#0F42A8;--actInk:#fff;--link:#1250C4;--brand:#1657D9;--cap:#0D2344;--capInk:#fff;--tint:#D5E6FB;--tint2:#CFF1F2;--vact:#1657D9;--vactInk:#fff;--amber:#1657D9;--navb:rgba(255,255,255,.72);--navi:#0D2344;--navh:#0D2344;--nava:#fff}
-[data-look="5"] #shop{background:radial-gradient(42% 50% at 78% 34%,#8FD0FF 0,transparent 70%),radial-gradient(40% 50% at 12% 88%,#9FF0E4 0,transparent 70%),radial-gradient(36% 40% at 40% 8%,#FFD9E4 0,transparent 70%),linear-gradient(#EAF4FF,#CFE3F8)}
-[data-look="5"] .set[data-step="0"]::before{content:"";position:absolute;inset-block:112px 5vh;inset-inline:3vw auto;width:54vw;border-radius:48px;background:linear-gradient(140deg,rgba(255,255,255,.72),rgba(255,255,255,.22) 60%,rgba(255,255,255,.45));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 40px 90px -40px rgba(20,70,140,.45)}
-[data-look="5"] .set[data-step="0"] .giant{display:block;top:20vh;inset-inline:6.5vw auto;font-size:min(8.6vw,17vh);line-height:1.02;color:#0D2344;text-shadow:none;font-weight:500}[data-look="5"] .giant span{display:block;text-align:start!important}[dir=rtl][data-look="5"] .set[data-step="0"] .giant{line-height:1.25;font-size:min(8.6vw,17vh)}
-[data-look="5"] .set[data-step="0"] .hero-bot{height:88vh;width:66vh;top:14vh;left:auto;inset-inline-end:1.5vw}
-[data-look="5"] .a0{justify-items:start;text-align:start;inset-inline:6.5vw auto;width:min(47vw,690px);bottom:11vh;padding:0;color:#0D2344;background:none!important}[data-look="5"] .a0 .lead{color:#37507A;text-shadow:none}[data-look="5"] .a0 .hs{box-shadow:0 20px 40px -18px rgba(20,70,140,.45)}[data-look="5"] .a0 .hs-try{justify-content:flex-start}[data-look="5"] .a0 .hs-tryl{color:#37507A}[data-look="5"] .a0 .hs-chip{background:#fff;color:#0D2344}
-[data-look="5"] .hero-beads{opacity:0}[data-look="5"] .a5{color:#0D2344;text-shadow:none}
-[data-look="4"] .set[data-step="0"] .deco,[data-look="5"] .set[data-step="0"] .deco{display:block;position:absolute;inset:0;z-index:2;pointer-events:none}
-.deco .pack-w{position:absolute;animation:bobble 5.5s ease-in-out infinite}.deco .pack-w:nth-child(2){animation-delay:-1.8s}.deco .pack-w:nth-child(3){animation-delay:-3.4s}@keyframes bobble{50%{transform:translateY(-16px) rotate(2deg)}}
-[data-look="4"] .deco .pack-w:nth-child(1){inset-inline-end:3vw;bottom:7vh}[data-look="4"] .deco .pack-w:nth-child(2){display:none}[data-look="4"] .deco .pack-w:nth-child(3){inset-inline-end:44vw;bottom:36vh;display:none}
-[data-look="5"] .deco .pack-w:nth-child(1){inset-inline-end:5vw;bottom:8vh}[data-look="5"] .deco .pack-w:nth-child(2){inset-inline-end:45vw;bottom:36vh;display:none}[data-look="5"] .deco .pack-w:nth-child(3){inset-inline-end:36vw;bottom:9vh}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}html{scroll-behavior:auto}}
+.icx{flex:none!important}
+body:not(.moved) .top{background:none;backdrop-filter:none}
+#shop img{-webkit-mask-image:linear-gradient(var(--side),transparent 6%,#000 66%),linear-gradient(to top,transparent 9%,#000 48%);mask-image:linear-gradient(var(--side),transparent 6%,#000 66%),linear-gradient(to top,transparent 9%,#000 48%)}
+#shop img[data-n=scan]{width:min(56vw,1040px);object-position:100% 50%}#shop img[data-n=mix]{width:min(58vw,1080px);object-position:0 60%}
+@media(max-width:900px){#shop img,#shop img[data-n]{width:100%;-webkit-mask-image:linear-gradient(to top,transparent,#000 85%);mask-image:linear-gradient(to top,transparent,#000 85%)}}
+.nav a .icx>.ic{display:none!important}
+.hero2-bg::after{background:linear-gradient(to left,rgba(14,8,4,.84),rgba(14,8,4,.58) 40%,rgba(14,8,4,.10) 74%,transparent 84%),linear-gradient(to top,var(--bg),transparent 24%),linear-gradient(to bottom,rgba(14,8,4,.5),transparent 20%)}[dir=ltr] .hero2-bg::after{background:linear-gradient(to right,rgba(14,8,4,.84),rgba(14,8,4,.58) 40%,rgba(14,8,4,.10) 74%,transparent 84%),linear-gradient(to top,var(--bg),transparent 24%),linear-gradient(to bottom,rgba(14,8,4,.5),transparent 20%)}
+@media(max-width:700px){[dir=ltr] .hero2-bg::after,[dir=rtl] .hero2-bg::after{background:linear-gradient(to top,var(--bg) 1%,rgba(14,8,4,.84) 24%,rgba(14,8,4,.34) 56%,rgba(14,8,4,.10) 72%),linear-gradient(to bottom,rgba(14,8,4,.6),transparent 20%)}
+ .top .wrap{gap:8px;padding-inline:10px}.logo{gap:6px}.logo .lg2-icon{width:28px;height:28px}.lg-ar{font-size:16.5px}.logo .lg2-full{height:27px}.tools{gap:5px}.tools .btn{min-height:42px;font-size:13px;padding-inline:11px!important}}
+.empty-shot{aspect-ratio:auto;height:min(250px,24vh);width:min(640px,100%)}.empty-shot img{object-position:50% 42%}
+@media(max-width:700px){.empty-shot{height:20vh}}
 </style>
 </head>
 <body>
@@ -594,6 +536,7 @@ const {useState,useEffect,useMemo,useRef,useContext} = React;
    element, so pages are written once in English. Product names stay as printed on the box. */
 let LNG='en';
 const AR={
+ 'Find a medicine':'ابحث عن دواء','By name or ingredient, even misspelled':'بالاسم أو المادة الفعالة، حتى مع خطأ إملائي','Photograph the box':'صوّر علبة الدواء','The name is read from your photo':'نقرأ الاسم من صورتك','Answers with their source':'إجابات مع مصدرها','Compare alternatives':'قارن البدائل','Ingredient, strength and form':'المادة والتركيز والشكل','Point the camera at the medicine box and its name is read for you. If you type it, misspellings are corrected.':'وجّه الكاميرا إلى علبة الدواء فنقرأ اسمه عنك. وإذا كتبته بخطأ إملائي صحّحناه لك.','Two medicines at the same time':'دواءان في الوقت نفسه','Some medicines change how others work. Ask about both of them before you take them together.':'بعض الأدوية يغيّر مفعول غيره. اسأل عن الدواءين قبل أن تأخذهما معًا.','See the active ingredient, strength and form side by side. Only a pharmacist can confirm a substitution.':'شاهد المادة الفعالة والتركيز والشكل الدوائي جنبًا إلى جنب. الصيدلي وحده يؤكد إمكانية الاستبدال.','Your medicines in one place':'أدويتك في مكان واحد','Save the medicines you use and come back to your searches and conversations from your dashboard.':'احفظ الأدوية التي تستعملها، وارجع إلى عمليات البحث والمحادثات من لوحتك.','Open my dashboard':'افتح لوحتي',
  'Your turn. What do you want to know?':'دورك الآن. ماذا تريد أن تعرف؟','Sections':'الأقسام',
  'See how it answers':'شاهد كيف يجيب','What it does for you':'ماذا يقدّم لك','Misspelled, still found':'اكتبه كما تسمعه، وسيجده','Pick a misspelled name and watch it get corrected.':'اختر اسمًا مكتوبًا خطأ وشاهد كيف يُصحَّح.','Corrected spelling':'تم تصحيح الإملاء',
  'Warnings for your case':'تحذيرات تناسب حالتك','Say who the medicine is for, and the label warning that fits comes first. This example is Brufen 400.':'حدّد لمن الدواء، فيظهر التحذير المناسب من النشرة أولًا. المثال هنا عن بروفين 400.',
@@ -880,7 +823,10 @@ const faced=v=>v.replace(/(<g class="rbh?-eyes"[\s\S]*?<\/g>\s*<path class="rbh?
 const RBX=Object.fromEntries(Object.entries(RB).map(([k,v])=>[k,{__html:faced(v)}]));
 const BADGE_IC={ref:'search',verified:'shield',same:'capsule'};
 const ERR_RE=/تعذر|fail|error|could ?n.t|wrong|invalid|expired/i;
-const Ic=({n,s=20,cls=''})=>html`<svg className=${'ic ic-'+n+(cls?' '+cls:'')} width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${ICH[n]}></svg>`;
+const Li=({n,s=20,cls=''})=>html`<svg className=${'ic ic-'+n+(cls?' '+cls:'')} width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${ICH[n]}></svg>`;
+/* things you can hold are shown as realistic objects; small signs (close, back, tick) stay as lines */
+const REAL=new Set(['home','assistant','capsule','alternatives','grid','search','camera','bell','history','save','shield','user','lock','mail']);
+const Ic=({n,s=20,cls=''})=>REAL.has(n)?html`<span className=${'icx ic-'+n+(cls?' '+cls:'')} aria-hidden="true"><img className="ri" src=${'i/'+n+'.webp'} alt="" width=${Math.round(s*1.45)} height=${Math.round(s*1.45)} decoding="async"/><${Li} n=${n} s=${s}/></span>`:html`<${Li} n=${n} s=${s} cls=${cls}/>`;
 const Robot=({k,busy})=>html`<div className=${'robot rb-'+k+(busy?' is-busy':'')} aria-hidden="true" dangerouslySetInnerHTML=${RBX[k]}></div>`;
 /* The PharmaAssistant logo (client file, December 2026): robot head and two-tone wordmark */
 const LOGO_FULL={__html:"<g transform=\"translate(2 2) scale(.72)\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M63 25V13\" class=\"lsa\" stroke-width=\"7\"/><circle cx=\"63\" cy=\"10\" r=\"7.5\" class=\"la\"/><rect x=\"9\" y=\"51\" width=\"13\" height=\"30\" rx=\"7\" class=\"la\"/><rect x=\"104\" y=\"51\" width=\"13\" height=\"30\" rx=\"7\" class=\"la\"/><path d=\"M76 103H47C29 103 19 91 19 74V60C19 42 32 31 50 31H77C95 31 107 43 107 60V75\" fill=\"none\" class=\"lsa\" stroke-width=\"12\"/><rect x=\"37\" y=\"54\" width=\"12\" height=\"21\" rx=\"6\" class=\"lb\"/><rect x=\"77\" y=\"54\" width=\"12\" height=\"21\" rx=\"6\" class=\"lb\"/><path d=\"M54 84Q63 91 72 84\" class=\"lsb\" stroke-width=\"4.5\" fill=\"none\"/><g transform=\"translate(98 97) rotate(45)\"><path d=\"M-11 -3V-14A11 11 0 0 1 11 -14V-3Z\" class=\"lb\"/><path d=\"M-11 2H11V14A11 11 0 0 1 -11 14Z\" class=\"la\"/></g></g></g><path class=\"la\" transform=\"translate(112.000 66) scale(0.01953125 -0.01953125)\" d=\"M135 0V1490H716Q886 1490 1005.0 1425.5Q1124 1361 1186.5 1247.5Q1249 1134 1249 987Q1249 839 1185.5 726.5Q1122 614 1001.5 550.5Q881 487 709 487H335V733H660Q754 733 814.5 765.5Q875 798 904.5 855.0Q934 912 934 987Q934 1062 904.5 1118.5Q875 1175 814.0 1206.5Q753 1238 659 1238H440V0Z\"/><path class=\"la\" transform=\"translate(137.368 66) scale(0.01953125 -0.01953125)\" d=\"M428 647V0H128V1490H422V839H398Q442 979 531.5 1055.5Q621 1132 763 1132Q879 1132 965.5 1081.5Q1052 1031 1100.0 936.5Q1148 842 1148 711V0H847V659Q847 763 793.5 822.0Q740 881 645 881Q582 881 532.5 853.5Q483 826 455.5 774.0Q428 722 428 647Z\"/><path class=\"la\" transform=\"translate(161.720 66) scale(0.01953125 -0.01953125)\" d=\"M440 -22Q334 -22 249.5 15.5Q165 53 116.5 127.5Q68 202 68 313Q68 406 102.5 469.0Q137 532 196.5 570.0Q256 608 331.5 628.0Q407 648 490 656Q587 666 646.5 674.5Q706 683 733.5 701.5Q761 720 761 756V761Q761 809 741.0 842.0Q721 875 681.5 892.5Q642 910 586 910Q528 910 485.0 892.5Q442 875 415.0 846.0Q388 817 375 781L100 826Q129 924 196.0 992.0Q263 1060 362.5 1096.0Q462 1132 587 1132Q677 1132 762.0 1110.5Q847 1089 914.5 1044.0Q982 999 1021.5 926.5Q1061 854 1061 753V0H777V155H767Q740 103 695.0 63.5Q650 24 586.5 1.0Q523 -22 440 -22ZM525 189Q596 189 649.5 217.0Q703 245 733.0 293.0Q763 341 763 400V521Q750 511 723.0 503.0Q696 495 663.0 489.0Q630 483 598.0 478.0Q566 473 541 470Q486 462 444.0 444.0Q402 426 379.0 396.5Q356 367 356 321Q356 278 378.0 248.5Q400 219 438.0 204.0Q476 189 525 189Z\"/><path class=\"la\" transform=\"translate(184.393 66) scale(0.01953125 -0.01953125)\" d=\"M128 0V1118H418V923H430Q461 1027 533.5 1080.0Q606 1133 700 1133Q723 1133 750.0 1130.5Q777 1128 797 1123V855Q777 862 739.0 866.0Q701 870 667 870Q599 870 544.0 840.5Q489 811 458.5 758.5Q428 706 428 636V0Z\"/><path class=\"la\" transform=\"translate(200.132 66) scale(0.01953125 -0.01953125)\" d=\"M128 0V1118H406L421 840H399Q425 943 475.5 1008.0Q526 1073 594.0 1104.0Q662 1135 737 1135Q858 1135 932.0 1058.5Q1006 982 1041 822H1006Q1031 929 1087.5 998.5Q1144 1068 1221.5 1101.5Q1299 1135 1384 1135Q1487 1135 1567.5 1090.0Q1648 1045 1694.5 960.5Q1741 876 1741 754V0H1441V697Q1441 792 1389.5 838.0Q1338 884 1263 884Q1207 884 1165.5 859.5Q1124 835 1101.5 791.0Q1079 747 1079 688V0H789V705Q789 787 740.5 835.5Q692 884 615 884Q562 884 519.5 860.0Q477 836 452.5 789.5Q428 743 428 676V0Z\"/><path class=\"la\" transform=\"translate(236.086 66) scale(0.01953125 -0.01953125)\" d=\"M440 -22Q334 -22 249.5 15.5Q165 53 116.5 127.5Q68 202 68 313Q68 406 102.5 469.0Q137 532 196.5 570.0Q256 608 331.5 628.0Q407 648 490 656Q587 666 646.5 674.5Q706 683 733.5 701.5Q761 720 761 756V761Q761 809 741.0 842.0Q721 875 681.5 892.5Q642 910 586 910Q528 910 485.0 892.5Q442 875 415.0 846.0Q388 817 375 781L100 826Q129 924 196.0 992.0Q263 1060 362.5 1096.0Q462 1132 587 1132Q677 1132 762.0 1110.5Q847 1089 914.5 1044.0Q982 999 1021.5 926.5Q1061 854 1061 753V0H777V155H767Q740 103 695.0 63.5Q650 24 586.5 1.0Q523 -22 440 -22ZM525 189Q596 189 649.5 217.0Q703 245 733.0 293.0Q763 341 763 400V521Q750 511 723.0 503.0Q696 495 663.0 489.0Q630 483 598.0 478.0Q566 473 541 470Q486 462 444.0 444.0Q402 426 379.0 396.5Q356 367 356 321Q356 278 378.0 248.5Q400 219 438.0 204.0Q476 189 525 189Z\"/><path class=\"lb\" transform=\"translate(258.759 66) scale(0.01953125 -0.01953125)\" d=\"M49 0 558 1490H958L1480 0H1141L902 719Q859 858 814.5 1023.5Q770 1189 721 1385H788Q740 1188 698.5 1021.5Q657 855 616 719L386 0ZM367 346V585H1162V346Z\"/><path class=\"lb\" transform=\"translate(288.072 66) scale(0.01953125 -0.01953125)\" d=\"M572 -22Q437 -22 333.0 16.5Q229 55 163.0 128.5Q97 202 78 306L357 354Q379 276 434.0 237.0Q489 198 581 198Q667 198 716.5 230.5Q766 263 766 313Q766 357 730.5 385.0Q695 413 622 428L429 468Q267 501 187.0 580.5Q107 660 107 785Q107 893 166.0 970.5Q225 1048 330.0 1090.0Q435 1132 577 1132Q709 1132 806.0 1095.5Q903 1059 963.0 992.0Q1023 925 1043 834L777 787Q760 844 711.5 880.5Q663 917 581 917Q507 917 457.0 886.0Q407 855 407 803Q407 761 439.5 732.0Q472 703 551 687L752 647Q914 614 993.0 539.5Q1072 465 1072 345Q1072 235 1008.0 152.5Q944 70 831.5 24.0Q719 -22 572 -22Z\"/><path class=\"lb\" transform=\"translate(309.924 66) scale(0.01953125 -0.01953125)\" d=\"M572 -22Q437 -22 333.0 16.5Q229 55 163.0 128.5Q97 202 78 306L357 354Q379 276 434.0 237.0Q489 198 581 198Q667 198 716.5 230.5Q766 263 766 313Q766 357 730.5 385.0Q695 413 622 428L429 468Q267 501 187.0 580.5Q107 660 107 785Q107 893 166.0 970.5Q225 1048 330.0 1090.0Q435 1132 577 1132Q709 1132 806.0 1095.5Q903 1059 963.0 992.0Q1023 925 1043 834L777 787Q760 844 711.5 880.5Q663 917 581 917Q507 917 457.0 886.0Q407 855 407 803Q407 761 439.5 732.0Q472 703 551 687L752 647Q914 614 993.0 539.5Q1072 465 1072 345Q1072 235 1008.0 152.5Q944 70 831.5 24.0Q719 -22 572 -22Z\"/><path class=\"lb\" transform=\"translate(331.777 66) scale(0.01953125 -0.01953125)\" d=\"M128 0V1118H428V0ZM278 1264Q210 1264 162.0 1309.0Q114 1354 114 1418Q114 1482 162.0 1527.0Q210 1572 278 1572Q346 1572 394.5 1527.5Q443 1483 443 1418Q443 1354 394.5 1309.0Q346 1264 278 1264Z\"/><path class=\"lb\" transform=\"translate(342.066 66) scale(0.01953125 -0.01953125)\" d=\"M572 -22Q437 -22 333.0 16.5Q229 55 163.0 128.5Q97 202 78 306L357 354Q379 276 434.0 237.0Q489 198 581 198Q667 198 716.5 230.5Q766 263 766 313Q766 357 730.5 385.0Q695 413 622 428L429 468Q267 501 187.0 580.5Q107 660 107 785Q107 893 166.0 970.5Q225 1048 330.0 1090.0Q435 1132 577 1132Q709 1132 806.0 1095.5Q903 1059 963.0 992.0Q1023 925 1043 834L777 787Q760 844 711.5 880.5Q663 917 581 917Q507 917 457.0 886.0Q407 855 407 803Q407 761 439.5 732.0Q472 703 551 687L752 647Q914 614 993.0 539.5Q1072 465 1072 345Q1072 235 1008.0 152.5Q944 70 831.5 24.0Q719 -22 572 -22Z\"/><path class=\"lb\" transform=\"translate(363.919 66) scale(0.01953125 -0.01953125)\" d=\"M683 1118V889H20V1118ZM174 1384H474V327Q474 274 497.5 248.5Q521 223 576 223Q593 223 624.0 227.5Q655 232 671 236L714 11Q664 -4 614.5 -10.0Q565 -16 520 -16Q352 -16 263.0 66.0Q174 148 174 301Z\"/><path class=\"lb\" transform=\"translate(378.017 66) scale(0.01953125 -0.01953125)\" d=\"M440 -22Q334 -22 249.5 15.5Q165 53 116.5 127.5Q68 202 68 313Q68 406 102.5 469.0Q137 532 196.5 570.0Q256 608 331.5 628.0Q407 648 490 656Q587 666 646.5 674.5Q706 683 733.5 701.5Q761 720 761 756V761Q761 809 741.0 842.0Q721 875 681.5 892.5Q642 910 586 910Q528 910 485.0 892.5Q442 875 415.0 846.0Q388 817 375 781L100 826Q129 924 196.0 992.0Q263 1060 362.5 1096.0Q462 1132 587 1132Q677 1132 762.0 1110.5Q847 1089 914.5 1044.0Q982 999 1021.5 926.5Q1061 854 1061 753V0H777V155H767Q740 103 695.0 63.5Q650 24 586.5 1.0Q523 -22 440 -22ZM525 189Q596 189 649.5 217.0Q703 245 733.0 293.0Q763 341 763 400V521Q750 511 723.0 503.0Q696 495 663.0 489.0Q630 483 598.0 478.0Q566 473 541 470Q486 462 444.0 444.0Q402 426 379.0 396.5Q356 367 356 321Q356 278 378.0 248.5Q400 219 438.0 204.0Q476 189 525 189Z\"/><path class=\"lb\" transform=\"translate(400.690 66) scale(0.01953125 -0.01953125)\" d=\"M428 647V0H128V1118H411L416 839H398Q442 979 531.5 1055.5Q621 1132 763 1132Q879 1132 965.5 1081.5Q1052 1031 1099.5 936.5Q1147 842 1147 711V0H847V659Q847 763 793.5 822.0Q740 881 645 881Q582 881 532.5 853.5Q483 826 455.5 774.0Q428 722 428 647Z\"/><path class=\"lb\" transform=\"translate(425.042 66) scale(0.01953125 -0.01953125)\" d=\"M683 1118V889H20V1118ZM174 1384H474V327Q474 274 497.5 248.5Q521 223 576 223Q593 223 624.0 227.5Q655 232 671 236L714 11Q664 -4 614.5 -10.0Q565 -16 520 -16Q352 -16 263.0 66.0Q174 148 174 301Z\"/>"};
@@ -891,7 +837,7 @@ const Typing=()=>html`<span className="typing" aria-hidden="true"><i></i><i></i>
 const Logo = ({lang}) => lang==='ar'
  ? html`<svg className="lg2 lg2-icon" viewBox="2 -1 96 96" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_ICON}></svg><span className="lg-ar"><span className="lg-a">فارما</span> <span className="lg-b">أسيستنت</span></span>`
  : html`<svg className="lg2 lg2-full" viewBox="0 0 448.1 96" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${LOGO_FULL}></svg>`;
-const WarnIcon = html`<svg className="ic ic-warn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style=${{flex:'none',marginTop:2}}><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>`;
+const WarnIcon=html`<img className="wi" src="i/warning.webp" alt="" width="38" height="38"/>`;
 const LiveWarn = ({g,s}) => {const ex=(s&&s.excerpts)||[];const red=s&&s.level==='critical';
  if(!ex.length) return html`<div className="card" style=${{padding:'14px 16px',fontSize:14}}><strong>${GTITLE[g]}</strong><div className="soft" style=${{marginTop:2}}>This label has no text specific to this group. Ask a pharmacist before use.</div></div>`;
  return html`<div role=${red?'alert':undefined} className=${'warn '+(red?'w-red':'w-amb')}>${WarnIcon}<div><strong>${(s.title||GTITLE[g])+(red?': read before use':'')}</strong>${ex.map((e,i)=>html`<div key=${i} style=${{fontSize:14,marginTop:4}} dir="auto">${s.plain?e.text:'“'+e.text+'”'}</div>`)}</div></div>`};
@@ -910,181 +856,7 @@ const SPRING={type:'spring',stiffness:520,damping:44,mass:.9};
 const MPROPS=['initial','animate','exit','transition','variants','layout','layoutId','whileHover','whileTap','whileInView','viewport','custom'];
 const Mo=({as='div',...p})=>{if(FM)return html`<${FM.motion[as]} ...${p}/>`;const q={};for(const k in p)if(!MPROPS.includes(k))q[k]=p[k];return html`<${as} ...${q}/>`};
 const AP=({children,...p})=>FM?html`<${FM.AnimatePresence} ...${p}>${children}</${FM.AnimatePresence}>`:(children||null);
-/* ---------- The stage: the robot of the logo as a live 3D figure, and the beads of its capsule ----------
-   Plain WebGL 2, no library. The page places the figure: an element with [data-bot] is where the robot stands,
-   [data-beads] is where the beads gather. When a page changes, both travel to their new place.
-   Without WebGL 2 the supplied drawing of the robot is shown in the same place instead. */
-const Stage=(()=>{
- const canvas=document.createElement('canvas');canvas.id='stage';canvas.setAttribute('aria-hidden','true');
- const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});
- if(!gl)return null;
- const calm=matchMedia('(prefers-reduced-motion: reduce)');
- /* matrices, column major */
- const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
- const T=(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]),S=(x,y,z)=>new Float32Array([x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1]);
- const RX=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])},RY=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1])},RZ=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1])};
- const all=(...m)=>m.reduce(mul);
- const FOV=26*Math.PI/180,CAM=14,HV=2*Math.tan(FOV/2)*CAM;let asp=1,P;
- const persp=()=>{const f=1/Math.tan(FOV/2),n=.5,q=60;P=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(q+n)/(n-q),-1,0,0,2*q*n/(n-q),0])};
- /* a box with round edges; a ball and a pill are the same shape with other numbers */
- const rbox=(w,h,d,r,n=22)=>{const H=[w/2,h/2,d/2],I=H.map(v=>Math.max(0,v-r)),pos=[],nor=[],idx=[];
-  for(let ax=0;ax<3;ax++)for(const sg of[-1,1]){const u=(ax+1)%3,v=(ax+2)%3,b=pos.length/3;
-   for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const e=t=>{const s=t*2-1;return Math.sign(s)*(1-Math.pow(1-Math.abs(s),1.6))};const p=[0,0,0];p[ax]=sg*H[ax];p[u]=e(i/n)*H[u];p[v]=e(j/n)*H[v];
-    const c=p.map((x,k)=>Math.max(-I[k],Math.min(I[k],x))),m=p.map((x,k)=>x-c[k]),l=Math.hypot(...m)||1;pos.push(...c.map((x,k)=>x+m[k]/l*r));nor.push(...m.map(x=>x/l))}
-   for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=b+i*(n+1)+j,q=[a,a+n+1,a+1,a+1,a+n+1,a+n+2];idx.push(...(sg>0?q:[q[0],q[2],q[1],q[3],q[5],q[4]]))}}
-  return[pos,nor,idx]};
- const tube=(n=28,m=20)=>{const pos=[],nor=[],idx=[];for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const a=j/m*Math.PI*2;pos.push(i/n,Math.cos(a),Math.sin(a));nor.push(0,0,0)}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j;idx.push(a,a+1,a+m+1,a+1,a+m+2,a+m+1)}return[pos,nor,idx]};
- const mesh=([p,n,i])=>{const v=gl.createVertexArray();gl.bindVertexArray(v);[p,n].forEach((d,k)=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,0,0)});gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(i),gl.STATIC_DRAW);return{v,n:i.length}};
- const prog=(vs,fs)=>{const p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});gl.bindAttribLocation(p,0,'aP');gl.bindAttribLocation(p,1,'aN');gl.linkProgram(p);
-  const u={};for(let i=0,c=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<c;i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}};
- const body=prog(`in vec3 aP,aN;uniform mat4 uM,uV,uP;uniform vec3 uA,uB,uC;uniform float uTube;out vec3 vL,vW,vN;
-void main(){vec3 p=aP,n=aN;if(uTube>0.){float t=aP.x;vec3 c=mix(mix(uA,uB,t),mix(uB,uC,t),t),d=normalize(mix(uB-uA,uC-uB,t)+1e-5),s=normalize(cross(d,vec3(.01,.02,1.))),q=cross(d,s);n=s*aP.y+q*aP.z;p=c+n*uTube;}
- vL=p;vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*n;gl_Position=uP*uV*w;}`,
-`in vec3 vL,vW,vN;out vec4 o;uniform int uK;uniform vec3 uCol,uKey,uRim,uAmb;uniform float uGloss,uT,uEye,uOpen,uThink,uMirror,uTalk,uLit;uniform vec2 uLook;uniform vec3 uCam;uniform float uFloor;
-float rr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
-/* an eye or the mouth: a curved stroke of width w and height h */
-float arc(vec2 p,float w,float h){float x=clamp(p.x,-w,w);float d=1e3;for(int i=0;i<3;i++){float f=h*(1.-x*x/(w*w)),g=-2.*h*x/(w*w);x=clamp(x-((x-p.x)+(f-p.y)*g)/(1.+g*g+(f-p.y)*(-2.*h/(w*w))*.0),-w,w);}return length(p-vec2(x,h*(1.-x*x/(w*w))));}
-float AA(float d){return 1.-smoothstep(-fwidth(d),fwidth(d),d);}
-void main(){vec3 N=normalize(vN),V=normalize(uCam-vW),col=uCol;float gloss=uGloss,em=0.;vec3 glow=vec3(0.);
- vec3 teal=vec3(.082,.60,.55),dark=vec3(.035,.10,.135);
- if(uK==1&&vL.z>0.){vec2 p=vL.xy-vec2(0.,-.02);float s=rr(p,vec2(.81,.45),.42);float ring=smoothstep(.0,.035,s)*(1.-smoothstep(.035,.075,s));col*=1.-.22*ring;
-  float line=seg(vL.xy,vec2(-.43,.57),vec2(.43,.57))-.027;col=mix(col,teal,AA(line));
-  float v=AA(s);if(v>0.){vec3 scr=mix(dark,vec3(.13,.25,.30),smoothstep(-.5,.5,p.y));col=mix(col,scr,v);gloss=mix(gloss,1.6,v);
-   vec2 q=p-uLook*vec2(.17,.10);float e=1e3;
-   for(int i=0;i<2;i++){vec2 c=q-vec2(i==0?-.39:.39,.0);float a=arc(c-vec2(0.,-.02),.14,.14*uEye)-.042;float b=rr(c-vec2(0.,.03),vec2(.085,.155*max(uEye,.18)),.08);float d=mix(a,b,uOpen);
-    float th=length(q-vec2((float(i)-.5)*.0+(i==0?-.26:.26),.02+.05*sin(uT*5.+float(i)*2.)))-.075;e=min(e,mix(d,th,uThink));}
-   float th3=length(q-vec2(0.,.02+.05*sin(uT*5.+1.)))-.075;e=min(e,mix(1.,th3,step(.5,uThink)));
-   float m=arc(q-vec2(0.,-.21),.14,-.055)-.026;float tk=rr(q-vec2(0.,-.22),vec2(.10,.03+.07*uTalk),.03+.05*uTalk);m=mix(m,tk,step(.02,uTalk));e=min(e,mix(m,1.,uThink));
-   float on=AA(e)*v;em=on;glow=vec3(.46,.96,.90)*(on*1.15+v*.20*exp(-max(e,0.)*9.));}
- }
- if(uK==2&&vL.z>0.){vec2 p=vL.xy;float tr=max(dot(p-vec2(0.,.15),normalize(vec2(.857,-.514))),dot(p-vec2(0.,.15),normalize(vec2(-.857,-.514))));tr=max(tr,p.y-.62);col=mix(col,teal,AA(tr));
-  col=mix(col,vec3(.62,.72,.76),AA(seg(p,vec2(0.,.12),vec2(0.,-.42))-.009));vec2 b=p-vec2(.345,-.135);col=mix(col,vec3(.78,.94,.91),AA(rr(b,vec2(.15,.14),.07)));col=mix(col,teal,AA(min(rr(b,vec2(.085,.027),.024),rr(b,vec2(.027,.085),.024))));}
- if(uK==3){vec2 p=vL.xy;if(vL.z>0.){col=mix(col,teal,AA(.36-p.y));vec2 c=mat2(.707,.707,-.707,.707)*(p-vec2(0.,-.02));float k=rr(c,vec2(.26,.12),.12);col=mix(col,c.x>0.?teal:vec3(.86,.96,.94),AA(k));col=mix(col,teal,AA(abs(k)-.012));col=mix(col,vec3(.75,.82,.85),AA(min(seg(p,vec2(-.25,-.40),vec2(.25,-.40)),seg(p,vec2(-.25,-.49),vec2(.05,-.49)))-.018));}else col=mix(col,teal,AA(.36-p.y));}
- if(uK==4){col=mix(uCol,vec3(.93,.97,.97),smoothstep(-.006,.006,vL.x));}
- vec3 L=normalize(vec3(-.55,.75,.75)),R=reflect(-V,N);float nl=dot(N,L),wrap=clamp(nl*.62+.38,0.,1.);
- vec3 lit=col*(uAmb*(.62+.38*N.y)+uKey*wrap*wrap*1.02);
- float fr=pow(1.-max(dot(N,V),0.),3.2);float rimL=smoothstep(-.25,.75,dot(N,normalize(vec3(.85,.15,-.45))))+.55*smoothstep(-.1,.8,dot(N,normalize(vec3(-.9,.0,-.5))));
- lit+=uRim*fr*rimL*2.1;lit+=uRim*.16*max(dot(N,normalize(vec3(.8,-.45,.25))),0.)*col;
- float soft=smoothstep(.72,.90,dot(R,normalize(vec3(-.45,.72,.55))));float strip=smoothstep(.10,.02,abs(R.x-.62))*smoothstep(-.35,.25,R.y)*step(0.,R.z);
- lit+=gloss*(soft*.34*(uKey*.5+.5)+strip*.22*(uRim*.6+.4))*(1.-em);
- lit*=mix(.0,1.,uLit);vec3 c=lit*(1.-em*.9)+glow;c=c/(1.+max(max(c.r,c.g),c.b)*.10);c=pow(max(c,0.),vec3(.94));
- float a=mix(0.,1.,clamp(uLit*1.0+em+.0,0.,1.));if(uMirror>0.){float h=clamp((uFloor-vW.y)*.55,0.,1.);a=uMirror*(1.-h)*(1.-h)*uLit;}
- o=vec4(c*a,a);}`);
- const beads=prog(`in vec3 aP,aN;in vec4 aR;uniform mat4 uV,uP;uniform float uT,uMix,uSize,uSwirl,uDpr;uniform vec3 uFrom,uTo;uniform vec2 uSc,uPtr;uniform float uSpinA,uSpinB;out vec4 vC;out float vD;
-vec3 spin(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);}
-void main(){float k=clamp(uMix*1.7-aR.x*.7,0.,1.);k=k*k*(3.-2.*k);
- vec3 a=uFrom+spin(aP,uSpinA*uT)*uSc.x,b=uTo+spin(aN,uSpinB*uT)*uSc.y;vec3 p=mix(a,b,k);float m=sin(k*3.14159);
- vec3 dir=vec3(sin(aR.y*40.+uT*.7),cos(aR.z*37.+uT*.6),sin(aR.w*31.+uT*.8));p+=dir*m*uSwirl*(.5+aR.y);
- p+=dir*.018*uSc.y;vec2 d=p.xy-uPtr;float r=length(d);p.xy+=d/(r+.001)*.42*exp(-r*r*3.2);
- vec4 e=uV*vec4(p,1.);gl_Position=uP*e;gl_PointSize=uSize*uDpr*(.6+.75*aR.y)*(14./-e.z);
- vD=1.;vC=aR;}`,
-`in vec4 vC;in float vD;out vec4 o;uniform vec3 uKey,uRim,uC0,uC1,uC2,uC3;uniform float uA;
-void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;vec3 n=vec3(q.x,-q.y,sqrt(1.-r));vec3 c=vC.z<.36?uC0:vC.z<.66?uC1:vC.z<.86?uC2:uC3;
- float l=max(dot(n,normalize(vec3(-.5,.7,.6))),0.);vec3 k=c*(.42+.72*l)+pow(max(dot(n,normalize(vec3(-.4,.6,.75))),0.),22.)*.55+uRim*.35*pow(1.-n.z,2.);
- float a=smoothstep(1.,.72,r)*uA;o=vec4(k*a,a);}`);
- const blob=prog(`in vec3 aP,aN;uniform mat4 uM,uV,uP;out vec2 v;void main(){v=aP.xz*2.;gl_Position=uP*uV*uM*vec4(aP,1.);}`,`in vec2 v;out vec4 o;uniform float uA;void main(){float r=length(v);float a=uA*pow(max(1.-r,0.),1.7);o=vec4(vec3(.01,.0,.04)*a,a);}`);
- const M={head:mesh(rbox(2.06,1.30,1.42,.61,30)),neck:mesh(rbox(.36,.44,.36,.12,8)),ear:mesh(rbox(.27,.48,.50,.12,12)),torso:mesh(rbox(1.30,1.15,1.02,.42,26)),leg:mesh(rbox(.43,.60,.50,.19,14)),hand:mesh(rbox(.35,.35,.35,.175,14)),tube:mesh(tube()),pack:mesh(rbox(.92,1.22,.30,.05,14)),pill:mesh(rbox(1.5,.62,.62,.31,20)),
-  quad:mesh([[-.5,0,-.5,.5,0,-.5,.5,0,.5,-.5,0,.5],[0,1,0,0,1,0,0,1,0,0,1,0],[0,2,1,0,3,2]])};
- /* beads: each has a place in the shape it leaves and a place in the shape it goes to */
- const N=innerWidth<700?3200:7000,A=new Float32Array(N*3),B=new Float32Array(N*3),Rn=new Float32Array(N*4).map(Math.random);
- const bv=gl.createVertexArray();gl.bindVertexArray(bv);const bA=gl.createBuffer(),bB=gl.createBuffer(),bR=gl.createBuffer();[[bA,A,0,3],[bB,B,1,3]].forEach(([b,d,k,s])=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,s,gl.FLOAT,false,0,0)});
- {const l=gl.getAttribLocation(beads.p,'aR');gl.bindBuffer(gl.ARRAY_BUFFER,bR);gl.bufferData(gl.ARRAY_BUFFER,Rn,gl.STATIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,0,0)}
- const cache={};
- /* a drawing or a word becomes points; the result fits a box one unit high */
- const fromCanvas=draw=>{const W=1200,H=420,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.strokeStyle='#000';x.lineJoin=x.lineCap='round';draw(x,W,H);const d=x.getImageData(0,0,W,H).data,at=[];let x0=W,x1=0,y0=H,y1=0;
-  for(let y=0;y<H;y+=2)for(let i=0;i<W;i+=2)if(d[(y*W+i)*4+3]>128){at.push(i,y);x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-  const o=new Float32Array(N*3),n=at.length/2||1,h=Math.max(1,y1-y0),w=Math.max(1,x1-x0);for(let i=0;i<N;i++){const k=(Math.random()*n|0)*2;o[i*3]=((at[k]||W/2)-(x0+x1)/2+Math.random()*2)/h;o[i*3+1]=-((at[k+1]||H/2)-(y0+y1)/2+Math.random()*2)/h;o[i*3+2]=(Math.random()-.5)*.13}return{p:o,ar:w/h,spin:0}};
- const shapes={ring:()=>{const o=new Float32Array(N*3);for(let i=0;i<N;i++){const a=Math.random()*6.283,r=.80+Math.pow(Math.random(),1.6)*.36,t=.30;const x=Math.cos(a)*r,z=Math.sin(a)*r,y=(Math.random()-.5)*.035;o[i*3]=x;o[i*3+1]=y+0*t;o[i*3+2]=z}return{p:o,ar:1.4,spin:.16,ring:1}},
-  dust:()=>{const o=new Float32Array(N*3);for(let i=0;i<N;i++){const far=i%9;o[i*3]=(Math.random()-.5)*2.6*(far?1.6:1);o[i*3+1]=(Math.random()-.5)*1.6*(far?1.5:1);o[i*3+2]=(far?-3-Math.random()*7:-Math.random())*.35}return{p:o,ar:1.6,spin:.012}},
-  warn:()=>fromCanvas((x,W,H)=>{x.lineWidth=30;x.beginPath();x.moveTo(W/2,34);x.lineTo(W/2+190,366);x.lineTo(W/2-190,366);x.closePath();x.stroke();x.lineWidth=36;x.beginPath();x.moveTo(W/2,150);x.lineTo(W/2,248);x.stroke();x.beginPath();x.arc(W/2,310,20,0,7);x.fill()}),
-  leaflet:()=>fromCanvas((x,W,H)=>{x.lineWidth=16;x.beginPath();x.roundRect(W/2-130,20,260,380,26);x.stroke();x.lineWidth=17;[[110,-80,80],[165,-80,80],[220,-80,80],[275,-80,80],[330,-80,10]].forEach(([y,a,b])=>{x.beginPath();x.moveTo(W/2+a,y);x.lineTo(W/2+b,y);x.stroke()})}),
-  swap:()=>fromCanvas((x,W,H)=>{x.lineWidth=26;[[140,1],[280,-1]].forEach(([y,s])=>{x.beginPath();x.moveTo(W/2-190*s,y);x.lineTo(W/2+190*s,y);x.moveTo(W/2+110*s,y-66);x.lineTo(W/2+190*s,y);x.lineTo(W/2+110*s,y+66);x.stroke()})}),
-  lens:()=>fromCanvas((x,W,H)=>{x.lineWidth=32;x.beginPath();x.arc(W/2-34,176,128,0,7);x.stroke();x.lineWidth=44;x.beginPath();x.moveTo(W/2+66,276);x.lineTo(W/2+158,368);x.stroke()}),
-  pill:()=>{const o=new Float32Array(N*3);for(let i=0;i<N;i++){let x,y,z;do{x=(Math.random()-.5)*2.4;y=Math.random()-.5;z=Math.random()-.5}while(Math.hypot(Math.max(Math.abs(x)-.7,0),y,z)>.5);const l=Math.hypot(Math.max(Math.abs(x)-.7,0),y,z)||1,k=.5/l*(.86+.14*Math.random()),cx=Math.sign(x)*Math.min(Math.abs(x),.7);o[i*3]=cx+(x-cx)*k;o[i*3+1]=y*k;o[i*3+2]=z*k}return{p:o,ar:2.4,spin:0}}};
- const shapeOf=n=>{if(cache[n])return cache[n];const w=n.startsWith('word:')&&n.slice(5);return cache[n]=w?fromCanvas((x,W,H)=>{let f=300;do{x.font=`700 ${f}px "Readex Pro",sans-serif`;f-=8}while(x.measureText(w).width>W-60&&f>40);x.textAlign='center';x.textBaseline='middle';x.fillText(w,W/2,H/2)}):shapes[n]()};
- const sp=(v,k=90,c=17)=>({v,t:v,d:0,k,c});const stepS=(s,dt)=>{if(calm.matches){s.v=s.t;return s.v}const n=Math.max(1,Math.ceil(dt/.012));for(let i=0;i<n;i++){const h=dt/n;s.d+=((s.t-s.v)*s.k-s.d*s.c)*h;s.v+=s.d*h}return s.v};
- const bot={x:sp(0,46,11.5),y:sp(0,46,11.5),h:sp(.6,52,12),yaw:sp(0,60,11),lx:sp(0,130,18),ly:sp(0,130,18),tilt:sp(0,70,10),lit:sp(0,7,5.4),hop:sp(0,190,11),lean:sp(0,50,11),pk:sp(0,60,11),wv:sp(0,60,11),pt:sp(0,60,11),th:sp(0,140,22),op:sp(0,170,22),sh:sp(1,240,26)};
- const cols={key:[1,1,1],rim:[1,.5,.3],amb:[.4,.4,.5]},tgt={key:[1,.95,.9],rim:[1,.45,.25],amb:[.42,.40,.52]};
- const pill={o:sp(0,30,9)};
- let flip=1,mood='idle',talk=0,ptr=[.5,.42],gaze=null,shy=false,last=0,raf=0,t=0,blinkAt=2.4,cur=null,mixv=1,fromS=null,toS=null,fromP=[0,0,0,1],toP=sp3(),spinA=0,spinB=0,alpha=sp(0,20,8),first=true,docX=0,W=0,H=0,dpr=1,slow=0,quality=1,born=performance.now(),pressed=0;
- function sp3(){return{x:sp(0,46,12),y:sp(0,46,12),s:sp(1,46,12)}}
- const size=()=>{W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,W<700?2:1.75)*quality;canvas.width=W*dpr|0;canvas.height=H*dpr|0;asp=W/H;persp()};
- const toWorld=(px,py)=>[(px/W-.5)*HV*asp,(.5-py/H)*HV];
- const draw=(m,mat,{k=0,c=[1,1,1],g=.8,tb=0,a,b,d}={})=>{const u=body.u;gl.bindVertexArray(m.v);gl.uniformMatrix4fv(u.uM,false,mat);gl.uniform1i(u.uK,k);gl.uniform3fv(u.uCol,c);gl.uniform1f(u.uGloss,g);gl.uniform1f(u.uTube,tb);if(tb){gl.uniform3fv(u.uA,a);gl.uniform3fv(u.uB,b);gl.uniform3fv(u.uC,d)}gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)};
- const SHELL=[.93,.95,.965],TEAL=[.082,.60,.55],mixA=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
- const robot=base=>{const s=bot,br=Math.sin(t*1.5)*.012,lk=[s.lx.v,s.ly.v];
-  const B0=all(base,RY(s.yaw.v),RZ(s.lean.v*.5));
-  draw(M.leg,all(B0,T(-.325,.405,0)),{c:SHELL});draw(M.leg,all(B0,T(.305,.405,0)),{c:SHELL});
-  const Tm=all(B0,T(0,.95+br,0),RY(lk[0]*.10),RX(-lk[1]*.03));draw(M.torso,Tm,{k:2,c:SHELL});draw(M.neck,all(B0,T(0,1.60+br,0)),{c:TEAL,g:.5});
-  const Hd=all(B0,T(0,1.68+br*1.6,0),RZ(s.tilt.v+lk[0]*.03),RY(lk[0]*.42),RX(-lk[1]*.26),T(0,.60,.02));draw(M.head,Hd,{k:1,c:SHELL,g:1});draw(M.ear,all(Hd,T(-1.02,0,0)),{c:TEAL});draw(M.ear,all(Hd,T(1.02,0,0)),{c:TEAL});
-  /* arms: at rest, resting on a counter, waving, or holding up the pack */
-  const sw=Math.sin(t*1.5)*.02,L0=[-.55,1.24,.05],R0=[.55,1.22,.05];
-  let La=[-.94,.98,.10],Lb=[-.84,.60+sw,.24],Ra=[.94,.98,.10],Rb=[.84,.60-sw,.24];
-  const ck=s.pk.v;La=mixA(La,[-1.16,1.02,.45],ck);Lb=mixA(Lb,[-.92,1.13,1.0],ck);Ra=mixA(Ra,[1.16,1.02,.45],ck);Rb=mixA(Rb,[.92,1.13,1.0],ck);
-  const wv=s.wv.v;Ra=mixA(Ra,[1.16,1.02,.25],wv);Rb=mixA(Rb,[1.18+Math.sin(t*7)*.13*wv,1.72,.40],wv);
-  const pt=s.pt.v;Ra=mixA(Ra,[1.08,.86,.42],pt);Rb=mixA(Rb,[1.14,1.16+Math.sin(t*1.4)*.02,.66],pt);
-  draw(M.tube,Tm2(B0),{c:SHELL,tb:.150,a:L0,b:La,d:Lb});draw(M.hand,all(B0,T(...Lb)),{c:SHELL});draw(M.tube,Tm2(B0),{c:SHELL,tb:.150,a:R0,b:Ra,d:Rb});draw(M.hand,all(B0,T(...Rb)),{c:SHELL});
-  if(pt>.16)draw(M.pack,all(B0,T(Rb[0]+.10,Rb[1]+.40,Rb[2]-.06),RY(-.32+Math.sin(t*.9)*.12),RZ(-.12),S(pt,pt,pt)),{k:3,c:[.96,.97,.98],g:.4})};
- const Tm2=b=>b;
- const drops=[];
- const PILLS=[[-.40,.30,-2.2,.62,.5],[.41,.33,-3.2,.72,2.1],[-.31,-.34,-1.2,.40,3.7],[.35,-.30,-1.8,.50,5.2],[-.47,-.06,-4,.60,1.2],[.47,.02,-4.6,.70,4.4],[-.14,.43,-5,.46,2.9],[.19,.44,-4.2,.42,.2]];
- const seen=q=>{for(const e of document.querySelectorAll(q))if(e.offsetWidth&&e.offsetHeight)return e;return null};
- function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(document.hidden)return;t+=dt;
-  if(t>2&&t<9){slow=slow*.95+dt*.05;if(slow>.030&&quality>.55){quality*=.8;slow=.018;size()}}
-  const slot=seen('[data-bot]'),bs=seen('[data-beads]');
-  if(slot){const r=slot.getBoundingClientRect(),pose=slot.dataset.bot;
-   const cx=r.left+r.width/2,by=r.bottom,h=r.height;/* the slot is the robot from foot to antenna line */
-   if(slot.dataset.fixed==null){const sy=scrollY;bot.y.v+=(docX-sy);docX=sy;/* travels with the page */}else docX=scrollY;
-   bot.x.t=cx;bot.y.t=by;bot.h.t=h;if(first){bot.x.v=cx;bot.y.v=by;bot.h.v=h;first=false}
-   bot.pk.t=pose==='counter'?1:0;bot.wv.t=pose==='wave'?1:0;bot.pt.t=pose==='show'?1:0;bot.yaw.t=+(slot.dataset.yaw||0)*(document.documentElement.dir==='rtl'?-1:1);bot.lit.t=1;flip=slot.dataset.flip!=null?-1:1;
-  }else{bot.lit.t=0}
-  bot.tilt.t=mood==='think'?.16:0;bot.th.t=mood==='think'?1:0;bot.op.t=mood==='attend'?1:0;
-  const F=flip;const g=gaze||ptr,hx=bot.x.v/W,hy=(bot.y.v-bot.h.v*.74)/H;const cl=v=>Math.max(-1,Math.min(1,v));
-  bot.lx.t=shy?.35:F*cl((g[0]-hx)*1.9)+(mood==='think'?Math.sin(t*.9)*.25:0);bot.ly.t=shy?-.5:cl((hy-g[1])*1.8);if(!gaze&&t-ptr[2]>4){bot.lx.t=Math.sin(t*.45)*.35;bot.ly.t=Math.sin(t*.32)*.14}
-  if(t>blinkAt){blinkAt=t+2.6+Math.random()*3.4;bot.sh.v=.0}bot.sh.t=shy?0:1;
-  for(const k in bot)stepS(bot[k],dt);for(const k in cols)for(let i=0;i<3;i++)cols[k][i]+=(tgt[k][i]-cols[k][i])*Math.min(1,dt*2.2);
-  talk=Math.max(0,talk-dt);
-  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  const V=T(0,0,-CAM),sc=bot.h.v/H*HV/3.02,[wx,wy]=toWorld(bot.x.v,bot.y.v),fly=Math.min(1,Math.abs(bot.x.d)/W*.9+Math.abs(bot.y.d)/H*.7);
-  const float=(slot&&slot.dataset.bot==='float'?Math.sin(t*1.3)*.07:0)+bot.hop.v;bot.lean.t=cl(-bot.x.d/W*.55);
-  const lit=bot.lit.v;
-  if(lit>.004||slot){
-   const base=all(T(wx,wy+float*sc,0),S(sc*F,sc,sc),T(0,-.10,0));
-   gl.useProgram(blob.p);gl.uniformMatrix4fv(blob.u.uV,false,V);gl.uniformMatrix4fv(blob.u.uP,false,P);gl.depthMask(false);
-   if(slot&&slot.dataset.floor!=null){gl.uniformMatrix4fv(blob.u.uM,false,all(T(wx,wy+.01,0),RX(.10),S(sc*3.1,1,sc*1.7)));gl.uniform1f(blob.u.uA,.62*lit*(1-fly));gl.bindVertexArray(M.quad.v);gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0)}
-   gl.depthMask(true);gl.useProgram(body.p);const u=body.u;gl.uniformMatrix4fv(u.uV,false,V);gl.uniformMatrix4fv(u.uP,false,P);gl.uniform3f(u.uCam,0,0,CAM);gl.uniform3fv(u.uKey,cols.key);gl.uniform3fv(u.uRim,cols.rim);gl.uniform3fv(u.uAmb,cols.amb);
-   gl.uniform1f(u.uT,t);gl.uniform1f(u.uEye,Math.max(.02,bot.sh.v));gl.uniform1f(u.uOpen,cl(bot.op.v));gl.uniform1f(u.uThink,Math.max(0,cl(bot.th.v)));gl.uniform1f(u.uTalk,talk>0?.5+.5*Math.sin(t*17)*Math.sin(t*5.3):0);gl.uniform2f(u.uLook,bot.lx.v,bot.ly.v);gl.uniform1f(u.uLit,Math.max(0,cl(lit)));gl.uniform1f(u.uFloor,wy);
-   if(slot&&slot.dataset.floor==='mirror'){gl.uniform1f(u.uMirror,.30);gl.cullFace(gl.BACK);robot(all(T(wx,wy-.0-float*sc,0),S(sc*F,-sc,sc),T(0,-.10,0)));gl.clear(gl.DEPTH_BUFFER_BIT)}
-   gl.uniform1f(u.uMirror,0);robot(base);
-   pill.o.t=slot&&slot.dataset.pills!=null?1:0;stepS(pill.o,dt);const po=pill.o.v;
-   if(po>.01)PILLS.forEach(([x,y,z,s,f],i)=>{const e=1+(1-po)*2.2,q=HV*(CAM-z)/CAM;draw(M.pill,all(T(x*q*asp*e+(ptr[0]-.5)*z*.18,y*q*e+Math.sin(t*.7+f)*.10-(ptr[1]-.5)*z*.12,z),RZ(f+t*.16*(i%2?1:-1)),RY(t*.3+f),S(s,s,s)),{k:4,c:i%3===0?[1,.72,.20]:i%3===1?TEAL:[1,.36,.30],g:1.1})});
-  }
-  if(drops.length){gl.useProgram(body.p);gl.uniform1f(body.u.uMirror,0);gl.uniform1f(body.u.uLit,1);const g=seen('[data-ground]'),fl=g?toWorld(0,g.getBoundingClientRect().top)[1]:-HV/2-1;
-   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.v[1]-=11*dt;for(let j=0;j<3;j++)d.p[j]+=d.v[j]*dt;d.a+=d.w*dt;d.b+=d.w*.7*dt;if(!g&&d.p[1]<fl+.1);else if(d.p[1]<fl+.12&&d.v[1]<0&&d.n<3){d.v[1]*=-.42;d.v[0]*=.7;d.w*=.6;d.n++}
-    if(d.p[1]<-HV/2-1.5){drops.splice(i,1);continue}draw(M.pill,all(T(...d.p),RZ(d.a),RY(d.b),S(d.s,d.s,d.s)),{k:4,c:d.c,g:1.1})}}
-  /* beads */
-  if(bs){const n=bs.dataset.beads,r=bs.getBoundingClientRect();const s=shapeOf(n);
-   if(n!==cur){if(toS){const k=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const S0=fromP[3],S1=toP.s.v,ca=spinA*t,cb=spinB*t,ro=(P3,i,a)=>{const c=Math.cos(a),q=Math.sin(a);return[c*P3[i]+q*P3[i+2],P3[i+1],c*P3[i+2]-q*P3[i]]};
-      for(let i=0;i<N;i++){const m=k(mixv*1.7-Rn[i*4]*.7),a=ro(A,i*3,ca),b=ro(B,i*3,cb);for(let j=0;j<3;j++){const c0=j===0?fromP[0]:j===1?fromP[1]:0,c1=j===0?toP.x.v:j===1?toP.y.v:0;A[i*3+j]=(c0+a[j]*S0)*(1-m)+(c1+b[j]*S1)*m}}fromP=[0,0,0,1];spinA=0;mixv=0}else{for(let i=0;i<N*3;i++)A[i]=s.p[i]*3.4;mixv=0;fromP=[0,0,0,1]}
-     B.set(s.p);spinB=s.spin;gl.bindBuffer(gl.ARRAY_BUFFER,bA);gl.bufferSubData(gl.ARRAY_BUFFER,0,A);gl.bindBuffer(gl.ARRAY_BUFFER,bB);gl.bufferSubData(gl.ARRAY_BUFFER,0,B);cur=n;toS=s}
-   const [bx,by]=toWorld(r.left+r.width/2,r.top+r.height/2),fit=s.ring?Math.min(r.width/W*HV*asp/2,99):Math.min(r.height/H*HV,r.width/W*HV*asp/s.ar);toP.x.v=toP.x.t=bx;toP.y.v=toP.y.t=by;toP.s.v=toP.s.t=fit}
-  alpha.t=bs?1:0;stepS(alpha,dt);
-  if(alpha.v>.01&&toS){mixv=calm.matches?1:Math.min(1,mixv+dt/1.55);gl.useProgram(beads.p);const u=beads.u;gl.bindVertexArray(bv);gl.uniformMatrix4fv(u.uV,false,toS.ring?all(T(0,0,-CAM),T(toP.x.v,toP.y.v,0),RZ(-.16),RX(.34),T(-toP.x.v,-toP.y.v,0)):T(0,0,-CAM));gl.uniformMatrix4fv(u.uP,false,P);gl.uniform1f(u.uT,t);gl.uniform1f(u.uMix,mixv);gl.uniform1f(u.uSize,(W<700?3.4:5.2)*Math.min(1.25,Math.max(.8,H/900)));gl.uniform1f(u.uDpr,dpr);gl.uniform1f(u.uSwirl,1.05);
-   gl.uniform3f(u.uFrom,fromP[0],fromP[1],0);gl.uniform3f(u.uTo,toP.x.v,toP.y.v,0);gl.uniform2f(u.uSc,fromP[3],toP.s.v);gl.uniform1f(u.uSpinA,spinA);gl.uniform1f(u.uSpinB,spinB);const pw=toWorld(ptr[0]*W,ptr[1]*H);gl.uniform2f(u.uPtr,pw[0],pw[1]);gl.uniform3fv(u.uKey,cols.key);gl.uniform3fv(u.uRim,cols.rim);
-   gl.uniform3f(u.uC0,.98,.98,1);gl.uniform3f(u.uC1,.10,.78,.70);gl.uniform3f(u.uC2,1,.74,.24);gl.uniform3f(u.uC3,1,.42,.34);gl.uniform1f(u.uA,cl(alpha.v));gl.depthMask(false);gl.drawArrays(gl.POINTS,0,N);gl.depthMask(true)}
-  if(calm.matches){cancelAnimationFrame(raf);raf=0}}
- const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
- addEventListener('resize',()=>{size();kick()});addEventListener('scroll',kick,{passive:true});
- addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ptr=[e.clientX/W,e.clientY/H,t]},{passive:true});ptr[2]=-9;
- const write=e=>{const el=e.target;if(!el||!el.matches)return;if(e.type==='focusout'){gaze=null;shy=false;if(mood==='attend')mood='idle';return}
-  if(!el.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea'))return;shy=el.matches('input[autocomplete$=password]');if(mood!=='think')mood='attend';const r=el.getBoundingClientRect(),w=Math.min(r.width-24,(el.value||'').length*10+20);gaze=[(document.documentElement.dir==='rtl'?r.right-w:r.left+w)/W,(r.top+r.height/2)/H]};
- ['focusin','input','focusout'].forEach(n=>document.addEventListener(n,write));
- size();document.body.prepend(canvas);document.documentElement.dataset.stage='1';kick();
- return{light(o){Object.assign(tgt,o);kick()},think(v){mood=v?'think':'idle';kick()},say(s=2.2){talk=s},hop(){if(calm.matches)return;bot.hop.d+=2.6;bot.yaw.v-=Math.PI*2;talk=.7},
-  /* a handful of capsules thrown in the air */
-  burst(px,py,n=26){if(calm.matches)return;const[x,y]=toWorld(px,py);for(let i=0;i<n&&drops.length<90;i++)drops.push({p:[x+(Math.random()-.5)*.5,y,.2+Math.random()*1.4],v:[(Math.random()-.5)*6.5,4+Math.random()*4.6,(Math.random()-.4)*2],a:Math.random()*6,b:Math.random()*6,w:(Math.random()-.5)*14,s:.16+Math.random()*.15,n:0,c:i%3===0?[1,.62,.14]:i%3===1?TEAL:[.93,.20,.22]});kick()},wake(){bot.lit.v=0},refont(){for(const k in cache)if(k.startsWith('word:'))delete cache[k];cur=null},kick}
-})();
+const Stage=null;
 const reduced=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* true once the element has been on screen: demonstrations play when they are seen, not before */
 function useSeen(ref,part=.35){const [seen,set]=useState(!('IntersectionObserver' in window)||reduced());
@@ -1100,74 +872,66 @@ const QW=/^(what|what's|whats|which|who|how|can|could|is|are|am|should|shall|doe
 const QA=/^(هل|ما|ماذا|كيف|متى|لماذا|لم|أي|كم|ممكن|يمكن|اشرح|أين)(\s|$)/;
 const isQ=x=>{x=(x||'').trim();return !!x&&(/[?؟]/.test(x)||QW.test(x)||QA.test(x)||/alternativ|بدائل|بديل/i.test(x)||x.split(/\s+/).length>=4)};
 const UNI={en:'Graduation project, Faculty of IT',ar:'مشروع تخرج، كلية تكنولوجيا المعلومات'};
-const URLP=new URLSearchParams(location.search);const LOOK=(new URLSearchParams(location.search).get('design')||'1').replace(/[^1-5]/g,'')||'1';document.documentElement.dataset.look=LOOK==='2'?'1':LOOK;
-/* The pharmacy behind every page: two pictures of one room, lights down and lights up. Each page looks at another shelf. */
-function Shop({route,dark}){const [on,setOn]=useState(()=>!!window.__lit||reduced());
- useEffect(()=>{window.__lit=true;const id=setTimeout(()=>setOn(true),on?0:700);return()=>clearTimeout(id)},[]);
- useEffect(()=>{if(!Stage)return;Stage.light(LOOK==='3'?{key:[1,.93,.90],rim:[1,.42,.30],amb:[.44,.34,.50]}:LOOK==='4'?{key:[1,.98,.92],rim:[1,.55,.25],amb:[.70,.62,.50]}:LOOK==='5'?{key:[1,1,1],rim:[.55,.80,1],amb:[.62,.68,.78]}:dark?{key:[1,.90,.78],rim:[1,.62,.30],amb:[.34,.30,.30]}:{key:[1,.99,.97],rim:[.72,.90,1],amb:[.66,.68,.70]})},[dark]);
- return html`<div id="shop" data-at=${route} className=${on?'is-on':''} aria-hidden="true"><div className="cam"><img src="pharmacy-day.webp" alt="" className=${dark?'':'on'}/><img src="pharmacy-night.webp" alt="" className=${dark?'on':''}/></div><i></i><i></i><i></i><i></i><i></i><div className="dim"></div></div>`}
-/* Where the robot stands. The drawing inside shows only when 3D is not available. */
-const Bot=({pose='idle',cls='',k='dash',floor,pills,fixed,yaw,flip,...p})=>html`<div className=${'bot '+cls} data-bot=${pose} data-floor=${floor?(floor==='mirror'?'mirror':''):undefined} data-pills=${pills?'':undefined} data-fixed=${fixed?'':undefined} data-yaw=${yaw} data-flip=${flip?'':undefined} aria-hidden="true" ...${p}>${!Stage&&html`<${Robot} k=${k}/>`}</div>`;
+const URLP=new URLSearchParams(location.search);const LOOK='1';document.documentElement.dataset.look='1';
 /* A medicine as a box: it stands on the shelf, turns when pointed at, and travels to its own page */
 const BOXC=['#D7263D','#E8622C','#E79A1C','#2E9E6B','#0E7C86','#1B6CA8','#3E4EB8','#7A3E9D','#C2417C','#2B3A55'];
 const hash=s=>{let h=7;for(const c of s||'')h=(h*31+c.charCodeAt(0))>>>0;return h};
 function Pack({id,name,sub='',cls=''}){const h=hash((name||'').toLowerCase().split(/[ ,]/)[0]),c=BOXC[h%10],c2=BOXC[(h>>3)%10===h%10?(h+3)%10:(h>>3)%10],n=(name||'').length;
  const inner=html`<span className=${'pack v'+(h>>5)%4+' '+cls} style=${{'--c':c,'--c2':c2}} aria-hidden="true"><span className="pf"><b dir="auto" className=${n>34?'xs':n>18?'sm':''}>${name}</b><i dir="auto">${sub}</i><u></u></span><span className="ps"></span><span className="pt"></span></span>`;
- return FM&&id?html`<${FM.motion.span} className="pack-w" layoutId=${'pack-'+id} transition=${{type:'spring',stiffness:170,damping:24}}>${inner}</${FM.motion.span}>`:html`<span className="pack-w">${inner}</span>`}
+ return html`<span className="pack-w" data-pack=${id||undefined}>${inner}</span>`}
 const SPELL={en:[['brufin','Brufen','Ibuprofen'],['panadool','Panadol','Paracetamol'],['ogmentin','Augmentin','Amoxicillin']],ar:[['بروفن','بروفين','Ibuprofen'],['بندول','بنادول','Paracetamol'],['اوجمنتين','أوغمنتين','Amoxicillin']]};
 const SOURCES=['DailyMed','openFDA','RxNorm','FDA Orange Book','Palestinian National Formulary','Ministry of Health lists','Company leaflets','Palestinian university studies'];
-const POSES=['counter','show','counter','wave'];
+/* a realistic object, larger */
+const Obj=({n,s=64})=>html`<img className="ri" src=${'i/'+n+'.webp'} alt="" width=${s} height=${s} loading="lazy" decoding="async"/>`;
+const Shot=({n,cls=''})=>html`<figure className=${'shot '+cls}><img src=${'p/'+n+'.webp'} alt="" width="1600" height="1067" loading="lazy" decoding="async"/></figure>`;
 function Home({t,go,setQ,lang}){
- const [v,setV]=useState('');const [typing,setTyping]=useState(false);const inRef=useRef(null),tRef=useRef(null),track=useRef(null);
- const [step,setStep]=useState(0);const [pose,setPose]=useState(0);const [pick,setPick]=useState(0);const [fixed,setFixed]=useState(false);const [who,setWho]=useState('preg');
- const [opening]=useState(()=>!window.__paOpened&&!reduced());
+ const [v,setV]=useState('');const [typing,setTyping]=useState(false);const inRef=useRef(null),tRef=useRef(null),hero=useRef(null);
+ const [pick,setPick]=useState(0);const [fixed,setFixed]=useState(false);const [who,setWho]=useState('preg');const demo=useRef(null);const seen=useSeen(demo,.5);
  const {live}=useApp();
  const tries=lang==='ar'?(live?['بروفين','ما استخدامات Tylenol Extra Strength؟','هل الإيبوبروفين آمن أثناء الحمل؟']:['بروفين 400','بدائل أوغمنتين','هل البروفين آمن أثناء الحمل؟']):live?['ibuprofn','What is Tylenol Extra Strength used for?','Is ibuprofen safe in pregnancy?']:['brufin 400','Alternatives to Augmentin','Is ibuprofen safe in pregnancy?'];
  const q=v.trim();const asks=isQ(q);
- const toss=()=>{if(Stage)Stage.burst(innerWidth/2,innerHeight*.58,34)};
- const route=x=>{toss();if(isQ(x)){go('assistant',{ask:x})}else{setQ(x);go('search')}};
+ const route=x=>{if(isQ(x)){go('assistant',{ask:x})}else{setQ(x);go('search')}};
  const sub=e=>{e.preventDefault();if(!q){inRef.current&&inRef.current.focus();return}route(q)};
  const onIn=e=>{setV(e.target.value);setTyping(true);clearTimeout(tRef.current);tRef.current=setTimeout(()=>setTyping(false),700)};
- useEffect(()=>{window.__paOpened=true;if(opening&&Stage)Stage.wake();return()=>clearTimeout(tRef.current)},[]);
- /* the robot keeps itself busy at the counter */
- useEffect(()=>{if(reduced())return;const id=setInterval(()=>setPose(p=>(p+1)%4),4600);return()=>clearInterval(id)},[]);
- useEffect(()=>{const f=()=>{const el=track.current;if(!el)return;const n=Math.max(0,Math.min(5,Math.round(-el.getBoundingClientRect().top/innerHeight)));setStep(n)};f();addEventListener('scroll',f,{passive:true});return()=>removeEventListener('scroll',f)},[]);
- /* the word is first written wrong, then the same beads write it right */
- useEffect(()=>{setFixed(false);if(step!==1)return;const id=setTimeout(()=>setFixed(true),reduced()?0:2300);return()=>clearTimeout(id)},[step,pick,lang]);
+ useEffect(()=>()=>clearTimeout(tRef.current),[]);
+ /* the word is shown as typed, then corrected */
+ useEffect(()=>{setFixed(false);if(!seen)return;const id=setTimeout(()=>setFixed(true),reduced()?0:1300);return()=>clearTimeout(id)},[seen,pick,lang]);
+ /* the room shifts a little with the pointer */
+ const move=e=>{const el=hero.current;if(!el||reduced())return;el.style.setProperty('--hx',(e.clientX/innerWidth*2-1).toFixed(3));el.style.setProperty('--hy',(e.clientY/innerHeight*2-1).toFixed(3))};
  const [bad,good,ing]=SPELL[lang][pick],w=byId.brufen400.w;
- const shape=['ring','word:'+(fixed?good:bad),'warn','leaflet','pill','dust'][step];
- const jump=n=>track.current&&scrollTo({top:track.current.offsetTop+n*innerHeight,behavior:reduced()?'auto':'smooth'});
- const act=n=>({className:'act a'+n+(step===n?' on':''),inert:step===n?undefined:''});
- return html`<div className=${'home-view'+(opening?' is-opening':'')} ref=${track}><div className="set" data-step=${step}>
-  <h1 className="giant" id="hx-title"><span>${t.h1a}</span> <span>${t.h1b}</span></h1>
-  <${Bot} cls="hero-bot" fixed=${1} flip=${LOOK>'3'&&step===0?lang!=='ar':lang==='ar'} pose=${step===0||step===5?(LOOK>'3'?['wave','idle'][pose%2]:LOOK>'2'?['show','wave','show','idle'][pose]:POSES[pose]):step===3||step===1?'show':step===4?'wave':'idle'} pills=${step===0||step===5} onClick=${()=>{if(Stage){Stage.hop();toss()}}}/>
-  <div className="hero-beads" data-beads=${LOOK>'3'&&step===0?undefined:shape} aria-hidden="true"></div>
-  <div className="deco" aria-hidden="true"><${Pack} name="Vitamin C" sub="1000 mg"/><${Pack} name="Pain Relief" sub="400 mg"/><${Pack} name="Omega 3" sub="Capsules"/></div>
-  <div className="counter" aria-hidden="true"><img src="counter-day.webp" alt=""/><img className="n" src="counter-night.webp" alt=""/></div>
-  <section ...${act(0)} aria-labelledby="hx-title">
-   <p className="lead">${t.lead}</p>
+ const WAYS=[['search','Find a medicine','By name or ingredient, even misspelled',()=>go('search')],['camera','Photograph the box','The name is read from your photo',()=>go('search')],['assistant','Ask the assistant','Answers with their source',()=>go('assistant')],['alternatives','Compare alternatives','Ingredient, strength and form',()=>go('alternatives')]];
+ return html`<div className="home2">
+  <section className="hero2" ref=${hero} onPointerMove=${move} aria-labelledby="hx-title"><div className="hero2-bg" aria-hidden="true"><img className="n" src="p/room-night.webp" alt=""/><img className="d" src="p/room-day.webp" alt=""/></div>
+   <div className="hero2-in"><h1 id="hx-title"><span>${t.h1a}</span> <span>${t.h1b}</span></h1><p className="lead">${t.lead}</p>
    <form className="hs" role="search" onSubmit=${sub}>
     <label className="sr" htmlFor="hq">${t.ph}</label>
-    <div className="hs-in"><span className=${'hs-ic'+(typing?' is-busy':'')} aria-hidden="true"><${Ic} n="search" s=${22}/></span>
+    <div className="hs-in"><span className=${'hs-ic'+(typing?' is-busy':'')} aria-hidden="true"><${Ic} n="search" s=${24}/></span>
     <input id="hq" dir="auto" ref=${inRef} value=${v} onInput=${onIn} placeholder=${t.hph} autoComplete="off" spellCheck="false" aria-describedby="hq-hint" enterKeyHint=${asks?'send':'search'}/>
     ${v&&html`<button type="button" className="hs-clear" aria-label=${t.clear} onClick=${()=>{setV('');inRef.current&&inRef.current.focus()}}><${Ic} n="x" s=${16}/></button>`}</div>
     <button className="btn p hs-go" key=${q?(asks?'a':'s'):'e'}><${Ic} n=${q&&!asks?'search':'assistant'} s=${18}/><span>${q?(asks?t.askBtn:t.findBtn):t.ask}</span></button>
    </form>
    <div className="hs-try"><span className="hs-tryl">${t.tryl}</span>${tries.map(x=>html`<button key=${x} className="hs-chip" onClick=${()=>route(x)}><${Ic} n=${isQ(x)?'assistant':'capsule'} s=${16}/><span dir="auto">${x}</span></button>`)}</div>
-   <p className="sr" id="hq-hint">${t.hint}</p>
-  </section>
-  <section ...${act(1)}><h2>Misspelled, still found</h2><p>Pick a misspelled name and watch it get corrected.</p>
+   <p className="sr" id="hq-hint">${t.hint}</p></div></section>
+  <nav className="ways" aria-label="Sections"><ul>${WAYS.map(([n,a,b,f])=>html`<li key=${n}><button onClick=${f}><${Obj} n=${n} s=${66}/><span><strong>${a}</strong><small>${b}</small></span></button></li>`)}</ul></nav>
+  <section className="feat"><${Shot} n="scan"/><div ref=${demo}><h2>Photograph the box</h2><p>Point the camera at the medicine box and its name is read for you. If you type it, misspellings are corrected.</p>
    <div className="spell-ex" role="group" aria-label="Example medicine names">${SPELL[lang].map(([b],i)=>html`<button key=${b} className="pill" aria-pressed=${pick===i} onClick=${()=>{setFixed(false);setPick(i)}}><bdi>${b}</bdi></button>`)}</div>
-   <p className="found" role="status">${fixed&&html`<span className="chip c-mint"><${Ic} n="check" s=${16}/>Corrected spelling</span> <strong><bdi>${good}</bdi></strong> <span>${ingAr(ing)}</span>`}</p></section>
-  <section ...${act(2)}><h2>Warnings for your case</h2><p>Say who the medicine is for, and the label warning that fits comes first. This example is Brufen 400.</p>
+   <p className="found" role="status">${fixed&&html`<span className="chip c-mint"><${Ic} n="check" s=${16}/>Corrected spelling</span> <strong><bdi>${good}</bdi></strong> <span>${ingAr(ing)}</span>`}</p></div></section>
+  <section className="feat alt"><${Shot} n="leaflet"/><div><h2>The leaflet in one clear line</h2><p>Dense label text becomes plain English or Arabic, with the original one tap away.</p><blockquote><${Obj} n="leaflet" s=${54}/><span>Take it with or after food</span></blockquote></div></section>
+  <section className="feat"><${Shot} n="who"/><div><h2>Warnings for your case</h2><p>Say who the medicine is for, and the label warning that fits comes first. This example is Brufen 400.</p>
    <div className="who-pick">${[['preg','Pregnancy'],['child','Child'],['old','Older adult'],['chronic','Chronic condition']].map(([id,l])=>html`<button key=${id} className="pill" aria-pressed=${who===id} onClick=${()=>setWho(id)}>${l}</button>`)}</div>
-   <div className="who-warn"><${AP} mode="popLayout" initial=${false}><${Mo} key=${who} initial=${{opacity:0,y:26,scale:.95}} animate=${{opacity:1,y:0,scale:1}} exit=${{opacity:0,scale:.95,transition:{duration:.14}}} transition=${{type:'spring',stiffness:340,damping:28}}><div className=${'warn '+(w[who][0]==='red'?'w-red':'w-amb')}>${WarnIcon}<div><strong>${w[who][1]}</strong><div style=${{fontSize:15,marginTop:4}}>${w[who][2]}</div></div></div></${Mo}></${AP}></div></section>
-  <section ...${act(3)}><h2>The leaflet in one clear line</h2><p>Dense label text becomes plain English or Arabic, with the original one tap away.</p><blockquote>Take it with or after food</blockquote></section>
-  <section ...${act(4)}><h2>Every answer has a source</h2><p>US label databases, and what Palestinian sources say about medicines here.</p><ul className="srcs">${SOURCES.map((n,i)=>html`<li key=${n} style=${{'--i':i}}>${n}</li>`)}</ul></section>
-  <section ...${act(5)}><h2>Your turn. What do you want to know?</h2><div className="end-act"><button className="btn p" onClick=${()=>go('assistant')}><${Ic} n="assistant"/>Ask the assistant</button><button className="btn s" onClick=${()=>go('search')}><${Ic} n="search"/>${t.browse}</button></div></section>
-  <nav className="dots" aria-label="Sections">${[0,1,2,3,4,5].map(n=>html`<button key=${n} aria-label=${(lang==='ar'?'القسم ':'Section ')+(n+1)} aria-current=${step===n?'true':undefined} onClick=${()=>jump(n)}><i></i></button>`)}</nav>
- </div></div>`;
+   <div className="who-warn"><${AP} mode="popLayout" initial=${false}><${Mo} key=${who} initial=${{opacity:0,y:14}} animate=${{opacity:1,y:0}} exit=${{opacity:0,transition:{duration:.12}}} transition=${{duration:.38,ease:[.22,.8,.24,1]}}><div className=${'warn '+(w[who][0]==='red'?'w-red':'w-amb')}>${WarnIcon}<div><strong>${w[who][1]}</strong><div style=${{fontSize:15,marginTop:4}}>${w[who][2]}</div></div></div></${Mo}></${AP}></div></div></section>
+  <section className="feat alt"><${Shot} n="mix"/><div><h2>Two medicines at the same time</h2><p>Some medicines change how others work. Ask about both of them before you take them together.</p><button className="btn p" onClick=${()=>go('assistant')}><${Ic} n="assistant"/>Ask the assistant</button></div></section>
+  <section className="feat"><${Shot} n="alts"/><div><h2>Compare alternatives</h2><p>See the active ingredient, strength and form side by side. Only a pharmacist can confirm a substitution.</p><button className="btn s" onClick=${()=>go('alternatives')}><${Ic} n="alternatives" s=${22}/>Compare alternatives</button></div></section>
+  <section className="proof"><${Obj} n="shield" s=${132}/><div><h2>Every answer has a source</h2><p>US label databases, and what Palestinian sources say about medicines here.</p><ul>${SOURCES.map(n=>html`<li key=${n}>${n}</li>`)}</ul></div></section>
+  <section className="feat alt"><${Shot} n="week"/><div><h2>Your medicines in one place</h2><p>Save the medicines you use and come back to your searches and conversations from your dashboard.</p><button className="btn p" onClick=${()=>go('dashboard')}>Open my dashboard</button></div></section>
+ </div>`;
 }
+/* the photograph at the head of each page */
+const PHOTO={search:'scan',details:'mix',alternatives:'alts',dashboard:'week'};
+function Shop({route}){const n=PHOTO[route];const [kept,setKept]=useState(n?[n]:[]);useEffect(()=>{if(n)setKept(k=>k.includes(n)?k:[...k,n])},[n]);
+ useEffect(()=>{const f=()=>{document.body.classList.toggle('scrolled',scrollY>innerHeight*.72);document.body.classList.toggle('moved',scrollY>24)};f();addEventListener('scroll',f,{passive:true});return()=>removeEventListener('scroll',f)},[]);
+ return html`<div id="shop" aria-hidden="true">${kept.concat(n&&!kept.includes(n)?[n]:[]).map(k=>html`<img key=${k} data-n=${k} src=${'p/'+k+'.webp'} alt="" className=${k===n?'on':''}/>`)}</div>`}
+const Bot=()=>null;
 /* ---------- Search by photo: read the medicine box ---------- */
 const PHOTO_MAX=1600;
 const shrinkPhoto=file=>new Promise(done=>{const url=URL.createObjectURL(file);const im=new Image();
@@ -1250,7 +1014,7 @@ function Search({q,setQ,go}){
  <form role="search" className=${'med-searchbar'+(ps.drop?' is-drop':'')} ...${ps.dropProps} onSubmit=${e=>{e.preventDefault();record();setFocus(false)}}><div className="sq-wrap"><label className="sr" htmlFor="sq">Medication search</label><span className=${'sfi'+(loading?' is-busy':'')}><${Ic} n="search"/></span>
   <input id="sq" value=${q} maxLength="120" placeholder=${live?'Try “ibuprofn”, “acetaminophen” or “metformin”':'Try “brufin 400”, “paracetamol” or “augmentin”'} autoComplete="off" onFocus=${()=>setFocus(true)} onBlur=${()=>setTimeout(()=>setFocus(false),150)} onPaste=${ps.onPaste} onInput=${e=>{setQ(e.target.value);setFocus(true);if(ps.photo&&ps.photo.status!=='reading')ps.clear()}}/>
   ${focus&&q.length>1&&(res.length>0||sug.length>0)&&html`<div className="ac" role="listbox" aria-label="Suggestions">${sug.map(x=>html`<button type="button" className="sug" role="option" key=${'s'+x.text} onMouseDown=${e=>{e.preventDefault();setQ(x.text);if(ps.photo)ps.clear()}}><${Ic} n="search" s=${17}/><strong>${x.text}</strong><span className="muted" style=${{fontSize:13}}>${x.kind==='use'?'Medicines for this use':x.kind==='not_available'?'Not in our catalogue':ingAr(tc(x.ingredient||''))}</span></button>`)}${sug.length>0&&res.length>0&&html`<hr/>`}${res.slice(0,sug.length>3?3:5).map(r=>html`<button type="button" role="option" key=${r.id} onMouseDown=${()=>open(r.id)}>${!byUse&&html`<span className=${'chip '+lv(r)[1]}>L${r.L}</span>`}<strong>${r.name}</strong><span className="muted" style=${{fontSize:13}}>${r.generic}</span></button>`)}</div>`}
- </div><button type="button" className="btn p med-search-btn" onClick=${()=>res[0]&&open(res[0].id)} disabled=${!res.length}><${Ic} n="search"/>Search</button><button type="button" className="btn s med-photo-btn" title="Take or choose a photo of the medicine box" onClick=${ps.pick}><${Ic} n="camera"/>Search by photo</button>${ps.input}</form></div><${Bot} k="search" cls="head-bot" pose="show" flip=${LNG!=='ar'}/></section>
+ </div><button type="button" className="btn p med-search-btn" onClick=${()=>res[0]&&open(res[0].id)} disabled=${!res.length}><${Ic} n="search"/>Search</button><button type="button" className="btn s med-photo-btn" title="Take or choose a photo of the medicine box" onClick=${ps.pick}><${Ic} n="camera"/>Search by photo</button>${ps.input}</form></div></section>
  <${PhotoPanel} photo=${ps.photo} clear=${ps.clear} q=${q} setQ=${setQ} choose=${ps.choose}/>
  ${dym&&html`<div className="card" style=${{marginTop:20,maxWidth:760,display:'flex',gap:10,alignItems:'center',padding:'14px 16px'}}><span className="chip c-mint">L2</span><span>Did you mean <button className="g" style=${{border:0,background:'none',padding:0,fontWeight:600,cursor:'pointer',fontSize:16}} onClick=${()=>setQ(dym)}>${dym}</button>? Showing ${live?'similar names':'corrected results'} for “${q}”.</span></div>`}
  ${interp&&html`<div className=${absent?'warn w-amb':'card'} role="status" style=${{marginTop:20,maxWidth:760,padding:'14px 16px',fontSize:15}}><span>${byUse?html`<span>Medicines whose labels name:</span> <strong>${interp.query}</strong>. `:absent?html`<strong><bdi>${interp.alias}</bdi> (<bdi>${interp.query}</bdi>).</strong> `:html`<span>Showing results for <strong>${ingAr(tc(interp.query))}</strong>, from “${interp.alias}”. </span>`}<span className="soft">${interp.note}</span></span></div>`}
@@ -1298,7 +1062,7 @@ function DemoAlternatives({id,go}){
  const badge={ref:['Searched','c-navy'],verified:['Verified equivalent','c-mint'],same:['Same ingredient','c-blu'],possible:['Needs pharmacist','c-amb']};
  const rows=[['Active ingredient',a=>ingAr(a.ing.join(' + '))],['Strength',a=>a.strength],['Dosage form',a=>a.form],['Route',a=>a.route],['Pharmacist review',a=>a.pending?'Pending review':'Reviewed'],['Therapeutic equivalence',a=>a.te||'Reference product'],['Source',a=>a.te&&a.te.startsWith('AB')?'FDA Orange Book':a===m?m.src[0]:'DailyMed / local data']];
  const diff=(a,f)=>a!==m&&f(a)!==f(m)&&!['Pharmacist review','Therapeutic equivalence','Source'].includes(f.n);
- return html`<div className="wrap page alternatives-view"><section className="vz alt-head"><div><h1>Medication alternatives</h1><p className="soft">Compare active ingredients and formulations for ${m.name}. Only a pharmacist can confirm a substitution.</p><div className="rulebox"><strong>Never switch medicines without your pharmacist's approval.</strong> <span>A verified equivalent has official therapeutic-equivalence data; it still needs a pharmacist to dispense.</span></div></div><${Bot} k="alt" cls="head-bot" pose="wave" flip=${LNG!=='ar'}/></section>
+ return html`<div className="wrap page alternatives-view"><section className="vz alt-head"><div><h1>Medication alternatives</h1><p className="soft">Compare active ingredients and formulations for ${m.name}. Only a pharmacist can confirm a substitution.</p><div className="rulebox"><strong>Never switch medicines without your pharmacist's approval.</strong> <span>A verified equivalent has official therapeutic-equivalence data; it still needs a pharmacist to dispense.</span></div></div></section>
  <div className="alt-tabs"><div className="tabs" role="radiogroup" aria-label="Show" style=${{minWidth:320}}>${[['all','All'],['verified','Verified only'],['possible','Needs confirmation']].map(([k,l])=>html`<button key=${k} role="radio" aria-checked=${view===k} aria-selected=${view===k} onClick=${()=>setView(k)}>${l}${view===k&&FM&&html`<${FM.motion.span} layoutId=${'tab-ul-view'} className=\"tab-ul\" transition=${SPRING}/>`}</button>`)}</div></div>
  <div className="card scroll" style=${{padding:0}}><table className="cmp"><caption className="sr">Comparison of ${m.name} with alternatives</caption><thead><tr><th scope="col" className="muted" style=${{width:190,borderTop:0}}>Attribute</th>${cols.map(c=>html`<th scope="col" key=${c.a.id} style=${{borderTop:0}}><span className=${'chip '+badge[c.k][1]}>${BADGE_IC[c.k]&&html`<${Ic} n=${BADGE_IC[c.k]} s=${14}/>`}${badge[c.k][0]}</span><${Pack} name=${c.a.name} cls="mini"/><div style=${{fontSize:18,marginTop:10}}>${c.a.name}</div></th>`)}</tr></thead>
   <tbody>${rows.map(([l,f])=>{f.n=l;return html`<tr key=${l}><th scope="row" className="soft">${l}</th>${cols.map(c=>{const d=diff(c.a,f);return html`<td key=${c.a.id} style=${{background:d?'var(--amb)':'transparent',color:d?'var(--ambInk)':'inherit',fontWeight:d?600:500}}>${d?'≠ ':''}${f(c.a)}</td>`})}</tr>`})}</tbody></table></div>
@@ -1327,16 +1091,16 @@ function DemoAssistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending
   <div className="card" style=${{marginTop:'auto',padding:14,fontSize:13}}>${role==='guest'?html`<strong>Temporary guest session</strong><div className="soft" style=${{margin:'4px 0 10px'}}>Nothing personal is stored. Create an account to keep these chats.</div><button className="btn s" style=${{width:'100%'}} onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button>`:html`<strong>Signed in</strong><div className="soft">Chats are saved to your account.</div>`}</div></aside>`}
  <section className="chat"><div className="ch" style=${{display:'flex',alignItems:'center',gap:10,padding:'12px clamp(16px,3vw,32px)',borderBottom:'1px solid var(--line)',flexWrap:'wrap'}}>
   ${!side&&html`<button className="btn s" style=${{minHeight:44,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}><${Ic} n="menu" s=${18}/></button>`}
-  ${chat.msgs&&chat.msgs.length>0&&html`<${Bot} k="assist" cls="mini-bot"/>`}<h1 className="ct">${chat.title}</h1><span className="chip c-amb">Demo data</span></div>
+  <h1 className="ct">${chat.title}</h1><span className="chip c-amb">Demo data</span></div>
   <div className="msgs" aria-live="polite">
-   ${!chat.msgs.length&&!busy&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${Bot} k="assist" cls="empty-bot" pose="wave" floor=${1}/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
+   ${!chat.msgs.length&&!busy&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${Shot} n="chat" cls="empty-shot"/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
     <div style=${{display:'flex',flexDirection:'column',gap:8,marginTop:16}}>${['Is it okay to take Brufen 400 for back pain? I’m in my second trimester.','Can I give Panadol to my child?','What are the alternatives to Augmentin?','How much omeprazole should I take?'].map(L).map(x=>html`<button key=${x} className="btn s" style=${{justifyContent:'flex-start',textAlign:'start',fontWeight:500,padding:'10px 14px'}} onClick=${()=>ask(x)}>${x}</button>`)}</div></div>`}
    ${chat.msgs.map((x,i)=>html`<${React.Fragment} key=${i}><${Mo} className="u" initial=${{opacity:0,y:46,scale:.82}} animate=${{opacity:1,y:0,scale:1}} style=${{originX:LNG==='ar'?0:1,originY:1}} transition=${{type:'spring',stiffness:380,damping:30}}>${x.q}</${Mo}>${x.a&&html`<${Ans} a=${answer(x.q)} go=${go} ask=${ask} fb=${fb[i]} setFb=${v=>setFb({...fb,[i]:v})}/>`}</${React.Fragment}>`)}
    ${busy&&html`<div className="ans" aria-label="Loading"><div className="muted thinking" style=${{fontSize:13}}><${Typing}/>Checking approved records…</div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'70%'}}></div><div className="skel" style=${{width:'45%'}}></div></div>`}
    <div ref=${endRef}></div></div>
   <div className="comp"><form className="vz" onSubmit=${e=>{e.preventDefault();ask(text)}}><label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="1" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
    <p className="muted" style=${{textAlign:'center',fontSize:12,margin:'8px 0 0'}}>${t.general}</p></div></section>
- <aside className="panel" aria-label="Medication intelligence"><${Bot} k="assist" cls="panel-bot" pose=${busy?'idle':med?'show':'idle'} flip=${LNG!=='ar'}/><span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
+ <aside className="panel" aria-label="Medication intelligence"><span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
   ${!med?html`<div className="card" style=${{borderStyle:'dashed',textAlign:'center'}}><p className="soft" style=${{margin:0,fontSize:14}}>Ask about a medication and its label, warnings and sources appear here.</p></div>`:html`
   <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div style=${{width:52,height:52,borderRadius:14,background:'var(--mint)',display:'grid',placeItems:'center'}}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/></svg></div><div><strong style=${{fontSize:20}}>${med.name}</strong><div className="soft" style=${{fontSize:13}}>${[ingAr(med.generic),med.strength,med.form.toLowerCase()].map(L).join(LNG==='ar'?'، ':', ')}</div></div></div>
    <div style=${{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}}>${med.rev?html`<span className="chip c-mint"><${Ic} n="shield" s=${15}/>Pharmacist reviewed</span>`:html`<span className="chip c-amb">Awaiting review</span>`}<span className="chip" style=${{border:'1px solid var(--line)'}}>Updated ${med.upd}</span></div></div>
@@ -1498,7 +1262,7 @@ function LiveAlternatives({id,go}){
  const badge={ref:['Searched','c-navy'],verified:['Verified alternative','c-mint'],same:['Same ingredient','c-blu']};
  const rel={ref:'Reference product',verified:'Verified by a pharmacist',same:'Same ingredient, not verified'};
  const rows=[['Active ingredient','ing',1],['Route','route',1],['Product type','type',1],['Manufacturer','maker',0],['Label effective','date',0],['Relationship',null,0]];
- return html`<div className="wrap page alternatives-view"><section className="vz alt-head"><div><h1>Medication alternatives</h1><p className="soft">Compare active ingredients and formulations for ${s.name} from published labels. Only a pharmacist can confirm a substitution.</p><div className="rulebox"><strong>Never switch medicines without your pharmacist's approval.</strong> <span>${String(A.note||'').replace(/^Never switch medicines without your pharmacist['’]s approval\.\s*/,'')}</span></div></div><${Bot} k="alt" cls="head-bot" pose="wave" flip=${LNG!=='ar'}/></section>
+ return html`<div className="wrap page alternatives-view"><section className="vz alt-head"><div><h1>Medication alternatives</h1><p className="soft">Compare active ingredients and formulations for ${s.name} from published labels. Only a pharmacist can confirm a substitution.</p><div className="rulebox"><strong>Never switch medicines without your pharmacist's approval.</strong> <span>${String(A.note||'').replace(/^Never switch medicines without your pharmacist['’]s approval\.\s*/,'')}</span></div></div></section>
  <div className="alt-tabs"><div className="tabs" role="radiogroup" aria-label="Show" style=${{minWidth:320}}>${[['all','All'],['verified','Verified only'],['possible','Needs confirmation']].map(([k,l])=>html`<button key=${k} role="radio" aria-checked=${view===k} aria-selected=${view===k} onClick=${()=>setView(k)}>${l}${view===k&&FM&&html`<${FM.motion.span} layoutId=${'tab-ul-view'} className=\"tab-ul\" transition=${SPRING}/>`}</button>`)}</div></div>
  ${all.length===1?html`<div className="card" style=${{borderStyle:'dashed'}}><strong>No other approved product shares these active ingredients.</strong><p className="soft" style=${{margin:'6px 0 0'}}>Ask your pharmacist about other options.</p></div>`:html`<div className="card scroll" style=${{padding:0}}><table className="cmp"><caption className="sr">Comparison of ${s.name} with alternatives</caption><thead><tr><th scope="col" className="muted" style=${{width:190,borderTop:0}}>Attribute</th>${cols.map(c=>html`<th scope="col" key=${c.id} style=${{borderTop:0}}><span className=${'chip '+badge[c.k][1]}>${BADGE_IC[c.k]&&html`<${Ic} n=${BADGE_IC[c.k]} s=${14}/>`}${badge[c.k][0]}</span><${Pack} name=${c.name} cls="mini"/><div style=${{fontSize:18,marginTop:10}}>${c.k==='ref'?c.name:html`<a href="#details" onClick=${e=>{e.preventDefault();go('details',{id:c.id})}}>${c.name}</a>`}</div></th>`)}</tr></thead>
   <tbody>${rows.map(([l,key,flag])=>html`<tr key=${l}><th scope="row" className="soft">${l}</th>${cols.map(c=>{const v=key?c[key]:rel[c.k];const df=flag&&c.k!=='ref'&&v!==ref[key];return html`<td key=${c.id} style=${{background:df?'var(--amb)':'transparent',color:df?'var(--ambInk)':'inherit',fontWeight:df?600:500}}>${df?'≠ ':''}${v}</td>`})}</tr>`)}</tbody></table></div>`}
@@ -1573,18 +1337,18 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
   <div className="card" style=${{marginTop:'auto',padding:14,fontSize:13}}>${!user?html`<strong>Temporary guest session</strong><div className="soft" style=${{margin:'4px 0 10px'}}>Nothing is stored on the server. Create an account to keep your chats.</div><button className="btn s" style=${{width:'100%'}} onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button>`:user.save_history?html`<strong>Signed in as ${user.display_name}</strong><div className="soft">Chats are saved to your account.</div>`:html`<strong>History is off</strong><div className="soft">Chats are not saved. Turn history on in your settings.</div>`}</div></aside>`}
  <section className="chat"><div className="ch" style=${{display:'flex',alignItems:'center',gap:10,padding:'12px clamp(16px,3vw,32px)',borderBottom:'1px solid var(--line)',flexWrap:'wrap'}}>
   ${!side&&html`<button className="btn s" style=${{minHeight:44,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}><${Ic} n="menu" s=${18}/></button>`}
-  ${chat.msgs&&chat.msgs.length>0&&html`<${Bot} k="assist" cls="mini-bot"/>`}<h1 className="ct">${chat.title}</h1><span className="chip c-mint">Published labels</span></div>
+  <h1 className="ct">${chat.title}</h1><span className="chip c-mint">Published labels</span></div>
   <div className="msgs" aria-live="polite">
    ${loadErr&&html`<div role="alert" className="warn w-red"><span><strong>Couldn't open this conversation.</strong> ${loadErr}</span></div>`}
    ${chat.remote&&!chat.msgs&&!loadErr&&html`<div className="ans" aria-label="Loading"><div className="muted" style=${{fontSize:13}}>Opening the conversation…</div><div className="skel" style=${{width:'80%'}}></div></div>`}
-   ${!msgs.length&&!busy&&!(chat.remote&&!chat.msgs)&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${Bot} k="assist" cls="empty-bot" pose="wave" floor=${1}/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
+   ${!msgs.length&&!busy&&!(chat.remote&&!chat.msgs)&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${Shot} n="chat" cls="empty-shot"/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
     <div style=${{display:'flex',flexDirection:'column',gap:8,marginTop:16}}>${suggestions.map(x=>html`<button key=${x} className="btn s" style=${{justifyContent:'flex-start',textAlign:'start',fontWeight:500,padding:'10px 14px'}} onClick=${()=>ask(x)}>${x}</button>`)}</div></div>`}
    ${msgs.map((x,i)=>html`<${React.Fragment} key=${i}>${x.q&&html`<${Mo} className="u" initial=${{opacity:0,y:46,scale:.82}} animate=${{opacity:1,y:0,scale:1}} style=${{originX:LNG==='ar'?0:1,originY:1}} transition=${{type:'spring',stiffness:380,damping:30}}>${x.q}</${Mo}>`}${x.a&&html`<${LiveAns} a=${x.a} q=${x.q} go=${go} ask=${ask} fb=${fb[chat.id+i]} setFb=${v=>setFb({...fb,[chat.id+i]:v})}/>`}</${React.Fragment}>`)}
    ${busy&&html`<div className="ans" aria-label="Loading"><div className="muted thinking" style=${{fontSize:13}}><${Typing}/>Checking approved records…</div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'70%'}}></div><div className="skel" style=${{width:'45%'}}></div></div>`}
    <div ref=${endRef}></div></div>
   <div className="comp"><form className="vz" onSubmit=${e=>{e.preventDefault();ask(text)}}><label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="1" maxLength="2000" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
    <p className="muted" style=${{textAlign:'center',fontSize:12,margin:'8px 0 0'}}>${t.general}</p></div></section>
- <aside className="panel" aria-label="Medication intelligence"><${Bot} k="assist" cls="panel-bot" pose=${busy?'idle':med?'show':'idle'} flip=${LNG!=='ar'}/><span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
+ <aside className="panel" aria-label="Medication intelligence"><span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
   ${!med?html`<div className="card" style=${{borderStyle:'dashed',textAlign:'center'}}><p className="soft" style=${{margin:0,fontSize:14}}>Ask about a medication and its label, warnings and sources appear here.</p></div>`:html`
   <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div style=${{width:52,height:52,borderRadius:14,background:'var(--mint)',display:'grid',placeItems:'center',flex:'none'}}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/></svg></div><div><strong style=${{fontSize:20}}>${medName(med)}</strong><div className="soft" style=${{fontSize:13}}>${[gen(med.generic_name),(med.routes||[]).map(tc).join(', '),ptype(med.product_type).toLowerCase()].filter(Boolean).join(', ')}</div></div></div>
    <div style=${{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}}><span className="chip c-mint"><${Ic} n="shield" s=${15}/>Published label</span><span className="chip" style=${{border:'1px solid var(--line)'}}>Effective ${fmtDate(med.effective_date)}</span></div></div>
@@ -1616,7 +1380,7 @@ function LiveDashboard({go,chats,setQ,searches:tabSearches}){
  const nSearch=user?(searches.data||[]).length:tabSearches.length,nSaved=user?(saved.data||[]).length:0;
  const qs=c=>c.count!=null&&!c.msgs?Math.ceil(c.count/2):c.msgs?c.msgs.length:null;
  return html`<div className="wrap page dashboard-view">
-  <section className="dash-hero vz"><div><p className="muted" style=${{margin:0}}>${user?'Signed in as '+user.email:'Guest session'}</p><h1>${user?'Welcome back, '+user.display_name.split(' ')[0]:'Welcome to your dashboard'}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div><${Bot} k="dash" cls="head-bot" pose="wave" flip=${LNG!=='ar'}/></section>
+  <section className="dash-hero vz"><div><p className="muted" style=${{margin:0}}>${user?'Signed in as '+user.email:'Guest session'}</p><h1>${user?'Welcome back, '+user.display_name.split(' ')[0]:'Welcome to your dashboard'}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div></section>
   ${!user&&html`<div className="guest-strip"><span>This is a temporary guest session. Nothing is stored on the server. Create an account to save your activity.</span><button className="btn s" onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div>`}
   ${!user&&!nSearch&&!chats.length?html`<${StartHere} go=${go}/>`:html`<section className="summary-grid" aria-label="Dashboard summary">
    <button className="summary-card" onClick=${()=>user?to('dash-searches'):go('search')}><span className="summary-icon"><${Ic} n="search" s=${25}/></span><span><small>Recent searches</small><strong>${nSearch}</strong></span></button>
@@ -1671,7 +1435,7 @@ function Auth({mode,go,setRole,setDemoUser,chats}){
  const head={login:['Welcome back','Sign in to continue to your medication assistant.'],signup:['Create your account','Save conversations, medicines and activity across sessions.'],forgot:['Reset your password','Enter your email and we’ll send a secure reset link. It works once, for 30 minutes.']}[m];
  const pitch=m==='signup'?['Already with us?','Sign in to pick up your saved medicines and conversations.','Sign in','login']:['New to PharmaAssistant?','Create an account to keep your medicines and conversations in one place.','Create account','signup'];
  const pw=(label,name,ph,ac,eye)=>html`<label key=${name} className="auth-label">${label}<span className="gx-in"><${Ic} n="lock"/><input name=${name} type=${show?'text':'password'} className="field" placeholder=${ph} autoComplete=${ac}/>${eye&&html`<button type="button" className="gx-eye" aria-label=${show?'Hide password':'Show password'} aria-pressed=${show} onClick=${()=>setShow(v=>!v)}><${Ic} n=${show?'eyeoff':'eye'}/></button>`}</span></label>`;
- return html`<div className="auth-view gx"><${Bot} cls="auth-bot" pose="counter"/>
+ return html`<div className="auth-view gx">
   <section className="gx-card" data-side=${m==='signup'?'b':'a'} data-phase=${phase} aria-labelledby="auth-title">
    <div className="gx-edge" aria-hidden="true"><div className="gx-pane"></div></div>
    <div className="gx-form">
@@ -1717,7 +1481,7 @@ function Reset({go}){
 
 function DemoDashboard({role,go,chats,saved,searches,name}){
  return html`<div className="wrap page dashboard-view">
-  <section className="dash-hero vz"><div><p className="muted" style=${{margin:0}}>${role==='guest'?'Demo dashboard':'Signed in'}</p><h1>${role==='guest'?'Welcome to your dashboard':'Welcome back, '+name.split(' ')[0]}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div><${Bot} k="dash" cls="head-bot" pose="wave" flip=${LNG!=='ar'}/></section>
+  <section className="dash-hero vz"><div><p className="muted" style=${{margin:0}}>${role==='guest'?'Demo dashboard':'Signed in'}</p><h1>${role==='guest'?'Welcome to your dashboard':'Welcome back, '+name.split(' ')[0]}</h1><p className="soft">Search for medicines, explore alternatives, and pick up where you left off.</p><div className="dash-actions"><button className="btn p" onClick=${()=>go('search')}><${Ic} n="search"/>Search a medicine</button><button className="btn s" onClick=${()=>go('assistant',{fresh:true})}><${Ic} n="assistant"/>Open Assistant</button></div></div></section>
   ${role==='guest'&&html`<div className="guest-strip"><span>This is a temporary guest session. Create an account to save your activity.</span><button className="btn s" onClick=${()=>go('auth',{mode:'signup'})}>Create an account</button></div>`}
   ${!searches.length&&!saved.length&&!chats.length?html`<${StartHere} go=${go}/>`:html`<${React.Fragment}><section className="summary-grid" aria-label="Dashboard summary">
    <button className="summary-card" onClick=${()=>go('search')}><span className="summary-icon"><${Ic} n="search" s=${25}/></span><span><small>Recent searches</small><strong>${searches.length}</strong></span></button>
@@ -1813,7 +1577,8 @@ function App(){
  useEffect(()=>{if(FORCE_DEMO){setLive(false);return}
   api('/api/health',{auth:false}).then(h=>{const ok=!!h&&h.status==='ok'&&h.published_medicines>0;setHealth(h);setLive(ok);
    if(ok){setQ(v=>v==='brufin 400'?'ibuprofn':v==='بروفين 400'?'بروفين':v);if(TOKEN)api('/api/me').then(loadUser,e=>{if(e.status===401)setToken(null)})}},()=>setLive(false))},[]);
- const go=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;if(r!=='reset'&&location.hash.includes('token='))location.hash=r;setRoute(r);window.scrollTo(0,0)};
+ const go=(r,o={})=>{const old=location.hash.slice(1).split('?')[0]||'home';if(document.startViewTransition&&!reduced()&&old!==r&&!document.hidden){document.querySelectorAll('[data-pack]').forEach(e=>{const k=e.firstElementChild;if(k&&!k.classList.contains('big'))k.style.viewTransitionName=r==='details'&&o.id&&e.dataset.pack===String(o.id)?'pack-hero':''});document.documentElement.classList.add('vt-on');const v=document.startViewTransition(()=>ReactDOM.flushSync(()=>go1(r,o)));v.ready.catch(()=>{});v.finished.catch(()=>{}).then(()=>document.documentElement.classList.remove('vt-on'))}else go1(r,o)};
+ const go1=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;if(r!=='reset'&&location.hash.includes('token='))location.hash=r;setRoute(r);window.scrollTo({top:0,behavior:'instant'})};
  /* a name or a question typed on the opening page arrives here */
  useEffect(()=>{const x=(URLP.get('q')||'').trim();if(!x)return;history.replaceState(null,'',location.pathname+location.search.replace(/&q=[^&]*/,'')+location.hash);if(isQ(x))go('assistant',{ask:x});else{setQ(x);go('search')}},[]);
  useEffect(()=>{const f=()=>setRoute(rd());addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
@@ -1838,7 +1603,7 @@ function App(){
  else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} searches=${searches} name=${demoUser.display_name} setQ=${setQ}/>`;
  return html`<${Ctx.Provider} value=${ctx}><header className="top"><div className="wrap">
   <a className="logo" href="./mix.html" aria-label=${lang==='ar'?'فارما أسيستنت، الرئيسية':'PharmaAssistant home'}><${Logo} lang=${lang}/></a>
-  <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}><${Ic} n=${navIc[i]} s=${22}/><span>${t.nav[i]}</span>${route===r&&FM&&html`<${FM.motion.span} layoutId="nav-ul" className="nav-ul" transition=${SPRING}/>`}</a>`)}</nav>
+  <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}><${Ic} n=${navIc[i]} s=${21}/><span>${t.nav[i]}</span>${route===r&&FM&&html`<${FM.motion.span} layoutId="nav-ul" className="nav-ul" transition=${SPRING}/>`}</a>`)}</nav>
   <div className="tools"><button className="btn s icon-btn theme-btn" aria-label=${dark?'Light mode':'Dark mode'} title=${dark?'Light mode':'Dark mode'} onClick=${e=>setDark(!dark,e)}><${Ic} n=${dark?'sun':'moon'} s=${20}/></button><button className="btn s" lang=${lang==='en'?'ar':'en'} onClick=${()=>setLang(lang==='en'?'ar':'en')}>${t.lang}</button>
    ${effRole==='guest'?html`<button className="btn p" onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<${AccountMenu} acct=${acct} go=${go} lang=${lang}/>`}</div></div></header>
   <p className="demo">${isLive?t.live:t.demo}</p>
