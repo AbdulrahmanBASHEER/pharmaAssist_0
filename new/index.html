@@ -517,6 +517,8 @@ body:not(.moved) .top{background:none;backdrop-filter:none}
  .top .wrap{gap:8px;padding-inline:10px}.logo{gap:6px}.logo .lg2-icon{width:28px;height:28px}.lg-ar{font-size:16.5px}.logo .lg2-full{height:27px}.tools{gap:5px}.tools .btn{min-height:42px;font-size:13px;padding-inline:11px!important}}
 .empty-shot{aspect-ratio:auto;height:min(250px,24vh);width:min(640px,100%)}.empty-shot img{object-position:50% 42%}
 @media(max-width:700px){.empty-shot{height:20vh}}
+@media(max-width:900px){#shop img,#shop img[data-n]{-webkit-mask-image:linear-gradient(to top,transparent 16%,#000 90%);mask-image:linear-gradient(to top,transparent 16%,#000 90%)}#shop img.on,[data-theme=dark] #shop img.on{opacity:.46}.demo{text-shadow:0 1px 6px var(--bg)}}
+.med-photo-btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -872,7 +874,7 @@ const QW=/^(what|what's|whats|which|who|how|can|could|is|are|am|should|shall|doe
 const QA=/^(هل|ما|ماذا|كيف|متى|لماذا|لم|أي|كم|ممكن|يمكن|اشرح|أين)(\s|$)/;
 const isQ=x=>{x=(x||'').trim();return !!x&&(/[?؟]/.test(x)||QW.test(x)||QA.test(x)||/alternativ|بدائل|بديل/i.test(x)||x.split(/\s+/).length>=4)};
 const UNI={en:'Graduation project, Faculty of IT',ar:'مشروع تخرج، كلية تكنولوجيا المعلومات'};
-const URLP=new URLSearchParams(location.search);const LOOK='1';document.documentElement.dataset.look='1';
+const URLP=new URLSearchParams(location.search);const LOOK='1';document.documentElement.dataset.look='1';if(document.startViewTransition)document.documentElement.classList.add('vt-on');
 /* A medicine as a box: it stands on the shelf, turns when pointed at, and travels to its own page */
 const BOXC=['#D7263D','#E8622C','#E79A1C','#2E9E6B','#0E7C86','#1B6CA8','#3E4EB8','#7A3E9D','#C2417C','#2B3A55'];
 const hash=s=>{let h=7;for(const c of s||'')h=(h*31+c.charCodeAt(0))>>>0;return h};
@@ -1577,7 +1579,7 @@ function App(){
  useEffect(()=>{if(FORCE_DEMO){setLive(false);return}
   api('/api/health',{auth:false}).then(h=>{const ok=!!h&&h.status==='ok'&&h.published_medicines>0;setHealth(h);setLive(ok);
    if(ok){setQ(v=>v==='brufin 400'?'ibuprofn':v==='بروفين 400'?'بروفين':v);if(TOKEN)api('/api/me').then(loadUser,e=>{if(e.status===401)setToken(null)})}},()=>setLive(false))},[]);
- const go=(r,o={})=>{const old=location.hash.slice(1).split('?')[0]||'home';if(document.startViewTransition&&!reduced()&&old!==r&&!document.hidden){document.querySelectorAll('[data-pack]').forEach(e=>{const k=e.firstElementChild;if(k&&!k.classList.contains('big'))k.style.viewTransitionName=r==='details'&&o.id&&e.dataset.pack===String(o.id)?'pack-hero':''});document.documentElement.classList.add('vt-on');const v=document.startViewTransition(()=>ReactDOM.flushSync(()=>go1(r,o)));v.ready.catch(()=>{});v.finished.catch(()=>{}).then(()=>document.documentElement.classList.remove('vt-on'))}else go1(r,o)};
+ const go=(r,o={})=>{const old=location.hash.slice(1).split('?')[0]||'home';if(document.startViewTransition&&!reduced()&&old!==r&&!document.hidden){document.querySelectorAll('[data-pack]').forEach(e=>{const k=e.firstElementChild;if(k&&!k.classList.contains('big'))k.style.viewTransitionName=r==='details'&&o.id&&e.dataset.pack===String(o.id)?'pack-hero':''});const v=document.startViewTransition(()=>ReactDOM.flushSync(()=>go1(r,o)));v.ready.catch(()=>{});v.finished.catch(()=>{})}else go1(r,o)};
  const go1=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;if(r!=='reset'&&location.hash.includes('token='))location.hash=r;setRoute(r);window.scrollTo({top:0,behavior:'instant'})};
  /* a name or a question typed on the opening page arrives here */
  useEffect(()=>{const x=(URLP.get('q')||'').trim();if(!x)return;history.replaceState(null,'',location.pathname+location.search.replace(/&q=[^&]*/,'')+location.hash);if(isQ(x))go('assistant',{ask:x});else{setQ(x);go('search')}},[]);
