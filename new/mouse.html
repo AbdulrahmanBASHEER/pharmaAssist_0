@@ -82,7 +82,7 @@ const sim=dt=>{const sp=Math.hypot(m.vx,m.vy),Rm=(W<860?90:135)+Math.min(sp*.05,
   p.vx+=ax*dt;p.vy+=ay*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const v=Math.hypot(p.vx,p.vy);if(v>30)p.w+=Math.sin(Math.atan2(p.vy,p.vx)+1.57-p.a)*v*dt*.012;if(T.length>2){let q=(T[2]-p.a)%Math.PI;if(q>1.571)q-=Math.PI;if(q<-1.571)q+=Math.PI;p.w+=q*46*dt;p.w*=Math.exp(-dt*7)}p.w*=Math.exp(-dt*2.4);p.a+=p.w*dt;p.roll+=v*dt*.02;p.v=v}
  for(let i=0;i<N;i++){const a=P[i];if(a.wait>0)continue;for(let j=i+1;j<N;j++){const b=P[j];const dx=b.x-a.x;if(dx>62||dx<-62)continue;const dy=b.y-a.y;if(dy>62||dy<-62||b.wait>0)continue;const R=(a.r+b.r)*1.12,d2=dx*dx+dy*dy;if(d2<R*R&&d2>.01){const d=Math.sqrt(d2),o=(R-d)/d*.24;a.x-=dx*o;a.y-=dy*o;b.x+=dx*o;b.y+=dy*o}}}
  m.vx*=Math.exp(-dt*9);m.vy*=Math.exp(-dt*9)};
-const frame=now=>{requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000||.016);last=now;if(document.hidden)return;t+=dt;if(t>1.5&&t<12){slow=slow*.94+dt*.06;if(slow>.026&&q>.55){q*=.82;slow=.016;size()}}
+const frame=now=>{requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000||.016);last=now;if(document.hidden)return;t+=dt;if(t>1.5&&t<12){slow=slow*.94+dt*.06;if(slow>.043&&q>.55){q*=.82;slow=.02;size()}}
  const idle=t-m.t>5&&!calm,lx=idle?W*(.5+.40*Math.cos(t*.42)):m.x,ly=idle?H*(.46+.36*Math.sin(t*.61)):m.y,e=1-Math.exp(-dt*(idle?2:13));light.x+=(lx-light.x)*e;light.y+=(ly-light.y)*e;night+=(nightT-night)*(1-Math.exp(-dt*4));
  const n=Math.max(1,Math.ceil(dt/.017));for(let i=0;i<n;i++)sim(calm?1/30:dt/n);
  const nx=light.x/W*2-1,ny=light.y/H*2-1,st=root.style;st.setProperty('--x',(-nx).toFixed(3));st.setProperty('--y',(-ny+.12).toFixed(3));st.setProperty('--tx',calm?0:nx.toFixed(3));st.setProperty('--ty',calm?0:ny.toFixed(3));
