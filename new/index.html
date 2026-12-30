@@ -519,6 +519,17 @@ body:not(.moved) .top{background:none;backdrop-filter:none}
 @media(max-width:700px){.empty-shot{height:20vh}}
 @media(max-width:900px){#shop img,#shop img[data-n]{-webkit-mask-image:linear-gradient(to top,transparent 16%,#000 90%);mask-image:linear-gradient(to top,transparent 16%,#000 90%)}#shop img.on,[data-theme=dark] #shop img.on{opacity:.46}.demo{text-shadow:0 1px 6px var(--bg)}}
 .med-photo-btn{white-space:nowrap}
+/* the assistant's robot */
+.capslot{position:relative;overflow:hidden;isolation:isolate}/* the canvas has a holder of its own, React never touches it */.cap-hold{position:absolute;inset:0}.capslot canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+.cap-stage{width:min(640px,100%);height:min(330px,34vh);min-height:220px;margin:0 auto;border-radius:28px;background:#B9A794 url(b/stage.webp) 50% 62%/122%;box-shadow:0 40px 80px -46px rgba(0,0,0,.75)}
+.cap-desk{height:236px;border-radius:24px;background:#B9A794 url(b/stage.webp) 50% 62%/170%}
+.cap-peek{position:absolute!important;inset-inline-end:16px;bottom:calc(100% - 32px);width:136px;height:116px;pointer-events:none}.cap-peek canvas{pointer-events:auto}
+.comp form{position:relative}
+.cap-say{position:absolute;z-index:2;top:12%;inset-inline-start:calc(50% + 86px);max-width:min(220px,calc(50% - 100px));padding:11px 16px;border-radius:18px 18px 18px 5px;background:#FFFDF8;color:#2A211A;font-size:15.5px;font-weight:500;line-height:1.5;text-align:start;box-shadow:0 14px 30px -14px rgba(40,20,5,.55);animation:capsay 460ms cubic-bezier(.2,1.3,.4,1) both;transform-origin:0 100%;pointer-events:none}[dir=rtl] .cap-say{border-radius:18px 18px 5px 18px;transform-origin:100% 100%}
+@keyframes capsay{from{opacity:0;transform:translateY(8px) scale(.86)}}
+@media(max-width:900px){.cap-stage{height:34vh;border-radius:22px}}
+@media(max-width:560px){.cap-say{top:12px;inset-inline-start:14px;max-width:62%;font-size:14.5px;padding:8px 13px;border-radius:16px 16px 16px 5px}[dir=rtl] .cap-say{border-radius:16px 16px 5px 16px}}
+@media(prefers-reduced-motion:reduce){.cap-say{animation:none}}
 </style>
 </head>
 <body>
@@ -934,6 +945,194 @@ function Shop({route}){const n=PHOTO[route];const [kept,setKept]=useState(n?[n]:
  useEffect(()=>{const f=()=>{document.body.classList.toggle('scrolled',scrollY>innerHeight*.72);document.body.classList.toggle('moved',scrollY>24)};f();addEventListener('scroll',f,{passive:true});return()=>removeEventListener('scroll',f)},[]);
  return html`<div id="shop" aria-hidden="true">${kept.concat(n&&!kept.includes(n)?[n]:[]).map(k=>html`<img key=${k} data-n=${k} src=${'p/'+k+'.webp'} alt="" className=${k===n?'on':''}/>`)}</div>`}
 const Bot=()=>null;
+/* ---------- The assistant: the robot of the logo inside a real capsule ----------
+   Plain WebGL 2. It stands on the photographed marble like a roly-poly toy: push it and it rocks back.
+   Slots: data-mode "stage" (large, empty chat), "desk" (side panel, next to the box of the medicine), "peek" (behind the composer on a phone).
+   One canvas serves all of them; when the slot changes the robot hops over to the new one. */
+const CapBot=(()=>{
+ if(typeof document==='undefined')return null;
+ const cv=document.createElement('canvas');cv.className='capbot';cv.setAttribute('aria-hidden','true');
+ const gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});if(!gl)return null;
+ const calm=matchMedia('(prefers-reduced-motion: reduce)');
+ const TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ez=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k;
+ const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o},all=(...m)=>m.reduce(mul);
+ const T=(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]),S=(x,y,z)=>new Float32Array([x,0,0,0,0,y===undefined?x:y,0,0,0,0,z===undefined?x:z,0,0,0,0,1]);
+ const RX=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])},RY=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1])},RZ=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1])};
+ /* ---- the lens of the photograph the robot stands in: the same place, the same height, the same focal length ---- */
+ const U=.0467,PC=[0,.30/U,.92/U],PL=[0,.155/U,-.05/U],TX=18/46,TY=TX*1067/1600;
+ const nrm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const PF=nrm(PL.map((v,i)=>v-PC[i])),PR=nrm(crs(PF,[0,1,0])),PU=crs(PR,PF);
+ const H='#version 300 es\nprecision highp float;\n';
+ const mk=(vs,fs)=>{const p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,H+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});['aP','aN','aB','aQ'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  const u={};for(let i=0,c=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<c;i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}};
+ const AGX=`vec3 agx(vec3 v){v=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104)*max(v,0.);v=(clamp(log2(max(v,vec3(1e-9))),-12.47393,4.026069)+12.47393)/16.5;vec3 a=v*v,b=a*a;v=15.5*b*a-40.14*b*v+31.96*b-6.868*a*v+.4298*a+.1191*v-.00232;v=pow(max(v,0.),vec3(1.30));float l=dot(v,vec3(.2126,.7152,.0722));v=max(l+1.30*(v-l),0.);return clamp(mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116)*v,0.,1.);}`;
+ const COM=`uniform mat4 uVP;uniform vec3 uCam,uKey;uniform float uT,uExp,uMir;uniform sampler2D uEnv;`;
+ const LIT=AGX+`
+vec3 pano(vec3 r,float l){r.z=-r.z;vec2 u=vec2(.5+atan(r.x,r.z)/6.28318,.5+asin(clamp(r.y,-1.,1.))/3.14159);return pow(textureLod(uEnv,u,l).rgb,vec3(2.6))*12.;}
+/* soft light of the room, a warm lamp that follows the visitor's hand a little, light thrown back by the marble */
+vec3 amb(vec3 N){return pano(normalize(N+vec3(0.,.25,0.)),6.2)*.55+vec3(1.,.90,.78)*(.17+.17*max(-N.y,0.)+.16*max(N.y,0.));}
+float ggx(float nh,float r){float a=r*r*r*r;float d=nh*nh*(a-1.)+1.;return a/(3.1416*d*d);}
+vec3 dif(vec3 al,vec3 N,vec3 W,float wrap,vec3 thru){vec3 L=normalize(uKey-W);float n=(dot(N,L)+wrap)/(1.+wrap);vec3 k=vec3(clamp(n,0.,1.));k=mix(k,sqrt(k),thru);vec3 V=normalize(uCam-W);float f=max(dot(N,normalize(V+vec3(-.7,.2,0.))),0.);return al*(k*vec3(1.,.93,.82)*1.02+f*.26+amb(N))+al*thru*pow(clamp(dot(-V,L)*.5+.5,0.,1.),2.)*.55;}
+float spc(vec3 N,vec3 W,float r){vec3 V=normalize(uCam-W),L=normalize(uKey-W);return min(ggx(max(dot(N,normalize(L+V)),0.),r)*.10*step(0.,dot(N,L)),7.);}
+vec3 rfl(vec3 N,vec3 W,float r,float f0){vec3 V=normalize(uCam-W);float nv=max(dot(N,V),0.);return pano(reflect(-V,N),r*7.5)*(f0+(1.-r)*(1.-f0)*pow(1.-nv,5.));}
+vec4 fin(vec3 c,float a,vec3 W){a*=uMir>0.?uMir*exp(W.y*.62)*step(W.y,0.02):1.;return vec4(agx(c*uExp)*a,a);}`;
+ const VS=COM+`in vec3 aP,aN;uniform mat4 uM;centroid out vec3 W,N,P;void main(){P=aP;W=(uM*vec4(aP,1.)).xyz;mat3 m=mat3(uM);N=m*(aN/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2])));gl_Position=uVP*vec4(W,1.);}`;
+ /* the photograph, carried by two planes (marble and shelves) so it shifts like a real room when the view moves */
+ const bg=mk(`in vec3 aP;out vec2 v;void main(){v=aP.xy;gl_Position=vec4(aP.xy,.99999,1.);}`,AGX+`in vec2 v;out vec4 o;uniform sampler2D uPh;uniform vec3 uCam,uF,uR,uU,pC,pF,pR,pU;uniform vec4 uV;uniform vec2 pT;uniform vec4 uA,uB;uniform vec3 uKey;uniform float uBg,uBoxH;
+float cap(vec2 q,float w){return exp(-dot(q,q)*w);}
+void main(){vec3 d=normalize(uF+uR*(v.x*uV.x+uV.z)+uU*(v.y*uV.y+uV.w));vec3 h;float t=-uCam.y/min(d.y,-1e-4);h=uCam+d*t;bool fl=d.y<0.&&h.z>-15.4;vec3 q=h;if(!fl){t=(-19.-uCam.z)/d.z;q=uCam+d*t;}
+ vec3 e=q-pC;float z=dot(e,pF);vec2 uv=vec2(dot(e,pR)/z/pT.x,dot(e,pU)/z/pT.y)*.5+.5;vec3 c=texture(uPh,uv).rgb;float sh=1.,a=0.;
+ if(d.y<0.){/* where the round bottom touches: exact sky occlusion of a ball on a table, and the soft lamp shadow of the whole capsule */
+  vec2 p=h.xz-uA.xy;float r2=dot(p,p);float lift=uA.z;float oc=pow(1.+r2/(1.+lift*2.),-1.5)/(1.+lift*1.6);vec2 L=normalize(uKey.xz-uA.xy+1e-4);float al=-dot(p,L),ac=dot(p,vec2(-L.y,L.x));float ls=smoothstep(-.7,.5,al)*exp(-max(al,0.)*.42)*exp(-ac*ac/(1.1+max(al,0.)*.45));sh=(1.-.80*oc*uA.w)*(1.-.34*ls*uA.w/(1.+lift));
+  if(uB.w>.01){vec2 b=(h.xz-uB.xy);vec2 bx=max(abs(b)-vec2(uB.z,.30),0.);float db=length(bx);float bl=-dot(b,L),bc=dot(b,vec2(-L.y,L.x));sh*=1.-uB.w*(.62*exp(-db*2.4)+.24*smoothstep(-.3,.4,bl)*exp(-max(bl,0.)*.45)*exp(-pow(max(abs(bc)-uB.z*.8,0.),2.)*3.));}
+  a=1.-sh;}
+ o=mix(vec4(vec3(.05,.03,.02)*a,a),vec4(c*mix(vec3(1.),mix(vec3(.42,.30,.24),vec3(1.),sh),step(sh,.9999)),1.),uBg);}`);
+ /* everything solid: white shell, screen, ears, hands, ring, orange gelatin, the box */
+ const sol=mk(VS,COM+LIT+`centroid in vec3 W,N,P;out vec4 o;uniform int uK;uniform vec3 uCol,uGlow;uniform float uRo,uLit;uniform vec4 uE,uE2;uniform vec2 uLook;uniform sampler2D uPr;uniform vec3 uHd;
+float rr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float sg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+float arc(vec2 p,float w,float h){float x=clamp(p.x,-w,w);for(int i=0;i<3;i++){float f=h*(1.-x*x/(w*w)),g=-2.*h*x/(w*w);x=clamp(x-((x-p.x)+(f-p.y)*g)/(1.+g*g),-w,w);}return length(p-vec2(x,h*(1.-x*x/(w*w))));}
+float AA(float d){float w=max(fwidth(d),1e-4);return 1.-smoothstep(-w,w,d);}
+void main(){vec3 n=normalize(N),V=normalize(uCam-W);bool bk=dot(n,V)<0.;if(bk)n=-n;vec3 al=uCol,em=vec3(0.),thru=vec3(.10,.07,.05);float ro=uRo,f0=.045,ao=1.,wr=.18;
+ if(uK==1){/* the head: a dark screen with the eyes on it */ao=mix(.55,1.,smoothstep(-.50,-.05,P.y));if(P.z>0.){vec2 p=P.xy-vec2(0.,-.005);float s=rr(p,vec2(.575,.335),.30);al*=1.-.55*smoothstep(.05,.0,abs(s-.012));float v=AA(s);if(v>0.){al=mix(al,mix(vec3(.004,.010,.014),vec3(.012,.030,.040),smoothstep(-.35,.35,p.y)),v);ro=mix(ro,.07,v);thru*=1.-v;
+   vec2 q=p-uLook*vec2(.13,.075);float e=1e3;float bl=max(uE.x,.04);
+   for(int i=0;i<2;i++){float sd=i==0?-1.:1.;vec2 c=q-vec2(sd*.265,.035);float op=rr(c,vec2(.066,.112*bl),.064*min(1.,bl*1.6)),hp=arc(c-vec2(0.,-.03),.092,.092)-.029,sl=arc(c-vec2(0.,.0),.092,-.045)-.024,la=min(sg(c,vec2(-sd*.07,0.),vec2(sd*.07,.07)),sg(c,vec2(-sd*.07,0.),vec2(sd*.07,-.07)))-.024;vec2 cw=c-vec2(0.,-.01);float wo=max(rr(cw,vec2(.066,.100*bl),.064),dot(cw,normalize(vec2(sd*.62,1.)))-.040);
+    float d=op;d=mix(d,hp,uE.y);d=mix(d,sl,uE.z);d=mix(d,la,uE.w);d=mix(d,wo,uE2.y);float th=length(q-vec2(sd*.20,.03+.045*sin(uT*5.2+sd*1.1)))-.052;d=mix(d,th,uE2.x);e=min(e,d);}
+   float t3=length(q-vec2(0.,.03+.045*sin(uT*5.2)))-.052;e=min(e,mix(1.,t3,step(.5,uE2.x)));
+   float sm=arc(q-vec2(0.,-.135),.085,-.036)-.018,wm=arc(q-vec2(0.,-.175),.07,.026)-.017,tk=rr(q-vec2(0.,-.155),vec2(.058,.016+.052*uE2.z),.016+.03*uE2.z),zz=length(q-vec2(0.,-.15))-.020-.008*sin(uT*1.6);float m=mix(sm,wm,uE2.y);m=mix(m,tk,smoothstep(.02,.12,uE2.z));m=mix(m,zz,uE.z);e=min(e,mix(m,1.,uE2.x));
+   float on=AA(e)*v;em=uGlow*uLit*(on*2.6+v*.17*exp(-max(e,0.)*13.));al*=1.-on;}}}
+ else if(uK==2){/* orange gelatin, printed like a capsule */float an=atan(P.x,P.z);vec2 pu=vec2(an/.98*.5+.5,(P.y-.86)/1.02);float k=(!bk&&pu.x>0.&&pu.x<1.&&pu.y>0.&&pu.y<1.&&P.z>0.)?texture(uPr,vec2(pu.x,pu.y)).a:0.;al=mix(al,vec3(.93,.88,.80),k*.94);thru=vec3(.75,.38,.10)*(1.-k);wr=.30;ro=.16;ao=mix(.62,1.,smoothstep(.0,.9,W.y));em=al*vec3(1.,.55,.25)*.10*(1.-k);}
+ else if(uK==3){/* the collar and its light */float an=atan(P.x,P.z);float y=abs(P.y);float ln=1.-smoothstep(.014,.022,y);float run=mix(.35+.12*sin(uT*1.7),.10+1.5*pow(.5+.5*cos(an*2.-uT*6.),6.),uE2.x);al=mix(al,uGlow*.2,ln);em=uGlow*ln*run*2.2*uLit;}
+ else if(uK==4){/* a medicine box: the photographed front, plain card on the other sides */vec2 q=P.xy+.5;if(P.z>.2455){al=pow(texture(uPr,q).rgb,vec3(2.2));}thru=vec3(0.);ro=.34;}
+ else if(uK==5){/* a cut-out photograph */vec4 t=texture(uPr,P.xy+.5);if(t.a<.02)discard;vec3 c=t.rgb/max(t.a,.01);float a=t.a*(uMir>0.?uMir*exp(W.y*.62):1.);o=vec4(c*a,a);return;}
+ else if(uK==6){/* light on the antenna */em=uGlow*uLit*(1.1+.5*sin(uT*2.4));}
+ vec3 c=dif(al,n,W,wr,thru)*ao+rfl(n,W,ro,f0)*mix(.75,1.,ao)+spc(n,W,max(ro,.12))*(bk?.1:1.)+em;if(bk)c*=.45;o=fin(c,1.,W);}`);
+ /* the clear half: seen only by its edge and by what it reflects */
+ const gls=mk(VS,COM+LIT+`centroid in vec3 W,N,P;out vec4 o;void main(){vec3 n=normalize(N),V=normalize(uCam-W);bool bk=!gl_FrontFacing;if(bk)n=-n;float nv=max(dot(n,V),0.),F=.042+.958*pow(1.-max(nv,.16),5.);float ab=1.-exp(-.034/max(nv,.06));vec3 R=reflect(-V,n);vec3 rf=pano(R,.4+4.*pow(1.-nv,2.));vec3 li=dif(vec3(.82,.85,.88),n,W,.7,vec3(.3));float a=clamp(ab*1.05+F*.85,0.,1.)*(bk?.65:1.);vec3 c=li*ab*.62+rf*F*(bk?.5:1.7)+spc(n,W,.10)*(bk?.3:1.5);float l=max(a,1e-3);vec3 x=agx(c/l*uExp)*l;float m=uMir>0.?uMir*exp(W.y*.62)*step(W.y,.02):1.;o=vec4(x*m,a*m);}`);
+ /* the medicine inside: sugar beads, lying in a heap or whirling round the head while the robot thinks */
+ const bead=mk(COM+`in vec3 aP;in vec4 aB,aQ;uniform mat4 uM,uMi;uniform vec3 uUp;uniform vec4 uS;uniform float uJ;out vec2 q;out vec3 C,O;flat out float R,K,E;
+void main(){float k=smoothstep(aQ.w*.45,aQ.w*.45+.55,uS.x)*step(aQ.z,.44);vec3 p=aB.xyz;p.y+=clamp(dot(p.xz,uS.yz),-.35,.35)*smoothstep(1.6,2.2,p.y);p.y+=uJ*aQ.x*aQ.x*.9*smoothstep(1.95,2.15,p.y);
+ float a=aQ.x*6.283+uT*(2.1+1.7*aQ.y),y=2.12+.76*(1.+sin(uT*(.55+1.2*aQ.z)+aQ.w*6.283)),r=.80+.07*aQ.y;float up=max(y-3.0,0.);r=sqrt(max(r*r-up*up,.02));vec3 w=vec3(cos(a)*r,y,sin(a)*r);p=mix(p,w,k);
+ C=(uM*vec4(p,1.)).xyz;R=aB.w;O=vec3(p.x,0.,p.z);K=aQ.y;E=mix(smoothstep(1.75,2.25,aB.y),1.,k);q=aP.xy*1.12;vec3 vd=normalize(uCam-C),rt=normalize(cross(vec3(0.,1.,0.),vd)),u2=cross(vd,rt);gl_Position=uVP*vec4(C+(rt*q.x+u2*q.y)*R,1.);}`,
+ COM+LIT+`in vec2 q;in vec3 C,O;flat in float R,K,E;out vec4 o;void main(){float r=dot(q,q),w=fwidth(r);float a=1.-smoothstep(1.-w*1.3,1.+w*.2,r);if(a<.03)discard;vec3 vd=normalize(uCam-C),rt=normalize(cross(vec3(0.,1.,0.),vd)),up=cross(vd,rt);float z=sqrt(max(1.-r,0.));vec3 n=normalize(rt*q.x+up*q.y+vd*z),W=C+n*R;vec4 cp=uVP*vec4(W,1.);gl_FragDepth=cp.z/cp.w*.5+.5;vec3 al=K<.44?vec3(.86,.25,.03):K<.76?vec3(.84,.80,.72):vec3(.035,.44,.39);float ao=mix(.30+.45*clamp(n.y*.5+.5,0.,1.),1.,E)*mix(.72,1.,clamp(n.y*.5+.62,0.,1.));vec3 c=dif(al,n,W,.35,vec3(.30,.2,.12))*ao+rfl(n,W,.42,.04)*ao+spc(n,W,.34)*.8*ao;o=vec4(agx(c*uExp)*a,a);}`);
+ /* ---- shapes ---- */
+ const mesh=([p,n,i],inst)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);[p,n].forEach((d,k)=>{if(!d)return;gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,0,0)});if(inst)inst();if(i){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(i),gl.STATIC_DRAW)}gl.bindVertexArray(null);return{v,n:i?i.length:0}};
+ const rbox=(w,h,d,r,n=20)=>{const Hf=[w/2,h/2,d/2],I=Hf.map(v=>Math.max(0,v-r)),pos=[],nor=[],idx=[];for(let ax=0;ax<3;ax++)for(const s of[-1,1]){const u=(ax+1)%3,v=(ax+2)%3,b=pos.length/3;for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const e=t=>{const q=t*2-1;return Math.sign(q)*(1-Math.pow(1-Math.abs(q),1.7))};const p=[0,0,0];p[ax]=s*Hf[ax];p[u]=e(i/n)*Hf[u];p[v]=e(j/n)*Hf[v];const c=p.map((x,k)=>cl(x,-I[k],I[k])),m=p.map((x,k)=>x-c[k]),l=Math.hypot(...m)||1;pos.push(...c.map((x,k)=>x+m[k]/l*r));nor.push(...m.map(x=>x/l))}for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=b+i*(n+1)+j,q=[a,a+n+1,a+1,a+1,a+n+1,a+n+2];idx.push(...(s>0?q:[q[0],q[2],q[1],q[3],q[5],q[4]]))}}return[pos,nor,idx]};
+ /* a profile [radius, height] turned round the upright axis */
+ const lathe=(pr,seg)=>{const p=[],n=[],x=[];for(let i=0;i<pr.length;i++){const a=pr[Math.max(0,i-1)],b=pr[Math.min(pr.length-1,i+1)];let dr=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dr,dy)||1;dr/=l;dy/=l;for(let j=0;j<=seg;j++){const t=j/seg*TAU;p.push(pr[i][0]*Math.sin(t),pr[i][1],pr[i][0]*Math.cos(t));n.push(dy*Math.sin(t),-dr,dy*Math.cos(t))}}for(let i=0;i<pr.length-1;i++)for(let j=0;j<seg;j++){const k=i*(seg+1)+j;x.push(k,k+1,k+seg+1,k+1,k+seg+2,k+seg+1)}return[p,n,x]};
+ const TOP=3.02,GR=.957,SEAM=2.02,body=[],dome=[];for(let i=0;i<=26;i++){const a=i/26*Math.PI/2;body.push([Math.max(Math.sin(a),1e-3),1-Math.cos(a)])}[[1,1.3],[1,1.62],[1,1.70],[.985,1.735],[.985,1.775],[1,1.81],[1,1.95],[1,SEAM-.02],[.985,SEAM]].forEach(x=>body.push(x));
+ [[GR,1.80],[GR,2.0],[GR,2.4],[GR,2.8],[GR,TOP]].forEach(x=>dome.push(x));for(let i=1;i<=24;i++){const a=i/24*Math.PI/2;dome.push([Math.max(GR*Math.cos(a),1e-3),TOP+GR*Math.sin(a)])}
+ const ring=[];for(let i=0;i<=20;i++){const a=-Math.PI/2+i/20*Math.PI;ring.push([.985+.042*Math.cos(a),.070*Math.sin(a)])}
+ const ball=[];for(let i=0;i<=20;i++){const a=i/20*Math.PI;ball.push([Math.max(Math.sin(a),1e-3),-Math.cos(a)])}
+ const quad=[-.5,-.5,0,.5,-.5,0,-.5,.5,0,.5,.5,0],qn=[0,0,1,0,0,1,0,0,1,0,0,1];
+ const M={body:mesh(lathe(body,72)),dome:mesh(lathe(dome,72)),ring:mesh(lathe(ring,72)),head:mesh(rbox(1.40,.98,1.02,.46,26)),ear:mesh(rbox(.15,.36,.36,.075,10)),neck:mesh(rbox(.30,.70,.30,.12,8)),hand:mesh(rbox(.40,.48,.30,.15,14)),thumb:mesh(rbox(.17,.27,.17,.085,8)),cuff:mesh(rbox(.31,.12,.27,.06,8)),ball:mesh(lathe(ball,24)),box:mesh(rbox(1,1,.5,.004,2)),quad:mesh([quad,qn,[0,1,2,1,3,2]]),tri:mesh([[-1,-1,0,3,-1,0,-1,3,0],null,null])};
+ /* the heap: let the beads fall into the half-full capsule and push each other apart */
+ const small=innerWidth<700,NB=small?290:420,BR=small?.092:.080;let beadV=null;
+ const heap=()=>{const B=[];for(let i=0;i<NB;i++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*.82;B.push([Math.cos(a)*r,1.72+Math.random()*1.1,Math.sin(a)*r,BR*(.80+.36*Math.random())])}
+  for(let it=0;it<90;it++){for(const b of B)b[1]-=.010;for(let i=0;i<NB;i++){const a=B[i];for(let j=i+1;j<NB;j++){const b=B[j],dx=b[0]-a[0],m=a[3]+b[3];if(dx>m||dx<-m)continue;const dy=b[1]-a[1];if(dy>m||dy<-m)continue;const dz=b[2]-a[2],q=dx*dx+dy*dy+dz*dz;if(q<m*m&&q>1e-9){const d=Math.sqrt(q),o=(m-d)/d*.5;a[0]-=dx*o;a[1]-=dy*o;a[2]-=dz*o;b[0]+=dx*o;b[1]+=dy*o;b[2]+=dz*o}}}for(const b of B){const l=Math.hypot(b[0],b[2]),m=GR-.02-b[3];if(l>m){b[0]*=m/l;b[2]*=m/l}if(b[1]<1.74)b[1]=1.74}}
+  const D=B.flat(),Q=[];for(let i=0;i<NB;i++)Q.push(Math.random(),Math.random(),Math.random(),Math.random());return mesh([[-1,-1,0,1,-1,0,-1,1,0,1,1,0],null,null],()=>[[D,2],[Q,3]].forEach(([d,k])=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(k,1)}))};
+ /* ---- pictures ---- */
+ const texs=[];const tex=(src,{pm=false,wrap=false}={})=>{const o={t:gl.createTexture(),ok:false,w:1,h:1};const put=im=>{gl.bindTexture(gl.TEXTURE_2D,o.t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pm);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const an=gl.getExtension('EXT_texture_filter_anisotropic');an&&gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);o.w=im.naturalWidth||im.width;o.h=im.naturalHeight||im.height;o.ok=true;wake()};
+  gl.bindTexture(gl.TEXTURE_2D,o.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([120,96,80,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);if(typeof src==='string'){const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.onload=()=>put(im);im.onerror=()=>{o.bad=true};im.src=src}else if(src)put(src);return o};
+ let env,photo,print,ready=false;
+ const start=()=>{if(ready)return;ready=true;env=tex('b/pano.webp',{wrap:true});photo=tex('b/stage.webp');const c=document.createElement('canvas');c.width=1024;c.height=533;const x=c.getContext('2d');x.fillStyle='#fff';const cx=512,cy=196,a=44,b=126;x.beginPath();x.roundRect(cx-a,cy-b,a*2,b*2,22);x.roundRect(cx-b,cy-a,b*2,a*2,22);x.fill();x.font='600 84px "Readex Pro",sans-serif';x.textAlign='center';x.textBaseline='middle';const w=()=>{x.clearRect(0,360,1024,173);x.fillText('PharmaAssist',512,436,900)};w();print=tex(c);if(document.fonts)document.fonts.load('600 118px "Readex Pro"').then(()=>{w();gl.deleteTexture(print.t);print=tex(c)}).catch(()=>{});beadV=heap()};
+ /* ---- motion ---- */
+ const sp=(v,k=90,c=17)=>({v,t:v,d:0,k,c}),run=(s,dt)=>{const n=Math.max(1,Math.ceil(dt/.010));for(let i=0;i<n;i++){const h=dt/n;s.d+=((s.t-s.v)*s.k-s.d*s.c)*h;s.v+=s.d*h}return s.v};
+ const s={lx:sp(0,120,18),ly:sp(0,120,18),hx:sp(0,46,11),hy:sp(0,46,11),nod:sp(0,60,12),up:sp(0,42,9.5),bl:sp(1,520,40),hp:sp(0,160,22),zz:sp(0,60,16),la:sp(0,300,30),th:sp(0,120,20),wo:sp(0,120,20),sw:sp(0,9,5.2),lit:sp(0,30,11),j:sp(0,120,9),pk:sp(0,64,11.5),cx:sp(0,30,11),cy:sp(0,30,11),hs:sp(0,90,14)};
+ const hand=x=>({x:sp(x,70,13),y:sp(1.2,70,13),z:sp(.3,70,13),r:sp(0,70,12),p:sp(0,70,12)}),HL=hand(-1.4),HR=hand(1.4);
+ const tl={x:0,z:0,dx:0,dz:0};/* rocking on the round bottom */
+ let slot=null,mode='stage',t=0,last=0,raf=0,W=1,Hh=1,dpr=1,q=1,slow=.016,seen=true,mood='idle',ptr=null,ptrAt=-9,gaze=null,born=-1,roll=0,blinkAt=2,lastAct=0,talk=0,wave=0,fly=null,rect=null,left=-9,laugh=0,pack=null,packT=null,bgA=1,px=0,io=null,once=false,said='';
+ const POSE={idle:[-1.36,1.30,.34,.10,0,1.36,1.30,.34,-.10,0],wave:[-1.36,1.28,.34,.10,0,1.46,2.75,.42,-.25,0],think:[-.98,1.30,.86,-.9,.3,.42,2.02,1.20,.95,.35],listen:[-.46,1.30,1.16,-.55,.35,.46,1.30,1.16,.55,.35],show:[-1.36,1.30,.34,.10,0,1.18,1.95,.92,-.9,.1],worry:[-1.16,2.42,.52,.45,.2,1.16,2.42,.52,-.45,.2],peek:[-.74,2.02,1.16,0,.5,.74,2.02,1.16,0,.5]};
+ const listeners=new Set(),tell=(k)=>{if(said===k)return;said=k;listeners.forEach(f=>f(k))};
+ const poke=(vx,vz,hard)=>{tl.dx+=vx;tl.dz+=vz;if(hard){s.j.d+=9;laugh=t+.95;lastAct=t}};
+ /* the view of each slot */
+ const VIEW={stage:{z:1.34,ox:0,oy:.225,rx:0},desk:{z:1.62,ox:0,oy:.235,rx:-1.55},peek:{z:1,ox:0,oy:0,rx:0}};
+ const camera=()=>{const v=VIEW[mode],c=[PC[0]+s.cx.v*2.1,PC[1]+s.cy.v*1.1,PC[2]];if(mode==='peek'){c[0]=s.cx.v*.8;c[1]=4.4;c[2]=17}const L=mode==='peek'?[0,2.9,0]:PL,F=nrm(L.map((x,i)=>x*(i===0?1:1)-c[i])),R=nrm(crs(F,[0,1,0])),Up=crs(R,F),as=W/Hh;let tx,ty;if(mode==='peek'){ty=.112;tx=ty*as}else{const cover=Math.min(TX/1,TY*as)/v.z;tx=cover;ty=cover/as}
+  const ox=v.ox*tx,oy=-v.oy*(mode==='peek'?0:1)*1.0*TY,n=1,f=80;/* off-centre lens: looks a little lower than the photograph's middle */
+  const P=new Float32Array([1/tx,0,0,0,0,1/ty,0,0,ox/tx,oy/ty,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]);const V=new Float32Array([R[0],Up[0],-F[0],0,R[1],Up[1],-F[1],0,R[2],Up[2],-F[2],0,-dot(R,c),-dot(Up,c),dot(F,c),1]);return{c,F,R,Up,VP:mul(P,V),v:[tx,ty,ox,oy]}};
+ const size=()=>{if(!slot)return;const w=slot.clientWidth||1,h=slot.clientHeight||1;W=w;Hh=h;dpr=Math.min(devicePixelRatio||1,2)*q;const cw=Math.max(2,w*dpr|0),ch=Math.max(2,h*dpr|0);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}};
+ const proj=(VP,p)=>{const e=[0,1,3].map(r=>VP[r]*p[0]+VP[4+r]*p[1]+VP[8+r]*p[2]+VP[12+r]);return[(e[0]/e[2]*.5+.5)*W,(.5-e[1]/e[2]*.5)*Hh]};
+ const setH=(h,o,i)=>{h.x.t=o[i];h.y.t=o[i+1];h.z.t=o[i+2];h.r.t=o[i+3];h.p.t=o[i+4]};
+ let cam=null,lastPos=null;
+ let frames=0;cv.info=()=>({mood,mode,q,ms:slow*1e3|0,t,born,frames,fly:!!fly,pos:lastPos});
+ function frame(now){frames++;raf=requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000||.016);last=now;if(document.hidden||!slot||!seen&&!fly){cancelAnimationFrame(raf);raf=0;return}
+  t+=dt;slow=slow*.96+dt*.04;if(t-born>1.5&&t-born<14&&slow>.026&&q>.6){q*=.84;slow=.016}size();
+  const v=VIEW[mode],still=calm.matches,age=still?99:t-born,H0=W<420&&mode==='stage'?1:1;
+  /* arrival: the closed capsule rolls in, stands up, the robot rises out of the beads and wakes */
+  const A=entry==='roll',ro=A?ez(0,1.25,age):1,st=A?ez(1.05,1.62,age):1,wakeAt=A?1.75:.5,awake=still||age>wakeAt;const dist=A?(1-(1-Math.pow(1-cl(age/1.32),2.2)))*-9.5:0;
+  if(A&&!still&&age>1.55&&!frame.kick){frame.kick=true;tl.dx+=1.5;tl.dz-=1.1;s.j.d+=7}
+  if(awake&&!frame.hi){frame.hi=true;s.up.t=1;s.lit.t=1;s.bl.v=0;if(mode!=='peek'){wave=t+2.6;talk=Math.max(talk,t+.9)}tell('hi')}
+  /* where it looks */
+  const busy=mood==='think',idleFor=t-Math.max(ptrAt,lastAct,born+3);const doze=!still&&awake&&idleFor>38&&mood==='idle'&&!gaze;
+  let g=null;const r=slot.getBoundingClientRect(),hx=lastPos?lastPos[0]:W/2,hy=lastPos?lastPos[1]:Hh/2;const pt=gaze?gaze():ptr&&t-ptrAt<6?ptr:null;if(pt)g=[(pt[0]-r.left-hx)/Math.max(260,innerWidth*.36),(pt[1]-r.top-hy)/Math.max(220,innerHeight*.42)];
+  s.lx.t=g?cl(g[0],-1,1):Math.sin(t*.43)*.42*(Math.sin(t*.17)>0?1:.2);s.ly.t=g?cl(-g[1],-1,1):Math.sin(t*.31)*.16;if(busy){s.lx.t=Math.sin(t*.9)*.5;s.ly.t=.55}if(mode==='desk'&&packT&&t<lookPack){s.lx.t=.95;s.ly.t=-.25}if(doze){s.lx.t=0;s.ly.t=-.5}
+  s.hx.t=s.lx.t;s.hy.t=s.ly.t;s.cx.t=ptr&&!still?cl((ptr[0]/innerWidth-.5)*2,-1,1):0;s.cy.t=ptr&&!still?cl((.5-ptr[1]/innerHeight)*2,-1,1):0;
+  const lau=t<laugh,wor=mood==='worry';s.hp.t=(mood==='idle'&&(t<wave||idleSmile()))||mood==='show'?1:0;s.zz.t=doze||!awake?1:0;s.la.t=lau?1:0;s.th.t=busy?1:0;s.wo.t=wor&&!lau?1:0;if(lau||wor||busy||doze)s.hp.t=0;s.sw.t=busy?1:0;s.nod.t=doze?.32:busy?-.08:0;
+  if(t>blinkAt&&awake&&!doze){blinkAt=t+2.4+Math.random()*3.6;s.bl.v=0;s.bl.d=0}s.bl.t=1;
+  const pose=mode==='peek'?(busy?'peek':'peek'):busy?'think':wor?'worry':t<wave?'wave':mode==='desk'&&pack&&packT?'show':gaze?'listen':'idle';const o=POSE[pose];setH(HL,o,0);setH(HR,o,5);s.hs.t=awake?1:0;
+  if(pose==='wave'){HR.r.t=-.15+Math.sin(t*9)*.45;HR.x.t=1.46+Math.sin(t*9)*.10}if(pose==='think'){HR.y.t=2.02+Math.sin(t*3)*.05}
+  if(pose==='show'){const pw=pack.w/2;HR.x.t=PX-v.rx-pw*.62;HR.y.t=pack.h*s.pk.v+.16;HR.z.t=.34;HR.r.t=-1.25;HR.p.t=.2}
+  s.pk.t=mode==='desk'&&packT&&packT.ok&&mood!=='think'&&awake&&t>packAt?1:0;
+  if(still){for(const k in s){s[k].v=s[k].t;s[k].d=0}for(const h of[HL,HR])for(const k in h){h[k].v=h[k].t;h[k].d=0}s.up.v=1;s.lit.v=1;s.j.v=0}else{for(const k in s)run(s[k],dt);for(const h of[HL,HR])for(const k in h)run(h[k],dt);s.j.t=0;
+   const n=Math.ceil(dt/.008),h=dt/n;for(let i=0;i<n;i++){const lean=busy?0:1;tl.dx+=(-(tl.x-s.cx.v*.045*lean)*34-tl.dx*2.1)*h;tl.dz+=(-(tl.z+Math.sin(t*1.1)*.008)*34-tl.dz*2.1)*h;tl.x=cl(tl.x+tl.dx*h,-.75,.75);tl.z=cl(tl.z+tl.dz*h,-.6,.6)}}
+  /* the way over to another slot */
+  let lift=0;if(fly){const k=cl((t-fly.t)/.78),e=k*k*(3-2*k);const to=slot.getBoundingClientRect();cam=camera();const b=proj(cam.VP,[v.rx,0,0]),hd=proj(cam.VP,[v.rx,3.9,0]),h1=Math.max(8,b[1]-hd[1]),sc=lerp(fly.h/h1,1,e),X=lerp(fly.x,to.left+b[0],e),Y=lerp(fly.y,to.top+b[1],e)-Math.sin(Math.PI*e)*Math.min(150,innerHeight*.17);cv.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${Hh}px;z-index:60;pointer-events:none;transform-origin:0 0;transform:translate(${X-b[0]*sc}px,${Y-b[1]*sc}px) scale(${sc})`;lift=Math.sin(Math.PI*e)*3;bgA=0;
+   if(k>=1){fly=null;cv.style.cssText='';slot.appendChild(cv);tl.dx+=1.2*(Math.random()<.5?-1:1);tl.dz+=.9;s.j.d+=8;lift=0}}else if(mode!=='peek')bgA=Math.min(1,bgA+dt*4);
+  draw(age,dist,st,lift,awake,still);
+  if(still&&!fly){cancelAnimationFrame(raf);raf=0}}
+ const idleSmile=()=>Math.sin(t*.21)>.72;
+ let entry='roll',lookPack=0,packAt=0;const PX=1.62;
+ function draw(age,dist,st,lift,awake,still){cam=camera();const v=VIEW[mode],rx=v.rx;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(16640);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);
+  const key=[rx-5.5+s.cx.v*7,11.5+s.cy.v*2,8];
+  /* rolling: the capsule lies towards the viewer and turns about its own length */
+  const ps=.42,ax=[Math.cos(ps),0,-Math.sin(ps)],tilt=(1-st)*Math.PI/2,bx=rx+ax[0]*dist+tl.x,bz=ax[2]*dist+tl.z;
+  const B=all(T(bx,1+lift,bz),RY(ps*(1-st)),RX(tilt),RY(-ps*0),RZ(-tl.x),RX(tl.z),RY(dist*(st<1?1:0)*-1),T(0,-1,0));
+  if(mode!=='peek'){gl.disable(gl.DEPTH_TEST);gl.useProgram(bg.p);const u=bg.u;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,photo.t);gl.uniform1i(u.uPh,0);[['uCam',cam.c],['uF',cam.F],['uR',cam.R],['uU',cam.Up],['pC',PC],['pF',PF],['pR',PR],['pU',PU],['uKey',key]].forEach(([n,x])=>u[n]&&gl.uniform3fv(u[n],x));gl.uniform4fv(u.uV,cam.v);gl.uniform2f(u.pT,TX,TY);gl.uniform4f(u.uA,bx+(1-st)*Math.sin(ps)*1.4,bz+(1-st)*Math.cos(ps)*1.4,lift,1);gl.uniform4f(u.uB,PX,-.1,pack?pack.w/2:1,pack&&mode==='desk'?cl(s.pk.v):0);gl.uniform1f(u.uBg,photo.ok?bgA:0);gl.bindVertexArray(M.tri.v);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)}else gl.enable(gl.DEPTH_TEST);
+  const base=(p,mir)=>{gl.useProgram(p.p);const u=p.u;gl.uniformMatrix4fv(u.uVP,false,cam.VP);u.uCam&&gl.uniform3fv(u.uCam,cam.c);u.uKey&&gl.uniform3fv(u.uKey,mir?[key[0],-key[1],key[2]]:key);u.uT&&gl.uniform1f(u.uT,t);u.uExp&&gl.uniform1f(u.uExp,1.08);u.uMir&&gl.uniform1f(u.uMir,mir||0);if(u.uEnv){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,env.t);gl.uniform1i(u.uEnv,0)}return u};
+  const amber=cl(s.wo.v),glow=[lerp(.10,1.0,amber),lerp(.86,.42,amber),lerp(.78,.04,amber)],WHITE=[.90,.90,.885],TEAL=[.018,.30,.27];
+  const paint=mir=>{const cut=mode==='peek'&&!fly;if(cut){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,cv.height*.272|0,cv.width,cv.height)}const F=mir?S(1,-1,1):null,m=x=>F?mul(F,x):x;let u=base(sol,mir);const put=(me,mx,k,c,r)=>{gl.uniformMatrix4fv(u.uM,false,m(mx));gl.uniform1i(u.uK,k);gl.uniform3fv(u.uCol,c);gl.uniform1f(u.uRo,r);gl.bindVertexArray(me.v);gl.drawElements(gl.TRIANGLES,me.n,gl.UNSIGNED_SHORT,0)};
+   gl.uniform3fv(u.uGlow,glow);gl.uniform1f(u.uLit,cl(s.lit.v));gl.uniform4f(u.uE,cl(s.bl.v,0,1.1),cl(s.hp.v),cl(s.zz.v),cl(s.la.v));gl.uniform4f(u.uE2,cl(s.th.v),amber,t<talk?.5+.5*Math.sin(t*19)*Math.sin(t*6.1):0,0);gl.uniform2f(u.uLook,s.lx.v,s.ly.v);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,print.t);gl.uniform1i(u.uPr,1);
+   put(M.body,B,2,[.74,.125,.010],.16);put(M.ring,mul(B,T(0,SEAM+.045,0)),3,WHITE,.28);
+   const up=s.up.v,hv=Math.sin(t*1.45)*.022*(still?0:1),Hd=all(B,T(0,lerp(2.18,3.0,up)+hv,0),RY(s.hx.v*.52),RX(-s.hy.v*.26+s.nod.v),RZ(-s.hx.v*.05+Math.sin(t*.8)*.02+cl(s.th.v)*.10));
+   put(M.neck,all(B,T(0,lerp(1.4,2.30,up),0)),0,TEAL,.4);put(M.head,Hd,1,WHITE,.30);put(M.ear,mul(Hd,T(-.735,0,0)),0,TEAL,.35);put(M.ear,mul(Hd,T(.735,0,0)),0,TEAL,.35);put(M.neck,all(Hd,T(0,.50,0),S(.10,.28,.10)),0,TEAL,.4);put(M.ball,all(Hd,T(0,.635,0),S(.052)),6,TEAL,.3);
+   if(pack&&packT&&packT.ok&&mode==='desk'&&s.pk.v>.01){const k=s.pk.v,yaw=-.20+s.cx.v*.10,X=all(T(PX,0,-.1),RY(yaw),S(k),T(0,pack.h/2,0));gl.bindTexture(gl.TEXTURE_2D,packT.t);if(pack.cut)put(M.quad,all(X,S(pack.w,pack.h,1)),5,[1,1,1],.3);else put(M.box,all(X,S(pack.w,pack.h,1.0)),4,pack.edge||[.80,.79,.77],.4)}
+   const hands=()=>{u=base(sol,mir);const hs=cl(s.hs.v,0,1.15);if(hs>.02)for(const[h,sd]of[[HL,-1],[HR,1]]){const fr=mode==='peek'?0:1,bob=still?0:Math.sin(t*1.5+sd)*.03,X=all(T(rx+tl.x*(1+h.y.v*.55)+h.x.v,h.y.v+bob+lift,h.z.v+tl.z*(1+h.y.v*.55)),RZ(h.r.v-tl.x*.4),RX(-h.p.v),S(hs*1.02));put(M.hand,X,0,WHITE,.34);put(M.thumb,all(X,T(-sd*.20,.02,.06),RZ(sd*.62)),0,WHITE,.34);put(M.cuff,mul(X,T(0,-.25,0)),0,TEAL,.35)}};if(!cut)hands();
+   /* glass and beads */
+   if(!mir){u=base(bead);gl.uniformMatrix4fv(u.uM,false,B);gl.uniform4f(u.uS,cl(s.sw.v),cl(tl.dx*.20,-.6,.6),cl(-tl.dz*.20,-.6,.6),0);gl.uniform1f(u.uJ,Math.abs(s.j.v));const g=()=>{const w=base(gls);gl.uniformMatrix4fv(w.uM,false,B);gl.enable(gl.CULL_FACE);gl.bindVertexArray(M.dome.v)};
+    gl.depthMask(false);g();gl.cullFace(gl.FRONT);gl.drawElements(gl.TRIANGLES,M.dome.n,gl.UNSIGNED_SHORT,0);gl.disable(gl.CULL_FACE);gl.depthMask(true);base(bead);gl.bindVertexArray(beadV.v);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,NB);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.depthMask(false);g();gl.cullFace(gl.BACK);gl.drawElements(gl.TRIANGLES,M.dome.n,gl.UNSIGNED_SHORT,0);gl.disable(gl.CULL_FACE);gl.depthMask(true)}
+   else{const w=base(gls,mir);gl.uniformMatrix4fv(w.uM,false,m(B));gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.bindVertexArray(M.dome.v);gl.depthMask(false);gl.drawElements(gl.TRIANGLES,M.dome.n,gl.UNSIGNED_SHORT,0);gl.depthMask(true);gl.disable(gl.CULL_FACE)}
+   if(cut){/* it looks over the edge of the writing box: only the hands come in front of it */gl.disable(gl.SCISSOR_TEST);hands()}};
+  if(mode!=='peek'&&bgA>.5&&lift<.05){paint(.30);gl.clear(gl.DEPTH_BUFFER_BIT)}paint(0);lastPos=proj(cam.VP,[bx,3,bz])}
+ const wake=()=>{if(!raf&&slot){last=performance.now();raf=requestAnimationFrame(frame)}};
+ /* ---- what the visitor does ---- */
+ addEventListener('pointermove',e=>{if(!slot)return;const o=ptr;ptr=[e.clientX,e.clientY];ptrAt=t;if(o&&lastPos&&e.pointerType!=='touch'){const r=slot.getBoundingClientRect(),x=e.clientX-r.left-lastPos[0],y=e.clientY-r.top-lastPos[1],k=mode==='stage'?1:.6;if(Math.abs(x)<60*k&&y>-60*k&&y<130*k){const vx=cl(e.clientX-o[0],-40,40);tl.dx+=vx*.010*(calm.matches?0:1)}}wake()},{passive:true});
+ cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-(lastPos?lastPos[0]:0))/60;poke(x>0?-2.6:2.6,-1.2,true);tell('poke');wake()});
+ ['focusin','input','focusout'].forEach(n=>document.addEventListener(n,e=>{const el=e.target;if(!slot||!el||el.id!=='cmp')return;lastAct=t;if(n==='focusout'){gaze=null;tell('hi')}else{gaze=()=>{const r=el.getBoundingClientRect(),w=Math.min(r.width-20,(el.value||'').length*8.6+12);return[document.documentElement.dir==='rtl'?r.right-w:r.left+w,r.top+r.height/2]};if(n==='input'){s.j.d+=3.2;if(el.value)tell('listen')}}wake()}));
+ addEventListener('resize',wake);document.addEventListener('visibilitychange',wake);
+ return{
+  on(f){listeners.add(f);return()=>listeners.delete(f)},
+  place(el){start();const m=el.dataset.mode||'stage',again=slot||performance.now()-left<700;let from=null;if(again&&rect)from=rect;slot=el;mode=m;if(io)io.disconnect();io=new IntersectionObserver(x=>{seen=x[0].isIntersecting;wake()});io.observe(el);seen=true;size();
+   if(from&&!calm.matches){fly={t,x:from.x,y:from.y,h:from.h};document.body.appendChild(cv);frame.hi=true}else{cv.style.cssText='';el.appendChild(cv);born=t;frame.hi=frame.kick=false;entry=once||m!=='stage'?'pop':'roll';once=true;bgA=m==='peek'?0:1;s.up.v=s.up.t=entry==='roll'?0:.0;s.lit.v=s.lit.t=0;s.hs.v=0;s.zz.v=1}wake()},
+  leave(el){if(slot!==el)return;if(cam&&lastPos&&seen){const r=cv.getBoundingClientRect(),k=r.width/(W||1),b=proj(cam.VP,[VIEW[mode].rx,0,0]),h=proj(cam.VP,[VIEW[mode].rx,3.9,0]);rect=r.width?{x:r.left+b[0]*k,y:r.top+b[1]*k,h:(b[1]-h[1])*k}:null}else rect=null;left=performance.now();slot=null;fly=null;cv.style.cssText='';cv.remove();cancelAnimationFrame(raf);raf=0},
+  mood(m){if(m===mood)return;if(m==='think'){s.j.d+=6;gaze=null}if(mood==='think'&&m!=='think'){talk=t+1.8;poke(1.1,-.6)}mood=m;lastAct=t;packAt=t+.25;lookPack=t+2.2;wake()},
+  /* the box on the counter: {src, cut, name} or null */
+  pack(p){const id=p?p.src||p.name:'';if(pack&&pack.id===id)return;if(!p){pack=null;packT=null;return}const o={id,cut:!!p.cut,w:1.6,h:1.6};pack=o;s.pk.v=0;s.pk.d=0;packAt=t+.35;lookPack=t+2.4;let src=p.src;if(!src){const c=document.createElement('canvas');c.width=640;c.height=400;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,400);x.fillStyle='#E4551F';x.fillRect(0,330,640,70);x.fillStyle='#221E1A';let f=84;do{x.font=`700 ${f}px "Readex Pro",sans-serif`;f-=4}while(x.measureText(p.name).width>560&&f>26);x.textBaseline='middle';x.textAlign='center';x.fillText(p.name,320,170);src=c}
+   const tt=tex(src,{pm:o.cut});packT=tt;const fit=()=>{if(!tt.ok){if(!tt.bad&&packT===tt)setTimeout(fit,80);return}const a=tt.w/tt.h,mw=2.55,mh=2.5;let w=mw,h=w/a;if(h>mh){h=mh;w=h*a}o.w=w;o.h=h;wake()};fit()},
+  poke:()=>{poke(2.6,-1.2,true);wake()},state:()=>({mood,mode,q,fps:1/slow,t,born,fly:!!fly,up:s.up.v,frames})}})();
+/* where the robot stands. The canvas moves from slot to slot, so the same robot hops over when a conversation starts */
+const CapSlot=({mode,cls='',children})=>{const r=useRef(null);React.useLayoutEffect(()=>{const el=r.current;if(!CapBot||!el)return;CapBot.place(el);return()=>CapBot.leave(el)},[]);
+ return html`<div className=${'capslot cap-'+mode+(cls?' '+cls:'')}><div ref=${r} className="cap-hold" data-mode=${mode}></div>${children||null}</div>`};
+const useNarrow=()=>{const m=useMemo(()=>matchMedia('(max-width:900px)'),[]);const [n,setN]=useState(m.matches);useEffect(()=>{const f=()=>setN(m.matches);m.addEventListener('change',f);return()=>m.removeEventListener('change',f)},[]);return n};
+const CAPSAY={ar:{hi:'أهلًا! اسألني عن أي دواء.',listen:'تفضّل، أقرأ ما تكتبه.',poke:'على مهلك، ستختلط الحبيبات!'},en:{hi:'Hello! Ask me about any medicine.',listen:'Go ahead, I’m reading along.',poke:'Easy, you’ll shake the beads!'}};
+function CapStage(){const [say,setSay]=useState('');const back=useRef(null);useEffect(()=>{if(!CapBot)return;const off=CapBot.on(k=>{setSay(k);clearTimeout(back.current);if(k==='poke')back.current=setTimeout(()=>setSay('hi'),2600)});return()=>{off();clearTimeout(back.current)}},[]);
+ if(!CapBot)return html`<${Shot} n="chat" cls="empty-shot"/>`;
+ return html`<${CapSlot} mode="stage">${say?html`<span key=${say} className="cap-say" aria-hidden="true">${CAPSAY[LNG==='ar'?'ar':'en'][say]}</span>`:null}</${CapSlot}>`}
+/* the conversation side: on wide screens the counter in the panel, on phones the robot looks over the writing box */
+const CapDesk=()=>CapBot?html`<${CapSlot} mode="desk"/>`:null;
+const useCap=({talking,busy,worry,pack})=>{const narrow=useNarrow();useEffect(()=>{if(!CapBot)return;let id;if(busy)CapBot.mood('think');else if(worry&&talking){CapBot.mood('worry');id=setTimeout(()=>CapBot.mood('idle'),6500)}else CapBot.mood('idle');return()=>clearTimeout(id)},[busy,worry,talking]);
+ const key=pack?(pack.src||pack.name):'';useEffect(()=>{if(CapBot)CapBot.pack(pack)},[key]);useEffect(()=>()=>{if(CapBot){CapBot.mood('idle');CapBot.pack(null)}},[]);return{desk:talking&&!narrow,peek:talking&&narrow}};
+/* the real picture of a medicine's pack, when there is one */
+const packOf=m=>({name:m.name||medName(m)});
 /* ---------- Search by photo: read the medicine box ---------- */
 const PHOTO_MAX=1600;
 const shrinkPhoto=file=>new Promise(done=>{const url=URL.createObjectURL(file);const im=new Image();
@@ -1085,7 +1284,7 @@ function DemoAssistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending
  useEffect(()=>{if(pending){ask(pending.q);clearPending()}},[pending]);
  useEffect(()=>{/* follow the conversation, but never scroll the page on an empty chat */if(!chat.msgs.length&&!busy)return;endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:reduced()?'auto':'smooth'})},[chat.msgs.length,busy]);
  const newChat=()=>setCur('c'+Date.now());
- useEffect(()=>{if(!Stage)return;Stage.think(busy);if(!busy&&chat.msgs&&chat.msgs.length)Stage.say();return()=>Stage.think(false)},[busy]);
+ const cap=useCap({talking:chat.msgs.length>0||busy,busy,worry:!!(chat.msgs.length&&chat.msgs[chat.msgs.length-1].a&&Object.values(chat.msgs[chat.msgs.length-1].a.g||{}).some(Boolean)||chat.msgs.length&&chat.msgs[chat.msgs.length-1].a&&chat.msgs[chat.msgs.length-1].a.low),pack:med?packOf(med):null});
  return html`<div className=${'ws assistant-view'+(side?'':' nos')}>
  ${side&&html`<aside className="hist" aria-label="Conversations"><div style=${{display:'flex',alignItems:'center',gap:8}}><strong>Conversations</strong><button className="btn s" style=${{marginInlineStart:'auto',minHeight:44,padding:'0 10px'}} aria-label="Collapse sidebar" onClick=${()=>setSide(false)}><${Ic} n="chevl" s=${18}/></button></div>
   <button className="btn p" onClick=${newChat}><${Ic} n="plus" s=${18}/>${t.newc}</button>
@@ -1095,16 +1294,16 @@ function DemoAssistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending
   ${!side&&html`<button className="btn s" style=${{minHeight:44,padding:'0 10px'}} aria-label="Open sidebar" onClick=${()=>setSide(true)}><${Ic} n="menu" s=${18}/></button>`}
   <h1 className="ct">${chat.title}</h1><span className="chip c-amb">Demo data</span></div>
   <div className="msgs" aria-live="polite">
-   ${!chat.msgs.length&&!busy&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${Shot} n="chat" cls="empty-shot"/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
+   ${!chat.msgs.length&&!busy&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${CapStage}/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
     <div style=${{display:'flex',flexDirection:'column',gap:8,marginTop:16}}>${['Is it okay to take Brufen 400 for back pain? I’m in my second trimester.','Can I give Panadol to my child?','What are the alternatives to Augmentin?','How much omeprazole should I take?'].map(L).map(x=>html`<button key=${x} className="btn s" style=${{justifyContent:'flex-start',textAlign:'start',fontWeight:500,padding:'10px 14px'}} onClick=${()=>ask(x)}>${x}</button>`)}</div></div>`}
    ${chat.msgs.map((x,i)=>html`<${React.Fragment} key=${i}><${Mo} className="u" initial=${{opacity:0,y:46,scale:.82}} animate=${{opacity:1,y:0,scale:1}} style=${{originX:LNG==='ar'?0:1,originY:1}} transition=${{type:'spring',stiffness:380,damping:30}}>${x.q}</${Mo}>${x.a&&html`<${Ans} a=${answer(x.q)} go=${go} ask=${ask} fb=${fb[i]} setFb=${v=>setFb({...fb,[i]:v})}/>`}</${React.Fragment}>`)}
    ${busy&&html`<div className="ans" aria-label="Loading"><div className="muted thinking" style=${{fontSize:13}}><${Typing}/>Checking approved records…</div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'70%'}}></div><div className="skel" style=${{width:'45%'}}></div></div>`}
    <div ref=${endRef}></div></div>
-  <div className="comp"><form className="vz" onSubmit=${e=>{e.preventDefault();ask(text)}}><label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="1" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
+  <div className="comp"><form className="vz" onSubmit=${e=>{e.preventDefault();ask(text)}}>${cap.peek&&CapBot&&html`<${CapSlot} mode="peek"/>`}<label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="1" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
    <p className="muted" style=${{textAlign:'center',fontSize:12,margin:'8px 0 0'}}>${t.general}</p></div></section>
- <aside className="panel" aria-label="Medication intelligence"><span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
+ <aside className="panel" aria-label="Medication intelligence">${cap.desk&&html`<${CapDesk}/>`}<span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
   ${!med?html`<div className="card" style=${{borderStyle:'dashed',textAlign:'center'}}><p className="soft" style=${{margin:0,fontSize:14}}>Ask about a medication and its label, warnings and sources appear here.</p></div>`:html`
-  <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div style=${{width:52,height:52,borderRadius:14,background:'var(--mint)',display:'grid',placeItems:'center'}}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/></svg></div><div><strong style=${{fontSize:20}}>${med.name}</strong><div className="soft" style=${{fontSize:13}}>${[ingAr(med.generic),med.strength,med.form.toLowerCase()].map(L).join(LNG==='ar'?'، ':', ')}</div></div></div>
+  <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div><strong style=${{fontSize:20}}>${med.name}</strong><div className="soft" style=${{fontSize:13}}>${[ingAr(med.generic),med.strength,med.form.toLowerCase()].map(L).join(LNG==='ar'?'، ':', ')}</div></div></div>
    <div style=${{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}}>${med.rev?html`<span className="chip c-mint"><${Ic} n="shield" s=${15}/>Pharmacist reviewed</span>`:html`<span className="chip c-amb">Awaiting review</span>`}<span className="chip" style=${{border:'1px solid var(--line)'}}>Updated ${med.upd}</span></div></div>
   <div className="tabs" role="tablist" aria-label="Medication panel">${[['overview','Overview'],['safety','Safety'],['alt','Alternatives'],['src','Sources']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}${tab===k&&FM&&html`<${FM.motion.span} layoutId=${'tab-ul-tab'} className=\"tab-ul\" transition=${SPRING}/>`}</button>`)}</div>
   ${tab==='overview'&&html`<div className="card" style=${{fontSize:14}}><div className="facts" style=${{marginTop:0,gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}><div><small>Active ingredient</small><strong style=${{textTransform:'capitalize'}}>${ingAr(med.ing.join(', '))}</strong></div><div><small>Route</small><strong>${med.route}</strong></div></div><p className="soft" style=${{margin:'12px 0 0'}}>${med.uses}</p></div>`}
@@ -1328,7 +1527,7 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
  useEffect(()=>{if(pending){ask(pending.q,{mid:pending.mid});clearPending()}},[pending]);
  useEffect(()=>{/* follow the conversation, but never scroll the page on an empty chat */if(!msgs.length&&!busy)return;endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:reduced()?'auto':'smooth'})},[msgs.length,busy]);
  const newChat=()=>setCur('c'+Date.now());
- useEffect(()=>{if(!Stage)return;Stage.think(busy);if(!busy&&chat.msgs&&chat.msgs.length)Stage.say();return()=>Stage.think(false)},[busy]);
+ const la0=msgs.length&&msgs[msgs.length-1].a;const cap=useCap({talking:msgs.length>0||busy,busy,worry:!!(la0&&(['error','urgent','no_match'].includes(la0.status)||(la0.warnings||[]).some(w=>w.level==='critical'))),pack:med?packOf(med):null});
  const remove=c=>{if(c.remote)api('/api/me/conversations/'+c.id,{method:'DELETE'}).catch(()=>{});setChats(cs=>cs.filter(x=>x.id!==c.id));if(c.id===cur)newChat()};
  const sm=det.data&&det.data.summary;const la=useLeaflet(med&&med.medicine_id);
  const suggestions=lang==='ar'?['هل بنادول آمن أثناء الحمل؟','هل آخذ بروفين مع وارفارين؟','ما الآثار الجانبية لميتفورمين؟','عندي صداع خفيف، شو بقدر أعمل؟']:['Is Tylenol Extra Strength safe in my second trimester?','Can I take Advil with warfarin?','What are the side effects of metformin?','I have a mild headache. What can I do?'];
@@ -1343,16 +1542,16 @@ function LiveAssistant({t,go,lang,chats,setChats,cur,setCur,pending,clearPending
   <div className="msgs" aria-live="polite">
    ${loadErr&&html`<div role="alert" className="warn w-red"><span><strong>Couldn't open this conversation.</strong> ${loadErr}</span></div>`}
    ${chat.remote&&!chat.msgs&&!loadErr&&html`<div className="ans" aria-label="Loading"><div className="muted" style=${{fontSize:13}}>Opening the conversation…</div><div className="skel" style=${{width:'80%'}}></div></div>`}
-   ${!msgs.length&&!busy&&!(chat.remote&&!chat.msgs)&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${Shot} n="chat" cls="empty-shot"/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
+   ${!msgs.length&&!busy&&!(chat.remote&&!chat.msgs)&&html`<div style=${{textAlign:'center',margin:'auto',maxWidth:460}}><${CapStage}/><h2 style=${{fontSize:22,marginTop:14}}>What would you like to understand?</h2>
     <div style=${{display:'flex',flexDirection:'column',gap:8,marginTop:16}}>${suggestions.map(x=>html`<button key=${x} className="btn s" style=${{justifyContent:'flex-start',textAlign:'start',fontWeight:500,padding:'10px 14px'}} onClick=${()=>ask(x)}>${x}</button>`)}</div></div>`}
    ${msgs.map((x,i)=>html`<${React.Fragment} key=${i}>${x.q&&html`<${Mo} className="u" initial=${{opacity:0,y:46,scale:.82}} animate=${{opacity:1,y:0,scale:1}} style=${{originX:LNG==='ar'?0:1,originY:1}} transition=${{type:'spring',stiffness:380,damping:30}}>${x.q}</${Mo}>`}${x.a&&html`<${LiveAns} a=${x.a} q=${x.q} go=${go} ask=${ask} fb=${fb[chat.id+i]} setFb=${v=>setFb({...fb,[chat.id+i]:v})}/>`}</${React.Fragment}>`)}
    ${busy&&html`<div className="ans" aria-label="Loading"><div className="muted thinking" style=${{fontSize:13}}><${Typing}/>Checking approved records…</div><div className="skel" style=${{width:'90%'}}></div><div className="skel" style=${{width:'70%'}}></div><div className="skel" style=${{width:'45%'}}></div></div>`}
    <div ref=${endRef}></div></div>
-  <div className="comp"><form className="vz" onSubmit=${e=>{e.preventDefault();ask(text)}}><label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="1" maxLength="2000" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
+  <div className="comp"><form className="vz" onSubmit=${e=>{e.preventDefault();ask(text)}}>${cap.peek&&CapBot&&html`<${CapSlot} mode="peek"/>`}<label className="sr" htmlFor="cmp">${t.composer}</label><textarea id="cmp" rows="1" maxLength="2000" value=${text} placeholder=${t.composer} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(text)}}}></textarea><button className="btn p" aria-label=${t.send} disabled=${busy||!text.trim()}>${t.send}</button></form>
    <p className="muted" style=${{textAlign:'center',fontSize:12,margin:'8px 0 0'}}>${t.general}</p></div></section>
- <aside className="panel" aria-label="Medication intelligence"><span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
+ <aside className="panel" aria-label="Medication intelligence">${cap.desk&&html`<${CapDesk}/>`}<span className="muted" style=${{fontSize:13,fontWeight:600}}>Medication intelligence</span>
   ${!med?html`<div className="card" style=${{borderStyle:'dashed',textAlign:'center'}}><p className="soft" style=${{margin:0,fontSize:14}}>Ask about a medication and its label, warnings and sources appear here.</p></div>`:html`
-  <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div style=${{width:52,height:52,borderRadius:14,background:'var(--mint)',display:'grid',placeItems:'center',flex:'none'}}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/></svg></div><div><strong style=${{fontSize:20}}>${medName(med)}</strong><div className="soft" style=${{fontSize:13}}>${[gen(med.generic_name),(med.routes||[]).map(tc).join(', '),ptype(med.product_type).toLowerCase()].filter(Boolean).join(', ')}</div></div></div>
+  <div className="card"><div style=${{display:'flex',gap:14,alignItems:'center'}}><div><strong style=${{fontSize:20}}>${medName(med)}</strong><div className="soft" style=${{fontSize:13}}>${[gen(med.generic_name),(med.routes||[]).map(tc).join(', '),ptype(med.product_type).toLowerCase()].filter(Boolean).join(', ')}</div></div></div>
    <div style=${{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}}><span className="chip c-mint"><${Ic} n="shield" s=${15}/>Published label</span><span className="chip" style=${{border:'1px solid var(--line)'}}>Effective ${fmtDate(med.effective_date)}</span></div></div>
   <div className="tabs" role="tablist" aria-label="Medication panel">${[['overview','Overview'],['safety','Safety'],['alt','Alternatives'],['src','Sources']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}${tab===k&&FM&&html`<${FM.motion.span} layoutId=${'tab-ul-tab'} className=\"tab-ul\" transition=${SPRING}/>`}</button>`)}</div>
   ${det.loading&&tab!=='src'&&html`<div className="card"><div className="skel" style=${{width:'80%'}}></div><div className="skel" style=${{width:'60%'}}></div></div>`}
