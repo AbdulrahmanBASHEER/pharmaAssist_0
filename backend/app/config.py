@@ -64,6 +64,11 @@ class Settings(BaseSettings):
     libretranslate_url: str | None = None
     libretranslate_api_key: str | None = None
 
+    # Look in openFDA, MedlinePlus and Wikipedia for what our own data does not have. Only the name of the
+    # medicine or topic is sent
+    web_lookup: bool = True
+    web_timeout_seconds: float = Field(7.0, ge=1, le=30)
+
     # Photo search: auto (the box classifier with OCR when its model is installed, else OCR alone),
     # ocr (Tesseract), none, or package.module:name for your own model (docs/photo-search.md)
     image_recognizer: str = "auto"

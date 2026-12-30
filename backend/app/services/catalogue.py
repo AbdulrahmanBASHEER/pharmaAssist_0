@@ -292,6 +292,8 @@ def _question_terms(conn: Connection, text: str) -> list[dict]:
             if not all(keep[i:i + size]):   # a phrase never spans a stopword ("Advil with Tylenol")
                 continue
             term = " ".join(words[i:i + size])
+            if size == 1 and len(words) > 1 and names.ordinary(term):      # "sleep" in a question is not a sleep aid
+                continue
             if term.lower() not in seen:
                 seen.add(term.lower())
                 terms.append({"term": term, "span": (i, i + size), "alias": None})

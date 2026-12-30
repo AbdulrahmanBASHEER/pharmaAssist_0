@@ -1,13 +1,22 @@
 # PharmaAssist frontend
 
-Two static frontends. Neither needs a build step.
+Static files. Nothing needs a build step.
 
 | Folder | What it is |
 | --- | --- |
-| `website/` | The public landing page: what PharmaAssist does, the safety limits, the data sources, accounts and common questions. |
-| `prototype/` | A clickable React prototype of the app: AI assistant workspace, medication search, medication details, alternatives comparison, sign-in, the user dashboard and account settings. English and Arabic (right to left), light and dark. |
+| `prototype/` | The app: home, assistant, medication search by name or photo, medication details, alternatives, sign-in, the user dashboard and account settings. Arabic (right to left) and English, light and dark. |
+| `website/` | One page that sends `/` to the app's home page. |
+| `old/` | The first design (December 2026): its `website/` and `prototype/`, unchanged. The tag `design-v1-december-2026` marks the last commit that used it. |
 
-The website's buttons open the prototype.
+In `prototype/`:
+
+| File | What it holds |
+| --- | --- |
+| `index.html` | The whole app |
+| `research.js` | The assistant of the public demo: it reads a question, looks in the Palestinian data, then in openFDA and Wikipedia. The same rules as `backend/app/services/research.py` |
+| `k/psdb.json` | The Palestinian data and the assistant's rules for the demo. Written by `database/palestine/build_demo.py`: run it after either changes |
+| `k/local.json`, `b/`, `k/` | Pictures of the packs, and where each one comes from |
+| `i/`, `p/` | Icons and photographs |
 
 ## Run locally
 
@@ -21,21 +30,21 @@ python -m http.server 8000
 
 Then open:
 
-- http://localhost:8000/frontend/website/
-- http://localhost:8000/frontend/prototype/
+- http://localhost:8000/frontend/prototype/?demo
 
-Use a local server rather than opening the files directly, because the website loads its scripts as ES modules.
+Use a local server rather than opening the file directly, because the app loads its data files.
 
 ## Publish with GitHub Pages
 
-In the repository settings, open **Pages**, choose **Deploy from a branch**, pick `main` and the `/ (root)` folder, and save. The pages are then served at `https://<user>.github.io/pharmaAssist_0/frontend/website/` and `.../frontend/prototype/`.
+In the repository settings, open **Pages**, choose **Deploy from a branch**, pick `main` and the `/ (root)` folder, and save. The pages are then served at `https://<user>.github.io/pharmaAssist_0/frontend/prototype/`.
 
 ## Prototype notes
 
-- One file, `prototype/index.html`. It uses React 18 and `htm` from public CDNs (cdnjs and jsdelivr), so it needs an internet connection.
+- The app is `prototype/index.html`. It uses React 18 and `htm` from public CDNs (cdnjs and jsdelivr), so it needs an internet connection.
 - **Live mode.** On load the prototype calls `/api/health`. When the backend answers, search, medication details, alternatives, the assistant, sign-in and sign-up, saved conversations, saved medicines, notifications and search history all use the API, and the banner says the data is live. The access token is kept in `localStorage`.
 - To use an API on another host, open `prototype/index.html?api=http://localhost:8000` and add that page's origin to the backend's `CORS_ORIGINS`.
-- **Demo mode.** When no API answers, or with `?demo` in the address, the prototype uses the demonstration data written into the file, which is illustrative and unverified.
+- **Demo mode.** When no API answers, or with `?demo` in the address, the app searches all products of the Palestinian data in `k/psdb.json`, and the medicine pages use the sample labels written into the file. The assistant looks up in openFDA and Wikipedia what the data does not have, and answers medical questions only. Only the name of the medicine or the topic is sent to them.
+- When no name fits a search, the page offers the nearest names on the Palestinian lists.
 - In live mode, a name shared by several products makes the assistant list them and ask which one is on the pack before it explains anything. Two-medicine questions ("Can I take Advil with warfarin?") ask for each product in turn, then compare the two labels.
 - Medication pages show pharmacy availability reported by staff and a "Check with another medicine" box. In Arabic, a button shows a machine translation of the label when the backend has a translation provider.
 - Search understands Arabic names and regional brands (`بنادول`, `بروفين`, `Panadol`) and says which English name it searched.
@@ -45,7 +54,3 @@ In the repository settings, open **Pages**, choose **Deploy from a branch**, pic
 - Pharmacist and admin screens are left out for now and will be added later.
 - Arabic covers every page. Texts are written once in English and `L()` in `prototype/index.html` looks each one up in the `AR` table when it is drawn, so a new text needs one new line there. Product and company names stay as printed on the box. In Arabic a medicine page opens on the backend's plain Arabic summary; the full machine translation (when the backend has a provider) and the English label are one tap away.
 
-## Website notes
-
-- `website/assets/` holds the CSS and JavaScript the page loads, taken from the TasteSkill design kit.
-- Fonts: Instrument Sans, IBM Plex Sans Arabic and IBM Plex Mono from Google Fonts, as the brand identity sets them (see `brand/README.md`).

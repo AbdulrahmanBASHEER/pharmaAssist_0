@@ -12,6 +12,7 @@ from threading import Lock
 
 from psycopg import Connection
 
+from ..config import REPO_DIR
 from . import arabic_leaflets, arabic_terms, catalogue
 from .medicine_keys import key_of
 
@@ -19,7 +20,7 @@ _DIACRITICS = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
 ARABIC = re.compile(r"[؀-ۿ]")
 _WORD = re.compile(r"[A-Za-z][A-Za-z0-9\-]*|[ء-ي٠-٩ٱ-ۓ]+|\d+")
 
-_cache: dict = {"at": 0.0, "aliases": {}, "names": {}, "brands": {}, "missing": {}, "absent": []}
+_cache: dict = {"at": 0.0, "aliases": {}, "names": {}, "brands": {}, "missing": {}, "absent": [], "others": frozenset()}
 _lock = Lock()
 _TTL_SECONDS = 600
 
@@ -133,8 +134,11 @@ def _aliases(conn: Connection) -> dict[str, dict]:
             own = None                                    # كونكور only sounds like Gencare
         if own and len(arabic_terms.sound(own)) >= 3:
             row.update(kind="catalogue_brand", target=own, ingredient=row["target"])
+    # Medicines with an Arabic name but no label here: إسيتالوبرام is not a slip in سيتالوبرام
+    others = {normalize(re.sub(r"\s*\(.*?\)", "", w)) for _, words in arabic_terms.ingredient_names() for w in words}
+    others |= {normalize(w.removeprefix("ال")) for w in arabic_leaflets.NAMES_AR.values()}
     with _lock:
-        _cache.update(at=time.monotonic(), aliases=aliases, names=names, brands=brands, missing=missing, absent=absent)
+        _cache.update(at=time.monotonic(), aliases=aliases, names=names, brands=brands, missing=missing, absent=absent, others=frozenset(others - set(aliases)))
     return aliases
 
 
@@ -147,6 +151,18 @@ def _bare(word: str) -> list[str]:
     """The word without the article and the particles written onto it."""
     return [word[len(p):] for p in ("وال", "بال", "فال", "كال", "ال", "لل", "و", "ب", "ل", "ف")
             if word.startswith(p) and len(word) - len(p) >= 3]
+
+
+@lru_cache
+def ordinary_words() -> frozenset[str]:
+    """Common words that look or sound like a medicine: `السرطان` is not a slip in losartan (data/ordinary_words)."""
+    return frozenset(w for file in sorted((REPO_DIR / "data" / "ordinary_words").glob("*.txt")) for w in file.read_text(encoding="utf-8").split())
+
+
+def ordinary(text: str) -> bool:
+    """Whether all of it is ordinary words, so that only an exact name counts, never a similar one."""
+    known, words = ordinary_words(), normalize(text).split()
+    return bool(words) and all(w in known or any(b in known for b in _bare(w)) for w in words)
 
 
 def _content(query: str) -> list[str]:
@@ -183,7 +199,7 @@ def need_in(query: str) -> tuple[str, tuple[str, ...]] | None:
                     return needs[option]
     for word in words:                                     # a slip in one word: كلسترل
         for option in [word, *_bare(word)]:
-            if ARABIC.search(option) and len(option) >= 5:
+            if ARABIC.search(option) and len(option) >= 5 and not ordinary(word):
                 for key, value in needs.items():
                     if len(key) == 1 and key[0][0] == option[0] and SequenceMatcher(None, option, key[0]).ratio() >= 0.86:
                         return value
@@ -276,6 +292,12 @@ def suggest(conn: Connection, q: str, limit: int = 6) -> list[dict]:
     return out[:limit]
 
 
+def _is_other(phrase: str) -> bool:
+    """Whether this is the exact name of a medicine whose label we do not have."""
+    key = normalize(phrase)
+    return any(w in _cache["others"] for w in [key, *_bare(key)])
+
+
 def _lookup(aliases: dict[str, dict], phrase: str) -> dict | None:
     key = normalize(phrase)
     if key in aliases:
@@ -286,19 +308,19 @@ def _lookup(aliases: dict[str, dict], phrase: str) -> dict | None:
         for bare in _bare(key):                            # الباراسيتامول، للبنادول، وبروفين
             if bare in aliases:
                 return aliases[bare]
-        if len(key) >= 5:                                  # small spelling slips
+        if len(key) >= 5 and not ordinary(key) and not _is_other(key):                                  # small spelling slips
             options = [key[2:]] if key.startswith("ال") else [key]
-            best, score = None, 0.0
+            best, score, numbers = None, 0.0, re.findall(r"\d+", key)       # vitamin B1 is not B12
             for alias, row in aliases.items():
-                if ARABIC.search(alias) and abs(len(alias) - len(key)) <= 2:
+                if ARABIC.search(alias) and abs(len(alias) - len(key)) <= 2 and re.findall(r"\d+", alias) == numbers:
                     if arabic_terms.sound(alias)[:1] not in {arabic_terms.sound(w)[:1] for w in options}:
                         continue                           # الكسترول is not لوسترال
                     ratio = max(SequenceMatcher(None, w, alias).ratio() for w in options)
                     if ratio > score:
                         best, score = row, ratio
-            if score >= 0.86:
+            if score >= 0.86 and not any(SequenceMatcher(None, w, other).ratio() > score for other in _cache["others"] if abs(len(other) - len(key)) <= 2 for w in options):
                 return best
-    elif len(key) >= 6 and key.isalpha():                  # one slip in a brand name: pandol
+    elif len(key) >= 6 and key.isalpha() and not ordinary(key):                  # one slip in a brand name: pandol
         for alias, row in aliases.items():
             if (row["kind"] == "regional_brand" and alias[0] == key[0] and abs(len(alias) - len(key)) <= 1
                     and SequenceMatcher(None, key, alias).ratio() >= 0.9):
@@ -316,6 +338,8 @@ def interpret(conn: Connection, query: str) -> tuple[str, dict] | None:
         for start in range(len(words) - size + 1):
             phrase = " ".join(words[start:start + size])
             row = _lookup(aliases, phrase)
+            if row is None and _is_other(phrase):          # nor is part of its name another medicine
+                return None
             if row:
                 rewritten = words[:start] + [row["target"]] + words[start + size:]
                 rewritten = [w for w in rewritten if not ARABIC.search(w)]
@@ -336,7 +360,10 @@ def terms_in_text(conn: Connection, text: str) -> list[dict]:
                 continue
             phrase = " ".join(words[start:start + size])
             row = _lookup(aliases, phrase)
-            if row is None and short and size == 1 and ARABIC.search(phrase) and normalize(phrase) not in _filler():
+            if row is None and _is_other(phrase):
+                used |= span
+                continue
+            if row is None and short and size == 1 and ARABIC.search(phrase) and normalize(phrase) not in _filler() and not ordinary(phrase):
                 row = _by_sound(aliases, normalize(phrase))
                 row = None if row and row["kind"] == "not_available" else row
             if row:
@@ -350,6 +377,12 @@ def by_need(conn: Connection, text: str, limit: int) -> tuple[str, list[dict]] |
     need = need_in(text)
     rows = _for_need(conn, need[1], limit) if need else []
     return (need[0], rows) if rows else None
+
+
+def is_known(conn: Connection, query: str) -> bool:
+    """Whether the whole search is a name we know as it is written."""
+    known, typed = _aliases(conn), normalize(query)
+    return any(w in known for w in [typed, *_bare(typed)])
 
 
 def target_of(conn: Connection, query: str) -> str | None:

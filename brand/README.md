@@ -15,6 +15,8 @@ The robot-head logo supplied in December 2026 replaces the earlier stem-and-leaf
 - In Arabic the header shows the robot head beside the Arabic wordmark, فارما in ink and أسيستنت in teal, echoing the two-tone English wordmark.
 - The older mark's files stay in `logo/` for reference only.
 
+The app's look changed at the end of December 2026 (warm browns, orange and green, 3D icons and pharmacy photographs; the tokens are at the top of `frontend/prototype/index.html`). The logo stayed. The colours, type and components below describe the first design, which is kept in `frontend/old/`.
+
 ## Brand idea: the leaflet, explained
 
 | | |

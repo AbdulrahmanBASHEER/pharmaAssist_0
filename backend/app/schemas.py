@@ -285,8 +285,9 @@ class LocalSource(BaseModel):
 
 class LocalInformation(BaseModel):
     query: str
-    matched: Literal["name", "sound", "ingredient"] | None
+    matched: Literal["name", "sound", "ingredient", "similar"] | None = Field(description="similar: no name fits exactly, and this is the nearest one")
     named: int = Field(description="How many of the products match by trade name; they come first")
+    near: list[str] = Field([], description="When nothing fits: the trade names nearest to what was typed")
     total: int
     essential: bool = Field(description="On the Palestinian essential medicines list")
     controlled: LocalControlled | None = Field(description="On the ministry's list of narcotic and controlled medicines")
@@ -429,9 +430,10 @@ class ChatSource(BaseModel):
     section: str
     title: str
     text: str
-    label_id: UUID
+    label_id: UUID | None = None
     source_url: str
-    effective_date: date
+    effective_date: date | None = None
+    site: str | None = Field(None, description="openFDA, MedlinePlus or Wikipedia, for a page that was looked up")
 
 
 class ChatWarning(SafetyGroup):
@@ -441,8 +443,8 @@ class ChatWarning(SafetyGroup):
 class ChatResponse(BaseModel):
     status: Literal["answered", "needs_selection", "needs_confirmation", "no_match", "urgent"]
     text: str
-    mode: Literal["llm", "general", "label_excerpt", "clarification", "safety", "palestine"] = Field(
-        description="general: the model's own general knowledge, with no label behind it. palestine: "
+    mode: Literal["llm", "general", "label_excerpt", "clarification", "safety", "palestine", "web"] = Field(
+        description="web: gathered from open medical references for a question our own data does not cover. general: the model's own general knowledge, with no label behind it. palestine: "
                     "from the Palestinian national formulary and Ministry of Health lists")
     confidence: Literal["high", "medium", "low"]
     medicine: MedicineBrief | None

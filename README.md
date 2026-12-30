@@ -6,7 +6,7 @@ The PharmaAssist graduation project: a PostgreSQL medicine catalogue, a FastAPI 
 | --- | --- |
 | `database/` | Schema, migrations, importer and checks for the catalogue |
 | `backend/` | The API: search, label details, alternatives, the assistant, accounts, history, saved medicines, feedback, staff review |
-| `frontend/` | The landing page and the React app prototype |
+| `frontend/` | The React app, and the first design in `old/` |
 | `design/` | The product design canvas and the brand canvas |
 | `brand/` | The brand identity: logos, app icon, favicons, icons, design tokens and component styles |
 
@@ -62,12 +62,13 @@ Then open http://localhost:8000/prototype/. Setup, publishing labels, the API ro
 
 ## Frontend and design
 
-- `frontend/website/`: the public landing page.
-- `frontend/prototype/`: a clickable React prototype of the app (assistant, search by name or by photo of the box, medication details, alternatives, sign-in, dashboard, account settings), in English and Arabic.
+- `frontend/prototype/`: the app (home, assistant, search by name or by photo of the box, medication details, alternatives, sign-in, dashboard, account settings), in Arabic and English.
+- `frontend/website/`: sends visitors of `/` to the app's home page.
+- `frontend/old/`: the first design of December 2026, kept whole. The backend serves it at `/old/website/` and `/old/prototype/`.
 - `design/canvas/`: the source of the product design canvas (design system, desktop, tablet and mobile screens).
 - `brand/`: the brand identity, its guidelines and every asset; `design/brand-canvas/` is the source of the brand canvas. See [brand/README.md](brand/README.md).
 
-Both frontends are static files. The backend serves them at `/` and `/prototype/`, and the prototype then uses the live API. Without the backend, serve the repository root with `python -m http.server 8000` and open `http://localhost:8000/frontend/website/`; the prototype falls back to its demonstration data. See [frontend/README.md](frontend/README.md) and [design/README.md](design/README.md).
+Both frontends are static files. The backend serves them at `/` and `/prototype/`, and the prototype then uses the live API. Without the backend, serve the repository root with `python -m http.server 8000` and open `http://localhost:8000/frontend/prototype/`; the app then uses its saved copy of the Palestinian data. See [frontend/README.md](frontend/README.md) and [design/README.md](design/README.md).
 
 - [Backend](backend/README.md)
 - [Database integration and review workflow](docs/backend-integration.md)

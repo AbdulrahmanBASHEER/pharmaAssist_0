@@ -20,7 +20,7 @@ from psycopg import Connection
 from ..config import REPO_DIR
 from . import arabic_leaflets, arabic_terms
 from .medicine_keys import key_for_label, key_of
-from .names import ARABIC, _bare, _filler, normalize
+from .names import ARABIC, _bare, _filler, is_known, normalize, ordinary
 
 logger = logging.getLogger("pharmaassist")
 DATA = REPO_DIR / "data" / "palestine"
@@ -191,18 +191,21 @@ def _names(conn: Connection) -> dict[str, dict]:
     for row in conn.execute("SELECT ingredient_key, name_ar FROM palestine.ingredient_names").fetchall():
         for word in (row["ingredient_key"], row["name_ar"], re.sub(r"\s*\(.*?\)", "", row["name_ar"])):
             names.setdefault(normalize(word), {"ingredient": row["ingredient_key"], "name_en": row["ingredient_key"], **row})
+    for name, word in arabic_leaflets.NAMES_AR.items():
+        if key := key_of(name):
+            names.setdefault(normalize(word.removeprefix("ال")), {"ingredient": key, "name_en": name, "ingredient_key": key, "name_ar": word})
     with _lock:
         _cache["names"] = names
     return names
 
 
-def _in_formulary(conn: Connection, text: str) -> dict | None:
+def _in_formulary(conn: Connection, text: str, slips: bool = True) -> dict | None:
     """A formulary medicine named exactly, or in Arabic with a small slip (`ميروبينم`)."""
     names, typed = _names(conn), normalize(text)
     bare = typed[2:] if typed.startswith("ال") and len(typed) >= 6 else typed
     if typed in names or bare in names:
         return names.get(typed) or names[bare]
-    if ARABIC.search(typed) and len(bare) >= 6:
+    if slips and ARABIC.search(typed) and len(bare) >= 6 and not ordinary(typed):
         code = arabic_terms.sound(bare)
         close = {row["ingredient"]: row for name, row in names.items() if ARABIC.search(name) and abs(len(name) - len(bare)) <= 2
                  and arabic_terms.sound(name) == code and arabic_terms.closeness(name, bare) >= 0.8}
@@ -216,13 +219,21 @@ def key_in_text(conn: Connection, text: str) -> tuple[str | None, str | None]:
     trade name in a short question. The trade name comes second."""
     words = [w for w in re.findall(r"[^\W_]+(?:[-'][^\W_]+)*", text)]
     kept = [w for w in words if normalize(w) not in _filler()]
-    for size in range(min(5, len(words)), 0, -1):
-        for start in range(len(words) - size + 1):
+    spans = [(start, size) for size in range(min(5, len(words)), 0, -1) for start in range(len(words) - size + 1)]
+    for slips in (False, True):                          # a name written right anywhere in it comes before a likely slip
+        for start, size in spans:
             phrase = " ".join(words[start:start + size])
-            row = next((r for r in map(lambda p: _in_formulary(conn, p), [phrase, *_bare(phrase)]) if r), None) if len(phrase) >= 4 else None
-            if row:
+            options = [phrase, *_bare(phrase)] if len(phrase) >= 4 else [phrase] if len(phrase) == 3 and ARABIC.search(phrase) and not slips else []
+            row = next((r for r in (_in_formulary(conn, p, slips) for p in options) if r), None)
+            if row and (len(kept) == 1 or ARABIC.search(phrase) or not ordinary(phrase)):      # not the water in "how much water"
                 return row["ingredient_key"], None
-    for word in kept if len(kept) <= 4 else []:
+    for i, word in enumerate(kept if len(kept) <= 4 else []):
+        if ordinary(word) and (ARABIC.search(word) or len(kept) > 1):
+            both = " ".join(kept[i:i + 2]).lower()         # "deep" alone means nothing, "Deep Relief" is a name
+            rows = [r for r in products(conn) if r["_plain"].startswith(both)] if " " in both and not ARABIC.search(both) else []
+            if len({r["ingredient_key"] for r in rows}) == 1:
+                return rows[0]["ingredient_key"], " ".join(kept[i:i + 2])
+            continue
         rows = by_name(conn, word)[0] if len(word) >= 4 else []
         keys = {r["ingredient_key"] for r in rows if ARABIC.search(word) or r["_first"] == word.lower()}
         if len(keys) == 1:
@@ -259,6 +270,49 @@ def by_name(conn: Connection, query: str) -> tuple[list[dict], str | None]:
     first = typed.split()[0]
     rows = [r for r in products(conn) if r["_plain"].startswith(typed)] or [r for r in products(conn) if len(typed) >= 5 and first == r["_first"]]
     return sorted(rows, key=lambda r: (r["_first"] != first, *_order(r))), "name" if rows else None
+
+
+_ALIKE = (("ph", "f"), ("ck", "k"), ("x", "ks"), ("ce", "se"), ("ci", "si"), ("cy", "si"), ("c", "k"), ("q", "k"), ("y", "i"), ("ee", "i"), ("z", "s"), ("v", "f"))
+
+
+def _alike(text: str) -> str:
+    for a, b in _ALIKE:
+        text = text.replace(a, b)
+    return re.sub(r"(.)\1", r"\1", text)
+
+
+def closest(conn: Connection, text: str) -> list[dict]:
+    """The trade names nearest to a misspelled one, also when it was split in two (`امكسي كيير`, `amoxi cer` for
+    Amoxicare), best first: name, ingredient_key and a score up to 1."""
+    words = _plain(text).split()
+    whole = "".join(words)
+    if not 4 <= len(whole) <= 24 or ordinary(whole):
+        return []
+    least = 0.88 if ordinary(text) else 0.8              # two ordinary words can still be a name split in two
+    arabic, best = bool(ARABIC.search(whole)), {}
+    brands = {r["_first"]: r for r in products(conn) if len(r["_first"]) >= 4 and r["ingredient_key"]}
+    for typed in {whole} | {w for w in words if len(w) >= 4 and not ordinary(w)}:
+        code, letters = arabic_terms.sound(typed), _alike(typed)
+        for brand, row in brands.items():
+            if abs(len(brand) - len(typed)) > 4:
+                continue
+            spelled = arabic_terms.spelled_alike(typed, brand) if arabic else 0
+            score = (spelled if spelled >= 0.88 and code == row["_sound"] else 0) if arabic and len(code) < 3 else \
+                (arabic_terms.closeness(code, row["_sound"]) + spelled) / 2 if arabic else \
+                max(arabic_terms.closeness(typed, brand), arabic_terms.closeness(letters, _alike(brand)))
+            score *= 0.6 + 0.4 * len(typed) / len(whole)          # a name that explains all that was typed comes first
+            if score >= 0.74 and score > best.get(brand, 0):
+                best[brand] = score
+    ranked = sorted(best.items(), key=lambda b: -b[1])[:5]
+    if not ranked or ranked[0][1] < least:
+        return []
+    return [{"name": brand.title(), "ingredient_key": brands[brand]["ingredient_key"], "score": round(score, 3)} for brand, score in ranked if score >= ranked[0][1] - 0.12]
+
+
+def surely(near: list[dict]) -> dict | None:
+    """The one trade name that was meant, when no other is nearly as close."""
+    clear = near and near[0]["score"] >= 0.88 and all(n["ingredient_key"] == near[0]["ingredient_key"] or n["score"] <= near[0]["score"] - 0.06 for n in near[1:])
+    return near[0] if clear else None
 
 
 def leaflets(conn: Connection, key: str | None, names: list[str] = ()) -> list[dict]:
@@ -413,9 +467,9 @@ def notices(conn: Connection, key: str | None, query: str, named: list[dict]) ->
 def noticed_in_text(conn: Connection, text: str) -> str | None:
     """A product the ministry wrote about whose whole name stands in a question."""
     typed = f" {_plain(text)} "
-    rows = conn.execute("SELECT brand FROM palestine.notices, unnest(brands) AS brand WHERE length(brand) >= 4 AND position(' ' || brand || ' ' IN %s) > 0 ORDER BY length(brand) DESC LIMIT 1",
+    rows = conn.execute("SELECT brand FROM palestine.notices, unnest(brands) AS brand WHERE length(brand) >= 4 AND position(' ' || brand || ' ' IN %s) > 0 ORDER BY length(brand) DESC LIMIT 5",
                         (typed,)).fetchall() if _ready(conn) else []
-    return rows[0]["brand"] if rows else None
+    return next((r["brand"] for r in rows if typed.strip() == r["brand"] or not ordinary(r["brand"])), None)
 
 
 def _answer(conn: Connection, query: str, key: str | None, rows: list[dict], how: str | None, named: int, limit: int) -> dict:
@@ -452,9 +506,12 @@ def find(conn: Connection, query: str, target: str | None, limit: int) -> dict:
     `target` is the ingredient the search was read as, when it was."""
     named, how = by_name(conn, query)
     entry = _in_formulary(conn, query)
-    key = entry["ingredient_key"] if entry else key_of(target) if target else None
+    key, near = entry["ingredient_key"] if entry else key_of(target) if target else None, []
     if named and how == "sound" and key and named[0]["ingredient_key"] != key:
-        named, how = [], None                            # the known reading wins over one that only sounds alike
+        if arabic_terms.spelled_alike(_plain(query).replace(" ", ""), named[0]["_first"]) >= 0.95 and not is_known(conn, query) and normalize(query) not in _names(conn):
+            key = None                                   # ديكساكول is Dexacol, not a slip in ديكسامول
+        else:
+            named, how = [], None                        # the known reading wins over one that only sounds alike
     if not named and key and ARABIC.search(query):       # تروفين -> TRUFEN before other ibuprofen products
         codes = {arabic_terms.sound(w) for w in _plain(query).split()}
         named = [r for r in by_key(conn, key) if len(r["_sound"]) >= 3 and r["_sound"] in codes]
@@ -463,6 +520,11 @@ def find(conn: Connection, query: str, target: str | None, limit: int) -> dict:
         keys = {r["ingredient_key"] for r in named}
         typed = key_of(query) if not named else None
         key = (next(iter(keys)) if len(keys) == 1 else typed if typed and by_key(conn, typed) else _by_leaflet(conn, query) or _by_notice(conn, query))
+        near = closest(conn, query) if not named and not key else []
+        meant = surely(near) if len(query) >= 5 else None
+        if meant:
+            named, how, key = [r for r in products(conn) if r["_first"] == meant["name"].lower()], "similar", meant["ingredient_key"]
     seen = {r["id"] for r in named}
     others = [r for r in by_key(conn, key) if r["id"] not in seen]
-    return _answer(conn, query, key, named + others, how or ("ingredient" if others or key else None), len(named), limit)
+    return {**_answer(conn, query, key, named + others, how or ("ingredient" if others or key else None), len(named), limit),
+            "near": [n["name"] for n in near] if not named and not key else []}

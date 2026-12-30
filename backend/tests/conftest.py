@@ -22,6 +22,7 @@ os.environ["JWT_SECRET"] = "test-secret-test-secret-test-secret-0123"
 os.environ["OPENAI_API_KEY"] = ""
 os.environ["SERVE_FRONTEND"] = "true"
 os.environ["BUNDLED_UPDATES"] = "false"
+os.environ["WEB_LOOKUP"] = "false"                       # tests that need it turn it on and answer the requests themselves
 os.environ["CHAT_RATE_PER_MINUTE"] = "1000"
 os.environ["AUTH_RATE_PER_MINUTE"] = "1000"
 os.environ["IMAGE_RATE_PER_MINUTE"] = "1000"

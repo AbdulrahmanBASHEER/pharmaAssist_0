@@ -127,3 +127,7 @@ The studies behind `study_findings` are in `palestine.sources` with their addres
 - Some leaflets are several years old. Few print their date.
 - The Arabic names, spellings and terms were written for this project, and so were the Arabic summaries of the US labels. A pharmacist has to check them.
 - Birzeit Pharmaceutical Company's site does not allow republishing without written consent, so nothing was copied from it.
+
+## The public demo
+
+`python database/palestine/build_demo.py` writes `frontend/prototype/k/psdb.json`: all products, facts, notices and names, with the rules the assistant reads questions by. The public page has no server and works from that file. Run it after any change in `data/palestine`, `data/ordinary_words` or those rules, and raise the number after `k/psdb.json?` in `index.html` so browsers fetch it again.

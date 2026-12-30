@@ -206,6 +206,7 @@ _LETTERS = {"ا": "a", "أ": "a", "إ": "i", "آ": "a", "ب": "b", "ت": "t", "�
 
 def spelled_alike(arabic: str, latin: str) -> float:
     """How closely an Arabic word spells a trade name, vowels included: أركوكسيا and Arcoxia give 1.0."""
+    arabic = re.sub("^[اأإ](?=[يو])", "", arabic)         # the alif only carries the vowel: ايبمول is Ibumol
     written = "".join(_LETTERS.get(c, "") for c in arabic)
     name = latin.lower()
     for a, b in (("ch", "k"), ("ph", "f"), ("ck", "k"), ("x", "ks"), ("ce", "se"), ("ci", "si"), ("cy", "si"), ("c", "k"), ("q", "k"), ("p", "b"), ("v", "f"), ("j", "g"),

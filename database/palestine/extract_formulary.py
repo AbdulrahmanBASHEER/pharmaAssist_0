@@ -17,6 +17,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "backend"))
+from app.services.label_facts import ALLOWED, EXCEPT, NOT_A_USE, NOT_AN_EFFECT, NOT_AN_INTERACTION, OVERDOSE, PATIENTS   # noqa: E402
+
 OUT = HERE.parents[1] / "data" / "palestine"
 SHA256 = "3453eebb6fc83f1d297b628cb028491aa4d4f6a0bc9f9a35cc10e360f070b3fd"
 PAGE_OFFSET = 10                                         # page 1 of the book is sheet 11 of the file
@@ -36,15 +39,6 @@ STORAGE = [
     ("light", r"light|\bsun|shad(e|ow)"), ("fridge", r"\b2 ?[º°]? ?c? ?(-|–|to|and) ?8|refrigerat"), ("cool", r"(below|under|<|≤|not exceed\w*) ?(25|30)|keep cool|cool place|high temperature|away from .*heat"),
     ("no-freezing", r"not (be )?(allowed to )?(freeze|frozen)|(avoid|from) freezing|don.t freeze"), ("airtight", r"air-?tight|tight(ly)?\b"), ("dry", r"\bdry\b|moisture|humidity"),
 ]
-NOT_A_USE = re.compile(r"\b(not (be )?(indicated|recommended|effective|useful|used|appropriate|for)|should not|must not|no longer|ineffective|not have|contra-?indicated|"
-                       r"avoid|not active|limited value|does not|do not|never)\b", re.I)
-EXCEPT = re.compile(r"\b(without|if allerg\w*|in patients (allergic|with allergy) to|other than|except)\b[^,;.]*", re.I)
-NOT_AN_EFFECT = re.compile(r"\b(no (evidence|known|reports?|significant|effect)|not (been )?(cause|reported|observed|associated)|does not|do not|without|"
-                           r"less (likely|frequent)|rather than)\b", re.I)
-PATIENTS = re.compile(r"\bpatients with [a-z0-9 ,]+|\bfor (the )?(treatment|management|prophylaxis) of [^,;:.)]*|\(for [^)]*\)", re.I)   # who took it, not what it did
-OVERDOSE = re.compile(r"over[- ]?dos|intoxicat|toxic (dose|level)|excessive dos", re.I)
-NOT_AN_INTERACTION = re.compile(r"\b(no (known|significant|clinically|effect)|does not|no interaction|not (appreciably|significantly))\b", re.I)
-ALLOWED = re.compile(r"\b(not contra-?indicated|can be (safely )?(used|given)|may be used|safe in|no (dose|dosage) (adjust|reduc)|not a contra)|\bstaff\b|personnel|rule out|in animals", re.I)
 REACTION = re.compile(r"reactions?\b.*\b(may|can|have)\b.*\b(occur|been reported)", re.I)
 
 

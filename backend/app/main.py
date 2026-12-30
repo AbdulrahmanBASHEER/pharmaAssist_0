@@ -57,10 +57,11 @@ def create_app() -> FastAPI:
         app.include_router(module.router)
 
     if settings.serve_frontend and settings.frontend_dir.is_dir():
-        website = settings.frontend_dir / "website"
-        prototype = settings.frontend_dir / "prototype"
+        website, prototype, old = (settings.frontend_dir / name for name in ("website", "prototype", "old"))
         if prototype.is_dir():
             app.mount("/prototype", StaticFiles(directory=prototype, html=True), name="prototype")
+        if old.is_dir():                                  # the design before December 2026: /old/website/
+            app.mount("/old", StaticFiles(directory=old, html=True), name="old")
         if website.is_dir():
             app.mount("/", StaticFiles(directory=website, html=True), name="website")
     else:

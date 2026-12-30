@@ -10,7 +10,8 @@ from fastapi import HTTPException, status
 from psycopg import Connection
 
 from ..config import get_settings
-from . import arabic_leaflets, arabic_terms, catalogue, interactions, llm, palestine, translate
+from . import arabic_leaflets, arabic_terms, catalogue, interactions, label_facts, llm, palestine, research, translate
+from .medicine_keys import key_for_label
 from .names import _filler, by_need, missing_in, normalize, target_of, terms_in_text
 
 GROUP_PATTERNS = {
@@ -26,7 +27,7 @@ GROUP_PATTERNS = {
 INTENT_PATTERNS = {
     "dose": re.compile(r"how (much|many|often)|\bdose|dosage|\bmg\b|maximum|max(imum)? per day|how long can|"
                        r"كم (حبة|مرة|ملغ)|جرعة|الجرعة", re.I),
-    "side_effects": re.compile(r"side[- ]?effect|adverse|reaction|أعراض جانبية|آثار جانبية|الأعراض الجانبية|الآثار", re.I),
+    "side_effects": re.compile(r"side[- ]?effect|adverse|reaction|آثار|اثار|أضرار|اضرار|(أعراض|اعراض|الأعراض|الاعراض).{0,30}جانبي", re.I),
     "interactions": re.compile(r"interact|together with|\bwith (alcohol|another|other)|\bmix|combine|"
                                r"تداخل|مع دواء|مع الكحول", re.I),
     "alternatives": re.compile(r"alternativ|instead|substitut|out of stock|generic|replace|بديل|بدائل|غير متوفر", re.I),
@@ -46,6 +47,11 @@ GENERAL_DISCLAIMER = {
     "en": "General information written by AI, not from an approved label and not medical advice. "
           "Confirm with your pharmacist or doctor.",
     "ar": "معلومات عامة كتبها الذكاء الاصطناعي، ليست من نشرة معتمدة وليست نصيحة طبية. تأكد دائمًا مع الصيدلي أو الطبيب.",
+}
+WEB_DISCLAIMER = {
+    "en": "Not in our own data: gathered just now from the sources linked here, and not reviewed by a pharmacist. Not medical advice. "
+          "Confirm with your pharmacist or doctor.",
+    "ar": "غير موجودة في بياناتنا: جُمعت الآن من المصادر المذكورة هنا، ولم يراجعها صيدلي. وليست نصيحة طبية. تأكد دائمًا مع الصيدلي أو الطبيب.",
 }
 ARABIC = re.compile(r"[\u0600-\u06FF]")
 
@@ -584,12 +590,213 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
         parts.append(f"النشرة الأمريكية: {info['us_label_url']}" if ar else f"The US label: {info['us_label_url']}")
     else:
         title += "، من دليل الأدوية الوطني الفلسطيني:" if ar else ", from the Palestinian national formulary:"
+    always = []
     if strict := palestine.controlled(conn, key, brand or ""):
-        parts.append(f"• دواء {'خطر' if strict['level'] == 'narcotic' else 'مراقب'}: لا يُصرف إلا بالوصفة الطبية الموحدة من وزارة الصحة." if ar else
+        always.append(f"• دواء {'خطر' if strict['level'] == 'narcotic' else 'مراقب'}: لا يُصرف إلا بالوصفة الطبية الموحدة من وزارة الصحة." if ar else
                      "• A controlled medicine: it is given only with the ministry's unified prescription.")
-    parts += [notice_line(n, ar) for n in palestine.notices(conn, key, brand or "", palestine.by_name(conn, brand)[0] if brand else []) if n["now"]][:2]
-    return {**base, "status": "answered", "mode": "palestine", "confidence": "medium", "text": "\n".join([title, *(p for p in parts if p)]),
+    always += [notice_line(n, ar) for n in palestine.notices(conn, key, brand or "", palestine.by_name(conn, brand)[0] if brand else []) if n["now"]][:2]
+    return {**base, "status": "answered", "mode": "palestine", "confidence": "medium", "text": "\n".join([title, *(p for p in [*parts, *always] if p)]),
+            "_info": info, "_key": key, "_always": always,
             "disclaimer": (US_BASIS_DISCLAIMER if info["basis"] == "us_label" else PALESTINE_DISCLAIMER)["ar" if ar else "en"]}
+
+
+# Beyond our own data ---------------------------------------------------------------------------------------
+
+_ASPECT_TITLES = {"symptoms": ("Symptoms", "الأعراض"), "causes": ("Causes", "الأسباب"), "treatment": ("Treatment", "العلاج"), "prevention": ("Prevention", "الوقاية"),
+                  "side_effects": ("Side effects", "الآثار الجانبية"), "warnings": ("Precautions", "الموانع والاحتياطات"), "interactions": ("Interactions", "التداخلات"),
+                  "mechanism": ("How it works", "كيف يعمل"), "uses": ("Uses", "الاستعمالات"), "storage": ("Storage", "الحفظ"), "pregnancy": ("Pregnancy and breastfeeding", "الحمل والرضاعة")}
+_FACT_LINES = (("use", "Used for", "يُستعمل في", None), ("avoid", "Do not use with", "موانع الاستعمال", None), ("caution", "Take care with", "احتياطات", "warnings"),
+               ("side_effect", "Possible side effects", "آثاره الجانبية المحتملة", None), ("interaction", "May interact with", "قد يتداخل مع", "interactions"))
+
+
+def _as_sources(found: list[research.Found], groups: list[str], intents: list[str], known: list[dict]) -> list[dict]:
+    """What was looked up, as numbered sources after those we already have."""
+    out = [dict(s) for s in known]
+
+    def add(**source) -> None:
+        out.append({"label_id": None, "effective_date": None, **source, "n": len(out) + 1})
+
+    for f in found:
+        if f.sections:                                    # a US medicine label: the parts that fit the question
+            row = {"attributes": {"brand_name": [f.title]}, "sections": f.sections}
+            excerpts = _whole_label(row, _build_context(row, catalogue.summarize(row), groups, intents, []))[:7]
+            for s in excerpts:
+                add(section=s["section"], title=f"US label, {f.title}: {s['title']}", text=s["text"][:1200], source_url=f.url, effective_date=f.date, site=f.site)
+        else:
+            add(section="reference", title=f"{f.site}: {f.title}", text=f.text[:3800], source_url=f.url, site=f.site)
+    return out
+
+
+def _gathered_text(found: list[research.Found], message: str, groups: list[str], intents: list[str], ar: bool, start: int = 1) -> tuple[str, list[dict]]:
+    """What the references say, in their own first sentences: the answer when no model writes one."""
+    at, comma = (1, "، ") if ar else (0, ", ")
+    aspects = [a for a in research.aspects_of(message) if a != "uses" or not any(f.sections for f in found)]
+    articles = [f for f in found if not f.sections]
+    articles.sort(key=lambda f: (f.language != ("ar" if ar else "en"), f.site != "MedlinePlus"))
+    lines, sources = [], []
+
+    def cite(f: research.Found, text: str) -> str:
+        n = next((s["n"] for s in sources if s["source_url"] == f.url), None)
+        if n is None:
+            n = start + len(sources)
+            sources.append({"n": n, "section": "label" if f.sections else "reference", "title": f"{'US label' if f.sections else f.site}: {f.title}", "text": text[:600],
+                            "source_url": f.url, "label_id": None, "effective_date": f.date, "site": f.site})
+        return f" [{n}]"
+
+    for f in articles[:1]:
+        text = research.sentences(f.lead or f.text, 3, 520)
+        if text:
+            lines.append((f"{f.title}: " if not text.startswith(f.title[:12]) else "") + text + cite(f, text) + (" (بالإنجليزية)" if ar and f.language == "en" else ""))
+    for aspect in aspects:
+        for f in articles:
+            if f.language != articles[0].language:
+                continue
+            body = research.part(f, aspect)
+            text = research.sentences(body, 3, 520) if body else ""
+            if text:
+                lines.append(f"{_ASPECT_TITLES[aspect][at]}: {text}{cite(f, text)}")
+                break
+    label = next((f for f in found if f.sections), None)
+    if label:
+        facts = label_facts.facts(label.sections, label.title)
+        rows = []
+        for kind, title, title_ar, only in _FACT_LINES:
+            if facts[kind] and (only is None or only in aspects or only in intents or only == "warnings" and groups):
+                rows.append(f"• {title_ar if ar else title}: {comma.join(name[at] for name in facts[kind][:10])}")
+        if "pregnancy" in groups and any(name[0] == "Pregnancy" for name in facts["avoid"] + facts["caution"]):
+            rows.append("• الحمل: النشرة تذكره ضمن التحذيرات" if ar else "• Pregnancy: the label names it among its warnings")
+        if rows:
+            title = f"من نشرته الأمريكية (\u2068{label.title}\u2069):" if ar else f"From its US label ({label.title}):"
+            lines.append("\n".join([title[:-1] + cite(label, "; ".join(rows)) + ":", *rows]))
+    if "dose" in intents and lines:
+        lines.append("لا نعرض الجرعات. اتبع ما كتبه الطبيب أو الصيدلي لك." if ar else "We do not show doses. Follow what your doctor or pharmacist wrote for you.")
+    return "\n\n".join(lines), sources
+
+
+def _only_medical(base: dict, ar: bool) -> dict:
+    return {**base, "status": "answered", "mode": "general", "confidence": "high", "disclaimer": DISCLAIMER["ar" if ar else "en"],
+            "text": "أجاوب على الأسئلة الطبية والدوائية فقط. اسألني عن دواء أو مرض أو عرض، أو عن تأثير طعام أو عشبة على صحتك." if ar else
+                    "I answer medical questions only. Ask me about a medicine, an illness, a symptom, or how a food or herb affects your health."}
+
+
+def _web_answer(conn: Connection, base: dict, message: str, language: str, history: list[dict], groups: list[str], intents: list[str],
+                plan: research.Plan | None = None, known: list[dict] = (), aspects: list[str] | None = None) -> dict | None:
+    """An answer from open medical references for what our own data does not have. With a model, it chooses what to
+    look up and writes the answer; without one, the references are quoted. None when nothing was found."""
+    settings = get_settings()
+    if not settings.web_lookup:
+        return None
+    ar, model, sure = language == "ar", settings.llm_enabled, plan is not None
+    if model and plan is None:
+        try:
+            made = llm.plan(history, message)
+            if made.get("kind") == "other":                # medical questions only
+                return _only_medical(base, ar)
+            if made.get("kind") == "chat":
+                return {**base, "status": "answered", "mode": "general", "confidence": "low", "disclaimer": GENERAL_DISCLAIMER[language],
+                        "text": llm.converse(language, history, message)}
+            plan, sure = research.Plan(made.get("medicine"), made.get("topic"), made.get("arabic")), True
+        except llm.LLMUnavailable:
+            model = False
+    if not plan:
+        plan, sure = research.guess(message), False
+    found = research.gather(plan, language, research.aspects_of(message) if aspects is None else aspects, sure)
+    result = {**base, "status": "answered", "mode": "web", "confidence": "medium", "disclaimer": WEB_DISCLAIMER[language]}
+    if model:
+        sources = _as_sources(found, groups, intents, known)
+        try:
+            text = llm.research(language, "\n\n".join(f"[{s['n']}] {s['title']}:\n{s['text']}" for s in sources), history, message)
+            text, cited = _only_cited(text, sources)
+            if cited:
+                return {**result, "text": text, "sources": cited}
+            return {**result, "text": text, "mode": "general", "confidence": "low", "disclaimer": GENERAL_DISCLAIMER[language]}
+        except llm.LLMUnavailable:
+            pass
+    text, sources = _gathered_text(found, message, groups, intents, ar)
+    if not text:
+        return None
+    return {**result, "text": text, "sources": sources, "ai_busy": settings.llm_enabled}
+
+
+COMPARE = re.compile(r"الفرق|فرق بين|أيهما|ايهما|مين أحسن|مين احسن|\bdifference|\bvs\b|versus|\bcompare", re.I)
+_PIECES = re.compile(r"(?:^|\s)و(?=[\u0621-\u064a]{3})|\s(?:and|vs\.?|versus|or|أو|او|بين|عن|و)\s|[،,]", re.I)
+
+
+def _compare_answer(conn: Connection, base: dict, message: str, ar: bool) -> dict | None:
+    """Two or three medicines beside each other, each from the source we have for it."""
+    found = {}
+    for piece in _PIECES.split(message):
+        key, _ = palestine.key_in_text(conn, piece) if piece and len(piece.strip()) >= 4 else (None, None)
+        if key and key not in found:
+            own = _formulary_answer(conn, base, palestine.medicine(conn, key)["name"] if palestine.medicine(conn, key) else piece, ar, [], [])
+            if own:
+                found[key] = own["text"]
+    if len(found) < 2:
+        return None
+    end = ("المقارنة من نص المصادر فقط، ولا تعني أن أحدهما يحل محل الآخر. اسأل الصيدلي أيهما يناسبك." if ar else
+           "This compares what the sources say. It does not mean one can replace the other. Ask your pharmacist which suits you.")
+    return {**base, "status": "answered", "mode": "palestine", "confidence": "medium", "text": "\n\n".join([*list(found.values())[:3], end]), "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+
+
+def _completed(conn: Connection, base: dict, own: dict, message: str, language: str, history: list[dict], groups: list[str], intents: list[str]) -> dict:
+    """An answer from Palestinian sources, with what they do not say looked up elsewhere."""
+    info, key, always = own.pop("_info"), own.pop("_key"), own.pop("_always")
+    has = {"uses": info["uses"], "side_effects": info["side_effects"], "warnings": info["avoid"] or info["cautions"], "interactions": info["interactions"], "storage": info["storage"],
+           "pregnancy": info["pregnancy_category"] or info["breastfeeding"] or any(f["name"] == "Pregnancy" for f in info["avoid"] + info["cautions"])}
+    asked = research.aspects_of(message)
+    missing = [a for a in asked if not has.get(a)] or (["side_effects", "warnings"] if info["basis"] == "register" and not asked else [])
+    if not missing or not get_settings().web_lookup:
+        return own
+    ar = language == "ar"
+    plan = research.Plan(medicine=key.replace("+", " and "), topic=info["name"], arabic=re.sub(r"\s*\(.*?\)", "", info["name_ar"]))
+    ours = {"n": 1, "section": "palestine", "title": "بيانات فارما أسيستنت من مصادر فلسطينية" if ar else "PharmaAssistant's data from Palestinian sources", "text": own["text"],
+            "source_url": "https://pharmacy.moh.ps/", "label_id": None, "effective_date": None, "site": "Palestine"}
+    more = _web_answer(conn, base, message, language, history, groups, intents, plan, [ours], missing)
+    if more is None:
+        return own
+    if more["mode"] != "web" or not any(s["n"] == 1 and s["section"] == "palestine" or s["section"] != "palestine" for s in more["sources"]):
+        return own
+    if more.get("ai_busy") or not get_settings().llm_enabled:      # quoted, so it goes under our own answer
+        heading = "من خارج بياناتنا:" if ar else "From outside our own data:"
+        return {**more, "text": f"{own['text']}\n\n{heading}\n{more['text']}"}
+    return {**more, "text": "\n".join([more["text"], *always])}
+
+
+SEEKING = re.compile(r"دوا|علاج|حبوب|بدي|بنفع|بينفع|(شي|اشي|إشي) (ل|عشان)|medicine|medication|pills?\b|drug|something for|good for", re.I)
+
+
+def _near_brands(conn: Connection, message: str) -> list[dict]:
+    """Trade names here that a short message may have misspelled."""
+    words = research.subject(message)
+    return palestine.closest(conn, " ".join(words)) if 1 <= len(words) <= 3 and not palestine.key_in_text(conn, message)[0] else []
+
+
+def _which_brand(base: dict, names: list[str], ar: bool) -> dict:
+    return {**base, "status": "answered", "mode": "palestine", "confidence": "low", "follow_up": list(dict.fromkeys(names)), "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"],
+            "text": "لم أجد هذا الاسم بالضبط. هذه أقرب الأسماء إليه، فاختر الموجود على علبتك:" if ar else
+                    "I did not find exactly that name. These are the nearest ones. Pick the one on your pack:"}
+
+
+SMALL_TALK = (
+    (re.compile(r"^\W*(hi|hello|hey|how are you|good (morning|evening)|كيف حالك|كيفك|كيف الحال|شلونك|مرحبا|مرحبًا|أهلا|اهلا|أهلًا|هلا|هاي|السلام عليكم|صباح الخير|مساء الخير)\b.{0,25}$", re.I),
+     "Hello! Ask me about a medicine by its name, or about a health topic, and I'll tell you what I found and where.",
+     "أهلًا! اسألني عن دواء باسمه أو عن موضوع صحي، وسأخبرك بما وجدته ومن أين."),
+    (re.compile(r"^\W*(thanks?|thank you|thx|شكرا|شكرًا|يسلمو|يعطيك العافية|مشكور)\b.{0,25}$", re.I),
+     "You're welcome. Ask me whenever you need to.", "العفو. اسألني متى احتجت."),
+    (re.compile(r"^\W*(who|what) are you|^\W*(مين انت|مين أنت|من أنت|من انت|شو بتعمل|شو بتقدر تعمل)", re.I),
+     "I'm PharmaAssistant, a graduation project. I explain medicines from their labels and from Palestinian sources, and I look in medical references for what we do not have. I do not diagnose or give doses.",
+     "أنا فارما أسيستنت، مشروع تخرج. أشرح الأدوية من نشراتها ومن مصادر فلسطينية، وأبحث في مراجع طبية عمّا ليس عندنا. لا أشخّص ولا أعطي جرعات."),
+)
+
+
+def _another_subject(conn: Connection, message: str, row: dict) -> bool:
+    """Whether a message after a medicine answer is about something else."""
+    if CONTEXT_REF.search(message):
+        return False
+    key, _ = palestine.key_in_text(conn, message)
+    if key:
+        return key != key_for_label(catalogue.summarize(row))
+    return bool(get_settings().web_lookup and not get_settings().llm_enabled and research.explains(message) and research.guess(message))
 
 
 def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID | None,
@@ -608,6 +815,10 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         recalled = _recall_answer(conn, base, message, ar)
         if recalled:
             return recalled
+    if COMPARE.search(message) and not get_settings().llm_enabled and not medicine_id:
+        compared = _compare_answer(conn, base, message, ar)
+        if compared:
+            return compared
     if AVAILABLE.search(message):
         available = _available_answer(conn, base, message, ar)
         if available:
@@ -630,9 +841,21 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
                 "candidates": _candidate_view(conn, group["candidates"]), "pair_medicine_id": plan["known"]}
 
     row, resolution = _resolve(conn, message, medicine_id, context_medicine_id)
+    if row is not None and resolution["how"] == "context" and _another_subject(conn, message, row):
+        row, resolution = None, {"how": "none"}
     if row is None:
         how = resolution["how"]
         candidates = _candidate_view(conn, resolution.get("candidates", []))
+        near = _near_brands(conn, message) if how in ("none", "approximate") else []
+        if meant := palestine.surely(near):                # a trade name here, misspelled or split in two
+            typed = " ".join(research.subject(message))
+            rest = " ".join(w for w in message.split() if w not in typed.split())
+            own = _formulary_answer(conn, base, f"{meant['name']} {rest}", ar, groups, intents)
+            if own:
+                own = _completed(conn, base, own, f"{meant['name']} {rest}", language, history, groups, intents)
+                note = (f"فهمت «{typed}» على أنه \u2068{meant['name']}\u2069. إن كان غيره فاكتب الاسم كما هو على العلبة." if ar else
+                        f"I read “{typed}” as {meant['name']}. If it is another medicine, type the name as it is on the pack.")
+                return {**own, "text": f"{note}\n\n{own['text']}"}
         if how == "ambiguous":
             text = ("وجدت أكثر من منتج بهذا الاسم. اختر المنتج الموجود على علبتك حتى أشرح نشرته." if ar else
                     "I found more than one product with that name. Pick the one on your pack and I'll explain its label.")
@@ -645,6 +868,8 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
                         "I'll explain its label.")
             return {**base, "status": "needs_selection", "text": text, "mode": "clarification",
                     "confidence": "medium", "candidates": candidates}
+        if how == "approximate" and near and near[0]["score"] >= 0.8:
+            return _which_brand(base, [*(n["name"] for n in near[:4]), *(c["name"].title() for c in candidates[:1] if c["name"])], ar)
         if how == "approximate":
             names = ", ".join(dict.fromkeys(c["name"] for c in candidates[:3] if c["name"]))
             text = (f"لم أجد تطابقًا دقيقًا. هل تقصد: {names}؟ اختر المنتج الصحيح." if ar else
@@ -652,8 +877,27 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
             return {**base, "status": "needs_confirmation", "text": text, "mode": "clarification",
                     "confidence": "low", "candidates": candidates}
         formulary = _formulary_answer(conn, base, message, ar, groups, intents)
-        if formulary or (formulary := _recall_answer(conn, base, message, ar, asked=False)):
-            return formulary
+        if formulary:
+            return _completed(conn, base, formulary, message, language, history, groups, intents)
+        recalled = _recall_answer(conn, base, message, ar, asked=False)
+        if recalled:
+            return recalled
+        if not get_settings().llm_enabled:
+            for pattern, english, arabic in SMALL_TALK:
+                if pattern.search(message):
+                    return {**base, "status": "answered", "mode": "general", "confidence": "high", "text": arabic if ar else english}
+            wanted = SEEKING.search(message) or len(research.subject(message)) <= 1      # a medicine for something, not a question about it
+            known = _known_request(conn, base, message, ar) if wanted and not research.explains(message) else None
+            if known and known["status"] != "no_match":
+                return known
+        try:
+            looked_up = _web_answer(conn, base, message, language, history, groups, intents)
+        except llm.LLMUnavailable:
+            looked_up = None
+        if looked_up:
+            return looked_up
+        if near:
+            return _which_brand(base, [n["name"] for n in near[:4]], ar)
         if get_settings().llm_enabled:
             try:
                 return {**base, "status": "answered", "mode": "general", "confidence": "low",
@@ -672,9 +916,16 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         known = _known_request(conn, base, message, ar)
         if known:
             return known
-        text = ("لم أجد دواءً معتمدًا في سؤالك. اكتب الاسم التجاري أو المادة الفعالة كما هي على العلبة، أو استخدم البحث." if ar else
+        if get_settings().web_lookup and research.busy():
+            text = ("المراجع الطبية مشغولة الآن. أعد السؤال بعد نصف دقيقة." if ar else "The medical references are busy right now. Ask again in half a minute.")
+            return {**base, "status": "no_match", "text": text, "mode": "clarification", "confidence": "low"}
+        if get_settings().web_lookup and research.unreachable():
+            text = ("لم أصل إلى المراجع الطبية. تأكد من اتصال الجهاز بالإنترنت ثم أعد السؤال. الأدوية التي في بياناتنا تعمل بدونه." if ar else
+                    "I could not reach the medical references. Check the internet connection and ask again. The medicines in our own data work without it.")
+            return {**base, "status": "no_match", "text": text, "mode": "clarification", "confidence": "low"}
+        text = ("لم أجد دواءً معتمدًا في سؤالك. اكتب الاسم التجاري أو المادة الفعالة كما هي على العلبة، أو استخدم البحث. أجاوب على الأسئلة الطبية والدوائية فقط." if ar else
                 "I couldn't find an approved medicine in your question. Type the brand name or active ingredient "
-                "as written on the pack, or use the medicine search.")
+                "as written on the pack, or use the medicine search. I answer medical questions only.")
         return {**base, "status": "no_match", "text": text, "mode": "clarification", "confidence": "low"}
 
     summary = catalogue.summarize(row)
@@ -690,7 +941,16 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         context = "\n\n".join(f"[{s['n']}] {s['title']}:\n{s['text']}" for s in label)
         context = f"Medicine: {summary['name']} (generic: {summary['generic_name']})\n\n" + context
         from_context = resolution["how"] == "context"
-        text, sources = _only_cited(llm.generate(language, context, history, message, follow_up=from_context), label)
+        text = llm.generate(language, context, history, message, follow_up=from_context)
+        if llm.NOT_IN_LABEL in text:                      # the label does not say: look elsewhere
+            name = (summary["generic_name"] or summary["name"] or "").lower()
+            plan = None if from_context else research.Plan(medicine=name, topic=name)
+            ours = {**label[0], "title": f"{summary['name']}: {label[0]['title']}", "label_id": row["label_id"], "source_url": row["source_url"], "effective_date": row["effective_date"]}
+            looked_up = _web_answer(conn, base, message, language, history, groups, intents, plan, [] if from_context else [ours])
+            if looked_up:
+                return looked_up if from_context else {**looked_up, "medicine": catalogue.brief(row)}
+            text = "لا تذكر النشرة المعتمدة هذا، ولم أجده في المراجع الأخرى. اسأل الصيدلي." if ar else "The approved label does not say, and I did not find it elsewhere. Ask your pharmacist."
+        text, sources = _only_cited(text, label)
         if from_context and not sources and not groups and not intents:
             # Small talk or a general question after a medicine answer: not about that label
             return {**base, "status": "answered", "text": text, "mode": "general", "confidence": "low",
@@ -698,6 +958,14 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
     except llm.LLMUnavailable:
         mode = "label_excerpt"
         text, translated = _fallback_answer(conn, summary, sources, groups, intents, language)
+        gaps = [a for a, words in (("side_effects", summary["side_effects"]), ("interactions", summary["interactions"])) if a in intents and not words]
+        if gaps and get_settings().web_lookup:            # an over-the-counter label often leaves these out
+            name = (summary["generic_name"] or "").lower()
+            found = [f for f in research.gather(research.Plan(medicine=name, topic=name, arabic=arabic_leaflets.NAMES_AR.get(key_for_label(summary) or "")), language, gaps, True) if not f.sections]
+            pieces = [(f, research.part(f, a), a) for a in gaps for f in found if f.language == language]
+            more = [f"{_ASPECT_TITLES[a][ar]}، من \u2068{f.site}\u2069: {research.sentences(body, 3)} ({f.url})" if ar else f"{_ASPECT_TITLES[a][ar]}, from {f.site}: {research.sentences(body, 3)} ({f.url})"
+                    for f, body, a in pieces if body and research.sentences(body, 3)]
+            text = "\n\n".join([text, *more])
 
     warnings = [{"group": g, **summary["safety"][g]} for g in groups]
     return {

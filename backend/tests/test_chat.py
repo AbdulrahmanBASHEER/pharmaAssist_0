@@ -44,7 +44,9 @@ def test_approximate_match_needs_confirmation(client):
 
 
 def test_no_match_and_urgent(client):
-    assert ask(client, message="hello there")["status"] == "no_match"
+    assert ask(client, message="zzqqxx blorp")["status"] == "no_match"
+    greeting = ask(client, message="hello there")
+    assert greeting["status"] == "answered" and "Ask me about a medicine" in greeting["text"]
     urgent = ask(client, message="My son swallowed a whole bottle of pills")
     assert urgent["status"] == "urgent" and "emergency" in urgent["text"]
     crisis = ask(client, message="I want to kill myself with my tablets")
@@ -136,7 +138,7 @@ def test_language_model_failure_falls_back(client, monkeypatch):
     ("tylenool extra strenght", None, "en"),
     ("pandol", None, "ar"),
     ("zzqqxx", "no_match", "ar"),
-    ("hello", "no_match", "en"),
+    ("hello", "answered", "en"),
     ("I took the whole pack, overdose", "urgent", "en"),
     ("Can I take ibuprofen with warfarin?", None, "en"),
 ])

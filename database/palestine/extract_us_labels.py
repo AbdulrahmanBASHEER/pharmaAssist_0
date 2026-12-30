@@ -10,7 +10,6 @@ a fact is kept when at least half of them have it. What was wrong when the resul
 `us_corrections.csv`. Run it from an environment with the backend's packages."""
 
 import csv
-import importlib.util
 import json
 import re
 import sys
@@ -21,71 +20,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / "data" / "palestine"
 sys.path.insert(0, str(ROOT / "backend"))
+from app.services.label_facts import VOCABULARY, read                                    # noqa: E402
 from app.services.medicine_keys import key_for_label                                    # noqa: E402
-
-spec = importlib.util.spec_from_file_location("formulary", HERE / "extract_formulary.py")
-formulary = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(formulary)
-
-VOCABULARY = {"use": "use", "avoid": "state", "caution": "state", "side_effect": "side", "interaction": "interacts"}
-COMMON = re.compile(r"most (common|frequent)|commonly (reported|observed)|common adverse|frequent(ly)? (reported|adverse|occurring)|incidence (of )?(≥|>|at least|greater)", re.I)
-TRIAL = re.compile(r"\b(study|studies|trial|randomi[sz]ed|placebo|clinical experience|table \d|figure)\b", re.I)
-NOT_A_CONDITION = re.compile(r"\b(has not been|have not been|no (evidence|contraindications?|known)|none\b|not (been )?(established|evaluated|studied)|in (animals?|rats?|mice|rabbits?)|animal)\b", re.I)
-WARNING_TITLE = re.compile(r"(?<![\d.])5\.\d{1,2}\s+([A-Z][^.\d]{4,110}?)(?=\s(?:[A-Z][a-z]+ (?:has|have|can|may|is|are|was|were|should|causes?|increases?)\b|In |The |There |Cases |Serious |Severe |Fatal |Patients |If |Advise |Monitor |Because |Based |Use ))")
-
-
-# the paragraph every US label of a blood pressure medicine has about strokes, lipids and other medicines in general
-ABOUT_PRESSURE = re.compile(r"fatal and non-?fatal|cardiovascular (risk|events|morbidity)|lipid control|risk (reduction|increase)|antihypertensive (drugs|agents|effects|therapy)|elevated (systolic|blood)|pharmacologic class|treatment goals?|absolute risk|many patients", re.I)
-
-
-def text_of(label: dict, *names: str) -> list[str]:
-    return [t for n in names for t in label["sections"].get(n, [])]
-
-
-def split(texts: list[str]) -> list[str]:
-    out = []
-    for text in texts:
-        text = re.sub(r"\s+", " ", text)
-        text = re.sub(r"\[\s*see [^\]]*\]|\(\s*see [^)]*\)|\(\s*\d+(\.\d+)?(\s*,\s*\d+(\.\d+)?)*\s*\)", "", text, flags=re.I)
-        out += [s for s in re.split(r"(?<=[a-z)\]])[.;:]\s+|\s[•●▪]\s?", text) if s.strip()]
-    return out
-
-
-def read(label: dict, terms: list, name: str) -> set[tuple[str, str]]:
-    found = set()
-    otc = "do_not_use" in label["sections"] or "purpose" in label["sections"]
-
-    def match(kind: str, sentence: str) -> None:
-        for group, term, pattern in terms:
-            if group == VOCABULARY[kind] and pattern.search(sentence) and not (kind == "interaction" and pattern.search(name)):
-                found.add((kind, term))
-
-    for sentence in split(text_of(label, "indications_and_usage", *(("purpose",) if otc else ()))):
-        if TRIAL.search(sentence) or ABOUT_PRESSURE.search(sentence) or re.search(r"limitations? of use|usage guideline|drug of choice", sentence, re.I):
-            continue
-        stop = formulary.NOT_A_USE.search(sentence)
-        match("use", formulary.EXCEPT.sub("", sentence[: stop.start()] if stop else sentence))
-    for sentence in split(text_of(label, "contraindications", "do_not_use")):
-        if not NOT_A_CONDITION.search(sentence) and not formulary.ALLOWED.search(sentence):
-            match("avoid", sentence)
-    for sentence in split(text_of(label, "ask_doctor", "pregnancy_or_breast_feeding")):
-        match("caution", sentence)
-    if not otc:
-        for text in text_of(label, "warnings_and_cautions"):
-            for title in WARNING_TITLE.findall(re.sub(r"\s+", " ", text)):
-                match("caution", title)
-        for sentence in split(text_of(label, "boxed_warning")):
-            if re.search(r"\b(pregnan|fetal|embryo|breast|driv|alcohol)", sentence, re.I) and not NOT_A_CONDITION.search(sentence):
-                match("caution", sentence)
-    effects = split(text_of(label, "adverse_reactions"))
-    common = [s for i, s in enumerate(effects) if COMMON.search(s) or i and COMMON.search(effects[i - 1]) and not TRIAL.search(s)]
-    for sentence in common:
-        if not formulary.NOT_AN_EFFECT.search(sentence) and not formulary.OVERDOSE.search(sentence):
-            match("side_effect", formulary.PATIENTS.sub("", sentence))
-    for sentence in split(text_of(label, "drug_interactions", "ask_doctor_or_pharmacist")):
-        if not formulary.NOT_AN_INTERACTION.search(sentence) and not re.search(r"\bno (dose|dosage) adjust|not expected|did not", sentence, re.I):
-            match("interaction", sentence)
-    return found
 
 
 def main() -> None:
