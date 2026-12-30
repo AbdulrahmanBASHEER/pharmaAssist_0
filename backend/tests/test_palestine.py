@@ -25,7 +25,8 @@ def names(facts):
 def test_the_files_load_whole(db):
     for file, table in (("products", "products"), ("ingredients", "ingredients"), ("formulary_facts", "formulary_facts"), ("terms", "terms"),
                         ("essential_medicines", "essential_medicines"), ("study_findings", "study_findings"), ("sources", "sources"), ("brands", "brands"),
-                        ("leaflets", "leaflets"), ("leaflet_facts", "leaflet_facts"), ("names_ar", "ingredient_names")):
+                        ("leaflets", "leaflets"), ("leaflet_facts", "leaflet_facts"), ("names_ar", "ingredient_names"), ("notices", "notices"), ("controlled", "controlled"),
+                        ("us_labels", "us_labels"), ("us_facts", "us_label_facts")):
         with (palestine.DATA / f"{file}.csv").open(encoding="utf-8", newline="") as handle:
             expected = len(list(csv.DictReader(handle)))
         assert db.execute(f"SELECT count(*) AS n FROM palestine.{table}").fetchone()["n"] == expected > 0, table
@@ -74,8 +75,10 @@ def test_the_named_brand_has_its_leaflet_first(client):
 
 
 def test_uses_from_the_register_when_nothing_else_has_them(client):
+    dipyrone = local(client, "Optalgin")["medicine"]
+    assert dipyrone["basis"] == "register" and names(dipyrone["uses"]) >= {"Fever", "Pain"} and dipyrone["side_effects"] == []
     cialis = local(client, "سياليس")["medicine"]
-    assert cialis["basis"] == "register" and names(cialis["uses"]) == {"Erection problems", "Enlarged prostate"} and cialis["side_effects"] == []
+    assert cialis["basis"] == "us_label" and names(cialis["uses"]) == {"Erection problems", "Enlarged prostate"}
     assert "High blood pressure" not in names(local(client, "Xarelto")["medicine"]["uses"]), "a risk factor is not a use"
 
 
@@ -153,6 +156,58 @@ def test_an_older_database_gets_the_tables_at_start(client, db):
     with psycopg.connect(TEST_URL) as conn:
         before = conn.execute("SELECT count(*) FROM palestine.products").fetchone()[0]
     assert palestine.update(TEST_URL) > 15000 and db.execute("SELECT count(*) AS n FROM palestine.products").fetchone()["n"] == before
+
+
+def test_the_ministrys_recalls_are_shown_with_their_batches(client):
+    """Read by eye on the ministry's page 1167."""
+    found = local(client, "Paramol Extra")
+    first = found["notices"][0]
+    assert first["kind"] == "recall" and first["about"] == "name" and first["batches"] == ["43083"] and first["published"] == "2024-10-09"
+    assert first["url"] == "https://pharmacy.moh.ps/index/ArticleView/ArticleId/1167/Language/ar" and "moh-notices" in {s["source"] for s in found["sources"]}
+    assert all(n["about"] == "ingredient" for n in local(client, "Acamol")["notices"] if n["subject"].startswith("Paramol")), "another brand's recall is not this one's"
+    ranitidine = local(client, "Zantac")
+    assert ranitidine["medicine"]["name"] == "ranitidine" and ranitidine["notices"][0]["every_batch"] and ranitidine["notices"][0]["now"]
+    old = next(n for n in local(client, "Concor")["notices"] if n["batches"] == ["242928"])
+    assert old["about"] == "name" and not old["now"], "a box from 2018 has expired"
+
+
+def test_a_product_the_ministry_warned_about_is_found_though_it_is_no_medicine(client):
+    for word in ("PhenQ", "phenq", "smart slim"):
+        found = local(client, word)
+        assert found["medicine"] is None and found["products"] == [] and found["notices"][0]["kind"] == "unsafe", word
+    assert local(client, "سيارة")["notices"] == []
+
+
+def test_controlled_medicines_are_marked(client):
+    assert local(client, "Lyrica")["controlled"]["level"] == "controlled" and local(client, "morphine")["controlled"]["level"] == "narcotic"
+    assert local(client, "Ritalin")["controlled"]["ingredient"] == "methylphenidate", "a brand that is on neither list"
+    assert local(client, "codeine and paracetamol")["controlled"] is not None or local(client, "Rekod")["controlled"] is not None
+    assert local(client, "Panadol")["controlled"] is None
+
+
+def test_the_us_label_fills_what_no_source_here_covers(client):
+    sertraline = local(client, "sertraline")
+    medicine = sertraline["medicine"]
+    assert medicine["basis"] == "us_label" and medicine["us_label_url"].startswith("https://dailymed.nlm.nih.gov/") and medicine["side_effects"]
+    assert "us-labels" in {s["source"] for s in sertraline["sources"]} and "pnf-2013" not in {s["source"] for s in sertraline["sources"]}
+    assert local(client, "ibuprofen")["medicine"]["basis"] == "formulary", "a Palestinian source comes first"
+    symbicort = local(client, "Symbicort")
+    assert symbicort["products"][0]["ingredient_key"] == "budesonide+formoterol" and [c["name"] for c in symbicort["components"]] == ["budesonide", "formoterol"]
+
+
+def test_one_row_for_a_product_on_both_lists(db):
+    rows = [r for r in palestine.products(db) if r["name"].upper().startswith("CLEXANE")]
+    assert len(rows) == 5 and all(r["registered"] and r["listed"] and r["ingredient_key"] == "enoxaparin" and r["company"] for r in rows)
+    assert sum(not r["ingredient_key"] for r in palestine.products(db)) < 10
+
+
+def test_the_assistant_answers_about_recalls(client):
+    paramol = ask(client, "هل تم سحب بارامول من السوق؟")
+    assert paramol["mode"] == "palestine" and "43083" in paramol["text"] and "ArticleId/1167" in paramol["text"]
+    assert "لم نجد سحبًا" in ask(client, "في سحب على كونترولوك؟")["text"]
+    assert "PhenQ" in ask(client, "احكيلي عن PhenQ")["text"] and "not registered" in ask(client, "Tell me about PhenQ", "en")["text"]
+    assert "الوصفة الطبية الموحدة" in ask(client, "شو هو زودورم")["text"] or local(client, "Zodorm")["medicine"] is not None
+    assert ask(client, "كيف حالك")["mode"] != "palestine"
 
 
 def test_ingredient_names_are_whole_words():

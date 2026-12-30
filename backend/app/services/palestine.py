@@ -1,7 +1,8 @@
 """Medicines in Palestine: the `palestine` part of the database.
 
 Its rows come from `data/palestine`: the national formulary, the Ministry of Health register and lists,
-the leaflets local companies publish, and what Palestinian universities published (docs/medicines-in-palestine.md). `update` loads them into the
+the ministry's recalls and warnings, the leaflets local companies publish, and what Palestinian universities published
+(docs/medicines-in-palestine.md). `update` loads them into the
 database; everything else here reads the database. Without the tables the app works as before and these
 functions return nothing."""
 
@@ -10,6 +11,7 @@ import hashlib
 import logging
 import re
 import threading
+from datetime import date, timedelta
 from pathlib import Path
 
 import psycopg
@@ -22,12 +24,17 @@ from .names import ARABIC, _bare, _filler, normalize
 
 logger = logging.getLogger("pharmaassist")
 DATA = REPO_DIR / "data" / "palestine"
-MIGRATIONS = [REPO_DIR / "database" / "migrations" / name for name in ("008_palestine.sql", "009_leaflets.sql")]
+MIGRATIONS = [REPO_DIR / "database" / "migrations" / name for name in ("008_palestine.sql", "009_leaflets.sql", "010_notices.sql")]
 LOCK = 7_240_116
 _FACT_TERMS = {"use": "use", "avoid": "state", "caution": "state", "side_effect": "side", "interaction": "interacts"}
 _ACIDS = {"ascorbic": "ascorbic acid", "zoledronic": "zoledronic acid", "salicylic": "salicylic acid", "mycophenolic": "mycophenolic acid", "ursodeoxycholic": "ursodeoxycholic acid",
-          "citric": "citric acid", "boric": "boric acid", "tannic": "tannic acid", "azelaic": "azelaic acid", "ferrous": "iron", "ammonium": "ammonium chloride", "benzoate": "sodium benzoate"}
+          "citric": "citric acid", "boric": "boric acid", "tannic": "tannic acid", "azelaic": "azelaic acid", "ferrous": "iron", "ammonium": "ammonium chloride", "benzoate": "sodium benzoate",
+          "lactic": "lactic acid", "peroxide": "hydrogen peroxide", "oxide": "magnesium oxide", "hydroxide": "sodium hydroxide", "alginate": "sodium alginate", "john's wort": "St John's wort",
+          "polystyrene": "sodium polystyrene sulfonate", "cetalkonium": "cetalkonium chloride", "guaiacolsulfonate": "potassium guaiacolsulfonate",
+          "lauryl sulfoacetate": "sodium lauryl sulfoacetate", "papillomavirus vaccine": "human papillomavirus vaccine"}
 _LISTS = {"use": "uses", "avoid": "avoid", "caution": "cautions", "side_effect": "side_effects", "interaction": "interactions"}
+
+RECENT = {"recall": timedelta(days=4 * 365), "safety": timedelta(days=3 * 365)}       # a box from an older recall has expired
 
 _cache: dict = {"products": None, "names": None}
 _lock = threading.Lock()
@@ -77,6 +84,13 @@ def _tables() -> list[tuple[str, tuple[str, ...], list[tuple]]]:
          [(int(r["leaflet"]), r["kind"], r["term"], _FACT_TERMS[r["kind"]], i) for i, r in enumerate(_rows("leaflet_facts.csv"), 1)]),
         ("essential_medicines", ("item", "code", "name", "ingredient_key", "form", "medicine_group"), essential),
         ("brands", ("brand", "other_spellings", "brand_ar", "ingredient", "ingredient_key", "company", "origin", "source_urls"), list(brands.values())),
+        ("notices", ("notice", "published", "kind", "subject_en", "subject_ar", "brands", "ingredient_keys", "batches", "every_batch", "company", "company_ar", "expires", "url"),
+         [(r["notice"], r["published"], r["kind"], r["subject_en"], r["subject_ar"], *((r[k] or "").split("; ") if r[k] else [] for k in ("brands", "ingredient_keys", "batches")),
+           r["every_batch"] == "yes", r["company"], r["company_ar"], r["expires"], r["url"]) for r in _rows("notices.csv")]),
+        ("controlled", ("ingredient_key", "name_ar", "level", "brands"), [tuple(r.values()) for r in _rows("controlled.csv")]),
+        ("us_labels", ("ingredient_key", "set_id", "labels"), [tuple(r.values()) for r in _rows("us_labels.csv")]),
+        ("us_label_facts", ("ingredient_key", "kind", "term", "term_kind", "position"),
+         [(r["ingredient_key"], r["kind"], r["term"], _FACT_TERMS[r["kind"]], i) for i, r in enumerate(_rows("us_facts.csv"), 1)]),
         ("study_findings", ("finding", "ingredient_key", "source", "text_en", "text_ar"),
          [(i, *r.values()) for i, r in enumerate(_rows("study_findings.csv"), 1)]),
     ]
@@ -270,7 +284,8 @@ def _names_of(conn: Connection, key: str) -> tuple[str, str | None]:
 
 
 def _from_leaflets(conn: Connection, key: str) -> dict | None:
-    """A medicine the formulary does not have, from the companies' leaflets, or else the uses in the ministry's register."""
+    """A medicine the formulary does not have, from the companies' leaflets, or else the US label of the same
+    ingredient, or else the uses in the ministry's register."""
     out = {"id": key, "essential": False, "birzeit_manual": False, **{name: [] for name in _LISTS.values()}, "pages": [], "forms": [],
            "pregnancy_category": None, "breastfeeding": None, "storage": []}
     out["name"], out["name_ar"] = _names_of(conn, key)
@@ -278,6 +293,13 @@ def _from_leaflets(conn: Connection, key: str) -> dict | None:
     facts = conn.execute("""SELECT f.kind, f.term, t.name_en, t.name_ar, array_agg(l.name ORDER BY l.name) AS leaflets
                             FROM palestine.leaflet_facts f JOIN palestine.leaflets l USING (leaflet) JOIN palestine.terms t ON (t.kind, t.term) = (f.term_kind, f.term)
                             WHERE l.ingredient_key = %s GROUP BY f.kind, f.term, t.name_en, t.name_ar ORDER BY count(*) DESC, min(f.position)""", (key,)).fetchall()
+    basis = "leaflet" if facts else "us_label"
+    if not facts:
+        facts = conn.execute("""SELECT f.kind, f.term, t.name_en, t.name_ar, '{}'::text[] AS leaflets
+                                FROM palestine.us_label_facts f JOIN palestine.terms t ON (t.kind, t.term) = (f.term_kind, f.term)
+                                WHERE f.ingredient_key = %s ORDER BY f.position""", (key,)).fetchall()
+        label = conn.execute("SELECT set_id FROM palestine.us_labels WHERE ingredient_key = %s", (key,)).fetchone()
+        out["us_label_url"] = f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={label['set_id']}" if label else None
     avoided = {f["term"] for f in facts if f["kind"] == "avoid"}
     for f in facts:
         if f["kind"] != "caution" or f["term"] not in avoided:
@@ -289,7 +311,7 @@ def _from_leaflets(conn: Connection, key: str) -> dict | None:
                                    (key,)).fetchall()
         kinds = {"Type 2 diabetes", "Diabetes that needs insulin"} & {u["name"] for u in out["uses"]}
         out["uses"] = [u for u in out["uses"] if not kinds or u["name"] != "Diabetes"]
-    out["basis"] = "leaflet" if facts else "register"
+    out["basis"] = basis if facts else "register"
     return out if facts or out["uses"] else None
 
 
@@ -305,6 +327,14 @@ def _by_leaflet(conn: Connection, query: str) -> str | None:
     else:
         found = [r for r in rows if _plain(r["name"]).startswith(typed)] or [r for r in rows if _plain(r["name"]).split()[0] == word]
     return found[0]["ingredient_key"] if found else None
+
+
+def _by_notice(conn: Connection, query: str) -> str | None:
+    """The ingredient of a brand that is no longer on the lists but that the ministry once recalled, like Zantac."""
+    typed = _plain(query)
+    rows = conn.execute("""SELECT DISTINCT ingredient_keys FROM palestine.notices, unnest(brands) AS brand WHERE split_part(brand, ' ', 1) = %s
+                           AND cardinality(ingredient_keys) = 1 AND cardinality(brands) = 1""", (typed.split()[0],)).fetchall() if len(typed) >= 6 and _ready(conn) else []
+    return rows[0]["ingredient_keys"][0] if len(rows) == 1 else None
 
 
 def medicine(conn: Connection, key: str | None) -> dict | None:
@@ -344,6 +374,50 @@ def medicine(conn: Connection, key: str | None) -> dict | None:
     return out
 
 
+def controlled(conn: Connection, key: str | None, query: str) -> dict | None:
+    """Whether one of the ingredients, or the trade name searched for, is on the ministry's list of narcotic and
+    controlled medicines."""
+    if not _ready(conn):
+        return None
+    return conn.execute("""SELECT ingredient_key AS ingredient, name_ar AS ingredient_ar, level FROM palestine.controlled
+                           WHERE ingredient_key = ANY(%s) OR lower(%s) = ANY(string_to_array(lower(brands), ', '))
+                           ORDER BY level DESC LIMIT 1""", ((key or "").split("+"), query.strip())).fetchone()
+
+
+def components(conn: Connection, key: str | None) -> list[dict]:
+    """The single ingredients of a combination, so that each can be looked up."""
+    return [{"name": name, "name_ar": name_ar or name} for name, name_ar in (_names_of(conn, part) for part in key.split("+"))] if key and "+" in key and _ready(conn) else []
+
+
+def notices(conn: Connection, key: str | None, query: str, named: list[dict]) -> list[dict]:
+    """What the ministry published about this trade name (`about: name`) or about another product with the same
+    ingredients (`about: ingredient`), the ones that matter now first."""
+    if not _ready(conn):
+        return []
+    typed, parts, today, out = _plain(query), set((key or "").split("+")) - {""}, date.today(), []
+    names = {r["_plain"] for r in named} | ({typed} if len(typed) >= 3 else set())
+    for n in conn.execute("SELECT * FROM palestine.notices ORDER BY published DESC, notice").fetchall():
+        own = any(f"{name} ".startswith(f"{brand} ") or len(typed) >= 4 and f"{brand} ".startswith(f"{typed} ") for brand in n["brands"] for name in names)
+        own = own or n["kind"] == "unsafe" and len(typed) >= 4 and f" {typed} " in f" {_plain(n['subject_en'])} {_plain(n['subject_ar'])} "
+        whole = not n["brands"] and n["every_batch"]                                  # every medicine with the ingredient
+        same = key in n["ingredient_keys"] or n["kind"] == "safety" and bool(parts & set(n["ingredient_keys"]))
+        if not own and not same:
+            continue
+        recent = today - n["published"] <= RECENT.get(n["kind"], timedelta.max)
+        out.append({"id": n["notice"], "published": n["published"], "kind": n["kind"], "subject": n["subject_en"], "subject_ar": n["subject_ar"],
+                    "about": "name" if own or whole else "ingredient", "now": whole or recent and (own or n["kind"] == "safety"),
+                    **{k: n[k] for k in ("batches", "every_batch", "company", "company_ar", "expires", "url")}})
+    return sorted(out, key=lambda n: (not n["now"], n["about"] != "name"))
+
+
+def noticed_in_text(conn: Connection, text: str) -> str | None:
+    """A product the ministry wrote about whose whole name stands in a question."""
+    typed = f" {_plain(text)} "
+    rows = conn.execute("SELECT brand FROM palestine.notices, unnest(brands) AS brand WHERE length(brand) >= 4 AND position(' ' || brand || ' ' IN %s) > 0 ORDER BY length(brand) DESC LIMIT 1",
+                        (typed,)).fetchall() if _ready(conn) else []
+    return rows[0]["brand"] if rows else None
+
+
 def _answer(conn: Connection, query: str, key: str | None, rows: list[dict], how: str | None, named: int, limit: int) -> dict:
     ready = _ready(conn)
     findings = conn.execute("""SELECT f.text_en AS text, f.text_ar, f.source FROM palestine.study_findings f WHERE f.ingredient_key = %s
@@ -353,12 +427,16 @@ def _answer(conn: Connection, query: str, key: str | None, rows: list[dict], how
         "SELECT EXISTS (SELECT 1 FROM palestine.essential_medicines WHERE ingredient_key = %s) AS ok", (key,)).fetchone()["ok"])
     own = leaflets(conn, key, [r["name"] for r in (rows[:named] if named else [])])
     used = {f["source"] for f in findings} | ({"pnf-2013"} if info and info["basis"] == "formulary" else set()) | {r["source"] for r in own} | ({"birzeit-2003"} if info and info["birzeit_manual"] else set())
+    told = notices(conn, key, query, rows[:named])
+    strict = controlled(conn, key, query)
+    used |= ({"moh-notices"} if told else set()) | ({"moh-controlled"} if strict else set()) | ({"us-labels"} if info and info["basis"] == "us_label" else set())
     used |= {"moh-essential"} if essential else set()
     used |= {"moh-register"} if any(r["registered"] for r in rows) or info and info["basis"] == "register" else set()
     used |= {"moh-list"} if any(r["listed"] for r in rows) else set()
     sources = conn.execute("""SELECT source, kind, title_en AS title, title_ar, publisher_en AS publisher, publisher_ar, year, url, read_on::text, read_as
                               FROM palestine.sources WHERE source = ANY(%s) ORDER BY kind, source""", (sorted(used),)).fetchall() if used else []
-    return {"query": query, "matched": how, "named": named, "total": len(rows), "essential": essential, "medicine": info, "leaflets": own, "findings": findings,
+    return {"query": query, "matched": how, "named": named, "total": len(rows), "essential": essential, "controlled": strict, "notices": told,
+            "medicine": info, "components": components(conn, key), "leaflets": own, "findings": findings,
             "products": [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows[:limit]], "sources": sources}
 
 
@@ -383,7 +461,8 @@ def find(conn: Connection, query: str, target: str | None, limit: int) -> dict:
         how = "sound" if named else None
     if not key:
         keys = {r["ingredient_key"] for r in named}
-        key = next(iter(keys)) if len(keys) == 1 else _by_leaflet(conn, query)
+        typed = key_of(query) if not named else None
+        key = (next(iter(keys)) if len(keys) == 1 else typed if typed and by_key(conn, typed) else _by_leaflet(conn, query) or _by_notice(conn, query))
     seen = {r["id"] for r in named}
     others = [r for r in by_key(conn, key) if r["id"] not in seen]
     return _answer(conn, query, key, named + others, how or ("ingredient" if others or key else None), len(named), limit)

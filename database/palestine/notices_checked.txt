@@ -1,0 +1,201 @@
+# id | date | kind | product or subject (several: ;) | active ingredients (empty: found by the product's name) | batches (* = every batch, empty = in the letter) | company | expiry
+# recall
+1179|2024-12-04|recall|Fosfoclean|fosfomycin|33064|Beit Jala Pharmaceutical Company|2026-06
+1170|2024-10-09|recall|Manuka Health Honey Sachet||*||
+1169|2024-10-09|recall|Utised 100 mg||232386|Birzeit Pharmaceutical Company|
+1168|2024-10-09|recall|Megacare Forte||015/22|Pharmacare|
+1167|2024-10-09|recall|Paramol Extra 1000||43083|Beit Jala Pharmaceutical Company|
+1166|2024-10-09|recall|Isofen suspension, orange, 100 ml|ibuprofen|90012|Beit Jala Pharmaceutical Company|2025-01
+1165|2024-09-23|recall|Delall 5; Delall 50||FF2116C, FC2226A|Boscogen|
+1162|2024-08-18|recall|Ciprosama 750 mg|ciprofloxacin|TN221101|Sama Pharmaceuticals|
+1139|2024-03-25|recall|Inhixa 80 mg|enoxaparin|AD04063A, AD03473B||
+1129|2024-02-15|recall|VancoAvenir 500 mg injection|vancomycin|||
+1115|2023-11-07|recall|Humac eye gel||232656|Birzeit Pharmaceutical Company|
+1114|2023-10-29|recall|Uroclean powder||74073, 75073|Beit Jala Pharmaceutical Company|
+1112|2023-10-15|recall|Thai Herbal Syrup||29L1121|E.M.B Ltd.|2023-11
+1111|2023-10-12|recall|Calcium 600 mg (SupHerb)|calcium carbonate|220901PA5016|SupHerb|2025-09
+1110|2023-10-12|recall|Mioret 4 mg||TN230123, TN230124||
+1097|2023-07-24|recall|Imunaboost||01 APR22 SLR02||
+1095|2023-07-11|recall|Acamoli suppositories (80, 150 and 250 mg)|paracetamol|*||
+1094|2023-06-15|recall|Honey Moon honey||*||
+1093|2023-05-24|recall|Konix sterile gel|lidocaine|KJH30090122||2025-09
+1086|2023-04-05|recall|Colchicine tablets|colchicine|120063||2025-09
+1085|2023-04-01|recall|Betrimine vitamin ampoules||*||
+1078|2023-02-22|recall|Diprospan injection|betamethasone|U025010, U037541||
+1076|2023-01-10|recall|Megan ointment 30 g||12022025||
+1072|2022-12-14|recall|Apisal Dead Sea nasal spray||VB026||
+1071|2022-12-12|recall|Golden Pearl Beauty Cream||*||
+1059|2022-08-07|recall|Epimedyumlu Macun (Turkish honey)||*||
+1058|2022-08-04|recall|Dexamethasone Kern Pharma injection|dexamethasone|F4P01, F4P02, F4P03, F4P04, F4P05, F4P06|B.Braun|
+1054|2022-07-18|recall|Folic Acid Adipharm 400 mcg|folic acid|321020||
+1050|2022-06-30|recall|Delall 50||FG1914A|Boscogen|
+1049|2022-06-30|recall|Metro suspension 125 mg/5 ml|metronidazole|210902, 210601|Sama Pharmaceuticals|
+1048|2022-06-30|recall|Clonnirit|clonidine|116396|Rafa|
+1040|2022-02-21|recall|Similac Alimentum; Similac Human Milk Fortifier; EleCare|||Abbott|
+1023|2021-09-28|recall|Champix|varenicline|*||
+1000|2021-02-15|recall|Molpar 80 mg suppositories|paracetamol|SN201201|Sama Pharmaceuticals|
+986|2020-12-28|recall|Aurocort 40 mg/ml injection||OE220||
+968|2020-09-08|recall|Vitamin B12 Sterop ampoules|cyanocobalamin|*|Sterop|
+963|2020-07-26|recall|Razin capsules|phentermine|29142|CTS|
+962|2020-07-15|recall|Minirin nasal spray|desmopressin|*||
+959|2020-07-01|recall|Herceptin 440 mg|trastuzumab|N7390B09, N7396B02, N7396B03|Roche|
+957|2020-06-21|recall|Vitamin C-1000 Super (SupHerb)|vitamin c|200301S6640|SupHerb|
+954|2020-06-07|recall|Fludecate|fluphenazine|1911009|Unipharm|
+953|2020-06-07|recall|Depalept 200 mg|valproate|80450|CTS|
+952|2020-06-07|recall|Sleep Aid tablets||9EE2564|Perrigo|
+920|2020-02-26|recall|Ferro-Green||FM181184||
+914|2020-02-10|recall|Diamet 850|metformin|91099|Beit Jala Pharmaceutical Company|
+901|2019-12-29|recall|Codivis||10245|CTS|
+899|2019-12-26|recall|Randin 150 mg|ranitidine|181132|Jerusalem Pharmaceuticals (Jepharm)|
+887|2019-11-11|recall|Ratidine|ranitidine|*|Birzeit Pharmaceutical Company|
+881|2019-10-31|recall|Diamet 850|metformin|79039|Beit Jala Pharmaceutical Company|
+861|2019-09-23|recall|Timolin 0.5% eye drops|timolol|171198, 180368|Jerusalem Pharmaceuticals (Jepharm)|
+860|2019-09-22|recall|medicines with ranitidine~الأدوية التي فيها رانيتيدين|ranitidine|*||
+859|2019-09-22|recall|Zantac|ranitidine|*|GSK|
+853|2019-08-27|recall|Optalgin tablets|dipyrone|Y23097||2023-03
+852|2019-08-27|recall|Tramadex drops|tramadol||Dexcel|
+849|2019-08-07|recall|Jeferol-R||1811133|Jerusalem Pharmaceuticals (Jepharm)|
+833|2019-05-22|recall|Maclivan 250 mg/5 ml|||Sandoz|
+831|2019-05-13|recall|Moclav 250 mg suspension|amoxicillin and clavulanic acid|HX3440, HX3441|Sandoz|
+817|2019-04-14|recall|Leukomont 4 mg|montelukast|1840597|Beit Jala Pharmaceutical Company|
+802|2019-02-05|recall|Xefo 8 mg/2 ml injection|lornoxicam|156071A|CTS|
+796|2019-01-21|recall|Laxin suppositories|glycerol|60038, 61038, 52088, 84018, 40048|Beit Jala Pharmaceutical Company|
+791|2019-01-10|recall|Ozurdex implant|dexamethasone||Allergan|
+790|2019-01-10|recall|Ketamine-Hameln 50 mg/ml|ketamine|815069||
+784|2018-12-27|recall|Amarrex 2|glimepiride|24048|Beit Jala Pharmaceutical Company|
+783|2018-12-27|recall|Vector; Duplex; Allegro|||Trima, Unipharm|
+779|2018-12-03|recall|Ahiston 2 mg; Nussidex|||Teva|
+774|2018-11-18|recall|Bepen V.K suspension 250 mg/5 ml|phenoxymethylpenicillin|181118|Birzeit Pharmaceutical Company|
+769|2018-11-06|recall|Concor 10 mg|bisoprolol|242928|Merck|
+765|2018-10-29|recall|Mepral 20 mg|omeprazole|162419|Birzeit Pharmaceutical Company|
+757|2018-10-22|recall|Lolip 40 mg||16058|Beit Jala Pharmaceutical Company|
+757.2|2018-10-22|recall|Etoflam 60||06058|Beit Jala Pharmaceutical Company|
+756|2018-10-22|recall|Idocare scrub||078G17, 079G17|Pharmacare|
+741|2018-09-13|recall|Naxyn 500 mg|naproxen||Teva|
+733|2018-08-29|recall|Hydrochlorothiazide 12.5 mg|hydrochlorothiazide|||
+730|2018-08-16|recall|Povidex pessaries|povidone iodine|018065|Beit Jala Pharmaceutical Company|
+726|2018-08-13|recall|Ahiston 2 mg||040141|Teva|
+719|2018-07-25|recall|Ibusama suspension|ibuprofen|LN170501|Sama Pharmaceuticals|
+713|2018-07-10|recall|Valuzide||*|Jerusalem Pharmaceuticals (Jepharm)|
+711|2018-07-08|recall|Valsartan Dexcel|valsartan|*|Dexcel|
+699|2018-05-22|recall|Elelyso|taliglucerase alfa|S91608|Pfizer|
+696|2018-05-14|recall|Ibusama suspension|ibuprofen|LN170902|Sama Pharmaceuticals|
+681|2018-04-12|recall|Muzil syrup||05056|Beit Jala Pharmaceutical Company|2018-05
+674|2018-03-21|recall|Laxin adult suppositories|glycerol|49017|Beit Jala Pharmaceutical Company|
+672|2018-03-18|recall|Ferrograd Folic||6064907|Abbott|
+669|2018-03-01|recall|Lynparza 50 mg capsules|olaparib||AstraZeneca|
+667|2018-02-26|recall|Agispor solution|||Perrigo|
+665|2018-02-21|recall|Buccolam|midazolam||Shire|
+660|2018-02-01|recall|Velcade 3.5 mg|bortezomib|GJZT800, GLZSN00||
+650|2018-01-17|recall|Duvalep 200 mg||172640|Birzeit Pharmaceutical Company|
+649|2018-01-17|recall|Ibusama suspension|ibuprofen|LN170901|Sama Pharmaceuticals|
+641|2017-12-10|recall|Lamapharm 25 mg|lamotrigine|160892|Jerusalem Pharmaceuticals (Jepharm)|
+580|2017-04-25|recall|Pramin suppositories|metoclopramide|||
+570|2017-04-03|recall|Epipen; Epipen Jr|epinephrine|||
+552|2017-03-02|recall|Bepen V.K 250 powder|phenoxymethylpenicillin||Birzeit Pharmaceutical Company|
+545|2017-02-16|recall|Genticin cream|gentamicin|||
+519|2017-01-15|recall|Mirena|levonorgestrel|||
+# safety: the subject of the ministry's letter to doctors and pharmacists, in English ~ Arabic
+1176|2024-10-17|safety|Medicines with hydroxyprogesterone caproate~الأدوية المحتوية على هيدروكسي بروجسترون كابرويت|hydroxyprogesterone||
+1172|2024-10-13|safety|Carbamazepine suspension 100 mg/5 ml~معلّق كاربامازيبين 100 ملغ/5 مل|carbamazepine||
+1161|2024-08-15|safety|Etoposide~إيتوبوسيد|etoposide||
+1160|2024-08-12|safety|Pseudoephedrine~سودوإيفيدرين|pseudoephedrine||
+1157|2024-07-28|safety|Montelukast~مونتيلوكاست|montelukast||
+1146|2024-05-22|safety|Vitamin B12~فيتامين ب12|cyanocobalamin||
+1140|2024-03-26|safety|Fluoroquinolone antibiotics~مضادات الفلوروكينولون الحيوية|ciprofloxacin; levofloxacin; moxifloxacin; ofloxacin; norfloxacin||
+1137|2024-03-11|safety|Promethazine injection~حقن بروميثازين|promethazine||
+1123|2024-01-31|safety|Levetiracetam and clobazam~ليفيتيراسيتام وكلوبازام|levetiracetam; clobazam||
+1121|2024-01-10|safety|Cefuroxime~سيفوروكسيم|cefuroxime||
+1118|2023-12-17|safety|Topiramate~توبيرامات|topiramate||
+1117|2023-11-22|safety|Products with turmeric or curcumin~المستحضرات المحتوية على الكركم أو الكركمين|curcumin; turmeric||
+1113|2023-10-17|safety|Lamotrigine~لاموتريجين|lamotrigine||
+1108|2023-09-25|safety|Risperidone solution 1 mg/ml~محلول ريسبيريدون 1 ملغ/مل|risperidone||
+1105|2023-09-07|safety|Nitrofurantoin~نيتروفورانتوين|nitrofurantoin||
+1104|2023-08-31|safety|Gabapentin~غابابنتين|gabapentin||
+1098|2023-08-02|safety|Omeprazole~أوميبرازول|omeprazole||
+1096|2023-07-24|safety|Isotretinoin~آيزوتريتينوين|isotretinoin||
+1092|2023-05-23|safety|Donepezil~دونيبيزيل|donepezil||
+1091|2023-05-16|safety|Metolazone~ميتولازون|metolazone||
+1082|2023-03-14|safety|Valproate~فالبروات|valproate||
+1079|2023-02-26|safety|Prolia (denosumab)~بروليا (دينوسوماب)|denosumab||
+1073|2022-12-27|safety|JAK inhibitors~مثبطات JAK|tofacitinib; baricitinib; upadacitinib||
+1068|2022-10-23|safety|Ibrutinib~إبروتينيب|ibrutinib||
+1063|2022-08-15|safety|Iodine contrast for scans~الصبغات اليودية للتصوير|iohexol; iodixanol; iopromide; iomeprol||
+1053|2022-07-13|safety|Amiodarone~أميودارون|amiodarone||
+1044|2022-03-20|safety|Cladribine (Mavenclad)~كلادريبين (مافنكلاد)|cladribine||
+1042|2022-02-24|safety|Macrolide antibiotics~مضادات الماكرولايد الحيوية|azithromycin; clarithromycin; erythromycin||
+1037|2022-02-02|safety|Haloperidol~هالوبيريدول|haloperidol||
+1036|2022-02-02|safety|Taking liraglutide without medical advice~مخاطر استخدام ليراغلوتيد دون استشارة طبية|liraglutide||
+1034|2022-01-10|safety|Dapagliflozin~داباغليفلوزين|dapagliflozin||
+1030|2021-11-21|safety|Corticosteroid creams and ointments~الكورتيزون الموضعي|clobetasol; mometasone; betamethasone; hydrocortisone||
+1022|2021-09-22|safety|Nimesulide~نيميسوليد|nimesulide||
+1021|2021-09-22|safety|Statins in pregnancy and breastfeeding~أدوية الستاتين أثناء الحمل والرضاعة|atorvastatin; rosuvastatin; simvastatin; pravastatin; fluvastatin||
+1010|2021-08-03|safety|Atezolizumab~أتيزوليزوماب|atezolizumab||
+1007|2021-06-27|safety|Palbociclib~بالبوسيكليب|palbociclib||
+1006|2021-06-09|safety|Pirfenidone~بيرفينيدون|pirfenidone||
+998|2021-02-03|safety|Dimethyl fumarate~ثنائي ميثيل الفومارات|dimethyl fumarate||
+994|2021-01-25|safety|Fingolimod~فينغوليمود|fingolimod||
+993|2021-01-17|safety|Epilepsy medicines in pregnancy~أدوية الصرع أثناء الحمل|valproate; carbamazepine; lamotrigine; phenytoin; topiramate; levetiracetam; phenobarbital||
+987|2020-12-29|safety|Erythromycin: heart risks, and its interaction with rivaroxaban~إريثروميسين: مخاطر على القلب، وتداخله مع ريفاروكسابان|erythromycin; rivaroxaban||
+980|2020-11-29|safety|Warfarin and other blood thinners~وارفارين ومميعات الدم الأخرى|warfarin; rivaroxaban; apixaban; dabigatran||
+973|2020-10-28|safety|Anti-inflammatory painkillers in pregnancy~مضادات الالتهاب غير الستيرويدية أثناء الحمل|ibuprofen; diclofenac; naproxen; etodolac; ketoprofen; meloxicam; piroxicam; indomethacin; celecoxib; etoricoxib; lornoxicam; mefenamic acid||
+967|2020-09-03|safety|Stimulant laxatives~الملينات المنبّهة|bisacodyl; sennosides; sodium picosulfate||
+966|2020-08-19|safety|Cancer medicines that block VEGF~أدوية السرطان المثبطة لـ VEGF|bevacizumab; sunitinib; sorafenib; pazopanib; axitinib; regorafenib||
+955|2020-06-07|safety|Precautions about metformin~إجراءات احترازية بخصوص ميتفورمين|metformin||
+923|2020-03-11|safety|Samadin 150 mg (Sama)~سامادين 150 ملغ (شركة سما)|ranitidine||
+919|2020-02-20|safety|Morphine injection~حقن المورفين|morphine||
+918|2020-02-19|safety|Clozapine~كلوزابين|clozapine||
+902|2020-01-02|safety|Gabapentin and pregabalin~غابابنتين وبريغابالين|gabapentin; pregabalin||
+836|2019-06-17|safety|Magnesium sulfate~كبريتات المغنيسيوم|magnesium sulfate||
+809|2019-03-14|safety|Guidance on dispensing paracetamol~إرشادات صرف الباراسيتامول|paracetamol||
+788|2019-01-07|safety|Fluoroquinolone antibiotics in some patients~استعمال مضادات الفلوروكينولون عند بعض المرضى|ciprofloxacin; levofloxacin; moxifloxacin; ofloxacin; norfloxacin||
+728|2018-08-15|safety|Azithromycin~أزيثروميسين|azithromycin||
+709|2018-06-28|safety|Miconazole interacts with warfarin~تداخل دوائي بين ميكونازول ووارفارين|miconazole; warfarin||
+700|2018-05-31|safety|Teething products with benzocaine~مستحضرات التسنين المحتوية على بنزوكايين|benzocaine||
+658|2018-02-11|safety|Using loperamide safely~سلامة استخدام لوبيراميد|loperamide||
+655|2018-01-21|safety|Cough and cold medicines with codeine~أدوية السعال والرشح المحتوية على كودايين|codeine||
+645|2018-01-09|safety|Biotin can disturb laboratory tests~البيوتين قد يؤثر في نتائج الفحوص المخبرية|biotin||
+568|2017-03-26|safety|Dispensing and using retinoids~تعليمات صرف الريتينويدات واستخدامها|isotretinoin; acitretin; tretinoin||
+562|2017-03-14|safety|Safety of hyoscine butylbromide injection~مأمونية حقن هيوسين بيوتيل بروميد|hyoscine butylbromide||
+553|2017-03-06|safety|Safety of dipyrone in children~مأمونية استخدام ديبيرون عند الأطفال|dipyrone||
+535|2017-02-02|safety|Avoid cold medicines for children under two~تجنّب أدوية الزكام للأطفال دون السنتين|pseudoephedrine; phenylephrine; chlorpheniramine; dextromethorphan||
+292|2016-06-23|safety|Stomach acid medicines (PPIs) and clopidogrel~تفاعل مثبطات مضخة البروتون مع كلوبيدوغريل|omeprazole; esomeprazole; lansoprazole; pantoprazole; clopidogrel||
+279|2016-04-28|safety|Metformin when the kidneys are weak~استخدام ميتفورمين في حالات قصور الكلى|metformin||
+216|2015-08-09|safety|Anti-inflammatory painkillers and heart attacks~خطر النوبات القلبية عند استخدام مسكنات NSAIDs|ibuprofen; diclofenac; naproxen; etodolac; ketoprofen; meloxicam; piroxicam; indomethacin; celecoxib; etoricoxib; lornoxicam||
+198|2015-05-31|safety|Limits on codeine for pain in children~القيود على استخدام الكودايين لتخفيف الألم عند الأطفال|codeine||
+194|2015-05-13|safety|Precautions with statins~تعليمات وقائية لاستخدام أدوية الستاتين|atorvastatin; rosuvastatin; simvastatin; pravastatin; fluvastatin||
+188|2015-05-04|safety|Lidocaine gel for teething in babies~جل ليدوكايين لتسنين الرضّع|lidocaine||
+103|2015-01-08|safety|Clarithromycin and erythromycin~كلاريثروميسين وإريثروميسين|clarithromycin; erythromycin||
+75|2014-11-03|safety|Domperidone~دومبيريدون|domperidone||
+# fake: World Health Organization alerts the ministry passed on
+1187|2025-05-20|fake|Imfinzi 500 mg/10 ml|durvalumab|||
+1184|2025-03-19|fake|Oxycontin 80 mg|oxycodone|||
+1181|2025-01-12|fake|Erbitux 500 mg/100 ml|cetuximab|||
+1148|2024-06-27|fake|Ozempic|semaglutide|||
+1107|2023-09-24|recall|Sandimmune oral solution 100 mg/ml|cyclosporine|FX001691||2025-12
+1075|2022-12-28|fake|Methotrex 50 mg|methotrexate|||
+1064|2022-08-23|fake|Dysport|botulinum toxin|||
+1016|2021-08-18|fake|Cytotec|misoprostol|||
+985|2020-12-10|fake|Harvoni||||
+764|2018-10-29|fake|Testoviron Depot|testosterone|42041D||
+624|2017-08-23|fake|Avastin; Sutent||||
+# unsafe: products promoted here that the ministry warned about
+1182|2025-02-10|unsafe|Liza Plus||||
+1178|2024-10-27|unsafe|PhenQ||||
+1155|2024-07-05|unsafe|Smart Slim||||
+1153|2024-07-05|unsafe|Angel Slim||||
+1152|2024-07-05|unsafe|Gold Slim||||
+1150|2024-07-05|unsafe|Turbo Fit||||
+1149|2024-07-05|unsafe|Blood Glucose Metabolism||||
+1144|2024-05-22|unsafe|Light Box||||
+1136|2024-03-07|unsafe|Berla; Zerofat; Moon Fit||||
+1134|2024-02-29|unsafe|السر العثماني||||
+1133|2024-02-29|unsafe|Epimedium Turkish honey~عسل الإبيميديوم التركي||||
+1130|2024-02-17|unsafe|Perlend||||
+1127|2024-02-13|unsafe|Ginseng Kianpi Pill||||
+1125|2024-02-07|unsafe|البخاخ الصيني||||
+1055|2022-07-19|unsafe|Zero Fat||||
+1047|2022-06-26|unsafe|Lavender slimming product~منتج التنحيف Lavender||||
+872|2019-09-26|unsafe|Lareen Slim||||
+738|2018-09-05|unsafe|Max Lean; Slim Lean; 7 Slim; Slim Xtreme||||
+73|2014-11-03|unsafe|Lipo 6||||

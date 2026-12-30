@@ -1,0 +1,34 @@
+ingredient_key,name_ar,level,brands
+zolpidem,زولبيديم,controlled,"Stilnox, Zodorm, Ambien CR"
+trihexyphenidyl,تراي هكسي فينيديل (بنزهيكسول),controlled,"Artidyl, Partane, Rodenal"
+tramadol,ترامادول,controlled,"Trama, Tramadex, Tramal, Zaldiar, Xtram, Contradol, Tramaraz"
+remifentanil,ريميفنتانيل,narcotic,"Ultiva, Remifentanil B.Braun"
+pregabalin,بريغابالين,controlled,"Lyrica, Gabamax, Neuralic, Neuromax, Prepathy"
+phentermine,فينتيرمين,controlled,Razin
+phenobarbital,فينوباربيتال,controlled,"Luminal, Phenotab"
+pethidine,بيثيدين,narcotic,"Dolestine, Dolantina, Dolsin"
+oxycodone,أوكسيكودون,narcotic,"Oxycod, Oxycontin, Percocet, Targin"
+oxazepam,أوكسازيبام,controlled,Vaben
+nitrazepam,نيترازيبام,controlled,Numbon
+morphine,مورفين,narcotic,"MCR, M.I.R., Oramorph"
+midazolam,ميدازولام,controlled,"Midolam, Buccolam"
+methylphenidate,ميثيل فينيدات,narcotic,"Concerta, Ritalin, Rephenidate, Medikinet"
+methadone,ميثادون,narcotic,Methadone
+lorazepam,لورازيبام,controlled,"Lorivan, Lorocare, Temelor"
+lisdexamfetamine,ليسدكسامفيتامين,narcotic,"Vyvanse, Lisdex"
+ketamine,كيتامين,controlled,"Ketalar, Spravato"
+hydromorphone,هيدرومورفون,narcotic,Palladone
+flunitrazepam,فلونيترازيبام,narcotic,Hypnodorm
+fentanyl,فنتانيل,narcotic,"Fenta, Fentadol, Actiq, Abstral, Fentora, Pecfent"
+diazepam,ديازيبام,controlled,"Assival, Serepam"
+dexmethylphenidate,ديكس ميثيل فينيدات,narcotic,Metadex XR
+cannabidiol,كانابيديول,narcotic,Epidiolex
+codeine,كودايين,controlled,"Codical, Codivis, Nurofen Plus, Paracod, Rekod, Rokacet, To-care, Tucare, Cod-Acamol"
+clorazepate,كلورازيبات,controlled,Tranxal
+clonazepam,كلونازيبام,controlled,"Clonex, Rivotril"
+clobazam,كلوبازام,controlled,Frisium
+buprenorphine,بوبرينورفين,narcotic,"Butrans, Subutex, Suboxone, Sublocade, Buvidal"
+brotizolam,بروتيزولام,controlled,Bondormin
+amphetamine,أمفيتامين,narcotic,"Attent, Attent XR"
+dextroamphetamine,ديكستروأمفيتامين,narcotic,Attent
+alprazolam,ألبرازولام,controlled,"Alpralid, Prazolex, Xanagis, Xanax XR"

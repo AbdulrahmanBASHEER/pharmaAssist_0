@@ -8,14 +8,17 @@ The database has a part of its own, the schema `palestine`, for what Palestinian
 | `formulary_entries` | 386 | One row for each entry in the formulary: chapter, page, pregnancy letter, breastfeeding, storage | National formulary |
 | `formulary_facts` | 8,723 | Uses, who should not take it, cautions, side effects and interactions | National formulary |
 | `formulary_forms` | 504 | Pack forms on the formulary's list | National formulary |
-| `products` | 4,574 | Trade names with active ingredient, maker, country, form, pack, uses and the end of the registration; 1,611 are made in Palestine | Ministry of Health |
+| `products` | 3,545 | Trade names with active ingredient, maker, country, form, pack, uses and the end of the registration; 1,253 are made in Palestine | Ministry of Health |
+| `notices` | 196 | Recalls with their batch numbers, safety letters, falsified medicines, and unregistered products the ministry warned about | Ministry of Health |
+| `controlled` | 33 | Narcotic and controlled medicines, given only with the unified prescription | Ministry of Health |
+| `us_labels`, `us_label_facts` | 235, 4,524 | Uses and safety facts of ingredients that neither the formulary nor a local leaflet covers | US labels (openFDA) |
 | `leaflets` | 158 | Leaflets companies publish for their own medicines, with their addresses | Beit Jala, Pharmacare |
 | `leaflet_facts` | 4,161 | Uses, who should not take it, cautions, side effects and interactions | The leaflets |
-| `ingredient_names` | 459 | Arabic names of ingredients the formulary does not have | Written for this project |
+| `ingredient_names` | 531 | Arabic names of ingredients the formulary does not have | Written for this project |
 | `essential_medicines` | 720 | The essential medicines list | Ministry of Health |
 | `brands` | 159 | Brands with Arabic spellings and their source | University studies |
 | `study_findings` | 20 | What Palestinian studies found, in one sentence each | University studies |
-| `sources`, `terms` | 22, 405 | Every source with its address, and every term in English and Arabic | |
+| `sources`, `terms` | 25, 405 | Every source with its address, and every term in English and Arabic | |
 
 The view `palestine.medicine_information` joins the facts into readable rows:
 
@@ -24,7 +27,7 @@ SELECT kind, information, information_ar, formulary_page
 FROM palestine.medicine_information WHERE medicine = 'warfarin';
 ```
 
-`palestine.leaflet_information` does the same for the leaflets. The files are in `data/palestine`, and the tables are made by `008_palestine.sql` and `009_leaflets.sql` in `database/migrations`. The app loads the files when it starts if they changed. By hand: `python -m app.cli load-palestine`.
+`palestine.leaflet_information` does the same for the leaflets, and `palestine.product_notices` puts each notice next to the products it may concern. The files are in `data/palestine`, and the tables are made by `008_palestine.sql`, `009_leaflets.sql` and `010_notices.sql` in `database/migrations`. The app loads the files when it starts if they changed. By hand: `python -m app.cli load-palestine`.
 
 ## The national formulary
 
@@ -45,7 +48,7 @@ The leaflets belong to the companies. The database has their addresses and the f
 
 No leaflets that could be used were found for Birzeit, Jerusalem Pharmaceuticals (Jepharm) or Sama. The original leaflets of imported medicines are not here either.
 
-What the app shows for a medicine comes from the first of these that has it: the formulary, then the leaflets, then the uses in the ministry's register. The page says which one (`basis` in the API).
+What the app shows for a medicine comes from the first of these that has it: the formulary, then the leaflets, then the US label of the same ingredient, then the uses in the ministry's register. The page says which one (`basis` in the API).
 
 ## The Ministry of Health lists
 
@@ -55,7 +58,33 @@ All come from the public pages of the General Administration of Pharmacy, read o
 - [Medicines on the market](https://pharmacy.moh.ps/index/PriceList/Language/ar): 2,745 products, with trade name, scientific name, pack and company. The page is a price list; the prices are left out. For imported products the company is often the agent, not the maker.
 - [Essential medicines](https://pharmacy.moh.ps/index/EDL/Language/ar): 720 items.
 
-`database/palestine/merge_products.py` joins the first two by name; 663 register rows matched, and the rest stay separate, so a product can appear twice. `linked_by` says how a product's active ingredient is known: `register` or `list` when the ministry names it, `brand` when the other packs of the same brand have it, `name` when the product is named after it. 104 products have none and are found by name only. No terms of reuse were seen on the site, so ask the ministry before using the lists beyond this project.
+`database/palestine/merge_products.py` joins the first two by name; 663 register rows matched. `linked_by` says how a product's active ingredient is known: `register` or `list` when the ministry names it, `brand` when the other packs of the same brand have it, `name` when the product is named after it. No terms of reuse were seen on the site, so ask the ministry before using the lists beyond this project.
+
+`database/palestine/join_products.py` then goes over the result once more:
+
+- It corrects ingredients that were misread because of spelling mistakes or extra words in the ministry's text ("Ibuprufen", "Iopromide 623mg equiv. to 300mg iodine"). The corrections were written by hand in `key_corrections.csv` and `product_ingredients.csv`. 8 products are left without an ingredient, instead of 104.
+- It makes one row of a product that is in the register and on the list, when the brand, ingredients, form, strength and words such as "plus" or "forte" agree. 1,029 rows were joined this way. 800 products are only in the register and 913 only on the list, so a few may still appear twice.
+
+## Recalls and warnings
+
+The ministry's pharmacy department publishes its letters on [its site](https://pharmacy.moh.ps/), in the parts for recalls, warnings, circulars and medicines. They were read on 30 December 2026; the newest was of 20 May 2025. The letters are scans, so they were read by eye. `database/palestine/notices_checked.txt` has the medicine, the batch numbers and the date of each, and the app links to the letter. `build_notices.py` joins them to the products by trade name and ingredient.
+
+| Kind | Rows | Meaning |
+| --- | ---: | --- |
+| `recall` | 96 | Taken off the market, whole or by batch (from 2017 on) |
+| `safety` | 71 | A safety letter to health workers |
+| `unsafe` | 19 | A product sold as a slimming aid and the like that is not a registered medicine |
+| `fake` | 10 | A falsified medicine, from WHO alerts the ministry passed on |
+
+A recall counts as current for four years and a safety letter for three; older ones are shown closed, under "Older letters". Letters about veterinary products, cosmetics and office matters are left out. If a letter names no batch number, the app says that the numbers are in the letter.
+
+## Controlled medicines
+
+The list of 33 is on the ministry's page of [dangerous medicines](https://pharmacy.moh.ps/index/DangerousProducts), with its tables of March 2026. The rule the app quotes (the unified prescription, within five days of its date) is from the ministry's [instructions of 22 May 2024](https://pharmacy.moh.ps/Content/Laws/EfCRNSynhjjNcVjYxJZHA46p_YWr2dkUPESFBz7iroZLgnTEf.pdf).
+
+## Facts from US labels
+
+For 235 ingredients sold here that no Palestinian source covers, `extract_us_labels.py` reads the US labels in `data/openfda` with the same terms. That adds safety facts for 909 products. When an ingredient has several labels, a fact is kept if at least half of them have it. All the uses, "do not take" facts and cautions were read by hand, and what was wrong is in `us_corrections.csv`. The app says that the facts are from the US label of the same ingredient and links to it. The product here can have other strengths and advice.
 
 ## Birzeit University's manual
 
@@ -92,6 +121,8 @@ The studies behind `study_findings` are in `palestine.sources` with their addres
 - The formulary is from 2013. Advice may have changed since, and some of its medicines may no longer be sold.
 - The studies date from about 2006 to 2025. A brand may have changed or left the market since.
 - A product on a ministry list is not always in stock, and the register still shows some whose registration has ended (`registered_until`).
+- There may be ministry letters newer than May 2025 that were not on the pages read. Check a recall with the pharmacist or the ministry.
+- About 520 products have no safety facts here, only their uses or their ingredients. Most are combinations, and the app offers each ingredient by itself.
 - A leaflet covers one company's product. Another brand of the same medicine can have other strengths and advice.
 - Some leaflets are several years old. Few print their date.
 - The Arabic names, spellings and terms were written for this project, and so were the Arabic summaries of the US labels. A pharmacist has to check them.

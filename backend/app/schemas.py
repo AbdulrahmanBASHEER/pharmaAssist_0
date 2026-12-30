@@ -200,10 +200,10 @@ class LocalPage(BaseModel):
 
 class LocalMedicine(BaseModel):
     """A medicine in the Palestinian National Formulary (2013), or one it does not have, from the leaflets
-    of the companies here or the ministry's register. Not reviewed by a pharmacist yet."""
+    of the companies here, the US label of the same ingredient, or the ministry's register. Not reviewed by a pharmacist yet."""
 
     id: str
-    basis: Literal["formulary", "leaflet", "register"] = Field(description="Where the facts come from")
+    basis: Literal["formulary", "leaflet", "us_label", "register"] = Field(description="Where the facts come from")
     name: str
     name_ar: str
     essential: bool
@@ -218,6 +218,37 @@ class LocalMedicine(BaseModel):
     pregnancy_category: str | None = Field(description="The old US letter the formulary prints")
     breastfeeding: LocalFact | None
     storage: list[LocalFact]
+    us_label_url: str | None = Field(None, description="The US label its facts were read in, when that is their basis")
+
+
+class LocalNotice(BaseModel):
+    """A letter of the Ministry of Health about a medicine. Only its subject is kept here, not its text."""
+
+    id: str
+    published: date
+    kind: Literal["recall", "safety", "fake", "unsafe"] = Field(
+        description="Taken off the market, a safety letter to health workers, a falsified product, or an unregistered product the ministry warned about")
+    subject: str
+    subject_ar: str
+    about: Literal["name", "ingredient"] = Field(description="About the trade name searched for, or another product with the same ingredients")
+    now: bool = Field(description="Recent enough to matter for a box at home")
+    batches: list[str] = Field(description="Empty with every_batch false: the numbers are only in the letter")
+    every_batch: bool
+    company: str | None
+    company_ar: str | None
+    expires: str | None
+    url: str
+
+
+class LocalControlled(BaseModel):
+    ingredient: str
+    ingredient_ar: str
+    level: Literal["narcotic", "controlled"]
+
+
+class LocalComponent(BaseModel):
+    name: str
+    name_ar: str
 
 
 class LocalLeaflet(BaseModel):
@@ -258,7 +289,10 @@ class LocalInformation(BaseModel):
     named: int = Field(description="How many of the products match by trade name; they come first")
     total: int
     essential: bool = Field(description="On the Palestinian essential medicines list")
+    controlled: LocalControlled | None = Field(description="On the ministry's list of narcotic and controlled medicines")
+    notices: list[LocalNotice]
     medicine: LocalMedicine | None
+    components: list[LocalComponent] = Field(description="The single ingredients of a combination")
     products: list[LocalProduct]
     leaflets: list[LocalLeaflet]
     findings: list[LocalFinding]

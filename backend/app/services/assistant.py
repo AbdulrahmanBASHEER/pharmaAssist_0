@@ -11,7 +11,7 @@ from psycopg import Connection
 
 from ..config import get_settings
 from . import arabic_leaflets, arabic_terms, catalogue, interactions, llm, palestine, translate
-from .names import by_need, missing_in, target_of, terms_in_text
+from .names import _filler, by_need, missing_in, normalize, target_of, terms_in_text
 
 GROUP_PATTERNS = {
     "pregnancy": re.compile(r"pregnan|trimester|expecting a baby|breast[- ]?feed|nursing|حامل|الحمل|حمل|رضاعة|مرضع", re.I),
@@ -431,6 +431,12 @@ PALESTINE_DISCLAIMER = {
 }
 
 
+US_BASIS_DISCLAIMER = {
+    "en": "From the US label of the same ingredient. The strength and advice for the product sold here can differ. Sorted by software, not reviewed by a pharmacist yet. Not medical advice.",
+    "ar": "من النشرة الأمريكية للمادة الفعالة نفسها، وقد يختلف التركيز والإرشادات للمنتج الموجود عندنا. رُتبت المعلومات آليًا ولم يراجعها صيدلي بعد. وليست نصيحة طبية.",
+}
+
+
 def _product_lines(rows: list[dict], ar: bool) -> str:
     """One line for each trade name, with its forms and maker."""
     lines: dict[str, dict] = {}
@@ -471,6 +477,52 @@ def _available_answer(conn: Connection, base: dict, message: str, ar: bool) -> d
                 f"Products for “{name}” on the Palestinian Ministry of Health lists, read on {read_on}:\n{_product_lines(rows, ar)}\n"
                 "A listed medicine is not always in stock at every pharmacy.")
     return {**base, "status": "answered", "mode": "palestine", "confidence": "high", "text": text, "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+
+
+RECALLED = re.compile(r"(?<![ء-ي])(انسحب|سحب|سحبت|سحبوا|مسحوب|تشغيلة|تشغيله|تشغيلات|مزيف|مزيفة|مغشوش|مغشوشة|تعميم|تعاميم)|\b(recall(ed|s)?|withdrawn|batch(es)?|fake|counterfeit|falsified)\b", re.I)
+_RECALLED_FILLER = _AVAILABLE_FILLER | frozenset("""انسحب انسحبت السحب سحب سحبت سحبوا مسحوب مسحوبة المسحوب تشغيلة تشغيله التشغيلة تشغيلات مزيف مزيفة مغشوش مغشوشة تعميم تعاميم تم صار على عن رقم السوق من شي اشي عبوات عبوة علبة
+was were has have been being recall recalled recalls withdrawn batch batches fake counterfeit falsified on about number numbers market from box pack packs any""".split())
+
+
+def notice_line(n: dict, ar: bool) -> str:
+    """One letter of the ministry in a sentence, with its batch numbers and address."""
+    subject, day = f"\u2068{n['subject_ar'] if ar else n['subject']}\u2069", n["published"].isoformat()
+    what = {"recall": ("سحبت وزارة الصحة " + ("كل تشغيلات" if n["every_batch"] else "تشغيلة من"), "The ministry recalled " + ("every batch of" if n["every_batch"] else "a batch of")),
+            "safety": ("أرسلت وزارة الصحة تعميم سلامة عن", "The ministry sent a safety letter about"),
+            "fake": ("حذّرت وزارة الصحة من عبوات مزيفة من", "The ministry warned about fake packs of"),
+            "unsafe": ("حذّرت وزارة الصحة من منتج غير مسجل اسمه", "The ministry warned against an unregistered product,")}[n["kind"]][0 if ar else 1]
+    numbers = ("، " if ar else ", ").join(f"\u2068{b}\u2069" for b in n["batches"])
+    if n["kind"] == "recall" and not n["every_batch"]:
+        numbers = f"{'رقم التشغيلة' if ar else 'batch number'} {numbers}" if numbers else "أرقام التشغيلات في الكتاب" if ar else "the batch numbers are in the letter"
+    return f"• {what} {subject} ({day}{('، ' if ar else ', ') + numbers if numbers else ''}): {n['url']}"
+
+
+def _recall_answer(conn: Connection, base: dict, message: str, ar: bool, asked: bool = True) -> dict | None:
+    """Whether the ministry recalled a named medicine or warned about it. When nobody asked about a recall, only
+    what it wrote about a product named in the question."""
+    words = re.findall(r"[A-Za-z][A-Za-z0-9\-]*|[ء-ي]+|\d+", message)
+    name = " ".join(w for w in words if w.lower() not in _RECALLED_FILLER and normalize(w) not in _filler())
+    name = name if asked else palestine.noticed_in_text(conn, message) or ""
+    if len(name) < 3:
+        return None
+    found = palestine.find(conn, name, target_of(conn, name), 1)
+    own = [n for n in found["notices"] if n["about"] == "name"]
+    others = [n for n in found["notices"] if n["about"] != "name" and n["kind"] == "recall"]
+    if not own and (not asked or not others and not found["matched"]):
+        return None
+    lines = [notice_line(n, ar) for n in own[:5]]
+    if not own:
+        lines = [f"لم نجد سحبًا أو تحذيرًا باسم «{name}» في تعاميم وزارة الصحة التي قرأناها (من 2017 إلى أيار 2025)." if ar else
+                 f"We found no recall or warning named “{name}” in the ministry's letters we read (2017 to May 2025)."]
+    if others:
+        lines += ["منتجات أخرى فيها المادة نفسها:" if ar else "Other products with the same ingredient:", *(notice_line(n, ar) for n in others[:3])]
+    if any(n["kind"] == "unsafe" for n in own):
+        lines.append("هذا المنتج غير مسجل كدواء عندنا. لا تتناوله، وأخبر طبيبك إذا كنت تناولته." if ar else "It is not registered as a medicine here. Do not take it, and tell your doctor if you did.")
+    else:
+        lines.append("قارن رقم التشغيلة برقم علبتك، واسأل الصيدلي عن أي تعميم أحدث." if ar else "Compare the batch number with your box, and ask your pharmacist about newer letters.")
+    return {**base, "status": "answered", "mode": "palestine", "confidence": "high", "text": "\n".join(lines),
+            "disclaimer": "من تعاميم الإدارة العامة للصيدلة في وزارة الصحة الفلسطينية كما قُرئت في 2026-12-30. وليست نصيحة طبية." if ar else
+                          "From the letters of the Palestinian Ministry of Health's pharmacy department, read on 2026-12-30. Not medical advice."}
 
 
 def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, groups: list[str], intents: list[str]) -> dict | None:
@@ -527,10 +579,17 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
         named = ("، " if ar else ", ").join(f"\u2068{r['name']}\u2069" for r in own[:3])
         title += f"، من نشرات منتجات فلسطينية فيها المادة نفسها ({named}):" if ar else f", from the leaflets of products here with the same ingredient ({named}):"
         parts.append(f"نشرة \u2068{own[0]['name']}\u2069 على موقع الشركة: {own[0]['url']}" if ar else f"The leaflet of {own[0]['name']} on the company's site: {own[0]['url']}")
+    elif info["basis"] == "us_label":
+        title += "، من النشرة الأمريكية للمادة نفسها لأننا لم نجدها في مصدر فلسطيني:" if ar else ", from the US label of the same ingredient, as no Palestinian source here covers it:"
+        parts.append(f"النشرة الأمريكية: {info['us_label_url']}" if ar else f"The US label: {info['us_label_url']}")
     else:
         title += "، من دليل الأدوية الوطني الفلسطيني:" if ar else ", from the Palestinian national formulary:"
+    if strict := palestine.controlled(conn, key, brand or ""):
+        parts.append(f"• دواء {'خطر' if strict['level'] == 'narcotic' else 'مراقب'}: لا يُصرف إلا بالوصفة الطبية الموحدة من وزارة الصحة." if ar else
+                     "• A controlled medicine: it is given only with the ministry's unified prescription.")
+    parts += [notice_line(n, ar) for n in palestine.notices(conn, key, brand or "", palestine.by_name(conn, brand)[0] if brand else []) if n["now"]][:2]
     return {**base, "status": "answered", "mode": "palestine", "confidence": "medium", "text": "\n".join([title, *(p for p in parts if p)]),
-            "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+            "disclaimer": (US_BASIS_DISCLAIMER if info["basis"] == "us_label" else PALESTINE_DISCLAIMER)["ar" if ar else "en"]}
 
 
 def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID | None,
@@ -545,6 +604,10 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         return {**base, **_urgent_answer(message, language)}
 
     ar = language == "ar"
+    if RECALLED.search(message):
+        recalled = _recall_answer(conn, base, message, ar)
+        if recalled:
+            return recalled
     if AVAILABLE.search(message):
         available = _available_answer(conn, base, message, ar)
         if available:
@@ -589,7 +652,7 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
             return {**base, "status": "needs_confirmation", "text": text, "mode": "clarification",
                     "confidence": "low", "candidates": candidates}
         formulary = _formulary_answer(conn, base, message, ar, groups, intents)
-        if formulary:
+        if formulary or (formulary := _recall_answer(conn, base, message, ar, asked=False)):
             return formulary
         if get_settings().llm_enabled:
             try:

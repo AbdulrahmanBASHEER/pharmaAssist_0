@@ -9,4 +9,5 @@ BEGIN;
 \ir migrations/007_name_aliases.sql
 \ir migrations/008_palestine.sql
 \ir migrations/009_leaflets.sql
+\ir migrations/010_notices.sql
 COMMIT;
