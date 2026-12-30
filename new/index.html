@@ -1104,11 +1104,12 @@ void main(){float k=smoothstep(aQ.w*.45,aQ.w*.45+.55,uS.x)*step(aQ.z,.40);vec3 p
   show:[[1.36,1.10,.46,PI*.985,.18,.55,.50,.35],[1.78,1.72,.74,-1.28,.30,2.2,.10,.10]],worry:[[1.20,2.16,.56,.36,.0,2.6,.20,.15],[1.20,2.16,.56,.36,.0,2.6,.20,.15]],peek:[[.70,2.13,1.13,PI,-.35,0,.55,.4],[.70,2.13,1.13,PI,-.35,0,.55,.4]]};
  const listeners=new Set(),tell=k=>{if(said===k)return;said=k;listeners.forEach(f=>f(k))};
  const poke=(vx,vz,hard)=>{tl.dx+=vx;tl.dz+=vz;if(hard){s.j.d+=9;laugh=t+.95;lastAct=t}};
- const VIEW={stage:{z:1.52,oy:.262,rx:0},desk:{z:1.70,oy:.245,rx:-1.55},peek:{z:1,oy:0,rx:0}},PX=1.72;
- const camera=()=>{const v=VIEW[mode],c=[PC[0]+s.cx.v*2.1,PC[1]+s.cy.v*1.1,PC[2]];if(mode==='peek'){c[0]=s.cx.v*.8;c[1]=4.4;c[2]=17}const L=mode==='peek'?[0,2.9,0]:PL,F=nrm(sub(L,c)),R=nrm(crs(F,[0,1,0])),Up=crs(R,F),as=W/Hh;let tx,ty;if(mode==='peek'){ty=.112;tx=ty*as}else{tx=Math.min(TX,TY*as)/v.z;ty=tx/as}
-  const oy=mode==='peek'?0:-v.oy*TY,n=1,f=80;/* off-centre lens: looks a little lower than the photograph's middle */
+ const VIEW={stage:{z:1.52,oy:.80,rx:0},desk:{z:1.70,oy:.66,rx:-1.55},peek:{z:1,oy:0,rx:0}},PX=1.72;
+ const camera=air=>{/* air: while it jumps to the small slot the whole figure must be seen */const v=VIEW[mode],c=[PC[0]+s.cx.v*2.1,PC[1]+s.cy.v*1.1,PC[2]];if(mode==='peek'){c[0]=s.cx.v*.8;c[1]=4.4;c[2]=17}const L=mode==='peek'?[0,air?1.9:2.9,0]:PL,F=nrm(sub(L,c)),R=nrm(crs(F,[0,1,0])),Up=crs(R,F),as=W/Hh;let tx,ty;if(mode==='peek'){ty=air?.165:.112;tx=ty*as}else{tx=Math.min(TX,TY*as)/v.z;ty=Math.max(tx/as,.121);tx=ty*as}
+  /* the foot of the figure always rests at the same height of the frame, whatever its shape */
+  const p0=sub([v.rx,0,0],c),oy=mode==='peek'?0:dot(Up,p0)/dot(F,p0)+v.oy*ty,n=1,f=80;/* off-centre lens: looks a little lower than the photograph's middle */
   const P=new Float32Array([1/tx,0,0,0,0,1/ty,0,0,0,oy/ty,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),V=new Float32Array([R[0],Up[0],-F[0],0,R[1],Up[1],-F[1],0,R[2],Up[2],-F[2],0,-dot(R,c),-dot(Up,c),dot(F,c),1]);return{c,F,R,Up,VP:mul(P,V),v:[tx,ty,0,oy]}};
- const size=()=>{if(!slot)return;const w=slot.clientWidth||1,h=slot.clientHeight||1;W=w;Hh=h;dpr=Math.min(Math.max(devicePixelRatio||1,1.5),2)*q;const cw=Math.max(2,w*dpr|0),ch=Math.max(2,h*dpr|0);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}};
+ const size=()=>{if(!slot)return;const w=slot.clientWidth||1,h=slot.clientHeight||1;W=w;Hh=h;dpr=cl((devicePixelRatio||1)*1.6,2,2.5)*q;const cw=Math.max(2,w*dpr|0),ch=Math.max(2,h*dpr|0);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}};
  const proj=(VP,p)=>{const e=[0,1,3].map(r=>VP[r]*p[0]+VP[4+r]*p[1]+VP[8+r]*p[2]+VP[12+r]);return[(e[0]/e[2]*.5+.5)*W,(.5-e[1]/e[2]*.5)*Hh]};
  const setH=(h,o,sd)=>{h.x.t=o[0]*sd;h.y.t=o[1];h.z.t=o[2];h.r.t=o[3]*-sd;h.p.t=o[4];h.w.t=o[5]*sd;h.c.t=o[6];h.t.t=o[7]};
  let cam=null,lastPos=null,entry='roll',lookPack=0,packAt=0,frames=0;
@@ -1136,12 +1137,12 @@ void main(){float k=smoothstep(aQ.w*.45,aQ.w*.45+.55,uS.x)*step(aQ.z,.40);vec3 p
   if(still){for(const k in s){s[k].v=s[k].t;s[k].d=0}for(const h of[HL,HR])for(const k in h){h[k].v=h[k].t;h[k].d=0}s.up.v=1;s.lit.v=1;s.j.v=0;s.bl.v=1}else{for(const k in s)run(s[k],dt);for(const h of[HL,HR])for(const k in h)run(h[k],dt);s.j.t=0;
    const n=Math.ceil(dt/.008),h=dt/n;for(let i=0;i<n;i++){const lean=busy?0:1;tl.dx+=(-(tl.x-s.cx.v*.045*lean)*34-tl.dx*2.1)*h;tl.dz+=(-(tl.z+Math.sin(t*1.1)*.008)*34-tl.dz*2.1)*h;tl.x=cl(tl.x+tl.dx*h,-.75,.75);tl.z=cl(tl.z+tl.dz*h,-.6,.6)}}
   /* the way over to another slot */
-  let lift=0;if(fly){const k=cl((t-fly.t)/.78),e=k*k*(3-2*k),to=slot.getBoundingClientRect();cam=camera();const b=proj(cam.VP,[v.rx,0,0]),hd=proj(cam.VP,[v.rx,3.9,0]),h1=Math.max(8,b[1]-hd[1]),sc=lerp(fly.h/h1,1,e),X=lerp(fly.x,to.left+b[0],e),Y=lerp(fly.y,to.top+b[1],e)-Math.sin(PI*e)*Math.min(150,innerHeight*.17);cv.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${Hh}px;z-index:60;pointer-events:none;transform-origin:0 0;transform:translate(${X-b[0]*sc}px,${Y-b[1]*sc}px) scale(${sc})`;lift=Math.sin(PI*e)*3;bgA=0;
+  let lift=0;if(fly){const k=cl((t-fly.t)/.78),e=k*k*(3-2*k),to=slot.getBoundingClientRect();const c0=camera(0),b0=proj(c0.VP,[v.rx,0,0]),h0=Math.max(8,b0[1]-proj(c0.VP,[v.rx,3.9,0])[1]);cam=camera(1);const b=proj(cam.VP,[v.rx,0,0]),hd=proj(cam.VP,[v.rx,3.9,0]),h1=Math.max(8,b[1]-hd[1]),sc=lerp(fly.h,h0,e)/h1,X=lerp(fly.x,to.left+b0[0],e),Y=lerp(fly.y,to.top+b0[1],e)-Math.sin(PI*e)*Math.min(150,innerHeight*.17);cv.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${Hh}px;z-index:60;pointer-events:none;transform-origin:0 0;transform:translate(${X-b[0]*sc}px,${Y-b[1]*sc}px) scale(${sc})`;lift=Math.sin(PI*e)*3;bgA=0;
    if(k>=1){fly=null;cv.style.cssText='';slot.appendChild(cv);tl.dx+=1.2*(Math.random()<.5?-1:1);tl.dz+=.9;s.j.d+=8;lift=0}}else if(mode!=='peek')bgA=Math.min(1,bgA+dt*4);
   if(paint)draw(dist,st,lift,still);
   if(still&&!fly){cancelAnimationFrame(raf);raf=0}}
  const WHITE=[.90,.90,.885],ALU=[.72,.73,.74],BLK=[.022,.023,.026],TEAL=[.018,.30,.27],CER=[.26,0,1],MET=[.24,1,0],RUB=[.62,0,0],SAT=[.34,.0,.35];
- function draw(dist,st,lift,still){cam=camera();const v=VIEW[mode],rx=v.rx,peek=mode==='peek';
+ function draw(dist,st,lift,still){cam=camera(!!fly);const v=VIEW[mode],rx=v.rx,peek=mode==='peek';
   const key=[rx-4.6+s.cx.v*5,10.5+s.cy.v*2,7.4],kd=nrm(sub(key,[0,1.6,0]));
   /* the lamp's own view, for the shadows */
   const half=mode==='desk'?4.6:3.5,ce=[mode==='desk'?.1:rx+Math.max(-3.2,dist*.55),1.9,0],zx=nrm(crs([0,1,0],kd)),zy=crs(kd,zx),D=12,sv=new Float32Array([zx[0]/half,zy[0]/half,-kd[0]/D,0,zx[1]/half,zy[1]/half,-kd[1]/D,0,zx[2]/half,zy[2]/half,-kd[2]/D,0,-dot(zx,ce)/half,-dot(zy,ce)/half,dot(kd,ce)/D,1]);
