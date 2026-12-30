@@ -14,11 +14,16 @@ const words=s=>s.match(/[\p{L}]{3,}/gu)||[],bareAl=w=>w.startsWith('ال')&&w.le
 const aspectsOf=q=>R.aspects.filter(([,a])=>a.test(q)).map(([k])=>k),headed=k=>R.aspects.find(x=>x[0]===k)[2];
 
 /* Reading pages */
-const kept=new Map();
-async function get(url){if(kept.has(url))return kept.get(url);const stop=new AbortController(),t=setTimeout(()=>stop.abort(),9000);
- try{for(let i=0;i<2;i++){const r=await fetch(url,{signal:stop.signal,referrerPolicy:'no-referrer'});if(r.status===404){kept.set(url,null);return null}
-   const j=r.ok?await r.json():null;if(j&&!(j.error&&j.error.code)){kept.set(url,j);return j}if(!i)await new Promise(z=>setTimeout(z,1100))}/* Wikipedia's search is sometimes too busy */
-  return null}catch(e){return null}finally{clearTimeout(t)}}
+/* What was read is kept for a day, and a site that says it has had too many requests is left alone for as long as it asks */
+const DAY=864e5,STORE='pa.refs',rest={};let kept=new Map();try{kept=new Map(JSON.parse(localStorage.getItem(STORE)||'[]').filter(([,[t]])=>Date.now()-t<DAY))}catch(e){}
+const keep=(url,j)=>{kept.set(url,[Date.now(),j]);while(kept.size>24)kept.delete(kept.keys().next().value);try{localStorage.setItem(STORE,JSON.stringify([...kept].filter(([,[,v]])=>JSON.stringify(v).length<60000)))}catch(e){}};
+const resting=()=>Object.values(rest).some(t=>t>Date.now());let away=0;/* when a reference last could not be reached at all */
+async function get(url){if(kept.has(url))return kept.get(url)[1];const host=new URL(url).host.replace(/^\w+\.(?=wikipedia)/,'');if(rest[host]>Date.now())return null;
+ const stop=new AbortController(),t=setTimeout(()=>stop.abort(),9000);
+ try{for(let i=0;i<2;i++){const r=await fetch(url,{signal:stop.signal,referrerPolicy:'strict-origin-when-cross-origin'});if(r.status===404){keep(url,null);return null}
+   if(r.status===429){rest[host]=Date.now()+Math.min(120,+r.headers.get('retry-after')||30)*1000;return null}
+   const j=r.ok?await r.json():null;if(j&&!(j.error&&j.error.code)){keep(url,j);return j}if(!i)await new Promise(z=>setTimeout(z,1100))}/* Wikipedia's search is sometimes too busy */
+  return null}catch(e){away=Date.now();return null}finally{clearTimeout(t)}}
 const at=(base,o)=>base+'?'+new URLSearchParams(o).toString();
 async function usLabel(name,sure=true){name=name.replace(/[^A-Za-z0-9 \-]/g,' ').trim();if(name.length<4)return null;
  const search=['generic_name','brand_name','substance_name'].map(f=>`openfda.${f}:"${name}"`).join(' ');
@@ -40,7 +45,7 @@ async function wikipedia(term,lang,aspects,sure){const api=`https://${lang}.wiki
   if(page&&aspects.length)page=(await read({pageids:String(page.pageid)}))[0]||page}
  if(!page)return[null,null];
  const cut=page.extract.split(/^(={2,4})\s*(.+?)\s*\1\s*$/m),other=((page.langlinks||[]).find(l=>l.title)||{}).title||null,more=parts(cut,aspects);
- return[{site:'Wikipedia',title:page.title,url:page.fullurl||`https://${lang}.wikipedia.org/?curid=${page.pageid}`,text:tidy(cut[0])+(more?'\n'+tidy(more):''),language:lang},lang==='ar'?other:page.title]}
+ return[{site:'Wikipedia',title:page.title,url:page.fullurl||`https://${lang}.wikipedia.org/?curid=${page.pageid}`,lead:tidy(cut[0]),text:tidy(cut[0])+(more?'\n'+tidy(more):''),language:lang},lang==='ar'?other:page.title]}
 /* names in other languages and how they are said */
 const tidy=t=>t.replace(/\s*\([^()]*(الإنجليزية|الإنكليزية|الانجليزية|باللاتينية|اليونانية|pronounced|\/[^()/]+\/|Latin:|Greek:)[^()]*\)/g,'').replace(/ {2,}/g,' ');
 function parts(cut,aspects){const out=[];
@@ -79,9 +84,9 @@ function facts(s,name){const L=R.label,found={use:new Map(),avoid:new Map(),caut
 function sentences(text,count,limit){const out=[];let size=0;for(const line of text.split('\n'))for(let x of line.trim().split(/(?<=[.!?؟])\s+(?=[A-Z\u0600-\u06FF"(])/)){x=x.trim();if(x.length<15||R.amount.test(x))continue;if(out.length&&(out.length>=count||size+x.length>limit))return out.join(' ');out.push(x.length<=limit?x:x.slice(0,limit).replace(/\s\S*$/,'')+'…');size+=x.length}return out.join(' ')}
 const part=(f,k)=>{for(const line of f.text.split('\n')){const i=line.indexOf(': ');if(i>0&&i<80&&headed(k).test(line.slice(0,i))&&line.length-i>27)return line.slice(i+2)}return null};
 const LINES=[['use','Used for','يُستعمل في'],['avoid','Do not use with','موانع الاستعمال'],['caution','Take care with','احتياطات','warnings'],['side_effect','Possible side effects','آثاره الجانبية المحتملة'],['interaction','May interact with','قد يتداخل مع','interactions']];
-function write(found,q,groups,intents,ar,start=1){const n=ar?1:0,comma=ar?'، ':', ',aspects=aspectsOf(q).filter(a=>a!=='uses'),arts=found.filter(f=>!f.sections).sort((a,b)=>(a.language!==(ar?'ar':'en'))-(b.language!==(ar?'ar':'en'))),lines=[],sources=[];
+function write(found,q,groups,intents,ar,start=1){const n=ar?1:0,comma=ar?'، ':', ',aspects=aspectsOf(q).filter(a=>a!=='uses'||!found.some(f=>f.sections)),arts=found.filter(f=>!f.sections).sort((a,b)=>(a.language!==(ar?'ar':'en'))-(b.language!==(ar?'ar':'en'))),lines=[],sources=[];
  const cite=(f,text)=>{let s=sources.find(x=>x.source_url===f.url);if(!s)sources.push(s={n:start+sources.length,section:f.sections?'label':'reference',title:(f.sections?'US label':f.site)+': '+f.title,text:text.slice(0,600),source_url:f.url,site:f.site});return` [${s.n}]`};
- const f0=arts[0];if(f0){const t=sentences(f0.text,3,520);if(t)lines.push((t.startsWith(f0.title.slice(0,12))?'':f0.title+': ')+t+cite(f0,t)+(ar&&f0.language==='en'?' (بالإنجليزية)':''))}
+ const f0=arts[0];if(f0){const t=sentences(f0.lead||f0.text,3,520);if(t)lines.push((t.startsWith(f0.title.slice(0,12))?'':f0.title+': ')+t+cite(f0,t)+(ar&&f0.language==='en'?' (بالإنجليزية)':''))}
  for(const a of aspects)for(const f of arts){if(f.language!==f0.language)continue;const b=part(f,a),t=b?sentences(b,3,520):'';if(t){lines.push(`${R.titles[a][n]}: ${t}${cite(f,t)}`);break}}
  const label=found.find(f=>f.sections);if(label){const F=facts(label.sections,label.title),rows=[];
   for(const[k,en,arT,only]of LINES)if(F[k].length&&(!only||aspects.includes(only)||intents.includes(only)||only==='warnings'&&groups.length))rows.push(`• ${ar?arT:en}: ${F[k].slice(0,10).map(t=>ar?t.ar:t.en).join(comma)}`);
@@ -93,11 +98,13 @@ function write(found,q,groups,intents,ar,start=1){const n=ar?1:0,comma=ar?'، ':
 /* The Palestinian database */
 const SOUND={};for(const[a,b]of[['بپ','b'],['تطث','t'],['جغقكگخ','k'],['سصزش','s'],['دضذظ','d'],['فڤ','f'],['ل','l'],['م','m'],['ن','n'],['ر','r'],['ح','h']])for(const c of a)SOUND[c]=b;
 const sound=s=>[...s].map(c=>SOUND[c]||'').join('').replace(/(.)\1+/g,'$1');
-function medicineIn(q,db,find){let read=null;/* the name a misspelled one was read as */const ws=q.match(/[\p{L}\d]+(?:[-'][\p{L}\d]+)*/gu)||[];
- const look=p=>{const n=norm(p);for(const x of[n,...['لل','بال','وال','ال','ل','ب','و'].filter(z=>n.startsWith(z)&&n.length>z.length+3).map(z=>n.slice(z.length))])if(db.names[x]!==undefined)return db.k[db.names[x]];
-  if(ARABIC.test(n)&&n.length>=6){const near=new Map();for(const[k,v]of Object.entries(db.names))if(ARABIC.test(k)&&Math.abs(k.length-n.length)<=2&&sound(k)===sound(n)&&ratio(k,n)>=.8)near.set(v,k);if(near.size===1){read=[...near.values()][0];return db.k[[...near.keys()][0]]}}return null};
- for(let size=Math.min(5,ws.length);size;size--)for(let i=0;i+size<=ws.length;i++){const p=ws.slice(i,i+size).join(' ');if(p.length<4||size===1&&(R.stopAr.has(norm(p))||R.stop.has(p.toLowerCase())))continue;read=null;const k=look(p);if(k)return{key:k,name:p,brand:null,read,typed:p}}
- const left=ws.filter(w=>!R.stopAr.has(norm(w))&&!R.stop.has(w.toLowerCase()));if(left.length<=4)for(const w of left)if(w.length>=4){const d=find(w);if(d&&d.key&&d.named){const brand=d.products[0].name.split(/[\s\d]/)[0];return{key:d.key,name:w,brand:ARABIC.test(w)?brand[0].toUpperCase()+brand.slice(1).toLowerCase():w}}}
+function medicineIn(q,db,find,ordinary,starts){let read=null;/* the name a misspelled one was read as */const ws=q.match(/[\p{L}\d]+(?:[-'][\p{L}\d]+)*/gu)||[];
+ const look=(p,slips)=>{const n=norm(p);if(!slips){for(const x of[n,...['لل','بال','وال','ال','ل','ب','و'].filter(z=>p.length>=4&&n.startsWith(z)&&n.length>z.length+3).map(z=>n.slice(z.length))])if(db.names[x]!==undefined)return db.k[db.names[x]];return null}
+  if(ARABIC.test(n)&&n.length>=6&&!ordinary(n)){const near=new Map();for(const[k,v]of Object.entries(db.names))if(ARABIC.test(k)&&Math.abs(k.length-n.length)<=2&&sound(k)===sound(n)&&ratio(k,n)>=.8)near.set(v,k);if(near.size===1){read=[...near.values()][0];return db.k[[...near.keys()][0]]}}return null};
+ const left=ws.filter(w=>!R.stopAr.has(norm(w))&&!R.stop.has(w.toLowerCase()));
+ for(const slips of[false,true])/* a name written right anywhere in it comes before a likely slip */
+  for(let size=Math.min(5,ws.length);size;size--)for(let i=0;i+size<=ws.length;i++){const p=ws.slice(i,i+size).join(' ');if(p.length<(slips||!ARABIC.test(p)?4:3)||size===1&&(R.stopAr.has(norm(p))||R.stop.has(p.toLowerCase())))continue;read=null;if(left.length>1&&!ARABIC.test(p)&&ordinary(p))continue;const k=look(p,slips);if(k)return{key:k,name:p,brand:null,read,typed:p}}
+ if(left.length<=4)for(const[i,w]of left.entries())if(w.length>=4){if(ordinary(w)&&(ARABIC.test(w)||left.length>1)){const both=left.slice(i,i+2).join(' '),r=both.includes(' ')&&!ARABIC.test(both)&&starts(both);if(r)return{key:db.k[r.p[2]],name:both,brand:both};continue}const d=find(w);if(d&&d.key&&d.named){const brand=d.products[0].name.split(/[\s\d]/)[0];return{key:d.key,name:w,brand:ARABIC.test(w)?brand[0].toUpperCase()+brand.slice(1).toLowerCase():w}}}
  return null}
 function noticeLine(n,ar){const s=iso(ar?n.subject_ar:n.subject),what={recall:ar?'سحبت وزارة الصحة '+(n.every_batch?'كل تشغيلات':'تشغيلة من'):'The ministry recalled '+(n.every_batch?'every batch of':'a batch of'),safety:ar?'أرسلت وزارة الصحة تعميم سلامة عن':'The ministry sent a safety letter about',fake:ar?'حذّرت وزارة الصحة من عبوات مزيفة من':'The ministry warned about fake packs of',unsafe:ar?'حذّرت وزارة الصحة من منتج غير مسجل اسمه':'The ministry warned against an unregistered product,'}[n.kind];
  let b=n.batches.map(iso).join(ar?'، ':', ');if(n.kind==='recall'&&!n.every_batch)b=b?(ar?'رقم التشغيلة ':'batch number ')+b:ar?'أرقام التشغيلات في الكتاب':'the batch numbers are in the letter';return`• ${what} ${s} (${n.published}${b?(ar?'، ':', ')+b:''}): ${n.url}`}
@@ -124,11 +131,11 @@ function ownAnswer(m,d,q,groups,intents,ar){const info=d.medicine,comma=ar?'، '
 function makers(d,name,ar){const rows=d.named?d.products.slice(0,d.named):d.products;if(!rows.length)return null;const by=new Map();for(const r of rows){const k=r.name.split(/[\s\d]/)[0].toUpperCase()||r.name,x=by.get(k)||{f:new Set()};if(ar?r.form_ar:r.form)x.f.add(ar?r.form_ar:r.form);x.c=x.c||(ar&&r.company_ar)||r.company;x.a=x.a||r.agent;by.set(k,x)}
  return(ar?`منتجات «${name}» في قوائم وزارة الصحة الفلسطينية:\n`:`Products for “${name}” on the Palestinian Ministry of Health lists:\n`)+[...by].slice(0,8).map(([k,x])=>{const c=x.c||x.a&&(ar?'وكيله هنا ':'sold here by ')+x.a,f=[...x.f].join(ar?'، ':', ');return`• ${iso(k)}${f?': '+f:''}${c?` (${iso(c)})`:''}`}).join('\n')+(ar?'\nوجود الدواء في القائمة لا يعني أنه موجود في كل صيدلية.':'\nA listed medicine is not always in stock at every pharmacy.')}
 
-const TALK=[[/^\s*(hi|hello|hey|good (morning|evening))\b.{0,25}$|^\s*(مرحبا|مرحبًا|أهلا|اهلا|أهلًا|هلا|هاي|السلام عليكم|صباح الخير|مساء الخير)(?![\u0621-\u064a]).{0,25}$/i,"Hello! Ask me about a medicine by its name, or about a health topic, and I'll tell you what I found and where.",'أهلًا! اسألني عن دواء باسمه أو عن موضوع صحي، وسأخبرك بما وجدته ومن أين.'],
+const TALK=[[/^\s*(hi|hello|hey|how are you|good (morning|evening))\b.{0,25}$|^\s*(كيف حالك|كيفك|كيف الحال|شلونك|مرحبا|مرحبًا|أهلا|اهلا|أهلًا|هلا|هاي|السلام عليكم|صباح الخير|مساء الخير)(?![\u0621-\u064a]).{0,25}$/i,"Hello! Ask me about a medicine by its name, or about a health topic, and I'll tell you what I found and where.",'أهلًا! اسألني عن دواء باسمه أو عن موضوع صحي، وسأخبرك بما وجدته ومن أين.'],
  [/^\s*(thanks?|thank you|thx)\b.{0,25}$|^\s*(شكرا|شكرًا|يسلمو|يعطيك العافية|مشكور)/i,"You're welcome. Ask me whenever you need to.",'العفو. اسألني متى احتجت.'],
  [/^\s*(who|what) are you|^\s*(مين انت|مين أنت|من أنت|من انت|شو بتعمل|شو بتقدر تعمل)/i,"I'm PharmaAssistant, a graduation project. I explain medicines from their labels and from Palestinian sources, and I look in medical references for what we do not have. I do not diagnose or give doses.",'أنا فارما أسيستنت، مشروع تخرج. أشرح الأدوية من نشراتها ومن مصادر فلسطينية، وأبحث في مراجع طبية عمّا ليس عندنا. لا أشخّص ولا أعطي جرعات.']];
 
-async function answer(q,{db,find,near=()=>[],surely=()=>null,lang,before=null,searching=()=>{},note='',lang2=null}){prepare(db.rules);const ar=lang2?lang2==='ar':ARABIC.test(q)||lang==='ar'&&!(q.toLowerCase().match(/[a-z]+/g)||[]).some(w=>R.stop.has(w)),L=ar?'ar':'en';
+async function answer(q,{db,find,near=()=>[],surely=()=>null,ordinary=()=>false,starts=()=>null,lang,before=null,searching=()=>{},note='',lang2=null}){prepare(db.rules);const ar=lang2?lang2==='ar':ARABIC.test(q)||lang==='ar'&&!(q.toLowerCase().match(/[a-z]+/g)||[]).some(w=>R.stop.has(w)),L=ar?'ar':'en';
  const groups=R.groups.filter(([,p])=>p.test(q)).map(([k])=>k),intents=R.intents.filter(([,p])=>p.test(q)).map(([k])=>k);
  const base={status:'answered',confidence:'medium',medicine:null,sources:[],candidates:[],warnings:[],follow_up:[],detected:{groups:[],intents}};
  if(R.urgent.test(q))return{...base,status:'urgent',mode:'safety',text:ar?'قد تكون هذه حالة طارئة. اتصل برقم الطوارئ المحلي الآن أو توجّه إلى أقرب قسم طوارئ. إذا كنت تفكر في إيذاء نفسك، اطلب المساعدة فورًا من شخص قريب منك أو من خدمات الطوارئ.':'This may be an emergency. Call your local emergency number now or go to the nearest emergency department. If you are thinking about harming yourself, please reach out right now to someone near you or to emergency services.'};
@@ -137,13 +144,13 @@ async function answer(q,{db,find,near=()=>[],surely=()=>null,lang,before=null,se
  const own={...base,mode:'palestine',disclaimer:R.disclaimer.palestine[L]};
  if(R.recalled.test(q)){const name=without(R.recalledStop);if(name.length>2){const d=find(name);if(d&&(d.notices.length||d.matched))return{...own,confidence:'high',text:recallAnswer(d,name,ar),disclaimer:ar?'من تعاميم الإدارة العامة للصيدلة في وزارة الصحة الفلسطينية كما قُرئت في 2026-12-30. وليست نصيحة طبية.':"From the letters of the Palestinian Ministry of Health's pharmacy department, read on 2026-12-30. Not medical advice."}}}
  if(R.available.test(q)){const name=without(R.availableStop);if(name.length>2){const d=find(name),t=d&&makers(d,name,ar);if(t)return{...own,confidence:'high',text:t}}}
- if(R.compare.test(q)){const two=[];for(const x of q.replace(/(^|\s)و(?=[\u0621-\u064a]{3})/g,' | ').split(/\||\s(?:and|vs\.?|versus|or|أو|او|بين|عن|و)\s|،|,/i)){const y=x&&medicineIn(x,db,find);if(y&&!two.some(z=>z.key===y.key))two.push(y)}
+ if(R.compare.test(q)){const two=[];for(const x of q.replace(/(^|\s)و(?=[\u0621-\u064a]{3})/g,' | ').split(/\||\s(?:and|vs\.?|versus|or|أو|او|بين|عن|و)\s|،|,/i)){const y=x&&medicineIn(x,db,find,ordinary,starts);if(y&&!two.some(z=>z.key===y.key))two.push(y)}
   if(two.length>1){const text=two.slice(0,3).map(y=>{const d=find(y.name)||{};return d.medicine?ownAnswer(y,d,'',[],[],ar):null}).filter(Boolean);if(text.length>1)return{...own,text:text.join('\n\n')+'\n\n'+(ar?'المقارنة من نص المصادر فقط، ولا تعني أن أحدهما يحل محل الآخر. اسأل الصيدلي أيهما يناسبك.':'This compares what the sources say. It does not mean one can replace the other. Ask your pharmacist which suits you.')}}}
- let m=medicineIn(q,db,find),plan=guess(q);const empty=!plan.medicine&&!plan.topic&&!plan.arabic,again=empty||/\b(it|its|this|that)\b/i.test(q)&&plan.topic===null;
+ let m=medicineIn(q,db,find,ordinary,starts),plan=guess(q);const empty=!plan.medicine&&!plan.topic&&!plan.arabic,again=empty||/\b(it|its|this|that)\b/i.test(q)&&plan.topic===null;
  if(!m&&again&&before){m=before.m;plan=before.plan}
  const aspects=aspectsOf(q),left=(plan.arabic||plan.topic||'').split(' ').filter(Boolean),close=!m&&!again&&left.length&&left.length<=3?near(left.join(' ')):[],meant=surely(close);
  if(meant&&!note){const typed=left.join(' '),r=await answer(meant.name+' '+q.split(/\s+/).filter(w=>!left.includes(w.replace(/[؟?.,،!]+$/,''))).join(' '),{db,find,lang:L,searching,lang2:L,note:ar?`فهمت «${typed}» على أنه ${iso(meant.name)}. إن كان غيره فاكتب الاسم كما هو على العلبة.`:`I read “${typed}” as ${meant.name}. If it is another medicine, type the name as it is on the pack.`});if(r)return r}
- if(m){const d=find(m.name)||{},info=d.medicine;let text=info&&ownAnswer(m,d,q,groups,intents,ar);const told=note||m.read&&(ar?`فهمت «${m.typed}» على أنه «${m.read}». إن كان غيره فاكتب الاسم كما هو على العلبة.`:'');if(text&&told)text=told+'\n\n'+text;
+ if(m){const known=find(m.name),d=(known&&known.medicine||!m.read?known:find(m.read))||{},info=d.medicine;let text=info&&ownAnswer(m,d,q,groups,intents,ar);const told=note||m.read&&(ar?`فهمت «${m.typed}» على أنه «${m.read}». إن كان غيره فاكتب الاسم كما هو على العلبة.`:'');if(text&&told)text=told+'\n\n'+text;
   if(text){const has={uses:info.uses.length,side_effects:info.side_effects.length,warnings:info.avoid.length+info.cautions.length,interactions:info.interactions.length,storage:info.storage.length,pregnancy:info.pregnancy_category||info.breastfeeding||[...info.avoid,...info.cautions].some(f=>f.name==='Pregnancy')};
    let missing=aspects.filter(a=>!has[a]);if(!missing.length&&info.basis==='register'&&!aspects.length)missing=['side_effects','warnings'];
    const p={medicine:m.key.replace(/\+/g,' and '),topic:info.name,arabic:info.name_ar.replace(/\s*\(.*?\)/g,'')},res={...own,text,disclaimer:(info.basis==='us_label'?R.disclaimer.us:R.disclaimer.palestine)[L],before:{m,plan:p}};
@@ -156,5 +163,7 @@ async function answer(q,{db,find,near=()=>[],surely=()=>null,lang,before=null,se
  searching();const w=write(await gather(plan,L,aspects,false),q,groups,intents,ar);
  if(w.text)return{...base,mode:'web',text:w.text,sources:w.sources,disclaimer:R.disclaimer.web[L],before:{m:null,plan}};
  if(close.length)return{...own,confidence:'low',follow_up:close.slice(0,4).map(n=>n.name),text:ar?'لم أجد هذا الاسم بالضبط. هذه أقرب الأسماء إليه، فاختر الموجود على علبتك:':'I did not find exactly that name. These are the nearest ones. Pick the one on your pack:'};
+ if(resting())return{...base,status:'no_match',mode:'clarification',confidence:'low',title:ar?'المراجع مشغولة الآن.':'The references are busy.',text:ar?'سألناها أسئلة كثيرة في وقت قصير. أعد السؤال بعد نصف دقيقة.':'They had many questions in a short time. Ask again in half a minute.'};
+ if(Date.now()-away<15000)return{...base,status:'no_match',mode:'clarification',confidence:'low',title:ar?'لم أصل إلى المراجع الطبية.':'I could not reach the medical references.',text:ar?'تأكد من اتصالك بالإنترنت ثم أعد السؤال. الأدوية التي في بياناتنا تعمل بدونه.':'Check your internet connection and ask again. The medicines in our own data work without it.'};
  return{...base,status:'no_match',mode:'clarification',confidence:'low',title:ar?'لم أجد جوابًا طبيًا لهذا.':'No medical answer for this.',text:ar?'أجاوب على الأسئلة الطبية والدوائية فقط. اسألني عن دواء باسمه كما هو على العلبة، أو عن مرض أو عرض.':'I answer medical questions only. Ask about a medicine by its name on the pack, or about an illness or a symptom.'}}
 return{answer,guess:q=>guess(q),prepare}})();
