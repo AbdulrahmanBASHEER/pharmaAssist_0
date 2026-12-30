@@ -6,7 +6,7 @@ Static files. Nothing needs a build step.
 | --- | --- |
 | `prototype/` | The app: home, assistant, medication search by name or photo, medication details, alternatives, sign-in, the user dashboard and account settings. Arabic (right to left) and English, light and dark. |
 | `website/` | One page that sends `/` to the app's home page. |
-| `old/` | The first design (December 2026): its `website/` and `prototype/`, unchanged. The tag `design-v1-december-2026` marks the last commit that used it. |
+| `old/` | The first design (December 2026): its `website/` and `prototype/`, unchanged. The branch `archive/v3-first-app-design` holds the last commit that used it. |
 
 In `prototype/`:
 
