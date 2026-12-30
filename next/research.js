@@ -16,27 +16,34 @@ const aspectsOf=q=>R.aspects.filter(([,a])=>a.test(q)).map(([k])=>k),headed=k=>R
 /* Reading pages */
 const kept=new Map();
 async function get(url){if(kept.has(url))return kept.get(url);const stop=new AbortController(),t=setTimeout(()=>stop.abort(),9000);
- try{const r=await fetch(url,{signal:stop.signal,referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;if(r.ok||r.status===404)kept.set(url,j);return j}catch(e){return null}finally{clearTimeout(t)}}
+ try{for(let i=0;i<2;i++){const r=await fetch(url,{signal:stop.signal,referrerPolicy:'no-referrer'});if(r.status===404){kept.set(url,null);return null}
+   const j=r.ok?await r.json():null;if(j&&!(j.error&&j.error.code)){kept.set(url,j);return j}if(!i)await new Promise(z=>setTimeout(z,700))}/* Wikipedia's search is sometimes too busy */
+  return null}catch(e){return null}finally{clearTimeout(t)}}
 const at=(base,o)=>base+'?'+new URLSearchParams(o).toString();
-async function usLabel(name){name=name.replace(/[^A-Za-z0-9 \-]/g,' ').trim();if(name.length<4)return null;
+async function usLabel(name,sure=true){name=name.replace(/[^A-Za-z0-9 \-]/g,' ').trim();if(name.length<4)return null;
  const search=['generic_name','brand_name','substance_name'].map(f=>`openfda.${f}:"${name}"`).join(' ');
  const d=await get(at('https://api.fda.gov/drug/label.json',{search,limit:'8'}));if(!d||!d.results)return null;
  const alone=name.split(/\s+(?:and|with)\s+|\+|\//).length===1,low=name.toLowerCase();
  const rank=r=>{const o=r.openfda||{},n=[...(o.brand_name||[]),...(o.generic_name||[])].map(x=>x.toLowerCase());return (n.some(x=>x.includes(low))?0:100)+(alone&&(o.substance_name||[]).length!==1?10:0)-['indications_and_usage','adverse_reactions','drug_interactions','contraindications','warnings_and_cautions'].filter(k=>r[k]).length};
- const r=[...d.results].sort((a,b)=>rank(a)-rank(b))[0];if(!r||!/^[0-9a-f-]{36}$/i.test(r.set_id||''))return null;
+ const fit=r=>{const o=r.openfda||{},has=k=>(o[k]||[]).some(x=>x.toLowerCase().includes(low));return sure||has('generic_name')||has('substance_name')||(o.brand_name||[]).some(x=>x.toLowerCase()===low)};/* "migraine" is no medicine, though a brand is called Migraine Relief */
+ const r=d.results.filter(fit).sort((a,b)=>rank(a)-rank(b))[0];if(!r||!/^[0-9a-f-]{36}$/i.test(r.set_id||''))return null;
  const o=r.openfda||{},brand=(o.brand_name||[])[0],gen=(o.generic_name||[name])[0],title=brand&&brand.toLowerCase()!==gen.toLowerCase()?`${brand} (${gen.toLowerCase()})`:gen[0].toUpperCase()+gen.slice(1).toLowerCase();
  return{site:'openFDA',title,url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid='+r.set_id,text:'',language:'en',sections:r}}
 async function wikipedia(term,lang,aspects,sure){const api=`https://${lang}.wikipedia.org/w/api.php`,q={action:'query',format:'json',formatversion:'2',origin:'*'};
- const d=await get(at(api,{...q,generator:'search',gsrsearch:term,gsrlimit:'4',prop:'extracts|langlinks|info',exintro:'1',explaintext:'1',exlimit:'4',lllang:lang==='ar'?'en':'ar',inprop:'url'}));
- const pages=((d&&d.query&&d.query.pages)||[]).sort((a,b)=>(a.index||99)-(b.index||99)),asked=words(term).map(w=>bareAl(norm(w)));
+ const show={prop:'extracts|langlinks|info|pageprops',ppprop:'disambiguation',exintro:'1',explaintext:'1',exlimit:'4',lllang:lang==='ar'?'en':'ar',inprop:'url'},pagesOf=d=>((d&&d.query&&d.query.pages)||[]).filter(p=>p.extract&&!(p.pageprops&&'disambiguation'in p.pageprops));
+ const readable=p=>p.extract.length>=40&&R.medical.test(p.extract.slice(0,900));
+ let pages=pagesOf(await get(at(api,{...q,titles:term,redirects:'1',...show}))).filter(readable);const exact=pages.length>0;/* the article of that name, and otherwise a search */
+ if(!exact)pages=pagesOf(await get(at(api,{...q,generator:'search',gsrsearch:term,gsrlimit:'4',...show}))).sort((a,b)=>(a.index||99)-(b.index||99));
+ const asked=words(term).map(w=>bareAl(norm(w)));
  const fits=p=>{const t=norm(p.title),ws=words(t).map(bareAl),start=norm(p.extract.slice(0,260));return asked.some(a=>t.includes(a)||start.includes(a)||ws.some(w=>ratio(a,w)>=.75))};
- for(const p of pages){const intro=p.extract||'';if(intro.length<40||!R.medical.test(intro.slice(0,900))||/\((disambiguation|توضيح)\)/.test(p.title)||!sure&&!fits(p))continue;
+ for(const p of pages){const intro=p.extract;if(!readable(p)||!exact&&!sure&&!fits(p))continue;
   const other=((p.langlinks||[]).find(l=>l.title)||{}).title||null;let text=intro;if(aspects.length){const more=await parts(api,q,p.pageid,aspects);if(more)text+='\n'+more}
   return[{site:'Wikipedia',title:p.title,url:p.fullurl||`https://${lang}.wikipedia.org/?curid=${p.pageid}`,text,language:lang},lang==='ar'?other:p.title]}
  return[null,null]}
 async function parts(api,q,id,aspects){const d=await get(at(api,{...q,pageids:String(id),prop:'extracts',explaintext:'1',exsectionformat:'wiki'}));const text=((d&&d.query&&d.query.pages&&d.query.pages[0])||{}).extract||'';
  const cut=text.split(/^(={2,4})\s*(.+?)\s*\1\s*$/m),out=[];
- for(const k of aspects){let taking=0;for(let i=1;i+2<cut.length;i+=3){const level=cut[i].length,head=cut[i+1],body=cut[i+2].split(/\s+/).join(' ').trim();if(taking&&level>taking){out[out.length-1]+=' '+body;continue}taking=headed(k).test(head)?level:0;if(taking)out.push(head+': '+body)}}
+ for(const k of aspects){const heads=[];for(let i=1;i+2<cut.length;i+=3)if(headed(k).test(cut[i+1]))heads.push(cut[i].length);const top=Math.min(...heads);let taking=false;/* the main part, not a smaller one that mentions the word earlier */
+  for(let i=1;i+2<cut.length;i+=3){const level=cut[i].length,head=cut[i+1],body=cut[i+2].split(/\s+/).join(' ').trim();if(taking&&level>top){out[out.length-1]+=' '+body;continue}taking=level===top&&headed(k).test(head);if(taking)out.push(head+': '+body)}}
  return[...new Set(out.map(x=>x.slice(0,1500)).filter(x=>x.length>40))].join('\n')}
 
 /* What a question is about, when the question words are taken away */
@@ -47,7 +54,7 @@ function guess(q){if(ARABIC.test(q)){const latin=(q.match(/[A-Za-z][A-Za-z\-]{2,
  const ws=(q.match(/[A-Za-z][A-Za-z0-9\-]*/g)||[]).filter(w=>!R.stop.has(w.toLowerCase())&&w.length>2),phrase=ws.slice(0,4).join(' ')||null;return{medicine:ws.length<=2?phrase:null,topic:phrase}}
 async function gather(plan,lang,aspects,sure){let english=plan.medicine||plan.topic,arabic=null;
  if(plan.arabic&&(lang==='ar'||!english)){arabic=wikipedia(plan.arabic,'ar',aspects,sure);if(!english)english=(await arabic)[1]}
- const[label,first,second]=await Promise.all([english&&(plan.medicine||!plan.topic)?usLabel(plan.medicine||english):null,arabic,english?wikipedia(english,'en',aspects,sure):null]);
+ const[label,first,second]=await Promise.all([english&&(plan.medicine||!plan.topic)?usLabel(plan.medicine||english,sure):null,arabic,english?wikipedia(english,'en',aspects,sure):null]);
  return[label,first&&first[0],second&&second[0]].filter(Boolean)}
 
 /* Facts of a label, by the vocabulary of the Palestinian database */
@@ -81,8 +88,11 @@ function write(found,q,groups,intents,ar,start=1){const n=ar?1:0,comma=ar?'، ':
  return{text:lines.join('\n\n'),sources}}
 
 /* The Palestinian database */
+const SOUND={};for(const[a,b]of[['بپ','b'],['تطث','t'],['جغقكگخ','k'],['سصزش','s'],['دضذظ','d'],['فڤ','f'],['ل','l'],['م','m'],['ن','n'],['ر','r'],['ح','h']])for(const c of a)SOUND[c]=b;
+const sound=s=>[...s].map(c=>SOUND[c]||'').join('').replace(/(.)\1+/g,'$1');
 function medicineIn(q,db,find){const ws=q.match(/[\p{L}\d]+(?:[-'][\p{L}\d]+)*/gu)||[];
- const look=p=>{const n=norm(p);for(const x of[n,...['لل','بال','وال','ال','ل','ب','و'].filter(z=>n.startsWith(z)&&n.length>z.length+3).map(z=>n.slice(z.length))])if(db.names[x]!==undefined)return db.k[db.names[x]];return null};
+ const look=p=>{const n=norm(p);for(const x of[n,...['لل','بال','وال','ال','ل','ب','و'].filter(z=>n.startsWith(z)&&n.length>z.length+3).map(z=>n.slice(z.length))])if(db.names[x]!==undefined)return db.k[db.names[x]];
+  if(ARABIC.test(n)&&n.length>=6){const near=new Map();for(const[k,v]of Object.entries(db.names))if(ARABIC.test(k)&&Math.abs(k.length-n.length)<=2&&sound(k)===sound(n)&&ratio(k,n)>=.8)near.set(v,k);if(near.size===1)return db.k[[...near.keys()][0]]}return null};
  for(let size=Math.min(5,ws.length);size;size--)for(let i=0;i+size<=ws.length;i++){const p=ws.slice(i,i+size).join(' ');if(p.length<4||size===1&&(R.stopAr.has(norm(p))||R.stop.has(p.toLowerCase())))continue;const k=look(p);if(k)return{key:k,name:p,brand:null}}
  const left=ws.filter(w=>!R.stopAr.has(norm(w))&&!R.stop.has(w.toLowerCase()));if(left.length<=4)for(const w of left)if(w.length>=4){const d=find(w);if(d&&d.key&&d.named){const brand=d.products[0].name.split(/[\s\d]/)[0];return{key:d.key,name:w,brand:ARABIC.test(w)?brand[0].toUpperCase()+brand.slice(1).toLowerCase():w}}}
  return null}
