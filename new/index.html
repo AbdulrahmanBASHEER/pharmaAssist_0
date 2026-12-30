@@ -931,7 +931,7 @@ function Pack({id,name,sub='',cls=''}){const [bad,setBad]=useState(NOPIC.has(id)
 /* the same picture, small, beside a name in a list */
 const Thumb=({id})=>{const [bad,setBad]=useState(NOPIC.has(id));return !id||bad?null:html`<span className="pk-th"><img src=${picOf(id)} alt="" loading="lazy" decoding="async" onError=${()=>{NOPIC.add(id);setBad(true)}}/></span>`};
 /* Products sold in Palestine. Pictures stay on the maker's site or on Wikimedia Commons and link back to their page. */
-let LOCPIC=null;const useLocalPics=on=>{const [d,setD]=useState(LOCPIC);useEffect(()=>{if(!on||LOCPIC)return;let live=true;fetch('k/local.json?2').then(r=>r.ok?r.json():null).then(j=>{if(j){LOCPIC=j;if(live)setD(j)}}).catch(()=>{});return()=>{live=false}},[on]);return d};
+let LOCPIC=null;const useLocalPics=on=>{const [d,setD]=useState(LOCPIC);useEffect(()=>{if(!on||LOCPIC)return;let live=true;fetch('k/local.json?3').then(r=>r.ok?r.json():null).then(j=>{if(j){LOCPIC=j;if(live)setD(j)}}).catch(()=>{});return()=>{live=false}},[on]);return d};
 const locPic=(d,id)=>d&&d.m[id]!=null?d.s[d.m[id]]:null;
 const LocalPic=({p,name})=>{const [bad,setBad]=useState(false);const has=p&&!bad;return html`<span className=${'lp-pic'+(has?' has':'')}>${has?html`<a href=${p.p} target="_blank" rel="noopener noreferrer" aria-label=${(LNG==='ar'?'صفحة الصورة: ':'Picture page: ')+name}><img src=${p.t||p.u} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError=${()=>setBad(true)}/></a>`:html`<${Li} n="capsule" s=${22}/>`}</span>`};
 const LocalCredits=({d,rows})=>{const seen=[...new Set(rows.map(r=>locPic(d,r.id)).filter(Boolean))];if(!seen.length)return null;const ar=LNG==='ar',bj=seen.some(x=>!x.l),wk=seen.filter(x=>x.l);
