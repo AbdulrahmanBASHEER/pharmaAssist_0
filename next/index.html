@@ -564,7 +564,7 @@ body:not(.moved) .top{background:none;backdrop-filter:none}
 <!-- Framer Motion (optional): page transitions, the sliding nav and tab underline, the accordion, toasts and list reveals.
      If it fails to load, the app keeps its CSS motion. -->
 <script src="https://cdn.jsdelivr.net/npm/framer-motion@11.18.2/dist/framer-motion.js"></script>
-<script src="research.js?2"></script>
+<script src="research.js?4"></script>
 <script>
 {
 const {useState,useEffect,useMemo,useRef,useContext} = React;
@@ -573,6 +573,7 @@ const {useState,useEffect,useMemo,useRef,useContext} = React;
    element, so pages are written once in English. Product names stay as printed on the box. */
 let LNG='en';
 const AR={
+ 'Nearest name on the lists':'أقرب اسم في القوائم',
  'Assistant reply':'رد المساعد','Looking in medical references…':'أبحث في مراجع طبية…','Outside our data':'من خارج بياناتنا',
  'Privacy':'الخصوصية','Terms':'الشروط',
  'Try searching for:':'جرّب البحث عن:','Find a medicine':'ابحث عن دواء','By name or ingredient, even misspelled':'بالاسم أو المادة الفعالة، حتى مع خطأ إملائي','Photograph the box':'صوّر علبة الدواء','The name is read from your photo':'نقرأ الاسم من صورتك','Answers with their source':'إجابات مع مصدرها','Compare alternatives':'قارن البدائل','Ingredient, strength and form':'المادة والتركيز والشكل','Point the camera at the medicine box and its name is read for you. If you type it, misspellings are corrected.':'وجّه الكاميرا إلى علبة الدواء فنقرأ اسمه عنك. وإذا كتبته بخطأ إملائي صحّحناه لك.','Two medicines at the same time':'دواءان في الوقت نفسه','Some medicines change how others work. Ask about both of them before you take them together.':'بعض الأدوية يغيّر مفعول غيره. اسأل عن الدواءين قبل أن تأخذهما معًا.','See the active ingredient, strength and form side by side. Only a pharmacist can confirm a substitution.':'شاهد المادة الفعالة والتركيز والشكل الدوائي جنبًا إلى جنب. الصيدلي وحده يؤكد إمكانية الاستبدال.','Your medicines in one place':'أدويتك في مكان واحد','Save the medicines you use and come back to your searches and conversations from your dashboard.':'احفظ الأدوية التي تستعملها، وارجع إلى عمليات البحث والمحادثات من لوحتك.','Open my dashboard':'افتح لوحتي','Drawn carton. We have no picture of the real pack yet.':'علبة مرسومة. لا توجد لدينا صورة للعلبة الحقيقية بعد.','Real pack front, placed on a rendered carton.':'واجهة العلبة الحقيقية على علبة ثلاثية الأبعاد.','Real print from the official label, on a rendered pack. Yours can look different.':'طباعة حقيقية من النشرة الرسمية على عبوة ثلاثية الأبعاد. قد يختلف شكل عبوتك.','See it on DailyMed':'شاهدها على DailyMed','Pictures show the brand. The strength, form and pack you buy can differ.':'الصور للاسم التجاري. قد يختلف التركيز والشكل والعبوة عمّا تشتريه.',
@@ -941,7 +942,7 @@ const LocalPic=({p,name})=>{const [bad,setBad]=useState(false);const has=p&&!bad
 const LocalCredits=({d,rows})=>{const seen=[...new Set(rows.map(r=>locPic(d,r.id)).filter(Boolean))];if(!seen.length)return null;const ar=LNG==='ar',bj=seen.some(x=>!x.l),wk=seen.filter(x=>x.l);
  return html`<p className="muted lp-cred"><span>Pictures show the brand. The strength, form and pack you buy can differ.</span> ${bj&&html`<${Out} h="https://beitjalapharma.com/">${ar?'صور شركة بيت جالا لصناعة الأدوية':'Pictures by Beit Jala Pharmaceutical Co.'}</${Out}>`}${wk.length>0&&html`<span>${bj?(ar?'، و':', '):''}${ar?'صور ويكيميديا كومنز: ':'Wikimedia Commons: '}${wk.map((x,i)=>html`<span key=${x.u}>${i?(ar?'، ':', '):''}<${Out} h=${x.p}><bdi>${x.by} (${x.l})</bdi></${Out}></span>`)}</span>`}</p>`};
 /* The public demo has no server. It searches a saved copy of the Palestinian database (k/psdb.json) by the same rules as services/palestine.py. */
-let PSDB=null,psWait=null;const psLoad=()=>PSDB?Promise.resolve(PSDB):psWait||(psWait=fetch('k/psdb.json?2').then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;
+let PSDB=null,psWait=null;const psLoad=()=>PSDB?Promise.resolve(PSDB):psWait||(psWait=fetch('k/psdb.json?3').then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;
   j.R=j.P.map(p=>{const w=psPlain(p[1]).split(' '),f=w.find(x=>x.length>=3&&/^[a-z]+$/.test(x))||'';return{p,plain:w.join(' '),first:f,snd:psSound(f)}});return PSDB=j}).catch(()=>{psWait=null;return null}));
 const usePsDb=on=>{const [d,setD]=useState(PSDB);useEffect(()=>{if(!on||PSDB)return;let go=true;psLoad().then(j=>{if(j&&go)setD(j)});return()=>{go=false}},[on]);return d};
 const PS_BEYOND=/سحب|تشغيل|مزيف|recall|withdrawn|كيف (يعمل|بشتغل)|how does|mechanism|ليش|لماذا|why |الفرق|difference/i;
@@ -967,7 +968,16 @@ function psFind(db,query,limit=24){
  if(key<0){const ks=new Set(named.map(r=>r.p[2]));if(ks.size===1)key=[...ks][0];
   else if(!named.length){const hit=db.K.findIndex(k=>(k.l||[]).some(l=>{const w=psPlain(l.name);return ar?psAlike(typed.replace(/ /g,''),w.split(' ')[0])>=.85:typed.length>=4&&(w.startsWith(typed)||w.split(' ')[0]===typed.split(' ')[0])}));key=hit;
    if(key<0&&typed.length>=6){const ks2=new Set(db.N.filter(n=>n.b.length===1&&n.k.length===1&&n.b[0].split(' ')[0]===typed.split(' ')[0]).map(n=>n.k[0]));if(ks2.size===1)key=db.k.indexOf([...ks2][0])}}}
+ if(key<0&&!named.length&&query.length>=6){const near=psSurely(psClosest(db,query));if(near){named=db.R.filter(r=>r.first===near.first);how='similar';key=near.k}}
  return psAnswer(db,query,key,named,how,limit)}
+/* The trade names nearest to a misspelled one, also when it was split in two: امكسي كيير, amoxi cer */
+const psLetters=s=>{for(const[a,b]of[['ph','f'],['ck','k'],['x','ks'],['ce','se'],['ci','si'],['cy','si'],['c','k'],['q','k'],['y','i'],['ee','i'],['z','s'],['v','f']])s=s.split(a).join(b);return s.replace(/(.)\1/g,'$1')};
+function psClosest(db,text){const ws=psPlain(text).split(' ').filter(Boolean),whole=ws.join('');if(whole.length<4||whole.length>24||['allergy','calcium','sinus','cough','relief'].includes(whole))return[];
+ const ar=PS_AR.test(whole),brands=db.B||(db.B=[...new Map(db.R.filter(r=>r.first.length>=4&&r.p[2]>=0).map(r=>[r.first,r])).values()]),best=new Map();
+ for(const w of new Set([whole,...ws.filter(x=>x.length>=4)])){const code=psSound(w),let1=psLetters(w);if(ar&&code.length<3)continue;
+  for(const r of brands){if(Math.abs(r.first.length-w.length)>4)continue;let s=ar?(psRatio(code,r.snd)+psAlike(w,r.first))/2:Math.max(psRatio(w,r.first),psRatio(let1,psLetters(r.first)));s*=.6+.4*w.length/whole.length;if(s>=.74&&s>(best.get(r.first)||{s:0}).s)best.set(r.first,{s,first:r.first,k:r.p[2],name:r.first[0].toUpperCase()+r.first.slice(1)})}}
+ const list=[...best.values()].sort((a,b)=>b.s-a.s).slice(0,5);return list.filter(x=>x.s>=list[0].s-.12)}
+const psSurely=l=>l.length&&l[0].s>=.88&&l.slice(1).every(n=>n.k===l[0].k||n.s<=l[0].s-.06)?l[0]:null;
 function psAnswer(db,query,key,named,how,limit=24){
  const typed=psPlain(query),kn=key>=0?db.k[key]:null,K=key>=0?db.K[key]:{},parts=new Set((kn||'').split('+')),ids=new Set(named.map(r=>r.p[0])),others=key>=0?db.R.filter(r=>r.p[2]===key&&!ids.has(r.p[0])):[],rows=[...named,...others];
  const names=[...new Set(named.map(r=>r.plain)),typed],year=864e5*365,said=[];
@@ -1464,7 +1474,7 @@ function DemoAssistant({t,go,role,chats,setChats,cur,setCur,pending,clearPending
   const finish=a=>{setChats(cs=>cs.map(c=>c.id===chat.id?{...c,msgs:c.msgs.map((x,i)=>i===c.msgs.length-1?{...x,a}:x)}:c));setBusy(false);setTab('overview')},own=answer(q),before=([...chat.msgs].reverse().find(x=>x.a&&x.a.before)||{a:{}}).a.before;
   /* what the demo's few medicines do not cover comes from the Palestinian database and open medical references */
   if(!window.PAResearch||!own.low&&!PS_BEYOND.test(q)){setTimeout(()=>finish(own),900);return}
-  psLoad().then(db=>db?PAResearch.answer(q,{db,find:x=>psFind(db,x),lang:LNG,before,searching:()=>setBusy('web')}):null).then(a=>finish(a||own),()=>finish(own))};
+  psLoad().then(db=>db?PAResearch.answer(q,{db,find:x=>psFind(db,x),near:x=>psClosest(db,x),surely:psSurely,lang:LNG,before,searching:()=>setBusy('web')}):null).then(a=>finish(a||own),()=>finish(own))};
  useEffect(()=>{if(pending){ask(pending.q);clearPending()}},[pending]);
  useEffect(()=>{/* follow the conversation, but never scroll the page on an empty chat */if(!chat.msgs.length&&!busy)return;endRef.current&&endRef.current.scrollIntoView({block:'end',behavior:reduced()?'auto':'smooth'})},[chat.msgs.length,busy]);
  const newChat=()=>setCur('c'+Date.now());
@@ -1566,7 +1576,7 @@ function InPalestine({path,ready,style,compact,look}){
    <p className="soft" style=${{fontSize:13,margin:'0 0 4px'}}>The leaflet stays on the company's site. Strength and form can differ from yours.</p>
    ${lf.map(l=>html`<div key=${l.id} className="lp-row"><span><strong><bdi>${l.name}</bdi></strong><span className="muted" style=${{display:'block',fontSize:13,marginTop:2}}>${ar?l.company_ar:l.company}</span>${l.languages.includes('ar')&&html`<span className="muted" style=${{display:'block',fontSize:13}}>In Arabic and English</span>`}</span><a className="lf-open" href=${l.url} target="_blank" rel="noopener noreferrer" aria-label=${(ar?'افتح النشرة: ':'Open the leaflet: ')+l.name}>Open the leaflet (PDF)</a></div>`)}</div></details>`}
   ${m&&!full&&(m.avoid.length>0||m.cautions.length>0||m.side_effects.length>0||m.interactions.length>0)&&html`<button className="btn g" style=${{minHeight:44,padding:'0 4px'}} aria-expanded=${false} onClick=${()=>setMore(true)}>Warnings, side effects and interactions</button>`}
-  ${rows.length>0?html`<details key=${'p'+data.query} open=${data.named>0}><summary><span>${data.named>0?'Products with this name':'Products with this active ingredient'}</span><span className="muted">${count}</span></summary><div className="ps-body">
+  ${rows.length>0?html`<details key=${'p'+data.query} open=${data.named>0}><summary><span>${data.matched==='similar'?'Nearest name on the lists':data.named>0?'Products with this name':'Products with this active ingredient'}</span><span className="muted">${count}</span></summary><div className="ps-body">
    ${!data.named&&html`<p className="soft" style=${{fontSize:13,margin:'0 0 4px'}}>Strength and form can differ.</p>`}
    ${shown.map(p=>html`<div key=${p.id} className="lp-row"><${LocalPic} p=${locPic(lpics,p.id)} name=${p.name}/><span><strong><bdi>${p.name}</bdi></strong><span className="muted" style=${{display:'block',fontSize:13,marginTop:2}}>${[ar?p.form_ar:p.form,(ar&&p.company_ar)||p.company||p.agent&&(ar?'وكيله هنا: \u2068':'Sold here by ')+p.agent+(ar?'\u2069':'')].filter(Boolean).join(ar?'، ':', ')}</span></span>${p.origin==='local'&&html`<span className="chip c-mint">Made in Palestine</span>`}</div>`)}
    ${rows.length>top&&html`<button className="btn g" style=${{minHeight:44,padding:'0 4px'}} aria-expanded=${all} onClick=${()=>setAll(!all)}>${all?'Show fewer':'Show more products'}</button>`}<${LocalCredits} d=${lpics} rows=${shown}/></div></details>`

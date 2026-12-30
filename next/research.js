@@ -90,10 +90,10 @@ function write(found,q,groups,intents,ar,start=1){const n=ar?1:0,comma=ar?'، ':
 /* The Palestinian database */
 const SOUND={};for(const[a,b]of[['بپ','b'],['تطث','t'],['جغقكگخ','k'],['سصزش','s'],['دضذظ','d'],['فڤ','f'],['ل','l'],['م','m'],['ن','n'],['ر','r'],['ح','h']])for(const c of a)SOUND[c]=b;
 const sound=s=>[...s].map(c=>SOUND[c]||'').join('').replace(/(.)\1+/g,'$1');
-function medicineIn(q,db,find){const ws=q.match(/[\p{L}\d]+(?:[-'][\p{L}\d]+)*/gu)||[];
+function medicineIn(q,db,find){let read=null;/* the name a misspelled one was read as */const ws=q.match(/[\p{L}\d]+(?:[-'][\p{L}\d]+)*/gu)||[];
  const look=p=>{const n=norm(p);for(const x of[n,...['لل','بال','وال','ال','ل','ب','و'].filter(z=>n.startsWith(z)&&n.length>z.length+3).map(z=>n.slice(z.length))])if(db.names[x]!==undefined)return db.k[db.names[x]];
-  if(ARABIC.test(n)&&n.length>=6){const near=new Map();for(const[k,v]of Object.entries(db.names))if(ARABIC.test(k)&&Math.abs(k.length-n.length)<=2&&sound(k)===sound(n)&&ratio(k,n)>=.8)near.set(v,k);if(near.size===1)return db.k[[...near.keys()][0]]}return null};
- for(let size=Math.min(5,ws.length);size;size--)for(let i=0;i+size<=ws.length;i++){const p=ws.slice(i,i+size).join(' ');if(p.length<4||size===1&&(R.stopAr.has(norm(p))||R.stop.has(p.toLowerCase())))continue;const k=look(p);if(k)return{key:k,name:p,brand:null}}
+  if(ARABIC.test(n)&&n.length>=6){const near=new Map();for(const[k,v]of Object.entries(db.names))if(ARABIC.test(k)&&Math.abs(k.length-n.length)<=2&&sound(k)===sound(n)&&ratio(k,n)>=.8)near.set(v,k);if(near.size===1){read=[...near.values()][0];return db.k[[...near.keys()][0]]}}return null};
+ for(let size=Math.min(5,ws.length);size;size--)for(let i=0;i+size<=ws.length;i++){const p=ws.slice(i,i+size).join(' ');if(p.length<4||size===1&&(R.stopAr.has(norm(p))||R.stop.has(p.toLowerCase())))continue;read=null;const k=look(p);if(k)return{key:k,name:p,brand:null,read,typed:p}}
  const left=ws.filter(w=>!R.stopAr.has(norm(w))&&!R.stop.has(w.toLowerCase()));if(left.length<=4)for(const w of left)if(w.length>=4){const d=find(w);if(d&&d.key&&d.named){const brand=d.products[0].name.split(/[\s\d]/)[0];return{key:d.key,name:w,brand:ARABIC.test(w)?brand[0].toUpperCase()+brand.slice(1).toLowerCase():w}}}
  return null}
 function noticeLine(n,ar){const s=iso(ar?n.subject_ar:n.subject),what={recall:ar?'سحبت وزارة الصحة '+(n.every_batch?'كل تشغيلات':'تشغيلة من'):'The ministry recalled '+(n.every_batch?'every batch of':'a batch of'),safety:ar?'أرسلت وزارة الصحة تعميم سلامة عن':'The ministry sent a safety letter about',fake:ar?'حذّرت وزارة الصحة من عبوات مزيفة من':'The ministry warned about fake packs of',unsafe:ar?'حذّرت وزارة الصحة من منتج غير مسجل اسمه':'The ministry warned against an unregistered product,'}[n.kind];
@@ -125,7 +125,7 @@ const TALK=[[/^\s*(hi|hello|hey|good (morning|evening))\b.{0,25}$|^\s*(مرحب�
  [/^\s*(thanks?|thank you|thx)\b.{0,25}$|^\s*(شكرا|شكرًا|يسلمو|يعطيك العافية|مشكور)/i,"You're welcome. Ask me whenever you need to.",'العفو. اسألني متى احتجت.'],
  [/^\s*(who|what) are you|^\s*(مين انت|مين أنت|من أنت|من انت|شو بتعمل|شو بتقدر تعمل)/i,"I'm PharmaAssistant, a graduation project. I explain medicines from their labels and from Palestinian sources, and I look in medical references for what we do not have. I do not diagnose or give doses.",'أنا فارما أسيستنت، مشروع تخرج. أشرح الأدوية من نشراتها ومن مصادر فلسطينية، وأبحث في مراجع طبية عمّا ليس عندنا. لا أشخّص ولا أعطي جرعات.']];
 
-async function answer(q,{db,find,lang,before=null,searching=()=>{}}){prepare(db.rules);const ar=ARABIC.test(q)||lang==='ar'&&!/[a-z]{3}/i.test(q),L=ar?'ar':'en';
+async function answer(q,{db,find,near=()=>[],surely=()=>null,lang,before=null,searching=()=>{},note='',lang2=null}){prepare(db.rules);const ar=lang2?lang2==='ar':ARABIC.test(q)||lang==='ar'&&!(q.toLowerCase().match(/[a-z]+/g)||[]).some(w=>R.stop.has(w)),L=ar?'ar':'en';
  const groups=R.groups.filter(([,p])=>p.test(q)).map(([k])=>k),intents=R.intents.filter(([,p])=>p.test(q)).map(([k])=>k);
  const base={status:'answered',confidence:'medium',medicine:null,sources:[],candidates:[],warnings:[],follow_up:[],detected:{groups:[],intents}};
  if(R.urgent.test(q))return{...base,status:'urgent',mode:'safety',text:ar?'قد تكون هذه حالة طارئة. اتصل برقم الطوارئ المحلي الآن أو توجّه إلى أقرب قسم طوارئ. إذا كنت تفكر في إيذاء نفسك، اطلب المساعدة فورًا من شخص قريب منك أو من خدمات الطوارئ.':'This may be an emergency. Call your local emergency number now or go to the nearest emergency department. If you are thinking about harming yourself, please reach out right now to someone near you or to emergency services.'};
@@ -136,8 +136,9 @@ async function answer(q,{db,find,lang,before=null,searching=()=>{}}){prepare(db.
  if(R.available.test(q)){const name=without(R.availableStop);if(name.length>2){const d=find(name),t=d&&makers(d,name,ar);if(t)return{...own,confidence:'high',text:t}}}
  let m=medicineIn(q,db,find),plan=guess(q);const empty=!plan.medicine&&!plan.topic&&!plan.arabic,again=empty||/\b(it|its|this|that)\b/i.test(q)&&plan.topic===null;
  if(!m&&again&&before){m=before.m;plan=before.plan}
- const aspects=aspectsOf(q);
- if(m){const d=find(m.name)||{},info=d.medicine,text=info&&ownAnswer(m,d,q,groups,intents,ar);
+ const aspects=aspectsOf(q),left=(plan.arabic||plan.topic||'').split(' ').filter(Boolean),close=!m&&!again&&left.length&&left.length<=3?near(left.join(' ')):[],meant=surely(close);
+ if(meant&&!note){const typed=left.join(' '),r=await answer(meant.name+' '+q.split(/\s+/).filter(w=>!left.includes(w.replace(/[؟?.,،!]+$/,''))).join(' '),{db,find,lang:L,searching,lang2:L,note:ar?`فهمت «${typed}» على أنه ${iso(meant.name)}. إن كان غيره فاكتب الاسم كما هو على العلبة.`:`I read “${typed}” as ${meant.name}. If it is another medicine, type the name as it is on the pack.`});if(r)return r}
+ if(m){const d=find(m.name)||{},info=d.medicine;let text=info&&ownAnswer(m,d,q,groups,intents,ar);const told=note||m.read&&(ar?`فهمت «${m.typed}» على أنه «${m.read}». إن كان غيره فاكتب الاسم كما هو على العلبة.`:'');if(text&&told)text=told+'\n\n'+text;
   if(text){const has={uses:info.uses.length,side_effects:info.side_effects.length,warnings:info.avoid.length+info.cautions.length,interactions:info.interactions.length,storage:info.storage.length,pregnancy:info.pregnancy_category||info.breastfeeding||[...info.avoid,...info.cautions].some(f=>f.name==='Pregnancy')};
    let missing=aspects.filter(a=>!has[a]);if(!missing.length&&info.basis==='register'&&!aspects.length)missing=['side_effects','warnings'];
    const p={medicine:m.key.replace(/\+/g,' and '),topic:info.name,arabic:info.name_ar.replace(/\s*\(.*?\)/g,'')},res={...own,text,disclaimer:(info.basis==='us_label'?R.disclaimer.us:R.disclaimer.palestine)[L],before:{m,plan:p}};
@@ -148,5 +149,7 @@ async function answer(q,{db,find,lang,before=null,searching=()=>{}}){prepare(db.
  if(name.length>=4){const d=find(name);if(d&&d.notices.some(n=>n.about==='name'&&n.kind==='unsafe'))return{...own,confidence:'high',text:recallAnswer(d,name,ar)}}
  if(!plan.medicine&&!plan.topic&&!plan.arabic)return null;
  searching();const w=write(await gather(plan,L,aspects,false),q,groups,intents,ar);
- return w.text?{...base,mode:'web',text:w.text,sources:w.sources,disclaimer:R.disclaimer.web[L],before:{m:null,plan}}:null}
+ if(w.text)return{...base,mode:'web',text:w.text,sources:w.sources,disclaimer:R.disclaimer.web[L],before:{m:null,plan}};
+ if(close.length)return{...own,confidence:'low',follow_up:close.slice(0,4).map(n=>n.name),text:ar?'لم أجد هذا الاسم بالضبط. هذه أقرب الأسماء إليه، فاختر الموجود على علبتك:':'I did not find exactly that name. These are the nearest ones. Pick the one on your pack:'};
+ return{...base,status:'no_match',mode:'clarification',confidence:'low',text:ar?'بحثت في بياناتنا وفي المراجع الطبية ولم أجد جوابًا. جرّب اسم الدواء كما هو على العلبة، أو اكتب الموضوع بكلمات أخرى.':'I looked in our data and in medical references and found no answer. Try the name as it is on the pack, or put the topic in other words.'}}
 return{answer,guess:q=>guess(q),prepare}})();
