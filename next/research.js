@@ -5,7 +5,7 @@ window.PAResearch=(()=>{
 const ARABIC=/[\u0600-\u06FF]/,iso=s=>'\u2068'+s+'\u2069';
 let R=null;
 const rx=(p,f='i')=>new RegExp(p,f);
-function prepare(r){if(R)return;R={...r,aspects:Object.entries(r.aspects).map(([k,[a,h]])=>[k,rx(a),rx(h)]),explain:rx(r.explain),medical:rx(r.medical),amount:rx(r.amount),stop:new Set(r.stop),stopAr:new Set(r.stopAr),
+function prepare(r){if(R)return;R={...r,aspects:Object.entries(r.aspects).map(([k,[a,h]])=>[k,rx(a),rx(h)]),explain:rx(r.explain),medical:rx(r.medical),food:rx(r.food),notHealth:rx(r.notHealth),amount:rx(r.amount),stop:new Set(r.stop),stopAr:new Set(r.stopAr),
  urgent:rx(r.urgent),recalled:rx(r.recalled),recalledStop:new Set(r.recalledStop),available:rx(r.available),compare:rx(r.compare),availableStop:new Set(r.availableStop),groups:Object.entries(r.groups).map(([k,p])=>[k,rx(p)]),intents:Object.entries(r.intents).map(([k,p])=>[k,rx(p)]),
  terms:r.terms.map(([kind,term,p,en,ar])=>({kind,term,p:rx(p),en,ar})),label:Object.fromEntries(Object.entries(r.label).map(([k,p])=>[k,rx(p,k==='EXCEPT'||k==='PATIENTS'?'gi':k==='WARNING_TITLE'?'g':'i')]))}}
 const norm=s=>s.toLowerCase().replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
@@ -31,7 +31,7 @@ async function usLabel(name,sure=true){name=name.replace(/[^A-Za-z0-9 \-]/g,' ')
  const o=r.openfda||{},brand=(o.brand_name||[])[0],gen=(o.generic_name||[name])[0],title=brand&&brand.toLowerCase()!==gen.toLowerCase()?`${brand} (${gen.toLowerCase()})`:gen[0].toUpperCase()+gen.slice(1).toLowerCase();
  return{site:'openFDA',title,url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid='+r.set_id,text:'',language:'en',sections:r}}
 async function wikipedia(term,lang,aspects,sure){const api=`https://${lang}.wikipedia.org/w/api.php`,q={action:'query',format:'json',formatversion:'2',origin:'*',prop:'extracts|langlinks|info|pageprops',ppprop:'disambiguation',explaintext:'1',exsectionformat:'wiki',lllang:lang==='ar'?'en':'ar',inprop:'url'};
- const read=async o=>{const d=await get(at(api,{...q,...o}));return((d&&d.query&&d.query.pages)||[]).filter(p=>p.extract&&p.extract.length>=40&&!(p.pageprops&&'disambiguation'in p.pageprops)&&R.medical.test(p.extract.slice(0,900))).sort((a,b)=>(a.index||99)-(b.index||99))};
+ const read=async o=>{const d=await get(at(api,{...q,...o}));return((d&&d.query&&d.query.pages)||[]).filter(p=>p.extract&&p.extract.length>=40&&!(p.pageprops&&'disambiguation'in p.pageprops)&&!R.notHealth.test(p.extract.slice(0,160))&&(R.medical.test(p.extract.slice(0,R.lead))||(aspects.length||sure)&&R.food.test(p.extract.slice(0,R.lead)))).sort((a,b)=>(a.index||99)-(b.index||99))};
  /* the article of that name comes whole in one request; otherwise a search, and the page it finds */
  let page=(await read({titles:term,redirects:'1'}))[0];
  if(!page&&lang==='ar'&&term.startsWith('ال')&&!term.includes(' '))page=(await read({titles:term.slice(2),redirects:'1'}))[0];
@@ -156,5 +156,5 @@ async function answer(q,{db,find,near=()=>[],surely=()=>null,lang,before=null,se
  searching();const w=write(await gather(plan,L,aspects,false),q,groups,intents,ar);
  if(w.text)return{...base,mode:'web',text:w.text,sources:w.sources,disclaimer:R.disclaimer.web[L],before:{m:null,plan}};
  if(close.length)return{...own,confidence:'low',follow_up:close.slice(0,4).map(n=>n.name),text:ar?'لم أجد هذا الاسم بالضبط. هذه أقرب الأسماء إليه، فاختر الموجود على علبتك:':'I did not find exactly that name. These are the nearest ones. Pick the one on your pack:'};
- return{...base,status:'no_match',mode:'clarification',confidence:'low',title:ar?'لم أجد جوابًا.':'No answer found.',text:ar?'بحثت في بياناتنا وفي المراجع الطبية. أجاوب عن الأدوية والصحة: جرّب اسم الدواء كما هو على العلبة، أو اكتب الموضوع بكلمات أخرى.':'I looked in our data and in medical references. I answer about medicines and health: try the name as it is on the pack, or put the topic in other words.'}}
+ return{...base,status:'no_match',mode:'clarification',confidence:'low',title:ar?'لم أجد جوابًا طبيًا لهذا.':'No medical answer for this.',text:ar?'أجاوب على الأسئلة الطبية والدوائية فقط. اسألني عن دواء باسمه كما هو على العلبة، أو عن مرض أو عرض.':'I answer medical questions only. Ask about a medicine by its name on the pack, or about an illness or a symptom.'}}
 return{answer,guess:q=>guess(q),prepare}})();
