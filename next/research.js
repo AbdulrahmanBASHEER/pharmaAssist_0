@@ -6,7 +6,7 @@ const ARABIC=/[\u0600-\u06FF]/,iso=s=>'\u2068'+s+'\u2069';
 let R=null;
 const rx=(p,f='i')=>new RegExp(p,f);
 function prepare(r){if(R)return;R={...r,aspects:Object.entries(r.aspects).map(([k,[a,h]])=>[k,rx(a),rx(h)]),explain:rx(r.explain),medical:rx(r.medical),amount:rx(r.amount),stop:new Set(r.stop),stopAr:new Set(r.stopAr),
- urgent:rx(r.urgent),recalled:rx(r.recalled),recalledStop:new Set(r.recalledStop),available:rx(r.available),availableStop:new Set(r.availableStop),groups:Object.entries(r.groups).map(([k,p])=>[k,rx(p)]),intents:Object.entries(r.intents).map(([k,p])=>[k,rx(p)]),
+ urgent:rx(r.urgent),recalled:rx(r.recalled),recalledStop:new Set(r.recalledStop),available:rx(r.available),compare:rx(r.compare),availableStop:new Set(r.availableStop),groups:Object.entries(r.groups).map(([k,p])=>[k,rx(p)]),intents:Object.entries(r.intents).map(([k,p])=>[k,rx(p)]),
  terms:r.terms.map(([kind,term,p,en,ar])=>({kind,term,p:rx(p),en,ar})),label:Object.fromEntries(Object.entries(r.label).map(([k,p])=>[k,rx(p,k==='EXCEPT'||k==='PATIENTS'?'gi':k==='WARNING_TITLE'?'g':'i')]))}}
 const norm=s=>s.toLowerCase().replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
 const ratio=(a,b)=>{const t=Array(b.length+1).fill(0);for(const x of a){let d=0;for(let j=1;j<=b.length;j++){const u=t[j];t[j]=x===b[j-1]?d+1:Math.max(t[j],t[j-1]);d=u}}return a.length+b.length?2*t[b.length]/(a.length+b.length):0};
@@ -17,7 +17,7 @@ const aspectsOf=q=>R.aspects.filter(([,a])=>a.test(q)).map(([k])=>k),headed=k=>R
 const kept=new Map();
 async function get(url){if(kept.has(url))return kept.get(url);const stop=new AbortController(),t=setTimeout(()=>stop.abort(),9000);
  try{for(let i=0;i<2;i++){const r=await fetch(url,{signal:stop.signal,referrerPolicy:'no-referrer'});if(r.status===404){kept.set(url,null);return null}
-   const j=r.ok?await r.json():null;if(j&&!(j.error&&j.error.code)){kept.set(url,j);return j}if(!i)await new Promise(z=>setTimeout(z,700))}/* Wikipedia's search is sometimes too busy */
+   const j=r.ok?await r.json():null;if(j&&!(j.error&&j.error.code)){kept.set(url,j);return j}if(!i)await new Promise(z=>setTimeout(z,1100))}/* Wikipedia's search is sometimes too busy */
   return null}catch(e){return null}finally{clearTimeout(t)}}
 const at=(base,o)=>base+'?'+new URLSearchParams(o).toString();
 async function usLabel(name,sure=true){name=name.replace(/[^A-Za-z0-9 \-]/g,' ').trim();if(name.length<4)return null;
@@ -25,23 +25,25 @@ async function usLabel(name,sure=true){name=name.replace(/[^A-Za-z0-9 \-]/g,' ')
  const d=await get(at('https://api.fda.gov/drug/label.json',{search,limit:'8'}));if(!d||!d.results)return null;
  const alone=name.split(/\s+(?:and|with)\s+|\+|\//).length===1,low=name.toLowerCase();
  const rank=r=>{const o=r.openfda||{},n=[...(o.brand_name||[]),...(o.generic_name||[])].map(x=>x.toLowerCase());return (n.some(x=>x.includes(low))?0:100)+(alone&&(o.substance_name||[]).length!==1?10:0)-['indications_and_usage','adverse_reactions','drug_interactions','contraindications','warnings_and_cautions'].filter(k=>r[k]).length};
- const fit=r=>{const o=r.openfda||{},has=k=>(o[k]||[]).some(x=>x.toLowerCase().includes(low));return sure||has('generic_name')||has('substance_name')||(o.brand_name||[]).some(x=>x.toLowerCase()===low)};/* "migraine" is no medicine, though a brand is called Migraine Relief */
+ const fit=r=>{const o=r.openfda||{},is=k=>(o[k]||[]).some(x=>x.toLowerCase().startsWith(low));if(/homeopath|\bHPUS\b|\[hp_/i.test(JSON.stringify([r.purpose,r.indications_and_usage,r.active_ingredient,r.spl_unclassified_section,r.warnings,r.dosage_and_administration])))return false;
+  return sure||(o.substance_name||[]).length<3&&(is('generic_name')||is('substance_name')||(o.brand_name||[]).some(x=>x.toLowerCase()===low))};/* "migraine" is no medicine, though a brand is called Migraine Relief */
  const r=d.results.filter(fit).sort((a,b)=>rank(a)-rank(b))[0];if(!r||!/^[0-9a-f-]{36}$/i.test(r.set_id||''))return null;
  const o=r.openfda||{},brand=(o.brand_name||[])[0],gen=(o.generic_name||[name])[0],title=brand&&brand.toLowerCase()!==gen.toLowerCase()?`${brand} (${gen.toLowerCase()})`:gen[0].toUpperCase()+gen.slice(1).toLowerCase();
  return{site:'openFDA',title,url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid='+r.set_id,text:'',language:'en',sections:r}}
-async function wikipedia(term,lang,aspects,sure){const api=`https://${lang}.wikipedia.org/w/api.php`,q={action:'query',format:'json',formatversion:'2',origin:'*'};
- const show={prop:'extracts|langlinks|info|pageprops',ppprop:'disambiguation',exintro:'1',explaintext:'1',exlimit:'4',lllang:lang==='ar'?'en':'ar',inprop:'url'},pagesOf=d=>((d&&d.query&&d.query.pages)||[]).filter(p=>p.extract&&!(p.pageprops&&'disambiguation'in p.pageprops));
- const readable=p=>p.extract.length>=40&&R.medical.test(p.extract.slice(0,900));
- let pages=pagesOf(await get(at(api,{...q,titles:term,redirects:'1',...show}))).filter(readable);const exact=pages.length>0;/* the article of that name, and otherwise a search */
- if(!exact)pages=pagesOf(await get(at(api,{...q,generator:'search',gsrsearch:term,gsrlimit:'4',...show}))).sort((a,b)=>(a.index||99)-(b.index||99));
- const asked=words(term).map(w=>bareAl(norm(w)));
- const fits=p=>{const t=norm(p.title),ws=words(t).map(bareAl),start=norm(p.extract.slice(0,260));return asked.some(a=>t.includes(a)||start.includes(a)||ws.some(w=>ratio(a,w)>=.75))};
- for(const p of pages){const intro=p.extract;if(!readable(p)||!exact&&!sure&&!fits(p))continue;
-  const other=((p.langlinks||[]).find(l=>l.title)||{}).title||null;let text=intro;if(aspects.length){const more=await parts(api,q,p.pageid,aspects);if(more)text+='\n'+more}
-  return[{site:'Wikipedia',title:p.title,url:p.fullurl||`https://${lang}.wikipedia.org/?curid=${p.pageid}`,text,language:lang},lang==='ar'?other:p.title]}
- return[null,null]}
-async function parts(api,q,id,aspects){const d=await get(at(api,{...q,pageids:String(id),prop:'extracts',explaintext:'1',exsectionformat:'wiki'}));const text=((d&&d.query&&d.query.pages&&d.query.pages[0])||{}).extract||'';
- const cut=text.split(/^(={2,4})\s*(.+?)\s*\1\s*$/m),out=[];
+async function wikipedia(term,lang,aspects,sure){const api=`https://${lang}.wikipedia.org/w/api.php`,q={action:'query',format:'json',formatversion:'2',origin:'*',prop:'extracts|langlinks|info|pageprops',ppprop:'disambiguation',explaintext:'1',exsectionformat:'wiki',lllang:lang==='ar'?'en':'ar',inprop:'url'};
+ const read=async o=>{const d=await get(at(api,{...q,...o}));return((d&&d.query&&d.query.pages)||[]).filter(p=>p.extract&&p.extract.length>=40&&!(p.pageprops&&'disambiguation'in p.pageprops)&&R.medical.test(p.extract.slice(0,900))).sort((a,b)=>(a.index||99)-(b.index||99))};
+ /* the article of that name comes whole in one request; otherwise a search, and the page it finds */
+ let page=(await read({titles:term,redirects:'1'}))[0];
+ if(!page&&lang==='ar'&&term.startsWith('ال')&&!term.includes(' '))page=(await read({titles:term.slice(2),redirects:'1'}))[0];
+ if(!page){const asked=words(term).map(w=>bareAl(norm(w))),fits=p=>{const t=norm(p.title),ws=words(t).map(bareAl),start=norm(p.extract.slice(0,260));return asked.some(a=>t.includes(a)||start.includes(a)||ws.some(w=>ratio(a,w)>=.75))},few={exintro:'1',exlimit:'4'};
+  const some=await read({generator:'search',gsrsearch:term,gsrlimit:'4',...few});page=(some.length?some:await read({generator:'prefixsearch',gpssearch:term,gpslimit:'4',...few})).find(p=>sure||fits(p));
+  if(page&&aspects.length)page=(await read({pageids:String(page.pageid)}))[0]||page}
+ if(!page)return[null,null];
+ const cut=page.extract.split(/^(={2,4})\s*(.+?)\s*\1\s*$/m),other=((page.langlinks||[]).find(l=>l.title)||{}).title||null,more=parts(cut,aspects);
+ return[{site:'Wikipedia',title:page.title,url:page.fullurl||`https://${lang}.wikipedia.org/?curid=${page.pageid}`,text:tidy(cut[0])+(more?'\n'+tidy(more):''),language:lang},lang==='ar'?other:page.title]}
+/* names in other languages and how they are said */
+const tidy=t=>t.replace(/\s*\([^()]*(الإنجليزية|الإنكليزية|الانجليزية|باللاتينية|اليونانية|pronounced|\/[^()/]+\/|Latin:|Greek:)[^()]*\)/g,'').replace(/ {2,}/g,' ');
+function parts(cut,aspects){const out=[];
  for(const k of aspects){const heads=[];for(let i=1;i+2<cut.length;i+=3)if(headed(k).test(cut[i+1]))heads.push(cut[i].length);const top=Math.min(...heads);let taking=false;/* the main part, not a smaller one that mentions the word earlier */
   for(let i=1;i+2<cut.length;i+=3){const level=cut[i].length,head=cut[i+1],body=cut[i+2].split(/\s+/).join(' ').trim();if(taking&&level>top){out[out.length-1]+=' '+body;continue}taking=level===top&&headed(k).test(head);if(taking)out.push(head+': '+body)}}
  return[...new Set(out.map(x=>x.slice(0,1500)).filter(x=>x.length>40))].join('\n')}
@@ -54,7 +56,8 @@ function guess(q){if(ARABIC.test(q)){const latin=(q.match(/[A-Za-z][A-Za-z\-]{2,
  const ws=(q.match(/[A-Za-z][A-Za-z0-9\-]*/g)||[]).filter(w=>!R.stop.has(w.toLowerCase())&&w.length>2),phrase=ws.slice(0,4).join(' ')||null;return{medicine:ws.length<=2?phrase:null,topic:phrase}}
 async function gather(plan,lang,aspects,sure){let english=plan.medicine||plan.topic,arabic=null;
  if(plan.arabic&&(lang==='ar'||!english)){arabic=wikipedia(plan.arabic,'ar',aspects,sure);if(!english)english=(await arabic)[1]}
- const[label,first,second]=await Promise.all([english&&(plan.medicine||!plan.topic)?usLabel(plan.medicine||english,sure):null,arabic,english?wikipedia(english,'en',aspects,sure):null]);
+ const here=arabic&&(await arabic)[0];/* one article is enough, in the language of the question */
+ const[label,first,second]=await Promise.all([english&&(plan.medicine||!plan.topic)?usLabel(plan.medicine||english,sure):null,arabic,english&&!here?wikipedia(english,'en',aspects,sure):null]);
  return[label,first&&first[0],second&&second[0]].filter(Boolean)}
 
 /* Facts of a label, by the vocabulary of the Palestinian database */
@@ -134,6 +137,8 @@ async function answer(q,{db,find,near=()=>[],surely=()=>null,lang,before=null,se
  const own={...base,mode:'palestine',disclaimer:R.disclaimer.palestine[L]};
  if(R.recalled.test(q)){const name=without(R.recalledStop);if(name.length>2){const d=find(name);if(d&&(d.notices.length||d.matched))return{...own,confidence:'high',text:recallAnswer(d,name,ar),disclaimer:ar?'من تعاميم الإدارة العامة للصيدلة في وزارة الصحة الفلسطينية كما قُرئت في 2026-12-30. وليست نصيحة طبية.':"From the letters of the Palestinian Ministry of Health's pharmacy department, read on 2026-12-30. Not medical advice."}}}
  if(R.available.test(q)){const name=without(R.availableStop);if(name.length>2){const d=find(name),t=d&&makers(d,name,ar);if(t)return{...own,confidence:'high',text:t}}}
+ if(R.compare.test(q)){const two=[];for(const x of q.replace(/(^|\s)و(?=[\u0621-\u064a]{3})/g,' | ').split(/\||\s(?:and|vs\.?|versus|or|أو|او|بين|عن|و)\s|،|,/i)){const y=x&&medicineIn(x,db,find);if(y&&!two.some(z=>z.key===y.key))two.push(y)}
+  if(two.length>1){const text=two.slice(0,3).map(y=>{const d=find(y.name)||{};return d.medicine?ownAnswer(y,d,'',[],[],ar):null}).filter(Boolean);if(text.length>1)return{...own,text:text.join('\n\n')+'\n\n'+(ar?'المقارنة من نص المصادر فقط، ولا تعني أن أحدهما يحل محل الآخر. اسأل الصيدلي أيهما يناسبك.':'This compares what the sources say. It does not mean one can replace the other. Ask your pharmacist which suits you.')}}}
  let m=medicineIn(q,db,find),plan=guess(q);const empty=!plan.medicine&&!plan.topic&&!plan.arabic,again=empty||/\b(it|its|this|that)\b/i.test(q)&&plan.topic===null;
  if(!m&&again&&before){m=before.m;plan=before.plan}
  const aspects=aspectsOf(q),left=(plan.arabic||plan.topic||'').split(' ').filter(Boolean),close=!m&&!again&&left.length&&left.length<=3?near(left.join(' ')):[],meant=surely(close);
@@ -151,5 +156,5 @@ async function answer(q,{db,find,near=()=>[],surely=()=>null,lang,before=null,se
  searching();const w=write(await gather(plan,L,aspects,false),q,groups,intents,ar);
  if(w.text)return{...base,mode:'web',text:w.text,sources:w.sources,disclaimer:R.disclaimer.web[L],before:{m:null,plan}};
  if(close.length)return{...own,confidence:'low',follow_up:close.slice(0,4).map(n=>n.name),text:ar?'لم أجد هذا الاسم بالضبط. هذه أقرب الأسماء إليه، فاختر الموجود على علبتك:':'I did not find exactly that name. These are the nearest ones. Pick the one on your pack:'};
- return{...base,status:'no_match',mode:'clarification',confidence:'low',text:ar?'بحثت في بياناتنا وفي المراجع الطبية ولم أجد جوابًا. جرّب اسم الدواء كما هو على العلبة، أو اكتب الموضوع بكلمات أخرى.':'I looked in our data and in medical references and found no answer. Try the name as it is on the pack, or put the topic in other words.'}}
+ return{...base,status:'no_match',mode:'clarification',confidence:'low',title:ar?'لم أجد جوابًا.':'No answer found.',text:ar?'بحثت في بياناتنا وفي المراجع الطبية. أجاوب عن الأدوية والصحة: جرّب اسم الدواء كما هو على العلبة، أو اكتب الموضوع بكلمات أخرى.':'I looked in our data and in medical references. I answer about medicines and health: try the name as it is on the pack, or put the topic in other words.'}}
 return{answer,guess:q=>guess(q),prepare}})();

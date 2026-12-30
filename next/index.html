@@ -564,7 +564,7 @@ body:not(.moved) .top{background:none;backdrop-filter:none}
 <!-- Framer Motion (optional): page transitions, the sliding nav and tab underline, the accordion, toasts and list reveals.
      If it fails to load, the app keeps its CSS motion. -->
 <script src="https://cdn.jsdelivr.net/npm/framer-motion@11.18.2/dist/framer-motion.js"></script>
-<script src="research.js?4"></script>
+<script src="research.js?5"></script>
 <script>
 {
 const {useState,useEffect,useMemo,useRef,useContext} = React;
@@ -942,7 +942,7 @@ const LocalPic=({p,name})=>{const [bad,setBad]=useState(false);const has=p&&!bad
 const LocalCredits=({d,rows})=>{const seen=[...new Set(rows.map(r=>locPic(d,r.id)).filter(Boolean))];if(!seen.length)return null;const ar=LNG==='ar',bj=seen.some(x=>!x.l),wk=seen.filter(x=>x.l);
  return html`<p className="muted lp-cred"><span>Pictures show the brand. The strength, form and pack you buy can differ.</span> ${bj&&html`<${Out} h="https://beitjalapharma.com/">${ar?'صور شركة بيت جالا لصناعة الأدوية':'Pictures by Beit Jala Pharmaceutical Co.'}</${Out}>`}${wk.length>0&&html`<span>${bj?(ar?'، و':', '):''}${ar?'صور ويكيميديا كومنز: ':'Wikimedia Commons: '}${wk.map((x,i)=>html`<span key=${x.u}>${i?(ar?'، ':', '):''}<${Out} h=${x.p}><bdi>${x.by} (${x.l})</bdi></${Out}></span>`)}</span>`}</p>`};
 /* The public demo has no server. It searches a saved copy of the Palestinian database (k/psdb.json) by the same rules as services/palestine.py. */
-let PSDB=null,psWait=null;const psLoad=()=>PSDB?Promise.resolve(PSDB):psWait||(psWait=fetch('k/psdb.json?3').then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;
+let PSDB=null,psWait=null;const psLoad=()=>PSDB?Promise.resolve(PSDB):psWait||(psWait=fetch('k/psdb.json?4').then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;
   j.R=j.P.map(p=>{const w=psPlain(p[1]).split(' '),f=w.find(x=>x.length>=3&&/^[a-z]+$/.test(x))||'';return{p,plain:w.join(' '),first:f,snd:psSound(f)}});return PSDB=j}).catch(()=>{psWait=null;return null}));
 const usePsDb=on=>{const [d,setD]=useState(PSDB);useEffect(()=>{if(!on||PSDB)return;let go=true;psLoad().then(j=>{if(j&&go)setD(j)});return()=>{go=false}},[on]);return d};
 const PS_BEYOND=/سحب|تشغيل|مزيف|recall|withdrawn|كيف (يعمل|بشتغل)|how does|mechanism|ليش|لماذا|why |الفرق|difference/i;
@@ -976,7 +976,7 @@ function psClosest(db,text){const ws=psPlain(text).split(' ').filter(Boolean),wh
  const ar=PS_AR.test(whole),brands=db.B||(db.B=[...new Map(db.R.filter(r=>r.first.length>=4&&r.p[2]>=0).map(r=>[r.first,r])).values()]),best=new Map();
  for(const w of new Set([whole,...ws.filter(x=>x.length>=4)])){const code=psSound(w),let1=psLetters(w);if(ar&&code.length<3)continue;
   for(const r of brands){if(Math.abs(r.first.length-w.length)>4)continue;let s=ar?(psRatio(code,r.snd)+psAlike(w,r.first))/2:Math.max(psRatio(w,r.first),psRatio(let1,psLetters(r.first)));s*=.6+.4*w.length/whole.length;if(s>=.74&&s>(best.get(r.first)||{s:0}).s)best.set(r.first,{s,first:r.first,k:r.p[2],name:r.first[0].toUpperCase()+r.first.slice(1)})}}
- const list=[...best.values()].sort((a,b)=>b.s-a.s).slice(0,5);return list.filter(x=>x.s>=list[0].s-.12)}
+ const list=[...best.values()].sort((a,b)=>b.s-a.s).slice(0,5);return list.length&&list[0].s>=.8?list.filter(x=>x.s>=list[0].s-.12):[]}
 const psSurely=l=>l.length&&l[0].s>=.88&&l.slice(1).every(n=>n.k===l[0].k||n.s<=l[0].s-.06)?l[0]:null;
 function psAnswer(db,query,key,named,how,limit=24){
  const typed=psPlain(query),kn=key>=0?db.k[key]:null,K=key>=0?db.K[key]:{},parts=new Set((kn||'').split('+')),ids=new Set(named.map(r=>r.p[0])),others=key>=0?db.R.filter(r=>r.p[2]===key&&!ids.has(r.p[0])):[],rows=[...named,...others];
@@ -1683,7 +1683,7 @@ function LiveAns({a,q,go,ask,fb,setFb}){
  const {user,lang}=useApp();const [copied,setCopied]=useState(false);const [sent,setSent]=useState('');
  if(a.status==='error')return html`<div role="alert" className="warn w-red"><span><strong>No answer this time.</strong> ${a.text}</span></div>`;
  if(a.status==='urgent')return html`<div role="alert" className="warn w-red">${WarnIcon}<div style=${{fontSize:15}}><${Para} text=${a.text}/></div></div>`;
- if(a.status==='no_match')return html`<div className="warn w-amb"><div><strong>${a.ai_busy?'The AI is busy.':'No approved match.'}</strong> ${a.text}<div style=${{marginTop:10}}><button className="btn s" style=${{minHeight:44,fontSize:13}} onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
+ if(a.status==='no_match')return html`<div className="warn w-amb"><div><strong>${a.ai_busy?'The AI is busy.':a.title||'No approved match.'}</strong> ${a.text}<div style=${{marginTop:10}}><button className="btn s" style=${{minHeight:44,fontSize:13}} onClick=${()=>go('search')}>Search medicines</button></div></div></div>`;
  if(a.status==='needs_selection'||a.status==='needs_confirmation'){const pick=a.status==='needs_selection';
   return html`<article className="ans"><div className="muted" style=${{display:'flex',gap:8,alignItems:'center',fontSize:12,marginBottom:10,flexWrap:'wrap'}}>${pick?'Several approved products match':'Closest approved names'}<span className=${'chip '+(pick?'c-blu':'c-amb')} style=${{marginInlineStart:'auto'}}>${pick?'Pick your product':'Low confidence'}</span></div>
    <p className="soft" style=${{margin:'0 0 12px',fontSize:15}}>${a.text}</p>
