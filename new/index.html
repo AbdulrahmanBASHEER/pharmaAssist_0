@@ -573,6 +573,7 @@ if(location.hash||q.has('q')||seen||!document.createElement('canvas').getContext
 <!-- Framer Motion (optional): page transitions, the sliding nav and tab underline, the accordion, toasts and list reveals.
      If it fails to load, the app keeps its CSS motion. -->
 <script src="https://cdn.jsdelivr.net/npm/framer-motion@11.18.2/dist/framer-motion.js"></script>
+<script src="server.js?2"></script>
 <script src="research.js?15"></script>
 <script src="photo.js?2"></script>
 <script>
@@ -621,6 +622,7 @@ const AR={
  'It looks like a box we learned:':'تشبه علبة تعلمناها:','Choose it only if this name is on your box.':'اختره فقط إذا كان هذا الاسم مكتوبًا على علبتك.','Box photos to review':'صور علب للمراجعة','Added from a photo':'أُضيف من صورة','We know this name from a photo of its box that our team checked.':'نعرف هذا الاسم من صورة علبته بعد أن راجعها فريقنا.',
  'Confirm your email':'أكّد بريدك الإلكتروني','We sent a six-digit code to this address. The account works after you type it here.':'أرسلنا رمزًا من ستة أرقام إلى هذا البريد. يعمل الحساب بعد أن تكتب الرمز هنا.','Code':'الرمز','Confirm':'تأكيد','Send a new code':'أرسل رمزًا جديدًا','Use another email':'استخدم بريدًا آخر','One step left':'بقيت خطوة واحدة',
  'The code proves the address is yours, so nobody can open an account with your email.':'يثبت الرمز أن البريد لك، فلا يستطيع أحد فتح حساب ببريدك.','Type the six digits from the email.':'اكتب الأرقام الستة الموجودة في الرسالة.','Email confirmed. Your account is ready.':'تأكد بريدك، وحسابك جاهز.',
+ 'The server is waking up. This takes about a minute.':'الخادم يستيقظ الآن. يحتاج ذلك إلى دقيقة تقريبًا.','The server is waking up. This takes about a minute. The button works after that.':'الخادم يستيقظ الآن. يحتاج ذلك إلى دقيقة تقريبًا، وبعدها يعمل الزر.','The server is ready. You can create an account now.':'الخادم جاهز. يمكنك إنشاء حساب الآن.',
  "The code could not be emailed. It is in the server's black window.":'لم يُرسل الرمز بالبريد. تجده في الشاشة السوداء التي يعمل فيها الخادم.','Type the six-digit code here. The account works after that.':'اكتب هنا الرمز المكوّن من ستة أرقام، وبعدها يعمل الحساب.','This public page is a demo: no account is made here and no email is sent.':'هذه الصفحة العامة تجريبية: لا يُنشأ فيها حساب ولا تُرسل رسائل.',
  'That code is not right. Check the email and try again.':'الرمز غير صحيح. تأكد من الرسالة وحاول مرة أخرى.','This code no longer works. Ask for a new one.':'لم يعد هذا الرمز يعمل. اطلب رمزًا جديدًا.','The code could not be emailed. Check the address, or try again shortly.':'لم نتمكن من إرسال الرمز. تأكد من البريد أو حاول بعد قليل.','Too many photos are waiting for review':'صور كثيرة تنتظر المراجعة. حاول لاحقًا.',
  'Not on the Palestinian lists':'ليس في القوائم الفلسطينية','Active ingredient:':'المادة الفعالة:','We have not confirmed its active ingredient from a source. Read it on the box, and ask your pharmacist before you take it.':'لم نتأكد من مادته الفعالة من مصدر موثوق. اقرأها على العلبة، واسأل الصيدلي قبل أن تتناوله.','Israeli list':'القائمة الإسرائيلية','We did not find it on the lists of the Palestinian Ministry of Health. It is on the Israeli ministry\'s list of prescription medicines.':'لم نجده في قوائم وزارة الصحة الفلسطينية. هو في قائمة أدوية الوصفات في وزارة الصحة الإسرائيلية.','The card above shows what we know about it. Ask your pharmacist for its leaflet.':'تعرض البطاقة أعلاه ما نعرفه عنه. اطلب نشرته من الصيدلي.','This medicine in Palestine':'هذا الدواء في فلسطين','Controlled medicine':'دواء مراقب','From the Ministry of Health':'من وزارة الصحة','Batch number:':'رقم التشغيلة:','Batch numbers:':'أرقام التشغيلات:','Compare it with the number on your box. If it is the same, do not use it and take it back to the pharmacy.':'قارنه بالرقم المطبوع على علبتك. إذا كان نفسه فلا تستعمله وأعده إلى الصيدلية.','If you have it at home, ask your pharmacist about another one.':'إذا كان عندك في البيت فاسأل الصيدلي عن بديل له.','The batch numbers are in the letter. Ask your pharmacist about your box.':'أرقام التشغيلات في كتاب الوزارة. اسأل الصيدلي عن علبتك.','Buy it only from a licensed pharmacy, and ask the pharmacist to check the box.':'اشتره من صيدلية مرخصة فقط، واطلب من الصيدلي فحص العلبة.','It is not registered as a medicine here. Do not take it, and tell your doctor if you did.':'هذا المنتج غير مسجل كدواء عندنا. لا تتناوله، وأخبر طبيبك إذا كنت تناولته.','Ask your doctor or pharmacist what it means for you. Do not stop your medicine on your own.':'اسأل طبيبك أو الصيدلي ماذا يعني ذلك لك. لا توقف دواءك من نفسك.','Open the ministry\'s letter':'افتح كتاب الوزارة','Dispensed only with a special prescription':'يُصرف بوصفة خاصة فقط','The pharmacy gives it only with the ministry\'s unified prescription, within five days of its date.':'لا تصرفه الصيدلية إلا بالوصفة الطبية الموحدة من الوزارة، وخلال خمسة أيام من تاريخها.','Do not share it, and do not stop it suddenly without your doctor.':'لا تعطه لغيرك، ولا توقفه فجأة دون الرجوع إلى طبيبك.','The ministry\'s instructions (PDF)':'تعليمات الوزارة (PDF)','Travelling with it (PDF)':'السفر ومعك هذا الدواء (PDF)','No Palestinian source we read covers it. This comes from the US label of the same ingredient, so advice for your product can differ.':'لم نجده في مصدر فلسطيني. هذه المعلومات من النشرة الأمريكية للمادة نفسها، وقد تختلف الإرشادات لمنتجك.','Open the US label':'افتح النشرة الأمريكية','It has more than one active ingredient. See each:':'فيه أكثر من مادة فعالة. اطلع على كل واحدة:','Older letters, and other products with it':'كتب أقدم، ومنتجات أخرى فيها المادة نفسها','From the ministry for patients':'من وزارة الصحة للمرضى','Report a side effect to the ministry':'بلّغ الوزارة عن أثر جانبي','Giving medicine to your child (booklet, Arabic)':'كيف تعطين الدواء لطفلك (كتيّب)','Medicines in pregnancy and breastfeeding (booklet, Arabic)':'الأدوية في الحمل والرضاعة (كتيّب)','Your medicines in Ramadan (booklet, Arabic)':'دواؤك في رمضان (كتيّب)','Essential medicine':'دواء أساسي','Used for:':'يُستعمل في:','Who should not take it':'موانع الاستعمال','Take care with':'احتياطات','Possible side effects':'آثار جانبية محتملة','May interact with':'قد يتداخل مع','Pregnancy and breastfeeding':'الحمل والرضاعة','Pregnancy category in the formulary (the old US letters):':'فئة الحمل في الدليل (التصنيف الأمريكي القديم):','Ask your doctor before taking any medicine while pregnant or breastfeeding.':'اسألي الطبيب قبل أخذ أي دواء أثناء الحمل أو الرضاعة.','How to store it':'طريقة الحفظ','Products with this active ingredient':'منتجات بنفس المادة الفعالة','Strength and form can differ.':'قد يختلف التركيز والشكل.','Made in Palestine':'صناعة فلسطينية','Show more products':'عرض منتجات أكثر','We found no product with it on the ministry\'s lists. Ask a pharmacist whether it is available.':'لم نجد منتجًا يحتويه في قوائم وزارة الصحة. اسأل الصيدلي إن كان متوفرًا.','From Palestinian studies':'من دراسات فلسطينية','Sources:':'المصادر:','Sorted by software, not reviewed by a pharmacist yet.':'رُتبت المعلومات آليًا، ولم يراجعها صيدلي بعد.','National formulary, leaflets and ministry lists':'الدليل الوطني والنشرات وقوائم الوزارة',
@@ -750,11 +752,11 @@ const base = m => m.uses ? m : byId[m.ref];
 
 /* ---------- Live API: used when the PharmaAssistant backend answers /api/health, demo data otherwise ----------
    Served by the backend (http://localhost:8000/prototype/) it uses the same origin.
-   Elsewhere, point it at an API with ?api=http://localhost:8000, or force the demo data with ?demo. */
+   Elsewhere server.js says which server there is, and ?demo forces the demo data. */
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 const QS=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams()}})();
-const API_BASE=(QS.get('api')||'').replace(/\/+$/,'');
-const FORCE_DEMO=QS.has('demo');
+const API_BASE=window.PA_API||'';/* server.js. A server elsewhere sleeps when nobody uses it: until it answers, the page works with its demo data */
+const FORCE_DEMO=QS.has('demo')&&!API_BASE;
 const tabStore={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
 let KEEP=!!store.get('pa.token');let TOKEN=store.get('pa.token')||tabStore.get('pa.token');
 const setToken=(t,keep=KEEP)=>{TOKEN=t||null;KEEP=keep;store.set('pa.token',keep?TOKEN:null);tabStore.set('pa.token',keep?null:TOKEN)};
@@ -1884,17 +1886,18 @@ const GX_BG={__html:[[180,150,560,150,-38,'a'],[1130,60,620,170,-38,'b'],[760,47
 const GlassBg=()=>html`<svg className="gx-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" dangerouslySetInnerHTML=${GX_BG}></svg>`;
 const inWindow=t=>/black window/.test(t||'');
 function Auth({mode,go,setRole,setDemoUser,chats}){
- const {live,signIn,lang,health}=useApp();const [wait,setWait]=useState(null);const [left,setLeft]=useState(0);/* the address that waits for its code */
+ const {live,signIn,lang,health,waking}=useApp();const [wait,setWait]=useState(null);const [left,setLeft]=useState(0);/* the address that waits for its code */
  useEffect(()=>{if(!left)return;const t=setTimeout(()=>setLeft(left-1),1000);return()=>clearTimeout(t)},[left]);
  const [m,setM]=useState(mode||'login');const [err,setErr]=useState('');const [sent,setSent]=useState(false);const [busy,setBusy]=useState(false);
  const submit=async e=>{e.preventDefault();const f=new FormData(e.target);setErr('');
   const email=(f.get('email')||'').trim(),password=f.get('pw')||'';
   if(!/^\S+@\S+\.\S+$/.test(email)){setErr('Enter a valid email address.');return}
-  if(m==='forgot'){if(!live){setSent(true);return}setBusy(true);
+  if(m==='forgot'){if(!live&&!API_BASE){setSent(true);return}setBusy(true);
    try{await api('/api/auth/forgot-password',{method:'POST',auth:false,body:{email}});setSent(true)}catch(x){setErr(errText(x))}setBusy(false);return}
   if(password.length<8){setErr('Password must be at least 8 characters.');return}
   if(m==='signup'&&password!==f.get('confirm')){setErr('Passwords do not match.');return}
   if(m==='signup'&&!f.get('agree')){setErr('Please confirm you understand this is general information.');return}
+  if(!live&&API_BASE){setErr(waking?'The server is waking up. This takes about a minute.':'The PharmaAssistant API could not be reached.');return}
   if(!live){setDemoUser(u=>({...u,email,display_name:(f.get('name')||'').trim()||email.split('@')[0].replace(/^./,c=>c.toUpperCase())}));setRole('registered');go('dashboard',{toast:m==='signup'?`Account created. ${chats.length} guest conversation${chats.length===1?'':'s'} saved.`:'Signed in.'});return}
   setBusy(true);
   try{const r=await api(m==='signup'?'/api/auth/register':'/api/auth/login',{method:'POST',auth:false,body:m==='signup'?{email,password,display_name:((f.get('name')||'').trim()||email.split('@')[0]).slice(0,80),language:lang}:{email,password}});
@@ -1933,7 +1936,8 @@ function Auth({mode,go,setRole,setDemoUser,chats}){
    <div className="gx-edge" aria-hidden="true"><div className="gx-pane"></div></div>
    <div className="gx-form">
     <header className="auth-head"><h1 id="auth-title" ref=${title} tabIndex="-1">${head[0]}</h1><p>${head[1]}</p></header>
-    ${!live&&m!=='login'&&html`<div className="warn w-amb" style=${{marginBottom:14}}>This public page is a demo: no account is made here and no email is sent.</div>`}
+    ${!live&&waking&&html`<div role="status" className="warn w-amb" style=${{marginBottom:14}}>The server is waking up. This takes about a minute. The button works after that.</div>`}
+    ${!live&&!API_BASE&&m!=='login'&&html`<div className="warn w-amb" style=${{marginBottom:14}}>This public page is a demo: no account is made here and no email is sent.</div>`}
     <form className="auth-form" onSubmit=${submit} noValidate>
      ${m==='signup'&&html`<label className="auth-label">Full name<span className="gx-in"><${Ic} n="user"/><input name="name" className="field" placeholder="Enter your full name" autoComplete="name"/></span></label>`}
      <label className="auth-label">Email address<span className="gx-in"><${Ic} n="mail"/><input name="email" type="email" className="field" placeholder="you@example.com" autoComplete="email"/></span></label>
@@ -1943,7 +1947,7 @@ function Auth({mode,go,setRole,setDemoUser,chats}){
      ${m==='signup'&&html`<label className="auth-check" style=${{alignItems:'flex-start'}}><input name="agree" type="checkbox" style=${{marginTop:3,flex:'none'}}/><span>I understand PharmaAssistant provides general information and does not replace a doctor or pharmacist.</span></label>`}
      ${err&&html`<div role="alert" className="warn w-red auth-error">${err}</div>`}
      ${sent&&html`<div role="status" className="chip c-mint auth-success">If an account exists for that email, a reset link is on its way. It works once, for 30 minutes. Check your spam folder if it doesn't arrive.</div>`}
-     <button className="btn p auth-primary" disabled=${busy}>${{login:'Sign in',signup:'Create account',forgot:'Send reset link'}[m]}</button>
+     <button className="btn p auth-primary" disabled=${busy||!live&&waking}>${{login:'Sign in',signup:'Create account',forgot:'Send reset link'}[m]}</button>
     </form>
     ${m==='login'&&html`<button className="auth-link guest-link" onClick=${()=>go('assistant')}>Continue as guest</button>`}
     ${m==='forgot'&&html`<button className="auth-link guest-link" onClick=${()=>changeMode('login')}>Back to sign in</button>`}
@@ -2068,9 +2072,14 @@ function App(){
  const signOut=()=>{setToken(null);setUser(null);setSavedIds([]);setChats(cs=>cs.filter(c=>!c.remote));setCur('c'+Date.now())};
  const toggleSave=(id,name)=>{const on=savedIds.includes(id);
   api(on?'/api/me/saved-medicines/'+id:'/api/me/saved-medicines',on?{method:'DELETE'}:{method:'POST',body:{medicine_id:id}}).then(()=>{refreshSaved();toast(on?'Removed from saved medicines.':(name||'Medicine')+' saved.')},e=>toast(errText(e)))};
+ const [waking,setWaking]=useState(false);
  useEffect(()=>{if(FORCE_DEMO){setLive(false);return}
-  api('/api/health',{auth:false}).then(h=>{const ok=!!h&&h.status==='ok'&&h.published_medicines>0;setHealth(h);setLive(ok);
-   if(ok){setQ(v=>v==='panadoll'?'ibuprofn':v==='بنادول'?'بروفين':v);if(TOKEN)api('/api/me').then(loadUser,e=>{if(e.status===401)setToken(null)})}},()=>setLive(false))},[]);
+  let off=false,tries=0,late=false;const slow=API_BASE?setTimeout(()=>{late=true;setLive(false);setWaking(true)},2500):0;
+  const ask=first=>(first||api('/api/health',{auth:false})).then(h=>{if(off)return;clearTimeout(slow);const ok=!!h&&h.status==='ok'&&h.published_medicines>0;setHealth(h);setLive(ok);setWaking(false);
+   if(ok&&late)toast('The server is ready. You can create an account now.');
+   if(ok){setQ(v=>v==='panadoll'?'ibuprofn':v==='بنادول'?'بروفين':v);if(TOKEN)api('/api/me').then(loadUser,e=>{if(e.status===401)setToken(null)})}},()=>{if(off)return;if(!API_BASE){setLive(false);return}
+   if(++tries<20)setTimeout(()=>ask(),6000);else{setLive(false);setWaking(false)}});
+  ask(window.PA_WAKE);return()=>{off=true;clearTimeout(slow)}},[]);
  const go=(r,o={})=>{const old=location.hash.slice(1).split('?')[0]||'home';if(document.startViewTransition&&!reduced()&&old!==r&&!document.hidden){document.querySelectorAll('[data-pack]').forEach(e=>{const k=e.firstElementChild;if(k&&!k.classList.contains('big'))k.style.viewTransitionName=r==='details'&&o.id&&e.dataset.pack===String(o.id)?'pack-hero':''});const v=document.startViewTransition(()=>ReactDOM.flushSync(()=>go1(r,o)));v.ready.catch(()=>{});v.finished.catch(()=>{})}else go1(r,o)};
  const go1=(r,o={})=>{setP(o);if(o.id)setLastId(o.id);if(o.ask)setPending({q:o.ask,mid:o.mid});if(o.cur)setCur(o.cur);if(o.fresh)setCur('c'+Date.now());if(o.toast)toast(o.toast);if(location.hash.slice(1)!==r)location.hash=r;if(r!=='reset'&&location.hash.includes('token='))location.hash=r;setRoute(r);window.scrollTo({top:0,behavior:'instant'})};
  /* a name or a question typed on the opening page arrives here */
@@ -2084,7 +2093,7 @@ function App(){
   password:(current_password,new_password)=>api('/api/me/password',{method:'POST',body:{current_password,new_password}}).then(r=>signIn(r)),
   remove:password=>api('/api/me',{method:'DELETE',body:{password}}).then(signOut)}
   :{demo:true,user:role==='guest'?null:demoUser,patch:b=>{setDemoUser(u=>({...u,...b}));return Promise.resolve()},signOut:()=>setRole('guest'),remove:()=>{setRole('guest');return Promise.resolve()}};
- const ctx={live:isLive,checking:live===null,health,user,setUser,savedIds,toggleSave,refreshSaved,signIn,signOut,lang};
+ const ctx={live:isLive,checking:live===null,waking,health,user,setUser,savedIds,toggleSave,refreshSaved,signIn,signOut,lang};
  let page;
  if(route==='home')page=html`<${Home} t=${t} go=${go} setQ=${setQ} lang=${lang}/>`;
  else if(route==='search')page=html`<${Search} q=${q} setQ=${setQ} go=${go}/>`;
