@@ -55,6 +55,7 @@ quetiapin=quetiapine tolanaftate=tolnaftate polymaltose=polymaltose polymatose=p
 """.split())
 # Names only the US labels use -> the international name
 SAME |= dict(pair.split("=") for pair in """
+cysteamine=mercaptamine dalfampridine=fampridine leuprorelin=leuprolide beclometasone=beclomethasone gadoteric=gadoterate
 meperidine=pethidine phytonadione=phytomenadione succinylcholine=suxamethonium isoproterenol=isoprenaline calcipotriene=calcipotriol
 torsemide=torasemide valacyclovir=valaciclovir ursodiol=ursodeoxycholic leucovorin=folinate methylergonovine=methylergometrine meclozine=meclizine
 pancrelipase=pancreatin benzathin=benzathine dicycloverine=dicyclomine trihexyphenidil=trihexyphenidyl tretinoine=tretinoin

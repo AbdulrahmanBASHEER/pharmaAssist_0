@@ -3,8 +3,9 @@
 
     DATABASE_URL=postgresql://... python database/palestine/build_demo.py
 
-Writes `frontend/prototype/k/psdb.json`. Run it after `data/palestine` or the rules in `research.py` and
-`label_facts.py` change, on a database that has loaded the new files (the backend does that when it starts)."""
+Writes `frontend/prototype/k/psdb.json`, and the names that a photo of a box can carry in
+`frontend/prototype/photo/names.json`. Run it after `data/palestine`, `data/israel` or the rules in `research.py`,
+`label_facts.py` and `box_text.py` change, on a database that has loaded the new files (the backend does that when it starts)."""
 
 import gzip
 import json
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 os.environ.setdefault("JWT_SECRET", "not used by this script, only required")
 from app.services import arabic_terms as at                                            # noqa: E402
-from app.services import assistant, label_facts, research                              # noqa: E402
+from app.services import assistant, box_text, label_facts, research                              # noqa: E402
 from app.services import palestine as ps                                               # noqa: E402
 from app.services.medicine_keys import SAME, key_of                                    # noqa: E402
 from app.services.names import normalize, ordinary_words                                               # noqa: E402
@@ -73,6 +74,8 @@ def medicine(c, key: str, term: Index) -> dict:
             d["m"]["breastfeeding"] = term([m["breastfeeding"]["name"], m["breastfeeding"]["name_ar"]])
         if m["birzeit_manual"]:
             d["z"] = 1
+    else:
+        d["n"] = ps._names_of(c, key)
     if strict := ps.controlled(c, key, ""):
         d["c"] = strict
     if parts := ps.components(c, key):
@@ -86,6 +89,13 @@ def medicine(c, key: str, term: Index) -> dict:
     return d
 
 
+def box_names(c) -> dict:
+    """What `box_text.read` looks names up in, for the same reading in the browser (photo.js)."""
+    known, keys = box_text.vocabulary(c), Index()
+    return {"brands": {word: [[keys(k) for k in sorted(name.keys)], int(name.here), *([name.shown] if name.shown.lower() != word else [])] for word, name in sorted(known.brands.items())}, "ingredients": dict(sorted(known.ingredients.items())),
+            "keys": keys, "packaging": sorted(box_text.PACKAGING), "never": sorted(box_text._NEVER), "rarely": sorted(box_text._RARELY), "ordinary": " ".join(sorted(ordinary_words()))}
+
+
 def main() -> None:
     c = psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
     term, company, agent, form = Index(), Index(), Index(), Index()
@@ -95,7 +105,7 @@ def main() -> None:
     place = {k: i for i, k in enumerate(keys)}
     medicines = [medicine(c, k, term) for k in keys]
     rows = [[p["id"], p["name"].replace("\u200e", ""), place.get(p["ingredient_key"], -1), company([p["company"], p["company_ar"]] if p["company"] else None), agent(p["agent"]),
-             form([p["form"], p["form_ar"]] if p["form"] else None), (p["origin"] == "local") * 1 + p["registered"] * 2 + p["listed"] * 4] for p in sorted(products, key=ps._order)]
+             form([p["form"], p["form_ar"]] if p["form"] else None), (p["origin"] == "local") * 1 + p["registered"] * 2 + p["listed"] * 4 + (p["origin"] == "israel") * 8] for p in sorted(products, key=ps._order)]
     notices = [{"id": n["notice"], "published": n["published"].isoformat(), "kind": n["kind"], "subject": n["subject_en"], "subject_ar": n["subject_ar"], "batches": n["batches"],
                 "every_batch": n["every_batch"], "company": n["company"], "company_ar": n["company_ar"], "url": n["url"], "b": n["brands"], "k": n["ingredient_keys"]}
                for n in c.execute("SELECT * FROM palestine.notices ORDER BY published DESC, notice").fetchall()]
@@ -127,6 +137,9 @@ def main() -> None:
                        "cx": {r["ingredient_key"]: {"ingredient": r["ingredient_key"], "ingredient_ar": r["name_ar"], "level": r["level"]} for r in controlled},
                        "rules": rules()}, ensure_ascii=False, separators=(",", ":"))
     (ROOT / "frontend" / "prototype" / "k" / "psdb.json").write_text(text, encoding="utf-8")
+    box = json.dumps(box_names(c), ensure_ascii=False, separators=(",", ":"))
+    (ROOT / "frontend" / "prototype" / "photo" / "names.json").write_text(box, encoding="utf-8")
+    print(f"photo/names.json {len(box) // 1024} KB, {len(gzip.compress(box.encode())) // 1024} KB compressed")
     print(f"psdb.json {len(text) // 1024} KB, {len(gzip.compress(text.encode())) // 1024} KB compressed: {len(rows)} products, {len(keys)} ingredients, {len(names)} names")
 
 

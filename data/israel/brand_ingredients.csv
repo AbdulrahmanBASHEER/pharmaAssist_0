@@ -1,671 +1,709 @@
 brand,ingredients,confirmed_by
-abilify,aripiprazole,
-abraxane,paclitaxel,
-abrysvo,respiratory syncytial virus vaccine,
-abstral,fentanyl,
-acarizax,house dust mite allergen,
+abilify,aripiprazole,us-label
+abraxane,paclitaxel,us-label
+abrysvo,respiratory syncytial virus vaccine,ema
+abstral,fentanyl,wikipedia
+acarizax,house dust mite allergen,wikipedia
+acnetrim,erythromycin,leaflet
 acrolimus,tacrolimus,
 acrose,acarbose,
-actilyse,alteplase,
-actiq,fentanyl,
-actos,pioglitazone,
-adeno avenir,adenosine,
-adenohardt,adenosine,
-adrenaline,epinephrine,
-advagraf,tacrolimus,
-advate,factor viii,
-aggrastat,tirofiban,
+actilyse,alteplase,wikipedia
+actiq,fentanyl,wikipedia
+actos,pioglitazone,us-label
+adeno avenir,adenosine,name
+adenohardt,adenosine,name
+adrenaline,epinephrine,wikipedia
+advagraf,tacrolimus,ema
+advate,factor viii,us-label
+aggrastat,tirofiban,us-label
 agiolax,senna+ispaghula,
-agiserc,betahistine,
-airways,ipratropium,
-ajovy,fremanezumab,
-aklief,trifarotene,
-akne mycin,erythromycin,
-akynzeo,netupitant+palonosetron,
-alcon azopt,brinzolamide,
-aldara,imiquimod,
-alimta,pemetrexed,
-alkeran,melphalan,
-alkindi,hydrocortisone,
-alpha d3,alfacalcidol,
-amandin,amantadine,
-amgevita,adalimumab,
-amiodacore,amiodarone,
-amlody,amlodipine,
-amlow,amlodipine,
+agiserc,betahistine,wikipedia
+airways,ipratropium,wikipedia
+ajovy,fremanezumab,us-label
+aklief,trifarotene,wikipedia
+akne mycin,erythromycin,wikipedia
+akynzeo,netupitant+palonosetron,ema
+alcon azopt,brinzolamide,pubchem
+aldara,imiquimod,ema
+alimta,pemetrexed,ema
+alkeran,melphalan,wikipedia
+alkindi,hydrocortisone,ema
+alpha d3,alfacalcidol,pubchem
+amandin,amantadine,name
+amgevita,adalimumab,ema
+amiodacore,amiodarone,name
+amlody,amlodipine,name
+amlow,amlodipine,wikipedia
 ampisulvenir,ampicillin+sulbactam,
-ampres,chloroprocaine,
-anafranil,clomipramine,
-anagrid,anagrelide,
-androcur,cyproterone,
-androgel,testosterone,
-angeliq,estradiol+drospirenone,
-anidulafungin,anidulafungin,
-anoro,umeclidinium+vilanterol,
-apix,apixaban,
-apo go,apomorphine,
+ampres,chloroprocaine,wikipedia
+anafranil,clomipramine,wikipedia
+anagrid,anagrelide,name
+androcur,cyproterone,pubchem
+androgel,testosterone,pubchem
+angeliq,estradiol+drospirenone,us-label
+anidulafungin,anidulafungin,wikipedia
+anoro,umeclidinium+vilanterol,us-label
+apix,apixaban,name
+apo go,apomorphine,wikipedia
 aquimod,imiquimod,
 ara cell,cytarabine,
-arexvy,respiratory syncytial virus vaccine,
-ariply,aripiprazole,
-arixtra,fondaparinux,
-armonia,dutasteride,
-armonia plus,dutasteride+tamsulosin,
-asacol,mesalazine,
-atazanavir,atazanavir,
-atomic,atomoxetine,
-azadine,azacitidine,
-azarga,brinzolamide+timolol,
-azel avenir,azelastine,
-azelastin,azelastine,
-azilect,rasagiline,
-azithrovenir,azithromycin,
-baclofene,baclofen,
-basaglar,insulin glargine,
-bendamustine,bendamustine,
-benefix,factor ix,
-benlysta,belimumab,
-beovu,brolucizumab,
+arexvy,respiratory syncytial virus vaccine,ema
+ariply,aripiprazole,wikipedia
+arixtra,fondaparinux,us-label
+armonia,dutasteride,leaflet
+armonia plus,dutasteride+tamsulosin,leaflet
+asacol,mesalazine,wikipedia
+atacand,candesartan,palestinian-list
+atacand plus,candesartan+hydrochlorothiazide,palestinian-list
+atazanavir,atazanavir,us-label
+atomic,atomoxetine,name
+azadine,azacitidine,wikipedia
+azarga,brinzolamide+timolol,ema
+azel avenir,azelastine,name
+azelastin,azelastine,name
+azilect,rasagiline,us-label
+azithrovenir,azithromycin,name
+baclofene,baclofen,wikipedia
+basaglar,insulin glargine,us-label
+bendamustine,bendamustine,us-label
+benefix,factor ix,us-label
+benlysta,belimumab,us-label
+beovu,brolucizumab,us-label
 berirab,rabies immunoglobulin,
-betistine,betahistine,
-betmiga,mirabegron,
-betnesol,betamethasone,
-bexsero,meningococcal vaccine,
-bezafibrate,bezafibrate,
-bilaxten,bilastine,
-binosto,alendronic acid,
-bivalirudin,bivalirudin,
-bondormin,brotizolam,
-bonserin,mianserin,
-boostrix,diphtheria tetanus pertussis vaccine,
-bosulif,bosutinib,
-brenzys,etanercept,
-brinavess,vernakalant,
-brintellix,vortioxetine,
+betacorten,betamethasone,palestinian-list
+betacorten g,betamethasone+gentamicin,palestinian-list
+betistine,betahistine,wikipedia
+betmiga,mirabegron,ema
+betnesol,betamethasone,pubchem
+bexsero,meningococcal vaccine,ema
+bezafibrate,bezafibrate,wikipedia
+bilaxten,bilastine,pubchem
+binosto,alendronic acid,us-label
+bivalirudin,bivalirudin,us-label
+bondormin,brotizolam,wikipedia
+bonserin,mianserin,wikipedia
+boostrix,diphtheria tetanus pertussis vaccine,wikipedia
+bosulif,bosutinib,us-label
+brenzys,etanercept,wikipedia
+brinavess,vernakalant,ema
+brintellix,vortioxetine,ema
 brinzotol,brinzolamide+timolol,
-briviact,brivaracetam,
-brotizolam,brotizolam,
-buccolam,midazolam,
-budeson,budesonide,
-busulfex,busulfan,
-butrans,buprenorphine,
-caelyx,doxorubicin,
-calciless,calcium acetate,
-candor,candesartan,
+briviact,brivaracetam,us-label
+broncholate,,
+brotizolam,brotizolam,wikipedia
+buccolam,midazolam,ema
+budeson,budesonide,wikipedia
+bupivacaine,bupivacaine,name
+bupivacaine s a l f spinal,,
+busulfex,busulfan,wikipedia
+butrans,buprenorphine,us-label
+caelyx,doxorubicin,ema
+calciless,sodium phosphate+potassium phosphate,leaflet
+candor,candesartan,name
 candor plus,candesartan+hydrochlorothiazide,
-carbaglu,carglumic acid,
-cardioxane,dexrazoxane,
-carnitine,levocarnitine,
-carvedexxon,carvedilol,
-caspovidae,caspofungin,
+carbaglu,carglumic acid,us-label
+cardioxane,dexrazoxane,wikipedia
+carnitine,levocarnitine,wikipedia
+carvedexxon,carvedilol,name
+caspovidae,caspofungin,name
 cathejell,lidocaine,
-cefazol,cefazolin,
-cefuavenir,cefuroxime,
-cefurax,cefuroxime,
-celestone,betamethasone,
-cellcept,mycophenolate mofetil,
+cefazol,cefazolin,name
+cefuavenir,cefuroxime,name
+cefurax,cefuroxime,pubchem
+celestone,betamethasone,us-label
+cellcept,mycophenolate mofetil,us-label
 celluspan,hydroxyethylcellulose,
 cerebonin,ginkgo biloba,
-cernevit,multivitamin,
-champix,varenicline,
-cicloderm,ciclopirox,
-cilaril,cilazapril,
+cernevit,multivitamin,wikipedia
+champix,varenicline,ema
+cicloderm,ciclopirox,name
+cilaril,cilazapril,name
 cilaril plus,cilazapril+hydrochlorothiazide,
-cinacalcet,cinacalcet,
-cinqair,reslizumab,
-circadin,melatonin,
-citrafleet,sodium picosulfate+magnesium citrate,
-clariscan,gadoteric acid,
-clasteon,clodronic acid,
-clood,clopidogrel,
-clopidexcel,clopidogrel,
-competact,pioglitazone+metformin,
-cordamil,verapamil,
-corosan,dipyridamole,
-cresemba,isavuconazonium,
+cinacalcet,cinacalcet,us-label
+cinqair,reslizumab,us-label
+circadin,melatonin,ema
+citrafleet,sodium picosulfate+magnesium citrate,wikipedia
+clariscan,gadoteric acid,us-label
+clasteon,clodronic acid,wikipedia
+clood,clopidogrel,wikipedia
+clopidexcel,clopidogrel,wikipedia
+co diovan,valsartan+hydrochlorothiazide,us-label
+competact,pioglitazone+metformin,ema
+cordamil,verapamil,leaflet
+corosan,dipyridamole,pubchem
+cresemba,isavuconazonium,us-label
 crusia,enoxaparin,
-cubicin,daptomycin,
-cymbalta,duloxetine,
-cymevene,ganciclovir,
-cyramza,ramucirumab,
-cystadane,betaine,
-cystagon,mercaptamine,
-daivobet,calcipotriol+betamethasone,
-darunavir,darunavir,
-deferiprone,deferiprone,
+cubicin,daptomycin,ema
+cymbalta,duloxetine,ema
+cymevene,ganciclovir,wikipedia
+cyramza,ramucirumab,us-label
+cystadane,betaine,us-label
+cystagon,mercaptamine,ema
+daivobet,calcipotriol+betamethasone,wikipedia
+darunavir,darunavir,us-label
+deferiprone,deferiprone,us-label
 defirox,deferasirox,
-delstrigo,doravirine+lamivudine+tenofovir,
-descovy,emtricitabine+tenofovir alafenamide,
-deximune,ciclosporin,
-diamilla,desogestrel,
-diclectin,doxylamine+pyridoxine,
-dicloftil,diclofenac,
-dilatam,diltiazem,
-diprofol,propofol,
-diseptyl,sulfamethoxazole+trimethoprim,
-dolestine,pethidine,
+delstrigo,doravirine+lamivudine+tenofovir,us-label
+depo medrol lidocain,methylprednisolone+lidocaine,us-label
+depo provera,medroxyprogesterone,us-label
+descovy,emtricitabine+tenofovir alafenamide,us-label
+deximune,ciclosporin,wikipedia
+diamilla,desogestrel,wikipedia
+diclectin,doxylamine+pyridoxine,wikipedia
+dicloftil,diclofenac,name
+dilatam,diltiazem,wikipedia
+diovan,valsartan,us-label
+diprofol,propofol,wikipedia
+diseptyl,sulfamethoxazole+trimethoprim,wikipedia
+dolestine,pethidine,pubchem
 dorzatol,dorzolamide+timolol,
-dotarem,gadoteric acid,
-doxy,doxycycline,
-droncor,dronedarone,
-duac,clindamycin+benzoyl peroxide,
-duavive,conjugated estrogens+bazedoxifene,
-duplex,amlodipine+valsartan,
+dotarem,gadoteric acid,wikipedia
+doxy,doxycycline,wikipedia
+droncor,dronedarone,leaflet
+duac,clindamycin+benzoyl peroxide,wikipedia
+duavive,conjugated estrogens+bazedoxifene,ema
+duplex,amlodipine+valsartan,wikipedia
 dutastamed,dutasteride+tamsulosin,
-e z hd,barium sulfate,
-ebetaxel,paclitaxel,
-edurant,rilpivirine,
-efmody,hydrocortisone,
-efudix,fluorouracil,
-elidel,pimecrolimus,
-eligard,leuprorelin,
-elonva,corifollitropin alfa,
+e z hd,barium sulfate,wikipedia
+ebetaxel,paclitaxel,pubchem
+edurant,rilpivirine,ema
+efmody,hydrocortisone,ema
+efudix,fluorouracil,wikipedia
+elidel,pimecrolimus,wikipedia
+eligard,leuprorelin,wikipedia
+elonva,corifollitropin alfa,ema
 emfovir,emtricitabine+tenofovir,
-emgality,galcanezumab,
-endoxan,cyclophosphamide,
-enerzair,indacaterol+glycopyrronium+mometasone,
-enstilar,calcipotriol+betamethasone,
-entacapone,entacapone,
-ephedrin,ephedrine,
-epipen,epinephrine,
-epivir,lamivudine,
-eraxis,anidulafungin,
-erdotin,erdosteine,
-erythrocin,erythromycin,
-esbriet,pirfenidone,
-esmeron,rocuronium,
-esmolol,esmolol,
-esmya,ulipristal,
-esto,escitalopram,
-etomidate,etomidate,
-evenity,romosozumab,
-eviplera,emtricitabine+rilpivirine+tenofovir,
-evista,raloxifene,
-evorel,estradiol,
-evorel conti,estradiol+norethisterone,
-evra,norelgestromin+ethinylestradiol,
-exelon,rivastigmine,
-exemasin,exemestane,
-extraneal,icodextrin,
+emgality,galcanezumab,us-label
+endoxan,cyclophosphamide,wikipedia
+enerzair,indacaterol+glycopyrronium+mometasone,ema
+enstilar,calcipotriol+betamethasone,us-label
+entacapone,entacapone,us-label
+ephedrin,ephedrine,pubchem
+epipen,epinephrine,us-label
+epivir,lamivudine,us-label
+eraxis,anidulafungin,us-label
+erdotin,erdosteine,wikipedia
+erythrocin,erythromycin,us-label
+esbriet,pirfenidone,us-label
+esmeron,rocuronium,wikipedia
+esmolol,esmolol,us-label
+esmya,ulipristal,ema
+esto,escitalopram,wikipedia
+etomidate,etomidate,us-label
+evenity,romosozumab,us-label
+eviplera,emtricitabine+rilpivirine+tenofovir,ema
+evista,raloxifene,us-label
+evorel,estradiol,pubchem
+evorel conti,estradiol+norethisterone,wikipedia
+evra,norelgestromin+ethinylestradiol,ema
+exelon,rivastigmine,us-label
+exemasin,exemestane,name
+extraneal,icodextrin,us-label
 ezecor,ezetimibe,
-ezetrol,ezetimibe,
-fampridine,fampridine,
-fampyra,fampridine,
-favoxil,fluvoxamine,
-femara,letrozole,
-feminet,gestodene+ethinylestradiol,
-femoston,estradiol+dydrogesterone,
-fenta,fentanyl,
-fentadol,fentanyl,
-fentamed,fentanyl,
-fentora,fentanyl,
-ferric,ferric carboxymaltose,
-ferriprox,deferiprone,
+ezetrol,ezetimibe,pubchem
+fampridine,fampridine,ema
+fampyra,fampridine,ema
+favoxil,fluvoxamine,wikipedia
+femara,letrozole,us-label
+feminet,desogestrel+ethinylestradiol,leaflet
+femoston,estradiol+dydrogesterone,wikipedia
+fenta,fentanyl,wikipedia
+fentadol,fentanyl,name
+fentamed,fentanyl,name
+fentora,fentanyl,wikipedia
+ferinject,ferric carboxymaltose,us-label
+ferric,ferric carboxymaltose,us-label
+ferriprox,deferiprone,us-label
 ferrovin,iron sucrose,
-fibrogammin,factor xiii,
-firmagon,degarelix,
-flagyl,metronidazole,
-flame,gestodene+ethinylestradiol,
-flebogamma,normal immunoglobulin,
-flolan,epoprostenol,
-floret,desogestrel+ethinylestradiol,
-fluarix,influenza vaccine,
-fluconazol,fluconazole,
+fibrogammin,factor xiii,wikipedia
+firmagon,degarelix,us-label
+flagyl,metronidazole,us-label
+flame,gestodene+ethinylestradiol,leaflet
+flebogamma,normal immunoglobulin,ema
+flolan,epoprostenol,wikipedia
+floret,gestodene+ethinylestradiol,leaflet
+fluarix,influenza vaccine,wikipedia
+fluconazol,fluconazole,pubchem
 fludecate,fluphenazine,
-flumist,influenza vaccine,
-fluoresceine,fluorescein,
+flumist,influenza vaccine,wikipedia
+fluoresceine,fluorescein,pubchem
 flusalmer,fluticasone+salmeterol,
-fml,fluorometholone,
-fomicyt,fosfomycin,
-fominic,desogestrel,
-forteo,teriparatide,
-fortum,ceftazidime,
-foscavir,foscarnet,
-fosrenol,lanthanum,
-frisium,clobazam,
-fucicort,fusidic acid+betamethasone,
-fucidin,fusidic acid,
-fulvenir,fulvestrant,
+fml,fluorometholone,us-label
+fomicyt,fosfomycin,wikipedia
+fominic,desogestrel,wikipedia
+forteo,teriparatide,us-label
+fortum,ceftazidime,pubchem
+foscavir,foscarnet,us-label
+fosrenol,lanthanum,us-label
+frisium,clobazam,wikipedia
+fucicort,fusidic acid+betamethasone,wikipedia
+fucidin,fusidic acid,wikipedia
+fulvenir,fulvestrant,name
 fungofin,amorolfine,
-fycompa,perampanel,
-gamunex,normal immunoglobulin,
-ganfort,bimatoprost+timolol,
-gastro,famotidine,
-gentatrim,gentamicin,
+fycompa,perampanel,us-label
+gamunex,normal immunoglobulin,wikipedia
+ganfort,bimatoprost+timolol,ema
+gastro,famotidine,wikipedia
+gentatrim,gentamicin,name
 giroflox,ciprofloxacin,
-glassia,alpha1 proteinase inhibitor,
-glautan,latanoprost,
-glucophage,metformin,
-glyxambi,empagliflozin+linagliptin,
-granupas,4-aminosalicylic acid,
-hadlima,adalimumab,
-haemate,factor viii+von willebrand factor,
-halaven,eribulin,
-haldol,haloperidol,
-haloper,haloperidol,
-harmonet,gestodene+ethinylestradiol,
-hemangiol,propranolol,
-holoxan,ifosfamide,
-hulio,adalimumab,
-humalog,insulin lispro,
-humulin,soluble insulin,
-humulin nph,insulin isophane,
-hyqvia,normal immunoglobulin+hyaluronidase,
-hytrin,terazosin,
+glassia,alpha1 proteinase inhibitor,ema
+glautan,latanoprost,leaflet
+glucophage,metformin,wikipedia
+glyxambi,empagliflozin+linagliptin,us-label
+granupas,4-aminosalicylic acid,wikipedia
+hadlima,adalimumab,us-label
+haemate,factor viii+von willebrand factor,wikipedia
+halaven,eribulin,us-label
+haldol,haloperidol,wikipedia
+haloper,haloperidol,name
+harmonet,gestodene+ethinylestradiol,wikipedia
+hemangiol,propranolol,ema
+hemosol b0,,
+holoxan,ifosfamide,pubchem
+hulio,adalimumab,ema
+humalog,insulin lispro,us-label
+humulin,soluble insulin,wikipedia
+humulin nph,insulin isophane,wikipedia
+hyqvia,normal immunoglobulin+hyaluronidase,wikipedia
+hytrin,terazosin,wikipedia
 ifo cell,ifosfamide,
-ilomedine,iloprost,
-imovane,zopiclone,
+ilomedine,iloprost,wikipedia
+imovane,zopiclone,wikipedia
 imovax dt,diphtheria tetanus adult vaccine,
-imovax polio,poliomyelitis vaccine ipv,
-incruse,umeclidinium,
-infanrix,diphtheria tetanus pertussis poliomyelitis haemophilus influenzae vaccine,
-inovelon,rufinamide,
-ins actrapid,soluble insulin,
-ins insulatard,insulin isophane,
-ins mixtard,insulin isophane+soluble insulin,
-intelence,etravirine,
-intrarosa,prasterone,
-iopidine,apraclonidine,
-ipratrim,ipratropium,
-isentress,raltegravir,
-itranol,itraconazole,
-ixiaro,japanese encephalitis vaccine,
+imovax polio,poliomyelitis vaccine ipv,name
+incruse,umeclidinium,us-label
+infanrix,diphtheria tetanus pertussis poliomyelitis haemophilus influenzae vaccine,ema
+inovelon,rufinamide,ema
+ins actrapid,soluble insulin,wikipedia
+ins insulatard,insulin isophane,wikipedia
+ins mixtard,insulin isophane+soluble insulin,wikipedia
+intelence,etravirine,us-label
+intrarosa,prasterone,us-label
+iopidine,apraclonidine,us-label
+ipratrim,ipratropium,name
+isentress,raltegravir,us-label
+itranol,itraconazole,name
+ixiaro,japanese encephalitis vaccine,ema
 janess,levonorgestrel,
-januvia,sitagliptin,
-jardiance,empagliflozin,
-jardiance duo,empagliflozin+metformin,
-jorveza,budesonide,
-kaletra,lopinavir+ritonavir,
+januvia,sitagliptin,us-label
+jardiance,empagliflozin,us-label
+jardiance duo,empagliflozin+metformin,wikipedia
+jorveza,budesonide,ema
+kaletra,lopinavir+ritonavir,us-label
 kalinor,potassium chloride,
 kalsinus,pseudoephedrine,
-kaluril,amiloride+hydrochlorothiazide,
-kamrab,rabies immunoglobulin,
-kamrho,anti-d immunoglobulin,
-karin,clarithromycin,
-keppra,levetiracetam,
-kineret,anakinra,
-koate,factor viii,
-konakion,phytomenadione,
-korsuva,difelikefalin,
-kovaltry,factor viii,
-kuvan,sapropterin,
-kyleena,levonorgestrel,
-labetakern,labetalol,
+kaluril,amiloride+hydrochlorothiazide,wikipedia
+kamrab,rabies immunoglobulin,wikipedia
+kamrho,anti-d immunoglobulin,wikipedia
+karin,clarithromycin,leaflet
+keppra,levetiracetam,us-label
+kineret,anakinra,us-label
+koate,factor viii,wikipedia
+konakion,phytomenadione,pubchem
+korsuva,difelikefalin,us-label
+kovaltry,factor viii,us-label
+kuvan,sapropterin,us-label
+kyleena,levonorgestrel,us-label
+labetakern,labetalol,name
 ladoxia,doxylamine+pyridoxine,
-lamodex,lamotrigine,
-lanoxin,digoxin,
-lasea,lavender oil,
-latano avenir,latanoprost,
+lamodex,lamotrigine,name
+lanoxin,digoxin,us-label
+lasea,lavender oil,wikipedia
+latano avenir,latanoprost,name
+lataro,latanoprost,palestinian-list
+lataro tim,latanoprost+timolol,palestinian-list
 lecigon,levodopa+carbidopa+entacapone,
-lercapress,lercanidipine,
-leukeran,chlorambucil,
-levemir,insulin detemir,
-levo,levofloxacin,
-levosimendan,levosimendan,
-licarbium,lithium carbonate,
-linezan,linezolid,
-linezo,linezolid,
-lipanor,ciprofibrate,
-lipiodol,ethiodized oil,
-lipodox,doxorubicin,
-lisdex,lisdexamfetamine,
-lissin,lisdexamfetamine,
-litak,cladribine,
-litorva,atorvastatin,
-livial,tibolone,
-lixiana,edoxaban,
-liz,drospirenone+ethinylestradiol,
-lokelma,sodium zirconium cyclosilicate,
-lonsurf,trifluridine+tipiracil,
-lopresor,metoprolol,
-lormyx,rifaximin,
-losec,omeprazole,
-lotemax,loteprednol,
-lucrin,leuprorelin,
-luveris,lutropin alfa,
-lyumjev,insulin lispro,
+lercapress,lercanidipine,name
+leukeran,chlorambucil,us-label
+levemir,insulin detemir,us-label
+levo,levofloxacin,wikipedia
+levodesa,,
+levosimendan,levosimendan,wikipedia
+licarbium,lithium carbonate,wikipedia
+lindac,,
+linezan,linezolid,name
+linezo,linezolid,name
+lipanor,ciprofibrate,pubchem
+lipiodol,ethiodized oil,us-label
+lipodox,doxorubicin,pubchem
+lisdex,lisdexamfetamine,name
+lissin,lisdexamfetamine,leaflet
+litak,cladribine,ema
+litorva,atorvastatin,wikipedia
+livial,tibolone,wikipedia
+lixiana,edoxaban,ema
+liz,drospirenone+ethinylestradiol,leaflet
+lokelma,sodium zirconium cyclosilicate,us-label
+lonsurf,trifluridine+tipiracil,us-label
+lopresor,metoprolol,pubchem
+lormyx,rifaximin,pubchem
+losardex,losartan,palestinian-list
+losardex plus,losartan+hydrochlorothiazide,palestinian-list
+losec,omeprazole,wikipedia
+lotan plus,losartan+hydrochlorothiazide,palestinian-list
+lotemax,loteprednol,us-label
+lucrin,leuprorelin,wikipedia
+luveris,lutropin alfa,ema
+lyumjev,insulin lispro,us-label
 m i r,morphine,
-maclivan,amoxicillin+clavulanate,
-macrobid,nitrofurantoin,
-malarone,atovaquone+proguanil,
-marcaine,bupivacaine,
-maxibone,alendronic acid,
-mayzent,siponimod,
+maclivan,amoxicillin+clavulanate,leaflet
+macrobid,nitrofurantoin,us-label
+malarone,atovaquone+proguanil,us-label
+marcaine,bupivacaine,us-label
+maxibone,alendronic acid,leaflet
+mayzent,siponimod,us-label
 mcr,morphine,
-medosil,terbinafine,
+medosil,terbinafine,leaflet
 megalotect,cytomegalovirus immunoglobulin,
-memorit,donepezil,
-memox,memantine,
-menveo,meningococcal vaccine,
-mercilon,desogestrel+ethinylestradiol,
-meroavenir,meropenem,
-meronem,meropenem,
-mestinon,pyridostigmine,
-metoject,methotrexate,
-metopirone,metyrapone,
-midodrine,midodrine,
-mifegyne,mifepristone,
-miflonide,budesonide,
-migraleve,paracetamol+codeine+buclizine,
+memorit,donepezil,pubchem
+memox,memantine,wikipedia
+menveo,meningococcal vaccine,ema
+mercilon,desogestrel+ethinylestradiol,wikipedia
+meroavenir,meropenem,name
+meronem,meropenem,wikipedia
+mestinon,pyridostigmine,us-label
+metoject,methotrexate,pubchem
+metopirone,metyrapone,us-label
+midodrine,midodrine,us-label
+mifegyne,mifepristone,wikipedia
+miflonide,budesonide,pubchem
+migraleve,paracetamol+codeine+buclizine,wikipedia
 milhardt,milrinone,
-miln avenir,milnacipran,
-minoclin,minocycline,
-minocyclin,minocycline,
-minulet,gestodene+ethinylestradiol,
-mitocin,mitomycin,
-mitoxantron,mitoxantrone,
-mizollen,mizolastine,
-modafinil,modafinil,
-montair,montelukast,
-mounjaro,tirzepatide,
-multaq,dronedarone,
-mvasi,bevacizumab,
-mycamine,micafungin,
-mycobutin,rifabutin,
-myleran,busulfan,
-myocholine,bethanechol,
-myozyme,alglucosidase alfa,
-naramig,naratriptan,
-navelbine,vinorelbine,
-nebido,testosterone,
-nemdatine,memantine,
-neomycine,neomycin,
-neupogen,filgrastim,
-nexobrid,bromelain-enriched proteolytic enzymes,
+miln avenir,milnacipran,wikipedia
+minoclin,minocycline,name
+minocyclin,minocycline,wikipedia
+minulet,gestodene+ethinylestradiol,wikipedia
+mitocin,mitomycin,pubchem
+mitoxantron,mitoxantrone,pubchem
+mizollen,mizolastine,wikipedia
+modafinil,modafinil,us-label
+montair,montelukast,wikipedia
+mounjaro,tirzepatide,us-label
+multaq,dronedarone,us-label
+mvasi,bevacizumab,us-label
+mycamine,micafungin,ema
+mycobutin,rifabutin,wikipedia
+myleran,busulfan,us-label
+myocholine,bethanechol,pubchem
+myozyme,alglucosidase alfa,ema
+nafloxin,,
+naramig,naratriptan,wikipedia
+navelbine,vinorelbine,wikipedia
+nebido,testosterone,pubchem
+nemdatine,memantine,ema
+neomycine,neomycin,pubchem
+neupogen,filgrastim,us-label
+nexobrid,bromelain-enriched proteolytic enzymes,ema
 nextela,estetrol+drospirenone,
-ngenla,somatrogon,
-nimenrix,meningococcal vaccine,
-nitroderm,glyceryl trinitrate,
-nitrolingual,glyceryl trinitrate,
-nocturno,zopiclone,
-noradrenaline,norepinephrine,
-norditropin,somatropin,
-norlip,bezafibrate,
-nortylin,nortriptyline,
-norvir,ritonavir,
-novoeight,factor viii,
-novofem,estradiol+norethisterone,
-noxafil,posaconazole,
-noxicam,lornoxicam,
-nurtec,rimegepant,
-nuvaring,etonogestrel+ethinylestradiol,
-nyolol,timolol,
-octreostat,octreotide,
-oestrogel,estradiol,
-oflo avenir,ofloxacin,
-oflodex,ofloxacin,
-ofloxacina,ofloxacin,
-omacor,omega-3-acid ethyl esters,
-omepradex,omeprazole,
-omnic,tamsulosin,
-onbrez,indacaterol,
-onco tice,bcg live,
-ongentys,opicapone,
-opdivo,nivolumab,
-opti genta,gentamicin,
-optilast,azelastine,
-oramorph,morphine,
-orencia,abatacept,
-orfiril,valproic acid,
-osmo adalat,nifedipine,
-ospolot,sultiame,
-otezla,apremilast,
-ovaleap,follitropin alfa,
-oxopurin,pentoxifylline,
-oxycod,oxycodone,
-oxycontin,oxycodone,
-pabal,carbetocin,
-pacliavenir,paclitaxel,
-paloxi,palonosetron,
-pan ceftriaxone,ceftriaxone,
-pan cefuroxime,cefuroxime,
-pantoavenir,pantoprazole,
-paricalcitol,paricalcitol,
-parkal,paricalcitol,
-parotin,paroxetine,
-parsabiv,etelcalcetide,
-patanol,olopatadine,
-patent blue,patent blue v,
-paxxet,paroxetine,
-pecfent,fentanyl,
-peme,pemetrexed,
-pen rafa,phenoxymethylpenicillin,
-penicillin g,benzylpenicillin,
-pericate,haloperidol,
-perphenan,perphenazine,
-pheburane,sodium phenylbutyrate,
-phenergan,promethazine,
+ngenla,somatrogon,us-label
+nimenrix,meningococcal vaccine,ema
+nitroderm,glyceryl trinitrate,pubchem
+nitrolingual,glyceryl trinitrate,us-label
+nocturno,zopiclone,leaflet
+noradrenaline,norepinephrine,wikipedia
+norditropin,somatropin,us-label
+norlip,bezafibrate,leaflet
+nortylin,nortriptyline,wikipedia
+norvir,ritonavir,us-label
+novoeight,factor viii,ema
+novofem,estradiol+norethisterone,wikipedia
+noxafil,posaconazole,us-label
+noxicam,lornoxicam,leaflet
+nurtec,rimegepant,us-label
+nuvaring,etonogestrel+ethinylestradiol,us-label
+nyolol,timolol,wikipedia
+ocsaar plus,losartan+hydrochlorothiazide,palestinian-list
+octagam,normal immunoglobulin,us-label
+octreostat,octreotide,name
+oestrogel,estradiol,pubchem
+oflo avenir,ofloxacin,name
+oflodex,ofloxacin,name
+ofloxacina,ofloxacin,pubchem
+omacor,omega-3-acid ethyl esters,wikipedia
+omepradex,omeprazole,wikipedia
+omnic,tamsulosin,wikipedia
+onbrez,indacaterol,ema
+onco tice,bcg live,wikipedia
+ongentys,opicapone,us-label
+opdivo,nivolumab,us-label
+opti genta,gentamicin,name
+optilast,azelastine,wikipedia
+oramorph,morphine,wikipedia
+orencia,abatacept,us-label
+orfiril,valproic acid,wikipedia
+osmo adalat,nifedipine,pubchem
+ospolot,sultiame,wikipedia
+otezla,apremilast,us-label
+ovaleap,follitropin alfa,ema
+oxopurin,pentoxifylline,leaflet
+oxycod,oxycodone,wikipedia
+oxycontin,oxycodone,us-label
+pabal,carbetocin,wikipedia
+pacliavenir,paclitaxel,name
+paloxi,palonosetron,pubchem
+pan ceftriaxone,ceftriaxone,wikipedia
+pan cefuroxime,cefuroxime,name
+pantoavenir,pantoprazole,wikipedia
+paricalcitol,paricalcitol,us-label
+parkal,paricalcitol,leaflet
+parotin,paroxetine,name
+parsabiv,etelcalcetide,us-label
+patanol,olopatadine,wikipedia
+patent blue,patent blue v,pubchem
+paxxet,paroxetine,wikipedia
+pecfent,fentanyl,ema
+peme,pemetrexed,name
+pen rafa vk,phenoxymethylpenicillin,name
+penicillin g,benzylpenicillin,wikipedia
+pericate,haloperidol,leaflet
+perphenan,perphenazine,wikipedia
+pheburane,sodium phenylbutyrate,us-label
+phenergan,promethazine,us-label
 phenicol,chloramphenicol,
-phenidin,methylphenidate,
-phenobarbitone,phenobarbital,
-pifeltro,doravirine,
-pirfenidone,pirfenidone,
-piron,pirfenidone,
-plaquenil,hydroxychloroquine,
-pneumovax,pneumococcal vaccine,
-posaconazole,posaconazole,
-praluent,alirocumab,
-pravalip,pravastatin,
-pressolat,nifedipine,
-pride,amisulpride,
+phenidin,methylphenidate,leaflet
+phenobarbitone,phenobarbital,wikipedia
+pifeltro,doravirine,us-label
+pirfenidone,pirfenidone,us-label
+piron,pirfenidone,leaflet
+plaquenil,hydroxychloroquine,us-label
+pneumovax,pneumococcal vaccine,wikipedia
+posaconazole,posaconazole,us-label
+praluent,alirocumab,us-label
+pravalip,pravastatin,name
+pressolat,nifedipine,leaflet
+pride,amisulpride,wikipedia
 primene,amino acids,
-privigen,normal immunoglobulin,
-prizma,fluoxetine,
+priorix tetra,measles mumps rubella varicella vaccine,ema
+privigen,normal immunoglobulin,ema
+prizma,fluoxetine,wikipedia
 proavenir,finasteride,
-prograf,tacrolimus,
-progynova,estradiol,
-prolia,denosumab,
-prolutex,progesterone,
+prograf,tacrolimus,us-label
+progynova,estradiol,pubchem
+prolia,denosumab,us-label
+prolutex,progesterone,wikipedia
 promezole,omeprazole,
-proquad,measles mumps rubella varicella vaccine,
+proquad,measles mumps rubella varicella vaccine,ema
+prostin e2,dinoprostone,us-label
+prostin vr,alprostadil,us-label
+prothiazine,promethazine,palestinian-list
 protocide,tinidazole,
-protopic,tacrolimus,
-provigil,modafinil,
-proviron,mesterolone,
-provocholine,methacholine,
+protopic,tacrolimus,ema
+provigil,modafinil,us-label
+proviron,mesterolone,wikipedia
+provocholine,methacholine,us-label
 prysolin,primidone,
-qdenga,dengue vaccine,
-qlair,estradiol+dienogest,
-quinine,quinine,
-ramitens,ramipril,
-ranivisio,ranibizumab,
-ravicti,glycerol phenylbutyrate,
-reagila,cariprazine,
-recital,citalopram,
-rectogesic,glyceryl trinitrate,
-rekambys,rilpivirine,
-renvela,sevelamer,
-repatha,evolocumab,
-rephenidate,methylphenidate,
-resolor,prucalopride,
-retrovir,zidovudine,
-revatio,sildenafil,
+qdenga,dengue vaccine,ema
+qlair,estradiol+dienogest,wikipedia
+quinine,quinine,us-label
+ramitens,ramipril,wikipedia
+ranivisio,ranibizumab,ema
+ravicti,glycerol phenylbutyrate,us-label
+reagila,cariprazine,ema
+recital,citalopram,wikipedia
+rectogesic,glyceryl trinitrate,pubchem
+rekambys,rilpivirine,ema
+renvela,sevelamer,us-label
+repatha,evolocumab,us-label
+rephenidate,methylphenidate,leaflet
+resolor,prucalopride,ema
+retrovir,zidovudine,us-label
+revatio,sildenafil,us-label
 rextol,paricalcitol,
-rexulti,brexpiprazole,
-rezolsta,darunavir+cobicistat,
-rhinolast,azelastine,
-rhophylac,anti-d immunoglobulin,
+rexulti,brexpiprazole,us-label
+rezolsta,darunavir+cobicistat,ema
+rhinolast,azelastine,wikipedia
+rhophylac,anti-d immunoglobulin,ema
 riavenir,methylphenidate,
-ribomustin,bendamustine,
-ribone,risedronic acid,
-rilutek,riluzole,
-ripalid,repaglinide,
+ribomustin,bendamustine,wikipedia
+ribone,risedronic acid,leaflet
+rilutek,riluzole,ema
+ripalid,repaglinide,leaflet
 ripol,propofol,
-rispond,risperidone,
-ritalin,methylphenidate,
-rivotril,clonazepam,
-rocurim,rocuronium,
-rodenal,trihexyphenidyl,
-ronexine,levomepromazine,
-ropivacaine,ropivacaine,
+rispond,risperidone,wikipedia
+ritalin,methylphenidate,us-label
+rivotril,clonazepam,wikipedia
+rocurim,rocuronium,name
+rodenal,trihexyphenidyl,leaflet
+ronexine,levomepromazine,leaflet
+ropivacaine,ropivacaine,us-label
 rosetemib,rosuvastatin+ezetimibe,
-rotateq,rotavirus vaccine,
-rovamycin,spiramycin,
+rotateq,rotavirus vaccine,ema
+rovamycin,spiramycin,wikipedia
 roxo,roxithromycin,
-rufinamide,rufinamide,
-rupafin,rupatadine,
-ryaltris,olopatadine+mometasone,
-rybelsus,semaglutide,
-rytmonorm,propafenone,
-saflutan,tafluprost,
-salagen,pilocarpine,
-salbutec,salbutamol,
-salbutrim,salbutamol,
-salvakal,pilocarpine,
-sandimmum,ciclosporin,
-saphris,asenapine,
-sapropterin,sapropterin,
-sativex,dronabinol+cannabidiol,
-saxenda,liraglutide,
+rufinamide,rufinamide,us-label
+rupafin,rupatadine,wikipedia
+ryaltris,olopatadine+mometasone,us-label
+rybelsus,semaglutide,us-label
+rytmonorm,propafenone,wikipedia
+saflutan,tafluprost,wikipedia
+salagen,pilocarpine,us-label
+salbutec,salbutamol,name
+salbutrim,salbutamol,name
+salvakal,pilocarpine,leaflet
+sandimmum,ciclosporin,wikipedia
+saphris,asenapine,us-label
+sapropterin,sapropterin,us-label
+sativex,dronabinol+cannabidiol,wikipedia
+saxenda,liraglutide,us-label
 sayana,medroxyprogesterone,
-sector,sacubitril+valsartan,
-seebri,glycopyrronium,
-selincro,nalmefene,
+sector,sacubitril+valsartan,leaflet
+seebri,glycopyrronium,ema
+selincro,nalmefene,ema
 septax,ceftazidime,
-serdolect,sertindole,
-serenada,sertraline,
-serevent,salmeterol,
-seroquel,quetiapine,
+serdolect,sertindole,wikipedia
+serenada,sertraline,wikipedia
+serevent,salmeterol,us-label
+seroquel,quetiapine,us-label
 setron,granisetron,
-shingrix,herpes zoster vaccine,
-sifrol,pramipexole,
-simbrinza,brinzolamide+brimonidine,
-simdax,levosimendan,
-simvacor,simvastatin,
-simvaxon,simvastatin,
-sinemet,levodopa+carbidopa,
-sitamet,sitagliptin+metformin,
-sitar,sitagliptin,
+shingrix,herpes zoster vaccine,wikipedia
+sifrol,pramipexole,ema
+simbrinza,brinzolamide+brimonidine,us-label
+simdax,levosimendan,wikipedia
+simvacor,simvastatin,wikipedia
+simvaxon,simvastatin,wikipedia
+sinemet,levodopa+carbidopa,us-label
+sitamet,sitagliptin+metformin,wikipedia
+sitar,sitagliptin,name
 sitar plus,sitagliptin+metformin,
-slenyto,melatonin,
-slider,sildenafil,
-sogroya,somapacitan,
+slenyto,melatonin,ema
+slider,sildenafil,leaflet
+sodium bicarbonate,sodium bicarbonate,name
+sodium chloride,sodium chloride,name
+sodium valproate,valproate,name
+sogroya,somapacitan,us-label
+solu cortef,hydrocortisone,us-label
+solu medrol,methylprednisolone,us-label
 soluvit,multivitamin,
-sonovue,sulfur hexafluoride,
-soolantra,ivermectin,
+sonovue,sulfur hexafluoride,wikipedia
+soolantra,ivermectin,us-label
 sorbon,buspirone,
-spasmex,trospium,
-spravato,esketamine,
-stabilanol,fluconazole,
-stalevo,levodopa+carbidopa+entacapone,
-stamaril,yellow fever vaccine,
-stator,rosuvastatin,
-steglujan,ertugliflozin+sitagliptin,
-stilnox,zolpidem,
-stimofil,filgrastim,
-strattera,atomoxetine,
-suboxone,buprenorphine+naloxone,
-subutex,buprenorphine,
-suliqua,insulin glargine+lixisenatide,
-sunactic,diclofenac,
-sunosi,solriamfetol,
-synarel,nafarelin,
-synthroid,levothyroxine,
-tachosil,human fibrinogen+human thrombin,
-tadalamed,tadalafil,
-tadam,tadalafil,
-talvey,talquetamab,
-tambocor,flecainide,
-tamsulin,tamsulosin,
-targin,oxycodone+naloxone,
-tarim,sildenafil,
-tebokan,ginkgo biloba,
-telebrix,ioxitalamic acid,
-temo,temozolomide,
-tenovamed,tenofovir,
-tepadina,thiotepa,
-terazosin,terazosin,
-teriparatide,teriparatide,
-terrosa,teriparatide,
-testomax,testosterone,
-thalidomide,thalidomide,
-thymoglobuline,antithymocyte immunoglobulin,
-ticata,ticagrelor,
-ticovac,tick-borne encephalitis vaccine,
+spasmex,trospium,pubchem
+spravato,esketamine,us-label
+stabilanol,fluconazole,leaflet
+stalevo,levodopa+carbidopa+entacapone,ema
+stamaril,yellow fever vaccine,wikipedia
+stator,rosuvastatin,leaflet
+steglujan,ertugliflozin+sitagliptin,us-label
+stilnox,zolpidem,wikipedia
+stimofil,filgrastim,wikipedia
+strattera,atomoxetine,us-label
+suboxone,buprenorphine+naloxone,us-label
+subutex,buprenorphine,wikipedia
+suliqua,insulin glargine+lixisenatide,ema
+sunactic,diclofenac,leaflet
+sunosi,solriamfetol,us-label
+synarel,nafarelin,us-label
+synthroid,levothyroxine,us-label
+tachosil,human fibrinogen+human thrombin,us-label
+tadalamed,tadalafil,name
+tadam,tadalafil,name
+talvey,talquetamab,us-label
+tambocor,flecainide,wikipedia
+tamsulin,tamsulosin,name
+targin,oxycodone+naloxone,wikipedia
+tarim,sildenafil,leaflet
+tebokan,ginkgo biloba,wikipedia
+telebrix,ioxitalamic acid,wikipedia
+temo,temozolomide,name
+tenovamed,tenofovir,name
+tepadina,thiotepa,us-label
+terazosin,terazosin,us-label
+teriparatide,teriparatide,us-label
+terrosa,teriparatide,ema
+testomax,testosterone,name
+thalidomide,thalidomide,ema
+thymoglobuline,antithymocyte immunoglobulin,wikipedia
+ticata,ticagrelor,name
+ticovac,tick-borne encephalitis vaccine,wikipedia
 timolan,latanoprost+timolol,
-timonil,carbamazepine,
-tisseel,human fibrinogen+human thrombin,
-tivicay,dolutegravir,
-toctino,alitretinoin,
-torid,atorvastatin,
-toujeo,insulin glargine,
-trajenta,linagliptin,
+timonil,carbamazepine,pubchem
+tisseel,human fibrinogen+human thrombin,wikipedia
+tivicay,dolutegravir,us-label
+toctino,alitretinoin,wikipedia
+torid,atorvastatin,wikipedia
+toujeo,insulin glargine,us-label
+trajenta,linagliptin,ema
 trajenta duo,linagliptin+metformin,
-tramadex,tramadol,
-trandate,labetalol,
-tranex,tranexamic acid,
-tranexamic,tranexamic acid,
-tranxal,clorazepate,
-trazodil,trazodone,
+tramadex,tramadol,pubchem
+trandate,labetalol,wikipedia
+tranex,tranexamic acid,pubchem
+tranexamic,tranexamic acid,us-label
+tranxal,clorazepate,wikipedia
+trazodil,trazodone,wikipedia
 tregludec,insulin degludec,
-trelegy,fluticasone+umeclidinium+vilanterol,
-trevicta,paliperidone,
+trelegy,fluticasone+umeclidinium+vilanterol,us-label
+trevicta,paliperidone,ema
 trileptin,oxcarbazepine,
-trimbow,beclometasone+formoterol+glycopyrronium,
-trixeo,formoterol+glycopyrronium+budesonide,
-trosmolyt,trospium,
-trospas,trospium,
-trulicity,dulaglutide,
-trumenba,meningococcal vaccine,
-truvada,emtricitabine+tenofovir,
-tubersol,tuberculin,
-typhim,typhoid vaccine,
-unasyn,ampicillin+sulbactam,
+trimbow,beclometasone+formoterol+glycopyrronium,ema
+tritace,ramipril,palestinian-list
+tritace comp,ramipril+hydrochlorothiazide,palestinian-list
+trixeo,formoterol+glycopyrronium+budesonide,ema
+trosmolyt,trospium,name
+trospas,trospium,name
+trulicity,dulaglutide,us-label
+trumenba,meningococcal vaccine,ema
+truvada,emtricitabine+tenofovir,us-label
+tubersol,tuberculin,us-label
+typhim,typhoid vaccine,wikipedia
+unasyn,ampicillin+sulbactam,us-label
 uralyt,potassium sodium hydrogen citrate,
-uromitexan,mesna,
-ursofalk,ursodeoxycholic acid,
+uromitexan,mesna,wikipedia
+ursofalk,ursodeoxycholic acid,wikipedia
 v mantine,memantine,
-vaben,oxazepam,
-vaqta,hepatitis a vaccine,
-vasodip,lercanidipine,
+vaben,oxazepam,wikipedia
+vaqta,hepatitis a vaccine,wikipedia
+vasodip,lercanidipine,pubchem
 vasodip combo,lercanidipine+enalapril,
-vaxigrip,influenza vaccine,
-vazkepa,icosapent ethyl,
-vectibix,panitumumab,
-vector,valsartan,
-vector plus,valsartan+hydrochlorothiazide,
-veklury,remdesivir,
-velphoro,sucroferric oxyhydroxide,
-vemlidy,tenofovir alafenamide,
-venla,venlafaxine,
-veoza,fezolinetant,
-verorab,anti rabic vaccine,
-verquvo,vericiguat,
-verrumal,fluorouracil+salicylic acid,
-verzenio,abemaciclib,
-vesanoid,tretinoin,
-vesicare,solifenacin,
+vaxigrip,influenza vaccine,wikipedia
+vazkepa,icosapent ethyl,ema
+vectibix,panitumumab,us-label
+vector,valsartan,wikipedia
+vector plus,valsartan+hydrochlorothiazide,wikipedia
+veklury,remdesivir,us-label
+velphoro,sucroferric oxyhydroxide,us-label
+vemlidy,tenofovir alafenamide,us-label
+venla,venlafaxine,name
+venofer,iron sucrose,us-label
+veoza,fezolinetant,ema
+verorab,anti rabic vaccine,wikipedia
+verquvo,vericiguat,us-label
+verrumal,fluorouracil+salicylic acid,wikipedia
+verzenio,abemaciclib,us-label
+vesanoid,tretinoin,wikipedia
+vesicare,solifenacin,wikipedia
 via avenir,sildenafil,
-victoza,liraglutide,
-vidaza,azacitidine,
-viepax,venlafaxine,
+victoza,liraglutide,us-label
+vidaza,azacitidine,us-label
+viepax,venlafaxine,wikipedia
 vildamed,vildagliptin+metformin,
-vimpat,lacosamide,
-viread,tenofovir,
-visabelle,dienogest,
-vyvanse,lisdexamfetamine,
-wakix,pitolisant,
-wegovy,semaglutide,
-xadago,safinamide,
-xamiol,calcipotriol+betamethasone,
-xcopri,cenobamate,
-xenazine,tetrabenazine,
-xenical,orlistat,
-xeomin,botulinum toxin type,
-xeplion,paliperidone,
-xgeva,denosumab,
-xultophy,insulin degludec+liraglutide,
-yentreve,duloxetine,
-zappa,olanzapine,
-zavedos,idarubicin,
-zebinix,eslicarbazepine,
-zemplar,paricalcitol,
+vimpat,lacosamide,us-label
+viread,tenofovir,us-label
+visabelle,dienogest,wikipedia
+vyvanse,lisdexamfetamine,us-label
+wakix,pitolisant,us-label
+wegovy,semaglutide,us-label
+xadago,safinamide,us-label
+xamiol,calcipotriol+betamethasone,pubchem
+xcopri,cenobamate,us-label
+xenazine,tetrabenazine,us-label
+xenical,orlistat,us-label
+xeomin,botulinum toxin,us-label
+xeplion,paliperidone,ema
+xgeva,denosumab,us-label
+xultophy,insulin degludec+liraglutide,us-label
+yasmin,drospirenone+ethinylestradiol,us-label
+yaz,drospirenone+ethinylestradiol,us-label
+yentreve,duloxetine,ema
+zappa,olanzapine,wikipedia
+zavedos,idarubicin,wikipedia
+zebinix,eslicarbazepine,ema
+zemplar,paricalcitol,us-label
 zenalb,albumin,
-zeposia,ozanimod,
-zeto,azithromycin,
-ziagen,abacavir,
-zidoval,metronidazole,
-zincol,zinc sulfate,
-zoely,nomegestrol+estradiol,
-zomig,zolmitriptan,
-zyban,bupropion,
+zeposia,ozanimod,us-label
+zeto,azithromycin,wikipedia
+ziagen,abacavir,us-label
+zidoval,metronidazole,pubchem
+zincol,zinc sulfate,name
+zoely,nomegestrol+estradiol,ema
+zomig,zolmitriptan,us-label
+zyban,bupropion,wikipedia

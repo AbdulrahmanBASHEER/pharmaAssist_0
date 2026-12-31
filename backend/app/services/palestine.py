@@ -1,8 +1,8 @@
 """Medicines in Palestine: the `palestine` part of the database.
 
 Its rows come from `data/palestine`: the national formulary, the Ministry of Health register and lists,
-the ministry's recalls and warnings, the leaflets local companies publish, and what Palestinian universities published
-(docs/medicines-in-palestine.md). `update` loads them into the
+the ministry's recalls and warnings, the leaflets local companies publish, and what Palestinian universities published;
+and from `data/israel`: products that are on the price list of the Israeli Ministry of Health (docs/medicines-in-palestine.md). `update` loads them into the
 database; everything else here reads the database. Without the tables the app works as before and these
 functions return nothing."""
 
@@ -24,7 +24,8 @@ from .names import ARABIC, _bare, _filler, is_known, normalize, ordinary
 
 logger = logging.getLogger("pharmaassist")
 DATA = REPO_DIR / "data" / "palestine"
-MIGRATIONS = [REPO_DIR / "database" / "migrations" / name for name in ("008_palestine.sql", "009_leaflets.sql", "010_notices.sql")]
+ISRAEL = REPO_DIR / "data" / "israel"
+MIGRATIONS = [REPO_DIR / "database" / "migrations" / name for name in ("008_palestine.sql", "009_leaflets.sql", "010_notices.sql", "011_israel.sql")]
 LOCK = 7_240_116
 _FACT_TERMS = {"use": "use", "avoid": "state", "caution": "state", "side_effect": "side", "interaction": "interacts"}
 _ACIDS = {"ascorbic": "ascorbic acid", "zoledronic": "zoledronic acid", "salicylic": "salicylic acid", "mycophenolic": "mycophenolic acid", "ursodeoxycholic": "ursodeoxycholic acid",
@@ -42,8 +43,8 @@ _lock = threading.Lock()
 
 # Loading ------------------------------------------------------------------------------------------------
 
-def _rows(file: str) -> list[dict]:
-    with (DATA / file).open(encoding="utf-8", newline="") as handle:
+def _rows(file: str, folder: Path = DATA) -> list[dict]:
+    with (folder / file).open(encoding="utf-8", newline="") as handle:
         return [{k: v or None for k, v in row.items()} for row in csv.DictReader(handle)]
 
 
@@ -60,6 +61,8 @@ def _tables() -> list[tuple[str, tuple[str, ...], list[tuple]]]:
     brands = {(r["brand"], r["active_ingredient"]): (r["brand"], r["other_spellings"], r["brand_ar"], r["active_ingredient"], key_of(r["active_ingredient"]),
                                                      r["company"], r["origin"], r["source"]) for r in _rows("brands.csv")}
     arabic = {r["company"]: r["company_ar"] for r in _rows("products.csv") if r["company_ar"]}
+    israel = [(r["product"], r["name"], None, r["ingredient_key"], r["company"], r["company_ar"], "Israel", None, None, None, "israel", None, False, r["linked_by"], [], None)
+              for r in _rows("products.csv", ISRAEL)] if ISRAEL.is_dir() else []
     leaflets = [(int(r["leaflet"]), r["name"], r["ingredient_key"], r["company"], arabic.get(r["company"], r["company"]), r["source"], r["url"], r["page_url"],
                  (r["languages"] or "").split(), r["revised"]) for r in _rows("leaflets.csv")]
     return [
@@ -77,8 +80,8 @@ def _tables() -> list[tuple[str, tuple[str, ...], list[tuple]]]:
         ("products", ("product", "name", "scientific_name", "ingredient_key", "company", "company_ar", "country", "agent", "form", "pack", "origin",
                       "registered", "listed", "linked_by", "uses", "registered_until"),
          [(*[r[k] for k in ("product", "name", "scientific_name", "ingredient_key", "company", "company_ar", "country", "agent", "form", "pack", "origin",
-                            "registered")], r["listed"] == "yes", r["linked_by"], (r["uses"] or "").split(), r["registered_until"]) for r in _rows("products.csv")]),
-        ("ingredient_names", ("ingredient_key", "name_ar"), [tuple(r.values()) for r in _rows("names_ar.csv")]),
+                            "registered")], r["listed"] == "yes", r["linked_by"], (r["uses"] or "").split(), r["registered_until"]) for r in _rows("products.csv")] + israel),
+        ("ingredient_names", ("ingredient_key", "name_ar"), [tuple(r.values()) for r in _rows("names_ar.csv") + (_rows("names_ar.csv", ISRAEL) if israel else [])]),
         ("leaflets", ("leaflet", "name", "ingredient_key", "company", "company_ar", "source", "url", "page_url", "languages", "revised"), leaflets),
         ("leaflet_facts", ("leaflet", "kind", "term", "term_kind", "position"),
          [(int(r["leaflet"]), r["kind"], r["term"], _FACT_TERMS[r["kind"]], i) for i, r in enumerate(_rows("leaflet_facts.csv"), 1)]),
@@ -99,7 +102,7 @@ def _tables() -> list[tuple[str, tuple[str, ...], list[tuple]]]:
 def files_digest() -> str:
     """Changes when a data file, the tables or the ingredient matching change."""
     digest = hashlib.sha256()
-    for path in (*sorted(DATA.glob("*.csv")), *MIGRATIONS, Path(__file__).with_name("medicine_keys.py")):
+    for path in (*sorted(DATA.glob("*.csv")), *(ISRAEL / name for name in ("products.csv", "names_ar.csv") if (ISRAEL / name).is_file()), *MIGRATIONS, Path(__file__).with_name("medicine_keys.py")):
         digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -231,25 +234,31 @@ def key_in_text(conn: Connection, text: str) -> tuple[str | None, str | None]:
         if ordinary(word) and (ARABIC.search(word) or len(kept) > 1):
             both = " ".join(kept[i:i + 2]).lower()         # "deep" alone means nothing, "Deep Relief" is a name
             rows = [r for r in products(conn) if r["_plain"].startswith(both)] if " " in both and not ARABIC.search(both) else []
-            if len({r["ingredient_key"] for r in rows}) == 1:
-                return rows[0]["ingredient_key"], " ".join(kept[i:i + 2])
+            if _one_key(rows):
+                return _one_key(rows), " ".join(kept[i:i + 2])
             continue
         rows = by_name(conn, word)[0] if len(word) >= 4 else []
-        keys = {r["ingredient_key"] for r in rows if ARABIC.search(word) or r["_first"] == word.lower()}
-        if len(keys) == 1:
-            return next(iter(keys)), rows[0]["_first"].title() if ARABIC.search(word) else word
+        key = _one_key([r for r in rows if ARABIC.search(word) or r["_first"] == word.lower()])
+        if key:
+            return key, rows[0]["_first"].title() if ARABIC.search(word) else word
         if key := _by_leaflet(conn, word):
             return key, word
     return None, None
 
 
 def _order(row: dict) -> tuple:
-    return row["origin"] != "local", not row["registered"], row["_plain"]
+    return row["origin"] != "local", row["origin"] == "israel", not row["registered"], row["_plain"]
 
 
 def by_key(conn: Connection, key: str | None) -> list[dict]:
     """Products with exactly these active ingredients, those made here first."""
     return sorted((r for r in products(conn) if r["ingredient_key"] == key), key=_order) if key else []
+
+
+def _one_key(rows: list[dict]) -> str | None:
+    """The ingredients these products share. Those on the Palestinian lists decide when the Israeli list has others."""
+    keys = {r["ingredient_key"] for r in rows if r["origin"] != "israel"} or {r["ingredient_key"] for r in rows}
+    return next(iter(keys)) if len(keys) == 1 else None
 
 
 def by_name(conn: Connection, query: str) -> tuple[list[dict], str | None]:
@@ -264,6 +273,12 @@ def by_name(conn: Connection, query: str) -> tuple[list[dict], str | None]:
         if len(code) < 5 and rows:                       # a short sound fits many names, so the vowels must agree too
             near = {first: arabic_terms.spelled_alike(word, first) for first in {r["_first"] for r in rows}}
             rows = [r for r in rows if near[r["_first"]] >= 0.85 and near[r["_first"]] == max(near.values())]
+        if len({r["_first"] for r in rows}) > 1:          # two names with one sound: the one spelled closer, or else the one sold here
+            near = {first: arabic_terms.spelled_alike(word, first) for first in {r["_first"] for r in rows}}
+            best = {first for first, score in near.items() if score >= max(near.values()) - 0.06 and score >= 0.85}
+            here = {r["_first"] for r in rows if r["origin"] != "israel"}
+            one = best if len(best) == 1 else best & here if len(best & here) == 1 else here
+            rows = [r for r in rows if r["_first"] in one]
         return (sorted(rows, key=_order), "sound") if len({r["_first"] for r in rows}) == 1 else ([], None)
     if len(typed) < 3:
         return [], None
@@ -487,9 +502,11 @@ def _answer(conn: Connection, query: str, key: str | None, rows: list[dict], how
     used |= {"moh-essential"} if essential else set()
     used |= {"moh-register"} if any(r["registered"] for r in rows) or info and info["basis"] == "register" else set()
     used |= {"moh-list"} if any(r["listed"] for r in rows) else set()
+    used |= {"il-list"} if any(r["origin"] == "israel" for r in rows) else set()
     sources = conn.execute("""SELECT source, kind, title_en AS title, title_ar, publisher_en AS publisher, publisher_ar, year, url, read_on::text, read_as
                               FROM palestine.sources WHERE source = ANY(%s) ORDER BY kind, source""", (sorted(used),)).fetchall() if used else []
-    return {"query": query, "matched": how, "named": named, "total": len(rows), "essential": essential, "controlled": strict, "notices": told,
+    name, name_ar = _names_of(conn, key) if ready and key else (None, None)
+    return {"query": query, "matched": how, "named": named, "total": len(rows), "ingredient": {"name": name, "name_ar": name_ar or name} if name else None, "essential": essential, "controlled": strict, "notices": told,
             "medicine": info, "components": components(conn, key), "leaflets": own, "findings": findings,
             "products": [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows[:limit]], "sources": sources}
 
@@ -517,9 +534,8 @@ def find(conn: Connection, query: str, target: str | None, limit: int) -> dict:
         named = [r for r in by_key(conn, key) if len(r["_sound"]) >= 3 and r["_sound"] in codes]
         how = "sound" if named else None
     if not key:
-        keys = {r["ingredient_key"] for r in named}
         typed = key_of(query) if not named else None
-        key = (next(iter(keys)) if len(keys) == 1 else typed if typed and by_key(conn, typed) else _by_leaflet(conn, query) or _by_notice(conn, query))
+        key = (_one_key(named) if named and _one_key(named) else typed if typed and by_key(conn, typed) else _by_leaflet(conn, query) or _by_notice(conn, query))
         near = closest(conn, query) if not named and not key else []
         meant = surely(near) if len(query) >= 5 else None
         if meant:

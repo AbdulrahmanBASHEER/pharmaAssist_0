@@ -1,5 +1,8 @@
-# Only for the trained box classifier (IMAGE_RECOGNIZER=app.services.photo_models:ClassifierWithOcr).
-# Tesseract OCR on its own needs none of these.
+# Reading photos of medicine boxes: the PP-OCRv6 reader and the trained box classifier.
+# rapidocr carries its networks, so nothing is downloaded later. Without these packages the server uses
+# Tesseract when it is installed, and the page reads the photo in the browser when it is not.
+rapidocr>=3.10,<4
+opencv-python-headless>=4.8
 onnxruntime>=1.17
 numpy>=1.26
 Pillow>=10.0

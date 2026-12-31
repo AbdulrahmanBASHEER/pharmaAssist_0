@@ -63,7 +63,10 @@ class ImageSearchResponse(BaseModel):
     recognizer: str = Field(description="What read the photo: ocr, or the name of the plugged-in model")
     read_text: str | None = Field(None, description="Text read from the box, biggest print first (OCR)")
     candidates: list[ImageCandidate] = Field(description="Product names the model recognised, best first")
-    query: str | None = Field(None, description="The catalogue search the photo led to; null when nothing was found")
+    query: str | None = Field(None, description="The medicine on the box, to search for; null when nothing was found. `results` can be empty: many products here have no US label")
+    basis: Literal["print", "model", "both"] | None = Field(None, description="What named it: the print on the box, the box classifier, or both")
+    ingredient: str | None = Field(None, description="Active ingredients of that name, joined with +")
+    ingredients_agree: bool = Field(False, description="The active ingredients printed on the box are those of the name")
     alternatives: list[str] = Field(description="Other names from the photo that also find medicines")
     count: int
     results: list[SearchResult]
@@ -172,7 +175,7 @@ class LocalProduct(BaseModel):
     form: str | None
     form_ar: str | None
     pack: str | None
-    origin: Literal["local", "imported"]
+    origin: Literal["local", "imported", "israel"] = Field(description="israel: only on the Israeli ministry's price list, not on the lists of the Palestinian ministry")
     registered: bool = Field(description="Found in the ministry's register of medicines")
     listed: bool = Field(description="On the ministry's list of medicines on the market")
     registered_until: str | None = Field(None, description="When its registration ends or ended, as the register showed it")
@@ -293,6 +296,7 @@ class LocalInformation(BaseModel):
     controlled: LocalControlled | None = Field(description="On the ministry's list of narcotic and controlled medicines")
     notices: list[LocalNotice]
     medicine: LocalMedicine | None
+    ingredient: LocalComponent | None = Field(None, description="The active ingredients this answer is about. Empty for a product whose ingredients are not confirmed: they are on its box")
     components: list[LocalComponent] = Field(description="The single ingredients of a combination")
     products: list[LocalProduct]
     leaflets: list[LocalLeaflet]

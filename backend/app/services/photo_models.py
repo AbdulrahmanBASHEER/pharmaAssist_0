@@ -1,10 +1,12 @@
-"""The team's box classifier, and the classifier with OCR as a fallback.
+"""The reader of print, the team's box classifier, and the two together.
 
 Use with ``IMAGE_RECOGNIZER``:
 
-- ``app.services.photo_models:ClassifierWithOcr``: the classifier names the pack when it is sure,
-  and Tesseract reads the print as well, so a pack the classifier was never trained on can still be
-  found by its text. Recommended.
+- ``app.services.photo_models:ClassifierWithOcr``: the print is read and the classifier names the pack
+  when it is one of the 150 it was taught. The print decides when the two differ. Recommended.
+- ``app.services.photo_models:PackReader``: the print alone, read with PP-OCRv6 (Apache 2.0, through
+  the rapidocr package, which carries the networks: nothing is downloaded). The page reads photos with
+  the same networks in the browser when there is no server (``frontend/prototype/photo.js``).
 - ``app.services.photo_models:BoxClassifier``: the classifier alone.
 
 The model folder (``PHOTO_MODEL_DIR``, default ``backend/models/box-classifier``) holds what the
@@ -17,7 +19,7 @@ training notebook in ``model/`` exports:
 ``names`` are what the search tries in the catalogue, in order. ``backend/models/pack_names.json``
 (or a ``pack_names.json`` beside the model, which wins) overrides them per pack with the active
 ingredients first, so a regional brand that is missing from the US catalogue still finds its
-medicine. Fix a name there; no retraining is needed. Needs ``pip install -r requirements-photo.txt`` (onnxruntime, numpy, Pillow).
+medicine. Fix a name there; no retraining is needed. Needs ``pip install -r requirements-photo.txt``.
 """
 
 from __future__ import annotations
@@ -27,9 +29,10 @@ import json
 import logging
 import re
 from pathlib import Path
+from threading import Lock
 
 from ..config import get_settings
-from .image_search import Candidate, NotConfigured, Recognition, RecognizerFailed, TesseractRecognizer
+from .image_search import SURE, Candidate, Line, NotConfigured, Recognition, RecognizerFailed, ocr_reader
 
 logger = logging.getLogger("pharmaassist")
 
@@ -161,24 +164,70 @@ class BoxClassifier:
         return Recognition(names=self.names(image))
 
 
+class PackReader:
+    """Reads the print on a box, also when the photo is on its side or upside down."""
+
+    name = "ocr"
+    longest = 1600
+
+    def __init__(self):
+        try:
+            import numpy as np
+            from PIL import Image, ImageOps
+            from rapidocr import RapidOCR
+        except ImportError as exc:
+            raise NotConfigured("Install the photo packages: pip install -r requirements-photo.txt") from exc
+        self._np, self._Image, self._ImageOps = np, Image, ImageOps
+        logging.getLogger("RapidOCR").setLevel(logging.ERROR)
+        self._engine = RapidOCR(params={"Global.log_level": "error"})
+        self._lock = Lock()
+
+    def _lines(self, picture) -> list[tuple[Line, float, float]]:
+        """The lines with the width and height of their place on the photo."""
+        pixels = self._np.asarray(picture)[:, :, ::-1]
+        with self._lock:
+            read = self._engine(pixels)
+        out = []
+        for text, box, sure in zip(read.txts or (), read.boxes if read.boxes is not None else (), read.scores or ()):
+            along = [float(self._np.hypot(*(box[(i + 1) % 4] - box[i]))) for i in range(4)]
+            wide, tall = (along[0] + along[2]) / 2, (along[1] + along[3]) / 2
+            out.append((Line(text, min(wide, tall) if len(text) > 2 else tall, float(sure)), wide, tall))
+        return out
+
+    def recognize(self, image: bytes, content_type: str) -> Recognition:
+        try:
+            picture = self._ImageOps.exif_transpose(self._Image.open(io.BytesIO(image))).convert("RGB")
+        except Exception as exc:
+            raise RecognizerFailed("The photo could not be opened") from exc
+        picture.thumbnail((self.longest, self.longest))
+        found = self._lines(picture)
+        if found and sum(w * h if h >= 1.5 * w else -w * h for _, w, h in found) > 0:      # the print runs up or down the photo
+            worth = lambda lines: sum(line.sure * min(12, len(line.text)) for line, _, _ in lines)      # noqa: E731
+            found = max((self._lines(picture.rotate(turn, expand=True)) for turn in (90, 270)), key=worth)
+        lines = sorted((line for line, _, _ in found if line.text.strip()), key=lambda line: -line.height)
+        return Recognition(lines=lines)
+
+
 class ClassifierWithOcr:
     name = "box-classifier+ocr"
 
     def __init__(self):
         self.classifier = BoxClassifier()
         try:
-            self.ocr = TesseractRecognizer()
+            self.ocr = ocr_reader()
         except NotConfigured:
-            logger.warning("Photo search: Tesseract is not installed, so packs the classifier doesn't know can't be read")
+            logger.warning("Photo search: nothing here reads print, so packs the classifier doesn't know can't be found")
             self.ocr = None
 
     def recognize(self, image: bytes, content_type: str) -> Recognition:
         names = self.classifier.names(image)
-        text = ""
+        read = Recognition()
         if self.ocr is not None:
             try:
-                text = self.ocr.recognize(image, content_type).text
+                read = self.ocr.recognize(image, content_type)
             except RecognizerFailed:
                 if not names:
                     raise
-        return Recognition(names=names, text=text)
+            if not read.lines and names and (names[0].confidence or 0) < SURE:
+                names = []                                   # nothing to check a doubtful name against
+        return Recognition(names=names, text=read.text, lines=read.lines)

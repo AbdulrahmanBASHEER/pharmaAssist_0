@@ -8,9 +8,9 @@ ALTER TABLE palestine.sources ADD CONSTRAINT sources_kind_check CHECK (kind IN (
 ALTER TABLE palestine.products ADD COLUMN IF NOT EXISTS uses text[] NOT NULL DEFAULT '{}';
 ALTER TABLE palestine.products ADD COLUMN IF NOT EXISTS registered_until date;
 ALTER TABLE palestine.products DROP CONSTRAINT IF EXISTS products_linked_by_check;
-ALTER TABLE palestine.products ADD CONSTRAINT products_linked_by_check CHECK (linked_by IN ('register', 'list', 'brand', 'name'));
+ALTER TABLE palestine.products ADD CONSTRAINT products_linked_by_check CHECK (linked_by IN ('register', 'list', 'brand', 'name', 'checked'));
 COMMENT ON COLUMN palestine.products.uses IS 'Terms of the kind use, read from the product''s page in the ministry register';
-COMMENT ON COLUMN palestine.products.linked_by IS 'How the ingredient is known: register or list = the ministry names it, brand = other packs of the brand have it, name = the product is named after it';
+COMMENT ON COLUMN palestine.products.linked_by IS 'How the ingredient is known: register or list = the ministry names it, brand = other packs of the brand have it, name = the product is named after it, checked = a source outside the lists, named in data/israel/brand_ingredients.csv';
 
 -- Arabic names of ingredients the formulary does not have
 CREATE TABLE IF NOT EXISTS palestine.ingredient_names (
