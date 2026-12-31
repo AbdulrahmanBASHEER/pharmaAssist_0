@@ -2,3 +2,5 @@ data/openfda/**/*.json -text
 *.md text eol=lf
 *.py text eol=lf
 *.sql text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf

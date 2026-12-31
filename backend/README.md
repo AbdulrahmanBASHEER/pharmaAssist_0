@@ -54,6 +54,7 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `STAFF_DATABASE_URL` | `DATABASE_URL` | Separate connection for the staff routes |
 | `JWT_SECRET` | required | At least 32 random characters; signs access tokens |
 | `ACCESS_TOKEN_MINUTES` | `1440` | Token lifetime |
+| `SITE_URL`, `OWNER_EMAIL`, `CLIENT_IP_HEADER`, `MAIL_HOOK_URL` | empty | For a public server ([docs/hosting.md](../docs/hosting.md)): where the page is, the account that becomes a pharmacist when its email is confirmed, the proxy header with the visitor's address, and an https address that sends the email |
 | `SETUP_TOKEN` | empty | Turns on `/prototype/setup.html`, which takes the Gemini key and the Gmail app password, tries them and writes them to `backend/.env`. It answers only to the same computer, with this token. A launcher sets a new one at every start; leave it empty on a public server |
 | `GEMINI_API_KEY` | empty | Turns on answers by Google Gemini; nothing else is needed for it |
 | `OPENAI_API_KEY` | empty | The same with another provider. Without it, answers quote the label |

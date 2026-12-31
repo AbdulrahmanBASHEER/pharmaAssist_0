@@ -18,6 +18,7 @@ def _pool(name: str, url: str) -> ConnectionPool:
             min_size=settings.db_pool_min,
             max_size=settings.db_pool_max,
             kwargs={"row_factory": dict_row, "autocommit": False},
+            check=ConnectionPool.check_connection,        # a hosted database that slept has closed them
             open=True,
             name=f"pharma-{name}",
         )

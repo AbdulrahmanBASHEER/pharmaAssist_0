@@ -17,8 +17,9 @@ label{display:block;font-weight:500;margin-bottom:14px}input{display:block;width
 <p>هذه صور علب لم يتعرف عليها الموقع، وافق أصحابها على حفظها. اكتب الاسم والمادة الفعالة كما هما مكتوبان على العلبة. بعد الموافقة يتعرف الموقع على العلبة في البحث والمساعد والتصوير.</p>
 <div class="tabs"><button data-s="pending" aria-pressed="true">بانتظار المراجعة</button><button data-s="approved" aria-pressed="false">تعلّمها الموقع</button></div>
 <div id="list" aria-live="polite"></div></main>
+<script src="server.js?1"></script>
 <script>
-const API='',kept=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){return null}},T=kept('pa.token'),list=document.getElementById('list');
+const API=window.PA_API||'',kept=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){return null}},T=kept('pa.token'),list=document.getElementById('list');
 {const t=kept('pa.theme')||'light';document.documentElement.style.colorScheme=t;document.documentElement.dataset.theme=t}
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e};
 const call=async(path,o={})=>{const r=await fetch(API+'/api/staff/box-photos'+path,{...o,headers:{Authorization:'Bearer '+T,...(o.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=Error(r.status);e.status=r.status;throw e}return r};

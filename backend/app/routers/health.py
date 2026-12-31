@@ -8,6 +8,12 @@ from ..services import image_search
 router = APIRouter(prefix="/api", tags=["system"])
 
 
+@router.get("/live", summary="Whether the server runs")
+def live():
+    """For the host's checks: it does not wake the database."""
+    return {"status": "ok"}
+
+
 @router.get("/health", summary="Service and catalogue status")
 def health(conn: Db):
     settings = get_settings()

@@ -8,6 +8,8 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from html import escape
 
+import httpx
+
 from ..config import get_settings
 
 log = logging.getLogger("pharmaassist.mail")
@@ -22,6 +24,8 @@ class MailError(Exception):
 
 def send(to: str, subject: str, text: str, html: str | None = None) -> None:
     settings = get_settings()
+    if settings.mail_hook_url:
+        return _hook(settings, to, subject, text, html)
     message = EmailMessage()
     message["From"] = settings.mail_from
     message["To"] = to
@@ -67,6 +71,20 @@ def _connect(settings) -> smtplib.SMTP:
         if settings.smtp_host != "smtp.gmail.com":
             raise
         return smtplib.SMTP_SSL(settings.smtp_host, 465, timeout=timeout, context=context)
+
+
+def _hook(settings, to: str, subject: str, text: str, html: str | None) -> None:
+    """deploy/google-mail.gs answers {"ok": true}, after a redirect to where Google keeps the answer."""
+    try:
+        reply = httpx.post(settings.mail_hook_url, json={"to": to, "subject": subject, "text": text, "html": html or ""},
+                           timeout=max(settings.smtp_timeout_seconds, 25), follow_redirects=True)
+        said = reply.json()
+    except httpx.HTTPError as exc:
+        raise _failed(to, f"the mail script could not be reached: {type(exc).__name__}", "connect") from exc
+    except ValueError as exc:                               # a sign-in page: the script is not open to everyone
+        raise _failed(to, f"the mail script did not answer as expected (HTTP {reply.status_code})", "login") from exc
+    if not (isinstance(said, dict) and said.get("ok")):
+        raise _failed(to, f"the mail script refused: {said.get('error') if isinstance(said, dict) else said}")
 
 
 def _said(exc: Exception) -> str:

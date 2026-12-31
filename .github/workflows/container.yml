@@ -1,0 +1,44 @@
+name: Container
+
+# Builds what the host builds, and starts it on an empty database within the host's 512 MB.
+on:
+  push:
+    branches: [main]
+    paths: ["Dockerfile", ".dockerignore", "deploy/**", "render.yaml", "backend/app/**", "backend/requirements.txt", "database/**", "data/palestine/**", ".github/workflows/container.yml"]
+  workflow_dispatch:
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: host
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pharma .
+      - run: docker image ls pharma
+      - name: First start, with a tenth of a processor
+        run: |
+          docker run -d --name pharma --network host --memory 512m --memory-swap 512m --cpus 0.1 -e PORT=10000 \
+            -e DATABASE_URL="psql 'postgresql://postgres:postgres@localhost:5432/host?sslmode=prefer'" \
+            -e JWT_SECRET="$(openssl rand -base64 32)" -e SERVE_FRONTEND=false -e IMAGE_RECOGNIZER=none pharma
+          start=$(date +%s)
+          until curl -sf localhost:10000/api/live; do sleep 2; if [ $(( $(date +%s) - start )) -gt 840 ]; then docker logs pharma; exit 1; fi; done
+          echo " first start: $(( $(date +%s) - start )) s"
+          time curl -sf localhost:10000/api/health | tee health.json
+          python3 -c "import json; h = json.load(open('health.json')); assert h['published_medicines'] > 1000 and h['database'] == 'ok'"
+      - name: Later starts
+        run: |
+          docker restart pharma >/dev/null
+          start=$(date +%s); until curl -sf localhost:10000/api/live >/dev/null; do sleep 1; done; echo "start: $(( $(date +%s) - start )) s"
+          time curl -sf "localhost:10000/api/medicines/search?q=ibuprofen&limit=3" | head -c 300
+          time curl -sf "localhost:10000/api/local/medicines?q=acamol&limit=3" | head -c 300
+          time curl -sf localhost:10000/api/chat -H 'Content-Type: application/json' -d '{"message":"What is ibuprofen used for?","language":"en"}' | head -c 300
+          docker stats --no-stream pharma
+          docker logs pharma | tail -20

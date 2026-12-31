@@ -70,4 +70,5 @@ class RateLimiter:
 
 
 def client_key(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
+    header = get_settings().client_ip_header
+    return (request.headers.get(header) if header else None) or (request.client.host if request.client else "unknown")

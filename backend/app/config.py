@@ -56,7 +56,16 @@ class Settings(BaseSettings):
 
     # Email: account codes and password resets
     app_base_url: str = "http://localhost:8000"
+    # Where people open the site, when it is not this server (a page on GitHub Pages, for example)
+    site_url: str = ""
+    # This account becomes a pharmacist when its email is confirmed, so that a new public server has someone who
+    # can review box photos without a password anyone else knows
+    owner_email: str = ""
+    # Behind a host's proxy, the header with the visitor's address that visitors cannot set themselves. Used for rate limits
+    client_ip_header: str = ""
     reset_token_minutes: int = Field(30, ge=5, le=24 * 60)
+    # An https address that sends the email, for hosts that block mail ports (deploy/google-mail.gs). Used before SMTP
+    mail_hook_url: str = ""
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
@@ -142,13 +151,17 @@ class Settings(BaseSettings):
         return self.smtp_from
 
     @property
+    def page(self) -> str:
+        return self.site_url or f"{self.app_base_url.rstrip('/')}/prototype/"
+
+    @property
     def on_this_computer(self) -> bool:
         """The site is used on the computer it runs on, by someone who can also see the server's window."""
         return urlsplit(self.app_base_url).hostname in ("localhost", "127.0.0.1")
 
     @property
     def mail_mode(self) -> str:
-        return "smtp" if self.smtp_host else "log"
+        return "smtp" if self.smtp_host or self.mail_hook_url else "log"
 
     @property
     def translation_mode(self) -> str:

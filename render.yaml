@@ -1,0 +1,32 @@
+# Render makes the server from this file: https://render.com/deploy?repo=https://github.com/AbdulrahmanBASHEER/pharmaAssist_0
+# It asks for the values marked `sync: false`. docs/hosting.md says where each one comes from.
+services:
+  - type: web
+    name: pharmaassistant-ps
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/live
+    envVars:
+      - key: DATABASE_URL            # Neon: Connect, then copy the connection string
+        sync: false
+      - key: MAIL_HOOK_URL           # Google Apps Script: the address of the web app (deploy/google-mail.gs)
+        sync: false
+      - key: GEMINI_API_KEY          # https://aistudio.google.com/apikey
+        sync: false
+      - key: OWNER_EMAIL             # your email: this account can review box photos
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SITE_URL
+        value: https://abdulrahmanbasheer.github.io/pharmaAssist_0/new/index.html
+      - key: CORS_ORIGINS
+        value: https://abdulrahmanbasheer.github.io
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: SERVE_FRONTEND
+        value: "false"
+      - key: IMAGE_RECOGNIZER        # the free server is small: the page reads the photo in the browser
+        value: none
+      - key: DB_POOL_MAX
+        value: "5"

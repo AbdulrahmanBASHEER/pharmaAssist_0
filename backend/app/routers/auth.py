@@ -121,6 +121,10 @@ def confirm_email(body: ConfirmEmailRequest, conn: Db, request: Request):
 def _confirmed(conn, user_id) -> None:
     conn.execute("UPDATE app.users SET email_verified_at = COALESCE(email_verified_at, now()) WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM app.email_codes WHERE user_id = %s", (user_id,))
+    if owner := get_settings().owner_email.strip():
+        conn.execute("""INSERT INTO pharma.staff_members (actor_id, staff_role, active)
+                        SELECT user_id::text, 'pharmacist', true FROM app.users WHERE user_id = %s AND lower(email) = lower(%s)
+                        ON CONFLICT (actor_id) DO NOTHING""", (user_id, owner))
 
 
 @router.post("/auth/resend-code", response_model=MessageResponse, status_code=status.HTTP_202_ACCEPTED, summary="Email a new code")
@@ -154,7 +158,7 @@ def login(body: LoginRequest, conn: Db, request: Request):
 
 
 def _send_reset(email: str, name: str, language: str, token: str, minutes: int) -> None:
-    link = f"{get_settings().app_base_url.rstrip('/')}/prototype/#reset?token={token}"
+    link = f"{get_settings().page}#reset?token={token}"
     try:
         mailer.send_password_reset(email, name, language, link, minutes)
     except mailer.MailError:

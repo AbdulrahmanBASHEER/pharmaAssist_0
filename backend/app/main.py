@@ -68,7 +68,7 @@ def create_app() -> FastAPI:
     else:
         @app.get("/", include_in_schema=False)
         def root():
-            return RedirectResponse("/docs")
+            return RedirectResponse(settings.site_url or "/docs")
 
     return app
 

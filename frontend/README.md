@@ -45,7 +45,7 @@ In the repository settings, open **Pages**, choose **Deploy from a branch**, pic
 
 - The app is `prototype/index.html`. It uses React 18 and `htm` from public CDNs (cdnjs and jsdelivr), so it needs an internet connection.
 - **Live mode.** On load the prototype calls `/api/health`. When the backend answers, search, medication details, alternatives, the assistant, sign-in and sign-up, saved conversations, saved medicines, notifications and search history all use the API, and the banner says the data is live. The access token is kept in `localStorage`.
-- To use an API on another host, open `prototype/index.html?api=http://localhost:8000` and add that page's origin to the backend's `CORS_ORIGINS`.
+- `prototype/server.js` says which server the public page uses. To try a local page with a server on another port, open `http://localhost:…/index.html?api=http://localhost:8000` and add that page's origin to the backend's `CORS_ORIGINS`. The public page ignores `?api`, because it would send the visitor's sign-in there.
 - **Demo mode.** When no API answers, or with `?demo` in the address, the app searches all products of the Palestinian data in `k/psdb.json`, and the medicine pages use the sample labels written into the file. The assistant looks up in openFDA and Wikipedia what the data does not have, and answers medical questions only. Only the name of the medicine or the topic is sent to them.
 - When no name fits a search, the page offers the nearest names on the Palestinian lists.
 - In live mode, a name shared by several products makes the assistant list them and ask which one is on the pack before it explains anything. Two-medicine questions ("Can I take Advil with warfarin?") ask for each product in turn, then compare the two labels.
