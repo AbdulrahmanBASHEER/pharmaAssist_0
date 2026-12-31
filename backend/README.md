@@ -54,6 +54,7 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `STAFF_DATABASE_URL` | `DATABASE_URL` | Separate connection for the staff routes |
 | `JWT_SECRET` | required | At least 32 random characters; signs access tokens |
 | `ACCESS_TOKEN_MINUTES` | `1440` | Token lifetime |
+| `SETUP_TOKEN` | empty | Turns on `/prototype/setup.html`, which takes the Gemini key and the Gmail app password, tries them and writes them to `backend/.env`. It answers only to the same computer, with this token. A launcher sets a new one at every start; leave it empty on a public server |
 | `GEMINI_API_KEY` | empty | Turns on answers by Google Gemini; nothing else is needed for it |
 | `OPENAI_API_KEY` | empty | The same with another provider. Without it, answers quote the label |
 | `OPENAI_MODEL`, `OPENAI_BASE_URL` | `gpt-4o-mini`, OpenAI | Any OpenAI-compatible chat completions endpoint. A Google Gemini address is asked in Gemini's own way, which takes the newer `AQ.` keys too |
@@ -196,7 +197,7 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 ## Still needs real-world input
 
 - Pharmacy offers and reviewed interactions are empty until pharmacies and pharmacists enter them. The routes, rules and imports are ready.
-- Account codes and reset emails need a mail server (`SMTP_HOST`); until then the code or link is in the server log.
+- Account codes and reset emails need a mail server (`SMTP_HOST`); until then the code or link is in the server log. When `APP_BASE_URL` is this computer and an email cannot go out, the code is written there too, so a demo works without internet.
 - Arabic translation of label text needs LibreTranslate or a language model.
 - Search by photo needs `pip install -r requirements-photo.txt` to read boxes well; until then the server uses Tesseract, and without that the page reads the photo in the browser ([docs/photo-search.md](../docs/photo-search.md)). It was measured on changed pictures and drawn boxes, not yet on real phone photos of boxes bought here. Arabic and Hebrew print is not read.
 - Pharmacist and admin screens in the frontend, left out on purpose for now. Their work goes through `/docs` or the CLI.

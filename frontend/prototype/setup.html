@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>تجهيز الموقع | فارما أسيستنت</title><link rel="icon" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F5F1,#110D0A);--surf:light-dark(#fff,#221A15);--ink:light-dark(#1F1712,#F6EDE6);--soft:light-dark(#5E4F46,#CDBEB3);--line:light-dark(#CBBFB4,#5A4A40);--act:#C2410C;--ok:light-dark(#00695F,#7DF0E2);--bad:light-dark(#B42318,#FF9A8D)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.75 "Readex Pro",system-ui,sans-serif}main{max-width:860px;margin:0 auto;padding:36px clamp(16px,4vw,40px) 80px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.35;margin:0;font-weight:600}h2{font-size:23px;line-height:1.5;margin:0;font-weight:600}p{margin:8px 0 0;max-width:40em;color:var(--soft)}
+section{background:var(--surf);border-radius:26px;padding:clamp(18px,3vw,32px);margin-top:22px;border:2px solid transparent}section.done{border-color:var(--ok)}
+ol{margin:14px 0 0;padding-inline-start:26px}li{padding-inline-start:6px;margin-bottom:12px}li::marker{color:var(--act);font-weight:600}
+label{display:block;font-weight:500}input{display:block;width:100%;min-height:54px;margin-top:6px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:inherit;font:inherit;direction:ltr;text-align:start}input.secret{-webkit-text-security:disc}
+:focus-visible{outline:3px solid #FF8A3D;outline-offset:2px}bdi{font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:999px;border:0;background:var(--act);color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;margin-top:8px}.btn.no{background:none;color:var(--ink);border:1.5px solid var(--line)}.btn:disabled{opacity:.6;cursor:default}.btn:active{transform:translateY(1px)}
+.row{display:flex;flex-wrap:wrap;gap:4px 10px}.paste{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.paste .btn{margin:0;min-height:54px}
+.say{margin-top:14px;font-weight:500;min-height:1.75em}.say.good{color:var(--ok)}.say.bad{color:var(--bad)}.say.wait::before{content:"";display:inline-block;width:.8em;height:.8em;margin-inline-end:.5em;border-radius:50%;border:2px solid currentColor;border-inline-start-color:transparent;animation:t .8s linear infinite;vertical-align:-.05em}@keyframes t{to{transform:rotate(1turn)}}
+.done ol{display:none}.again{display:none}.done .again{display:inline-flex}footer{margin-top:28px}
+@media(max-width:560px){.paste{grid-template-columns:1fr}.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.say.wait::before{animation:none}}
+</style></head><body><main>
+<h1>تجهيز الموقع</h1>
+<p>خطوتان لمرة واحدة. الصق ما تنسخه هنا، والصفحة تفحصه وتحفظه وحدها على هذا الجهاز.</p>
+<div id="closed" class="say bad" role="alert" hidden>شغّل الملف Setup Gemini and email من مجلد PharmaAssist launcher، وستفتح هذه الصفحة جاهزة.</div>
+<div id="open">
+<section id="gemini" aria-labelledby="h-g"><h2 id="h-g">1. مفتاح Gemini</h2><p>ليجيب المساعد عن الأسئلة الطبية غير الموجودة في بياناتنا.</p>
+ <ol><li>افتح الصفحة، واضغط <bdi>Create API key</bdi>، ثم انسخ المفتاح.<br><a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">افتح صفحة المفتاح</a></li>
+ <li><div class="paste"><label>ارجع إلى هنا والصق المفتاح<input id="key" class="secret" autocomplete="off" spellcheck="false" aria-describedby="say-g"></label><button type="button" class="btn no" data-paste>لصق</button></div></li></ol>
+ <div class="say" id="say-g" role="status"></div><button type="button" class="btn no again">غيّر المفتاح</button></section>
+<section id="email" aria-labelledby="h-e"><h2 id="h-e">2. البريد الذي يرسل رموز التأكيد</h2><p>كل من ينشئ حسابًا يصله رمز من هذا البريد.</p>
+ <ol><li><label>بريدك على Gmail<input id="address" type="email" autocomplete="email" placeholder="name@gmail.com"></label></li>
+ <li>فعّل «التحقق بخطوتين» على هذا الحساب إن لم يكن مفعّلًا.<br><a class="btn no" href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener noreferrer">افتح التحقق بخطوتين</a></li>
+ <li>افتح صفحة كلمات مرور التطبيقات، واكتب اسمًا مثل <bdi>PharmaAssist</bdi>، ثم انسخ الأحرف الستة عشر التي تظهر.<br><a class="btn" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">افتح كلمات مرور التطبيقات</a></li>
+ <li><div class="paste"><label>ارجع إلى هنا والصق الأحرف الستة عشر<input id="word" class="secret" autocomplete="off" spellcheck="false" aria-describedby="say-e"></label><button type="button" class="btn no" data-paste>لصق</button></div></li></ol>
+ <div class="say" id="say-e" role="status"></div><button type="button" class="btn no again">غيّر البريد</button></section>
+<footer><button type="button" class="btn" id="enter">ادخل إلى الموقع</button><p id="later">يمكنك الدخول الآن وإكمال الباقي لاحقًا. قبل ضبط البريد يظهر رمز التأكيد في الشاشة السوداء.</p></footer>
+</div></main>
+<script>
+const $=id=>document.getElementById(id),box=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+let token=(location.hash.match(/^#t=([\w-]+)$/)||[])[1];
+if(token){try{sessionStorage.setItem('pa.setup',token)}catch(e){}history.replaceState(null,'',location.pathname)}else token=box('pa.setup')||'';
+{let t=null;try{t=localStorage.getItem('pa.theme')}catch(e){}document.documentElement.style.colorScheme=t||'light'}
+const call=async(path,body)=>{const r=await fetch('/api/setup'+path,{method:body?'POST':'GET',headers:{'X-Setup-Token':token,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});if(!r.ok){const e=Error(r.status);e.status=r.status;throw e}return r.json()};
+const say=(id,text,cls)=>{const e=$(id);e.textContent=text;e.className='say '+(cls||'')};
+const KEY=/^(AQ\.[\w-]{20,}|AIza[\w-]{30,})$/,WORD=/^[A-Za-z]{16}$/,ADDRESS=/^[^@\s=]+@[^@\s]+\.[^@\s]+$/,bare=t=>t.replace(/\s/g,'');
+const SAYS={
+ works:'المفتاح يعمل. المساعد جاهز.',quota:'المفتاح صحيح، لكن حصته المجانية انتهت الآن. سيعمل لاحقًا.',offline:'حُفظ المفتاح، لكن لم نصل إلى Google لتجربته. تأكد من الإنترنت.',refused:'رفضت Google هذا المفتاح. انسخه مرة أخرى بزر النسخ، أو أنشئ مفتاحًا جديدًا.',not_a_key:'هذا ليس مفتاح Gemini. المفتاح طويل ويبدأ بـ AQ. أو AIza.',app_password:'هذه كلمة مرور تطبيق، ومكانها في الخطوة الثانية.',failed:'لم يُحفظ شيء. حاول مرة أخرى.'};
+const MAIL={sent:a=>'وصلت رسالة تجربة إلى '+a+'. رموز التأكيد جاهزة.',refused:()=>'رفضت Google كلمة المرور لهذا البريد. تأكد من البريد، أو أنشئ كلمة مرور تطبيق جديدة.',offline:()=>'لم نصل إلى خادم البريد. تأكد من الإنترنت ثم الصق الكلمة مرة أخرى.',not_16_letters:()=>'كلمة مرور التطبيق 16 حرفًا بالضبط، وليست كلمة مرورك العادية.',gemini_key:()=>'هذا مفتاح Gemini، ومكانه في الخطوة الأولى.',not_an_address:()=>'اكتب بريدك أولًا، مثل name@gmail.com.',failed:()=>'لم تُرسل الرسالة، ولم يُحفظ شيء. حاول مرة أخرى.'};
+let busy=false;
+const run=async(sayId,job)=>{if(busy)return;busy=true;try{await job()}catch(e){say(sayId,e.status===404?'انتهت هذه الجلسة. شغّل ملف Setup مرة أخرى.':'لم نصل إلى الخادم. تأكد من أن الشاشة السوداء مفتوحة.','bad')}busy=false};
+const done=(id,on)=>$(id).classList.toggle('done',on);
+const tryKey=k=>run('say-g',async()=>{say('say-g','نجرّب المفتاح…','wait');const r=await call('/gemini',{key:k});$('key').value='';say('say-g',SAYS[r.result]||SAYS.failed,r.ok?'good':'bad');done('gemini',r.ok)});
+const tryMail=()=>{const a=$('address').value.trim(),w=bare($('word').value);if(!ADDRESS.test(a)){say('say-e',MAIL.not_an_address(),'bad');$('address').focus();return}
+ return run('say-e',async()=>{say('say-e','نرسل رسالة تجربة…','wait');const r=await call('/email',{address:a,password:w});if(r.ok||r.result!=='offline')$('word').value='';say('say-e',(MAIL[r.result]||MAIL.failed)(a),r.ok?'good':'bad');done('email',r.ok)})};
+/* Each thing goes where it belongs, whichever box it was pasted in */
+const take=(text,from)=>{const t=bare(text);if(!t)return;
+ if(KEY.test(t)){if(from==='word')$('word').value='';if(from!=='key')say('say-e','');say('say-g','');return tryKey(t)}
+ if(WORD.test(t)&&from!=='address'){if(from==='key')$('key').value='';$('word').value=t;return tryMail()}
+ if(from==='key'){$('key').value='';say('say-g',SAYS.not_a_key,'bad')}
+ if(from==='word'){$('word').value='';say('say-e',MAIL.not_16_letters(),'bad')}};
+for(const id of ['key','word','address']){$(id).addEventListener('paste',e=>{const t=(e.clipboardData||{getData:()=>''}).getData('text');if(id!=='address'||KEY.test(bare(t))){e.preventDefault();take(t,id)}});
+ $(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(id==='address')$('word').focus();else take($(id).value,id)}})}
+$('word').addEventListener('input',()=>{if(WORD.test(bare($('word').value)))tryMail()});
+$('key').addEventListener('change',()=>take($('key').value,'key'));
+for(const b of document.querySelectorAll('[data-paste]'))b.onclick=async()=>{const i=b.parentNode.querySelector('input');try{take(await navigator.clipboard.readText(),i.id)}catch(e){i.focus();say(i.id==='key'?'say-g':'say-e','اضغط Ctrl+V للصق.')}};
+for(const b of document.querySelectorAll('.again'))b.onclick=()=>{const s=b.closest('section');s.classList.remove('done');s.querySelector('.say').textContent='';s.querySelector('input').focus()};
+$('enter').onclick=async()=>{$('enter').disabled=true;try{await call('/done',{})}catch(e){}location.href='./'};
+(async()=>{try{const s=await call('');$('address').value=s.address;if(s.gemini){done('gemini',true);say('say-g','المفتاح محفوظ.','good')}if(s.email){done('email',true);say('say-e','البريد '+s.address+' محفوظ.','good')}}
+ catch(e){$('open').hidden=true;$('closed').hidden=false}})();
+</script></body></html>

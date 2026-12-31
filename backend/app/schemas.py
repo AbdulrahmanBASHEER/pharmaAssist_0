@@ -426,6 +426,7 @@ class RegisterResponse(BaseModel):
     status: Literal["confirm_email", "signed_in"]
     email: str
     code_minutes: int | None = Field(None, description="How long the code works")
+    code_in_window: bool = Field(False, description="No email went out: the code is in the server's window")
     access_token: str | None = None
     token_type: Literal["bearer"] = "bearer"
     expires_in: int | None = None

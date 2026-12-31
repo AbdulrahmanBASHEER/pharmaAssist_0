@@ -14,7 +14,10 @@ log = logging.getLogger("pharmaassist.mail")
 
 
 class MailError(Exception):
-    pass
+    """`stage` is where it stopped: connect, login or send."""
+    def __init__(self, why: str, stage: str = "send"):
+        super().__init__(why)
+        self.stage = stage
 
 
 def send(to: str, subject: str, text: str, html: str | None = None) -> None:
@@ -36,14 +39,14 @@ def send(to: str, subject: str, text: str, html: str | None = None) -> None:
     try:
         server = _connect(settings)
     except (OSError, smtplib.SMTPException) as exc:
-        raise _failed(to, f"the mail server {settings.smtp_host} could not be reached: {exc}") from exc
+        raise _failed(to, f"the mail server {settings.smtp_host} could not be reached: {exc}", "connect") from exc
     with server:
         try:
             if settings.smtp_username:
                 server.login(settings.smtp_username, settings.smtp_password or "")
         except (OSError, smtplib.SMTPException) as exc:
             # Gmail sometimes just hangs up on a wrong password instead of saying so
-            raise _failed(to, f"the mail server did not accept the address and password: {_said(exc)}") from exc
+            raise _failed(to, f"the mail server did not accept the address and password: {_said(exc)}", "login") from exc
         try:
             server.send_message(message)
         except (OSError, smtplib.SMTPException) as exc:
@@ -71,9 +74,9 @@ def _said(exc: Exception) -> str:
     return said.decode("utf-8", "replace") if isinstance(said, bytes) else str(said or exc)
 
 
-def _failed(to: str, why: str) -> MailError:
+def _failed(to: str, why: str, stage: str = "send") -> MailError:
     log.error("Email to %s failed: %s", to, why)
-    return MailError(why)
+    return MailError(why, stage)
 
 
 _CODE = {

@@ -17,6 +17,7 @@ def outbox(client, monkeypatch):
 
     sent = []
     monkeypatch.setattr(get_settings(), "confirm_email", True)
+    monkeypatch.setattr(get_settings(), "app_base_url", "https://pharma.example")   # a public server (test_setup_page.py has the other)
     monkeypatch.setattr(mailer, "send", lambda to, subject, text, html=None: sent.append({"to": to, "subject": subject, "text": text, "html": html}))
     auth.code_limiter.reset()
     return sent

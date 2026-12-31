@@ -2,6 +2,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -64,6 +65,9 @@ class Settings(BaseSettings):
     smtp_starttls: bool = True
     smtp_ssl: bool = False
     smtp_timeout_seconds: float = 15.0
+
+    # Turns on the setup page (routers/setup.py). The launcher makes a new one at every start; never set it on a public server
+    setup_token: str = ""
 
     # Machine translation of label text (Arabic answers and label pages)
     translation_provider: Literal["auto", "none", "libretranslate", "llm"] = "auto"
@@ -136,6 +140,11 @@ class Settings(BaseSettings):
         if "smtp_from" not in self.model_fields_set and self.smtp_username and "@" in self.smtp_username:
             return f"PharmaAssistant <{self.smtp_username}>"
         return self.smtp_from
+
+    @property
+    def on_this_computer(self) -> bool:
+        """The site is used on the computer it runs on, by someone who can also see the server's window."""
+        return urlsplit(self.app_base_url).hostname in ("localhost", "127.0.0.1")
 
     @property
     def mail_mode(self) -> str:

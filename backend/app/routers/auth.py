@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import logging
 import secrets
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response, status
@@ -13,11 +14,13 @@ from ..schemas import (ChangePasswordRequest, ConfirmEmailRequest, DeleteAccount
 from ..security import CurrentUser, Db, create_access_token, hash_password, verify_password
 from ..services import mailer
 
+log = logging.getLogger("pharmaassist.mail")
 router = APIRouter(prefix="/api", tags=["accounts"])
 auth_limiter = RateLimiter("auth", get_settings().auth_rate_per_minute)
 reset_limiter = RateLimiter("reset-email", 3)
 code_limiter = RateLimiter("email-code", 3)            # codes sent to one address in a minute
 WRONG_TRIES = 5                                         # then the code stops working
+IN_WINDOW = "The code could not be emailed. It is in the server's black window."
 _RESET_SENT = "If an account exists for that email, a reset link is on its way."
 _DUMMY_HASH = hash_password("timing-equaliser-not-a-real-password")
 
@@ -48,9 +51,10 @@ def _code_hash(user_id, code: str) -> bytes:
     return hmac.new(get_settings().jwt_secret.encode(), f"email-code:{user_id}:{code}".encode(), hashlib.sha256).digest()
 
 
-def _send_code(conn, user: dict) -> None:
+def _send_code(conn, user: dict) -> bool:
     """Email a new code; the one before stops working. The reply waits for the mail server, so that the page never
-    says a code is on its way when it is not."""
+    says a code is on its way when it is not. On the person's own computer a code that cannot be emailed is written
+    in the server's window instead, so that a demo works without internet. True when it was emailed."""
     minutes, code = get_settings().email_code_minutes, f"{secrets.randbelow(10 ** 6):06d}"
     conn.execute(
         """INSERT INTO app.email_codes (user_id, code_hash, expires_at) VALUES (%s, %s, clock_timestamp() + make_interval(mins => %s))
@@ -60,7 +64,11 @@ def _send_code(conn, user: dict) -> None:
     try:
         mailer.send_code(user["email"], user["display_name"], user["language"], code, minutes)
     except mailer.MailError as exc:
+        if get_settings().on_this_computer:
+            log.warning("The email did not go out. The code for %s is  %s", user["email"], code)
+            return False
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "The code could not be emailed. Check the address, or try again shortly.") from exc
+    return get_settings().mail_mode == "smtp" or not get_settings().on_this_computer
 
 
 @router.post("/auth/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED, summary="Create an account")
@@ -88,8 +96,7 @@ def register(body: RegisterRequest, conn: Db, request: Request):
     if user["email_verified_at"]:
         return {"status": "signed_in", "email": email, **_token(_user(conn, user["user_id"]))}
     code_limiter.check(_address(email))
-    _send_code(conn, user)
-    return {"status": "confirm_email", "email": email, "code_minutes": settings.email_code_minutes}
+    return {"status": "confirm_email", "email": email, "code_in_window": not _send_code(conn, user), "code_minutes": settings.email_code_minutes}
 
 
 @router.post("/auth/confirm-email", response_model=TokenResponse, summary="Finish creating an account with the emailed code")
@@ -124,7 +131,8 @@ def resend_code(body: ForgotPasswordRequest, conn: Db, request: Request):
     code_limiter.check(_address(email))
     user = conn.execute("SELECT user_id, email, display_name, language FROM app.users WHERE email = %s AND email_verified_at IS NULL", (email,)).fetchone()
     if user:
-        _send_code(conn, user)
+        if not _send_code(conn, user):
+            return {"detail": IN_WINDOW}
     return {"detail": "If an account waits for this address, a new code is on its way."}
 
 
@@ -139,9 +147,9 @@ def login(body: LoginRequest, conn: Db, request: Request):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Email or password is incorrect")
     if row["email_verified_at"] is None:
         code_limiter.check(_address(row["email"]))
-        _send_code(conn, row)
+        emailed = _send_code(conn, row)
         conn.commit()                                       # the error below would undo the new code
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Confirm your email first. We sent you a new code.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Confirm your email first. We sent you a new code." if emailed else IN_WINDOW)
     return _token(_user(conn, row["user_id"]))
 
 

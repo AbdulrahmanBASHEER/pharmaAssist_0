@@ -10,7 +10,7 @@ from psycopg import OperationalError
 from . import __version__
 from .config import get_settings
 from .db import close_pools
-from .routers import auth, chat, health, me, medicines, staff
+from .routers import auth, chat, health, me, medicines, setup, staff
 from .services import bundled, schema
 
 DESCRIPTION = """
@@ -54,7 +54,7 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                             content={"detail": "The database is unavailable. Try again shortly."})
 
-    for module in (health, medicines, chat, auth, me, staff):
+    for module in (health, medicines, chat, auth, me, staff, setup):
         app.include_router(module.router)
 
     if settings.serve_frontend and settings.frontend_dir.is_dir():
