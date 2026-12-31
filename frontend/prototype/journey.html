@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>رحلة الحبة | فارما أسيستنت</title><meta name="description" content="من رف الصيدلية لحد ما تخلّص شغلها: شو بصير بالحبة جوا الجسم."><link rel="icon" href="favicon.svg">
-<script src="server.js?1"></script><!-- wakes the server while the film plays -->
+<script src="server.js?2"></script><!-- wakes the server while the film plays -->
 <script>/* the language and the demo flag come from the app and go back to it */
 const Q=new URLSearchParams(location.search),kept=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){return null}},DEMO=Q.has('demo')||/\.github\.io$/.test(location.hostname),EN=(Q.get('lang')||kept('pa.lang')||'ar')==='en',app=(page,q)=>'./index.html?'+(DEMO?'demo&':'')+'lang='+(EN?'en':'ar')+(q?'&q='+encodeURIComponent(q):'')+'#'+page;
 try{sessionStorage.setItem('pa.film','1')}catch(e){}/* the app opens this film once in a visit */
