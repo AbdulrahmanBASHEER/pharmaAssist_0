@@ -37,7 +37,8 @@ def staff_pool() -> ConnectionPool:
 
 
 def get_db() -> Iterator[Connection]:
-    """One connection and transaction per request; committed when the handler succeeds."""
+    """One connection and transaction per request; committed when the handler succeeds, before the reply is sent
+    (`scope="function"` where it is used), so that the next request always sees what this one saved."""
     with main_pool().connection() as conn:
         yield conn
 

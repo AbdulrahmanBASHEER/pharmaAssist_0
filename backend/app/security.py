@@ -80,7 +80,7 @@ def _load_user(conn: Connection, user_id: UUID) -> dict | None:
 
 def optional_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-    conn: Annotated[Connection, Depends(get_db)],
+    conn: Annotated[Connection, Depends(get_db, scope="function")],
 ) -> dict | None:
     """The signed-in user, or None for a guest. A bad token is an error, not a guest."""
     if credentials is None:
@@ -113,4 +113,4 @@ def require_staff(*roles: str):
 
 OptionalUser = Annotated[dict | None, Depends(optional_user)]
 CurrentUser = Annotated[dict, Depends(current_user)]
-Db = Annotated[Connection, Depends(get_db)]
+Db = Annotated[Connection, Depends(get_db, scope="function")]      # "function": saved before the reply goes out, not after

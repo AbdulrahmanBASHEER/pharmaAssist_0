@@ -17,7 +17,7 @@ from ..security import require_staff
 from ..services import catalogue
 
 router = APIRouter(prefix="/api/staff", tags=["staff"])
-StaffDb = Annotated[Connection, Depends(get_staff_db)]
+StaffDb = Annotated[Connection, Depends(get_staff_db, scope="function")]
 Pharmacist = Annotated[dict, Depends(require_staff("pharmacist"))]
 Admin = Annotated[dict, Depends(require_staff("admin"))]
 AnyStaff = Annotated[dict, Depends(require_staff("pharmacist", "admin"))]
