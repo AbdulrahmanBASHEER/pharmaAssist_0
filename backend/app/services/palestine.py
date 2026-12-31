@@ -21,6 +21,7 @@ from ..config import REPO_DIR
 from . import arabic_leaflets, arabic_terms
 from .medicine_keys import key_for_label, key_of
 from .names import ARABIC, _bare, _filler, is_known, normalize, ordinary
+from .research import _STOP as _QUESTION_WORDS
 
 logger = logging.getLogger("pharmaassist")
 DATA = REPO_DIR / "data" / "palestine"
@@ -217,11 +218,21 @@ def _in_formulary(conn: Connection, text: str, slips: bool = True) -> dict | Non
     return None
 
 
+FORM_WORDS = frozenset("tab tabs tablet tablets cap caps capsule capsules oint ointment cream gel syrup susp suspension solution inhaler inhalation spray drops injection amp vial".split())
+
+
+def _own_name(rows: list[dict], word: str) -> bool:
+    """Whether an ordinary word is a trade name by itself (`Foster 100/6`), not the start of one (`Sleep Aid`)."""
+    rest = [r["_plain"].split()[1:2] for r in rows if r["_first"] == word.lower()]
+    return any(not r or r[0][0].isdigit() or r[0] in FORM_WORDS for r in rest)
+
+
 def key_in_text(conn: Connection, text: str) -> tuple[str | None, str | None]:
     """The medicine a question names, when the database knows it: a formulary name anywhere in it, or a
     trade name in a short question. The trade name comes second."""
     words = [w for w in re.findall(r"[^\W_]+(?:[-'][^\W_]+)*", text)]
-    kept = [w for w in words if normalize(w) not in _filler()]
+    kept = [w for w in words if normalize(w) not in _filler() and w.lower() not in _QUESTION_WORDS]
+    kept = [w for w in kept if w.lower() not in FORM_WORDS] or kept
     spans = [(start, size) for size in range(min(5, len(words)), 0, -1) for start in range(len(words) - size + 1)]
     for slips in (False, True):                          # a name written right anywhere in it comes before a likely slip
         for start, size in spans:
@@ -235,12 +246,14 @@ def key_in_text(conn: Connection, text: str) -> tuple[str | None, str | None]:
             both = " ".join(kept[i:i + 2]).lower()         # "deep" alone means nothing, "Deep Relief" is a name
             rows = [r for r in products(conn) if r["_plain"].startswith(both)] if " " in both and not ARABIC.search(both) else []
             if _one_key(rows):
-                return _one_key(rows), " ".join(kept[i:i + 2])
+                return _one_key(rows), both.title()
             continue
         rows = by_name(conn, word)[0] if len(word) >= 4 else []
+        if ordinary(word) and not _own_name(rows, word):
+            continue
         key = _one_key([r for r in rows if ARABIC.search(word) or r["_first"] == word.lower()])
         if key:
-            return key, rows[0]["_first"].title() if ARABIC.search(word) else word
+            return key, rows[0]["_first"].title() if ARABIC.search(word) or word.islower() else word
         if key := _by_leaflet(conn, word):
             return key, word
     return None, None
@@ -296,17 +309,17 @@ def _alike(text: str) -> str:
     return re.sub(r"(.)\1", r"\1", text)
 
 
-def closest(conn: Connection, text: str) -> list[dict]:
+def closest(conn: Connection, text: str, common: bool = False) -> list[dict]:
     """The trade names nearest to a misspelled one, also when it was split in two (`امكسي كيير`, `amoxi cer` for
-    Amoxicare), best first: name, ingredient_key and a score up to 1."""
+    Amoxicare), best first: name, ingredient_key and a score up to 1. Ordinary words are left out unless `common`."""
     words = _plain(text).split()
     whole = "".join(words)
-    if not 4 <= len(whole) <= 24 or ordinary(whole):
+    if not 4 <= len(whole) <= 24 or ordinary(whole) and not common:
         return []
     least = 0.88 if ordinary(text) else 0.8              # two ordinary words can still be a name split in two
     arabic, best = bool(ARABIC.search(whole)), {}
     brands = {r["_first"]: r for r in products(conn) if len(r["_first"]) >= 4 and r["ingredient_key"]}
-    for typed in {whole} | {w for w in words if len(w) >= 4 and not ordinary(w)}:
+    for typed in {whole} | {w for w in words if len(w) >= 4 and (common or not ordinary(w))}:
         code, letters = arabic_terms.sound(typed), _alike(typed)
         for brand, row in brands.items():
             if abs(len(brand) - len(typed)) > 4:

@@ -12,7 +12,7 @@ from psycopg import Connection
 from ..config import get_settings
 from . import arabic_leaflets, arabic_terms, catalogue, interactions, label_facts, llm, palestine, research, translate
 from .medicine_keys import key_for_label
-from .names import _filler, by_need, missing_in, normalize, target_of, terms_in_text
+from .names import _filler, by_need, missing_in, normalize, ordinary, target_of, terms_in_text
 
 GROUP_PATTERNS = {
     "pregnancy": re.compile(r"pregnan|trimester|expecting a baby|breast[- ]?feed|nursing|حامل|الحمل|حمل|رضاعة|مرضع", re.I),
@@ -437,6 +437,10 @@ PALESTINE_DISCLAIMER = {
 }
 
 
+ISRAEL_DISCLAIMER = {
+    "en": "From the Israeli Ministry of Health's list of prescription medicines, which gives names and companies only. We looked up the ingredients in other sources, and no pharmacist has reviewed them yet. Not medical advice.",
+    "ar": "من قائمة أدوية الوصفات في وزارة الصحة الإسرائيلية، وفيها الأسماء والشركات فقط. أخذنا المواد الفعالة من مصادر أخرى، ولم يراجعها صيدلي بعد. وليست نصيحة طبية.",
+}
 US_BASIS_DISCLAIMER = {
     "en": "From the US label of the same ingredient. The strength and advice for the product sold here can differ. Sorted by software, not reviewed by a pharmacist yet. Not medical advice.",
     "ar": "من النشرة الأمريكية للمادة الفعالة نفسها، وقد يختلف التركيز والإرشادات للمنتج الموجود عندنا. رُتبت المعلومات آليًا ولم يراجعها صيدلي بعد. وليست نصيحة طبية.",
@@ -477,7 +481,7 @@ def _available_answer(conn: Connection, base: dict, message: str, ar: bool) -> d
     if rows and not here:
         text = (f"لم نجد «{name}» في قوائم وزارة الصحة الفلسطينية. وجدناه في قائمة أدوية الوصفات في وزارة الصحة الإسرائيلية:\n{_product_lines(rows, ar)}\nاسأل الصيدلي إن كان متوفرًا عندنا." if ar else
                 f"We did not find “{name}” on the lists of the Palestinian Ministry of Health. It is on the Israeli ministry's list of prescription medicines:\n{_product_lines(rows, ar)}\nAsk a pharmacist whether it is available here.")
-        return {**base, "status": "answered", "mode": "palestine", "confidence": "high", "text": text, "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+        return {**base, "status": "answered", "mode": "palestine", "list_of": "israel", "confidence": "high", "text": text, "disclaimer": ISRAEL_DISCLAIMER["ar" if ar else "en"]}
     rows = here
     if not rows:
         text = (f"لم نجد «{name}» بين المنتجات في قوائم وزارة الصحة الفلسطينية التي قرأناها. اسأل الصيدلي إن كان متوفرًا." if ar else
@@ -583,9 +587,10 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
     title = (f"{info['name_ar']} (\u2068{info['name']}\u2069)" if ar else info["name"][:1].upper() + info["name"][1:])
     if brand:
         title = f"\u2068{brand}\u2069، ومادته الفعالة {title}" if ar else f"{brand}, with the active ingredient {info['name']}"
+    away = info["basis"] == "none" and brand and all(r["origin"] == "israel" for r in palestine.by_name(conn, brand)[0])
     if info["basis"] == "none":
         parts = ["لا توجد عندنا نشرة لهذه المادة. اسأل الصيدلي أو اقرأ النشرة داخل العلبة." if ar else "We have no leaflet for this ingredient. Ask a pharmacist, or read the leaflet in the box."]
-        title += "."
+        title += "، من قائمة أدوية الوصفات في وزارة الصحة الإسرائيلية." if ar and away else ", from the Israeli Ministry of Health's list of prescription medicines." if away else "."
     elif info["basis"] == "register":
         parts = [uses, *(p for p in parts if p and p != uses),
                  "لا توجد لدينا نشرة لهذا الدواء تذكر آثاره وموانعه. اسأل الصيدلي أو اقرأ النشرة داخل العلبة." if ar else
@@ -608,7 +613,8 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
     always += [notice_line(n, ar) for n in palestine.notices(conn, key, brand or "", palestine.by_name(conn, brand)[0] if brand else []) if n["now"]][:2]
     return {**base, "status": "answered", "mode": "palestine", "confidence": "medium", "text": "\n".join([title, *(p for p in [*parts, *always] if p)]),
             "_info": info, "_key": key, "_always": always,
-            "disclaimer": (US_BASIS_DISCLAIMER if info["basis"] == "us_label" else PALESTINE_DISCLAIMER)["ar" if ar else "en"]}
+            "list_of": "israel" if away else None,
+            "disclaimer": (US_BASIS_DISCLAIMER if info["basis"] == "us_label" else ISRAEL_DISCLAIMER if away else PALESTINE_DISCLAIMER)["ar" if ar else "en"]}
 
 
 # Beyond our own data ---------------------------------------------------------------------------------------
@@ -776,6 +782,9 @@ def _completed(conn: Connection, base: dict, own: dict, message: str, language: 
 SEEKING = re.compile(r"دوا|علاج|حبوب|بدي|بنفع|بينفع|(شي|اشي|إشي) (ل|عشان)|medicine|medication|pills?\b|drug|something for|good for", re.I)
 
 
+AGAINST = re.compile(r"علاج|ضد|عشان|(?:^|\s)لل?[ء-ي]{3}|\b(?:for|against)\b", re.I)      # for an illness, so no trade name is meant
+
+
 def _near_brands(conn: Connection, message: str) -> list[dict]:
     """Trade names here that a short message may have misspelled."""
     words = research.subject(message)
@@ -786,13 +795,13 @@ def _unconfirmed(conn: Connection, base: dict, message: str, ar: bool) -> dict |
     """A product we know by name only: its active ingredient has no source yet, so nothing is said about it."""
     for word in research.subject(message)[:3]:
         rows = palestine.by_name(conn, word)[0] if len(word) >= 4 else []
-        if rows and not any(r["ingredient_key"] for r in rows):
+        if rows and not ordinary(word) and all(r["origin"] == "israel" and not r["ingredient_key"] for r in rows):
             name, maker = rows[0]["_first"].title(), rows[0]["company_ar"] if ar else rows[0]["company"]
             text = (f"\u2068{name}\u2069 موجود في قائمة أدوية الوصفات في وزارة الصحة الإسرائيلية (\u2068{maker}\u2069). لم نتأكد من مادته الفعالة من مصدر موثوق، لذلك لا نذكر عنه معلومات.\n"
                     "اقرأ المادة الفعالة على العلبة واكتبها لي، أو اسأل الصيدلي قبل أن تتناوله." if ar else
                     f"{name} is on the Israeli Ministry of Health's list of prescription medicines ({maker}). We have not confirmed its active ingredient from a source, so we say nothing about it.\n"
                     "Read the active ingredient on the box and type it here, or ask your pharmacist before you take it.")
-            return {**base, "status": "answered", "mode": "palestine", "confidence": "low", "text": text, "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+            return {**base, "status": "answered", "mode": "palestine", "list_of": "israel", "confidence": "low", "text": text, "disclaimer": ISRAEL_DISCLAIMER["ar" if ar else "en"]}
     return None
 
 
@@ -924,6 +933,9 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
             looked_up = None
         if looked_up:
             return looked_up
+        words = research.subject(message)
+        if not near and len(words) == 1 and ARABIC.search(words[0]) and not re.search(r"(^|\s)[وب]?ال" + words[0].removeprefix("ال"), message) and not AGAINST.search(message):
+            near = palestine.closest(conn, words[0], common=True)      # فوستر is a surname, and a trade name too
         if near:
             return _which_brand(base, [n["name"] for n in near[:4]], ar)
         if get_settings().llm_enabled:

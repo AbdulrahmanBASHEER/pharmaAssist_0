@@ -463,6 +463,7 @@ class ChatResponse(BaseModel):
     pair_medicine_id: UUID | None = Field(
         None, description="With needs_selection in a two-medicine question: the medicine already identified")
     translated: bool = Field(False, description="True when quoted label text was machine-translated")
+    list_of: Literal["israel"] | None = Field(None, description="israel when the product is on the Israeli prescription list only, not on a Palestinian one")
     ai_busy: bool = Field(False, description="True when a language model is configured but did not answer")
     conversation_id: UUID | None = None
     message_id: int | None = None

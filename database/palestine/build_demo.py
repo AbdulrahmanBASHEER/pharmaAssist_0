@@ -57,8 +57,8 @@ def rules() -> dict:
         "terms": [[kind, term, pattern.pattern, *names[kind, term]] for kind, term, pattern in terms if kind != "form"],
         "label": {n: getattr(label_facts, n).pattern for n in ("NOT_A_USE", "EXCEPT", "NOT_AN_EFFECT", "PATIENTS", "OVERDOSE", "NOT_AN_INTERACTION", "ALLOWED", "COMMON", "TRIAL",
                                                                "NOT_A_CONDITION", "WARNING_TITLE", "ABOUT_PRESSURE")},
-        "ordinary": " ".join(sorted(ordinary_words())),
-        "disclaimer": {"web": assistant.WEB_DISCLAIMER, "palestine": assistant.PALESTINE_DISCLAIMER, "us": assistant.US_BASIS_DISCLAIMER},
+        "ordinary": " ".join(sorted(ordinary_words())), "forms": sorted(ps.FORM_WORDS), "against": assistant.AGAINST.pattern.replace("(?:^|\\s)", "(?:^|\\s)"),
+        "disclaimer": {"web": assistant.WEB_DISCLAIMER, "palestine": assistant.PALESTINE_DISCLAIMER, "us": assistant.US_BASIS_DISCLAIMER, "israel": assistant.ISRAEL_DISCLAIMER},
     }
 
 

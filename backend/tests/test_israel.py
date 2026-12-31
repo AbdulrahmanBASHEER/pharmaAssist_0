@@ -71,3 +71,17 @@ def test_the_assistant_gives_the_ingredient_when_it_has_no_leaflet(client):
 def test_the_assistant_says_nothing_about_an_unconfirmed_ingredient(client):
     reply = ask(client, "شو هو kalsinus")
     assert "Kalsinus" in reply["text"] and "لم نتأكد من مادته الفعالة" in reply["text"]
+
+
+def test_the_israeli_list_is_named_as_the_source(client):
+    for question in ("هل نورليب متوفر عنا؟", "احكيلي عن نوكتورنو", "شو هو kalsinus"):
+        reply = ask(client, question)
+        assert reply["list_of"] == "israel" and "الإسرائيلية" in reply["disclaimer"], question
+    assert ask(client, "احكيلي عن بروفين")["list_of"] is None
+
+
+def test_a_trade_name_that_is_an_ordinary_word(client):
+    for question, ingredient in (("what is foster", "formoterol"), ("what is diane", "cyproterone"), ("side effects of vector plus", "valsartan")):
+        assert ingredient in ask(client, question)["text"], question
+    assert "Foster" in ask(client, "معلومات عن فوستر")["follow_up"]
+    assert "osartan" not in ask(client, "دواء للسرطان")["text"]
