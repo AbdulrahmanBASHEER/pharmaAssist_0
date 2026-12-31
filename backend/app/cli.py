@@ -5,6 +5,7 @@
     python -m app.cli dev-publish --pharmacist dev-pharmacist@example.com --admin dev-admin@example.com
     python -m app.cli import-offers --file offers.csv --by pharmacist@example.com
     python -m app.cli test-email --to you@example.com
+    python -m app.cli test-ai
     python -m app.cli load-palestine
     python -m app.cli export-photos --to photos
     python -m app.cli propose-curation --file interactions.csv --by pharmacist@example.com
@@ -195,6 +196,25 @@ def test_email(args) -> None:
     print(f"Sent a test email to {args.to}")
 
 
+def test_ai(args) -> None:
+    """Ask the language model one word, to see whether its key works."""
+    from .services import llm
+    if not get_settings().llm_enabled:
+        sys.exit("No key is set in backend/.env, so the assistant answers from its own data only")
+    try:
+        llm.complete([{"role": "user", "content": "Reply with the word ready."}], max_tokens=1000)
+    except llm.LLMUnavailable as exc:
+        why = str(exc)
+        if "key refused" in why:
+            sys.exit(f"The key was not accepted ({why}). Copy it again, or make a new one.")
+        if "429" in why:
+            print(f"The key was accepted, but its free quota is used up for now ({why}). It works again later.")
+            return
+        print(f"No answer came, so the key could not be checked ({why}). Look at the internet connection.", file=sys.stderr)
+        sys.exit(2)
+    print("The key works: the assistant can answer questions that are not in its data")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="PharmaAssist administration")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -223,6 +243,9 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("test-email", help="Send one email to check the mail settings")
     p.add_argument("--to", required=True)
     p.set_defaults(func=test_email)
+
+    p = sub.add_parser("test-ai", help="Ask the language model one word to check its key")
+    p.set_defaults(func=test_ai)
 
     p = sub.add_parser("export-photos", help="Approved box photos, one folder for each name, to train the classifier")
     p.add_argument("--to", required=True, help="Folder to write to")

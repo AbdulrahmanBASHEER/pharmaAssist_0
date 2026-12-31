@@ -36,6 +36,78 @@ def model(monkeypatch):
     get_settings.cache_clear()
 
 
+@pytest.fixture
+def gemini(monkeypatch):
+    """The same with Google's own service. Each reply is a response body or (status, body)."""
+    def start(*replies):
+        monkeypatch.setenv("OPENAI_API_KEY", "")
+        monkeypatch.setenv("GEMINI_API_KEY", "AQ.test")
+        get_settings.cache_clear()
+        llm._resting.clear()
+        sent, queue = [], list(replies)
+
+        def post(url, headers, json, timeout):
+            sent.append({"url": url, "headers": headers, "json": json})
+            reply = queue.pop(0) if len(queue) > 1 else queue[0]
+            status, body = reply if isinstance(reply, tuple) else (200, reply)
+            return httpx.Response(status, request=httpx.Request("POST", url), json=body)
+        monkeypatch.setattr(llm.httpx, "post", post)
+        monkeypatch.setattr(llm.time, "sleep", lambda _: None)
+        return sent
+    yield start
+    monkeypatch.undo()
+    get_settings.cache_clear()
+
+
+def said(*parts, finish="STOP"):
+    return {"candidates": [{"content": {"role": "model", "parts": list(parts)}, "finishReason": finish}]}
+
+
+def test_gemini_is_asked_at_its_own_address(gemini):
+    sent = gemini(said({"text": "thinking about it", "thought": True}, {"text": "Rest "}, {"text": "well."}))
+    history = [{"role": "assistant", "content": "Hello!"}, {"role": "user", "content": "hi"}, {"role": "assistant", "content": "Yes?"}]
+    assert llm.converse("en", history, "I have a headache") == "Rest well."
+    assert sent[0]["url"] == "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"
+    assert sent[0]["headers"] == {"x-goog-api-key": "AQ.test"}      # not a Bearer token
+    body = sent[0]["json"]
+    assert [(c["role"], c["parts"][0]["text"]) for c in body["contents"]] == [("user", "hi"), ("model", "Yes?"), ("user", "I have a headache")]
+    assert "never diagnose" in body["systemInstruction"]["parts"][0]["text"]
+    assert body["generationConfig"] == {"maxOutputTokens": 2500, "thinkingConfig": {"thinkingLevel": "low"}}
+
+
+def test_an_older_gemini_address_is_asked_the_same_way(gemini, monkeypatch):
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/")
+    sent = gemini(said({"text": "Hello"}))
+    assert llm.converse("en", [], "hi") == "Hello" and "/v1beta/models/gemini-3.8-flash:" in sent[0]["url"]
+
+
+@pytest.mark.parametrize("first", [said({"text": "Never take it wi"}, finish="MAX_TOKENS"), {"promptFeedback": {"blockReason": "OTHER"}},
+                                   {"candidates": [{"finishReason": "SAFETY"}]}, (503, {}), (429, {})])
+def test_gemini_replies_that_cannot_be_used_go_to_the_next_model(gemini, first):
+    sent = gemini(first, said({"text": "Hello"}))
+    assert llm.converse("en", [], "hi") == "Hello"
+    assert "gemini-3.5-flash-lite" in sent[1]["url"]
+
+
+@pytest.mark.parametrize("answer", [(401, {}), (400, {"error": {"message": "API key not valid. Please pass a valid API key."}})])
+def test_a_refused_gemini_key_is_said_at_once(gemini, answer, capsys):
+    from app import cli
+    sent = gemini(answer)
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["test-ai"])
+    assert "not accepted" in str(stopped.value) and "AQ.test" not in str(stopped.value) and len(sent) == 1
+
+
+def test_the_key_check(gemini, capsys):
+    from app import cli
+    gemini(said({"text": "ready"}))
+    cli.main(["test-ai"])
+    assert "The key works" in capsys.readouterr().out
+    gemini((429, {}))
+    cli.main(["test-ai"])
+    assert "accepted" in capsys.readouterr().out
+
+
 def models(sent):
     return [r["json"]["model"] for r in sent]
 

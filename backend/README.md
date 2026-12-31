@@ -56,7 +56,7 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `ACCESS_TOKEN_MINUTES` | `1440` | Token lifetime |
 | `GEMINI_API_KEY` | empty | Turns on answers by Google Gemini; nothing else is needed for it |
 | `OPENAI_API_KEY` | empty | The same with another provider. Without it, answers quote the label |
-| `OPENAI_MODEL`, `OPENAI_BASE_URL` | `gpt-4o-mini`, OpenAI | Any OpenAI-compatible chat completions endpoint, such as Google Gemini (example in `.env.example`) |
+| `OPENAI_MODEL`, `OPENAI_BASE_URL` | `gpt-4o-mini`, OpenAI | Any OpenAI-compatible chat completions endpoint. A Google Gemini address is asked in Gemini's own way, which takes the newer `AQ.` keys too |
 | `OPENAI_MAX_TOKENS`, `OPENAI_REASONING_EFFORT` | `2500`, not sent | Limit on the answer plus a reasoning model's thinking. An answer cut off by the limit is dropped and the label is quoted instead |
 | `OPENAI_FALLBACK_MODELS` | light Gemini models on Gemini, else none | Comma-separated models tried in order when the first is overloaded, slow (12 seconds) or out of quota. A model that failed is tried last for the next two minutes |
 | `CORS_ORIGINS` | localhost:8000 | Comma-separated origins allowed to call the API from another host |

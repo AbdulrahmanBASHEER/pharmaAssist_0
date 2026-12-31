@@ -1,5 +1,5 @@
-"""Chat completions over plain HTTP, for any OpenAI-compatible provider. The assistant falls back to
-label excerpts when no key is configured or every model fails, so the API never depends on a model
+"""The language model over plain HTTP: Google Gemini at its own address, or any OpenAI-compatible
+provider. The assistant falls back to label excerpts when no key is configured or every model fails, so the API never depends on a model
 being reachable."""
 
 import json
@@ -108,6 +108,47 @@ Rules:
 - Reply in {language}."""
 
 
+def _ask_openai(settings, model: str, messages: list[dict], temperature: float, limit: int, timeout: float) -> tuple[str | None, bool]:
+    """The reply, and whether the token limit cut it off."""
+    body = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": limit}
+    if settings.openai_reasoning_effort:
+        body["reasoning_effort"] = settings.openai_reasoning_effort
+    response = httpx.post(f"{settings.openai_base_url.rstrip('/')}/chat/completions",
+                          headers={"Authorization": f"Bearer {settings.openai_api_key}"}, json=body, timeout=timeout)
+    response.raise_for_status()
+    choice = response.json()["choices"][0]
+    return choice["message"].get("content"), choice.get("finish_reason") == "length"
+
+
+def _ask_gemini(settings, model: str, messages: list[dict], limit: int, timeout: float) -> tuple[str | None, bool]:
+    """The same from Gemini's own address: the keys AI Studio gives now (AQ.…) are often refused at the
+    OpenAI-compatible one. Google advises leaving the temperature of these models alone, so it is not sent."""
+    turns = [m for m in messages if m["role"] != "system"]
+    while turns and turns[0]["role"] != "user":      # a conversation starts with the person
+        turns = turns[1:]
+    config: dict = {"maxOutputTokens": limit}
+    if settings.openai_reasoning_effort:
+        config["thinkingConfig"] = {"thinkingLevel": settings.openai_reasoning_effort}
+    body: dict = {"contents": [{"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]} for m in turns],
+                  "generationConfig": config}
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    base = settings.openai_base_url.rstrip("/").removesuffix("/openai")
+    response = httpx.post(f"{base}/models/{model}:generateContent",
+                          headers={"x-goog-api-key": settings.openai_api_key}, json=body, timeout=timeout)
+    response.raise_for_status()
+    candidate = (response.json().get("candidates") or [{}])[0]      # none when Google blocked the question
+    parts = (candidate.get("content") or {}).get("parts") or []
+    return "".join(p.get("text", "") for p in parts if not p.get("thought")), candidate.get("finishReason") == "MAX_TOKENS"
+
+
+def _key_refused(response: httpx.Response) -> bool:
+    """401 and 403 say so. Gemini also answers 400 to a key it does not know."""
+    return response.status_code in (401, 403) or (
+        response.status_code == 400 and bool(re.search(r"API_KEY_INVALID|API key not valid|Invalid Auth key", response.text)))
+
+
 def complete(messages: list[dict], temperature: float = 0.2, max_tokens: int | None = None,
              patience: float = 1.0) -> str:
     """The first usable reply from the configured model or its fallbacks. The last one left is tried
@@ -126,27 +167,20 @@ def complete(messages: list[dict], temperature: float = 0.2, max_tokens: int | N
             if left < 2:
                 logger.warning("Assistant models took too long (%s)", reason)
                 raise LLMUnavailable(reason)
-            body = {"model": model, "messages": messages, "temperature": temperature,
-                    "max_tokens": max_tokens or settings.openai_max_tokens}
-            if settings.openai_reasoning_effort:
-                body["reasoning_effort"] = settings.openai_reasoning_effort
+            limit = max_tokens or settings.openai_max_tokens
+            timeout = min(settings.openai_timeout_seconds * patience, left, left if last else SWITCH_SECONDS * patience)
             try:
-                response = httpx.post(
-                    f"{settings.openai_base_url.rstrip('/')}/chat/completions",
-                    headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                    json=body, timeout=min(settings.openai_timeout_seconds * patience, left,
-                                                left if last else SWITCH_SECONDS * patience))
-                response.raise_for_status()
-                choice = response.json()["choices"][0]
-                text = choice["message"].get("content")
+                text, cut = (_ask_gemini(settings, model, messages, limit, timeout) if settings.gemini
+                             else _ask_openai(settings, model, messages, temperature, limit, timeout))
             except httpx.HTTPStatusError as exc:
                 code = exc.response.status_code
-                reason = f"{model}: HTTP {code}"
-                logger.warning("Assistant model %s answered HTTP %s%s", model, code, {
-                    401: " (check OPENAI_API_KEY)", 403: " (check OPENAI_API_KEY)",
-                    404: " (check OPENAI_MODEL)", 429: " (quota used up for now)"}.get(
-                    code, " (busy)" if code in _BUSY else ""))
-                if code in (401, 403):   # the key is wrong for every model
+                refused = _key_refused(exc.response)
+                reason = f"{model}: HTTP {code}{' (key refused)' if refused else ''}"
+                logger.warning("Assistant model %s answered HTTP %s%s", model, code,
+                               " (check the key in backend/.env)" if refused else {
+                                   404: " (check OPENAI_MODEL)", 429: " (quota used up for now)"}.get(
+                                   code, " (busy)" if code in _BUSY else ""))
+                if refused:   # the key is wrong for every model
                     raise LLMUnavailable(reason) from exc
                 if code in _BUSY and last and attempt == 0:
                     time.sleep(RETRY_DELAY)
@@ -158,10 +192,10 @@ def complete(messages: list[dict], temperature: float = 0.2, max_tokens: int | N
                 logger.warning("Assistant model %s failed (%s)", model, type(exc).__name__)
                 _resting[model] = time.monotonic() + REST_SECONDS
                 break
-            if choice.get("finish_reason") == "length":
+            if cut:
                 # Half a medicine answer can lose its warning, so it is never shown
                 reason = f"{model}: answer cut off"
-                logger.warning("Assistant model %s hit its token limit (%s)", model, body["max_tokens"])
+                logger.warning("Assistant model %s hit its token limit (%s)", model, limit)
                 break
             if text and text.strip():
                 _resting.pop(model, None)
