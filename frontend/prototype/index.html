@@ -2040,7 +2040,7 @@ function App(){
  else if(route==='reset')page=html`<${Reset} go=${go}/>`;
  else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} searches=${searches} name=${demoUser.display_name} setQ=${setQ}/>`;
  return html`<${Ctx.Provider} value=${ctx}><header className="top"><div className="wrap">
-  <a className="logo" href="./mix.html" aria-label=${lang==='ar'?'فارما أسيستنت، الرئيسية':'PharmaAssistant home'}><${Logo} lang=${lang}/></a>
+  <a className="logo" href="#home" onClick=${e=>{e.preventDefault();go('home');scrollTo(0,0)}} aria-label=${lang==='ar'?'فارما أسيستنت، الرئيسية':'PharmaAssistant home'}><${Logo} lang=${lang}/></a>
   <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}><${Ic} n=${navIc[i]} s=${21}/><span>${t.nav[i]}</span>${route===r&&FM&&html`<${FM.motion.span} layoutId="nav-ul" className="nav-ul" transition=${SPRING}/>`}</a>`)}</nav>
   <div className="tools"><button className="btn s icon-btn theme-btn" aria-label=${dark?'Light mode':'Dark mode'} title=${dark?'Light mode':'Dark mode'} onClick=${e=>setDark(!dark,e)}><${Ic} n=${dark?'sun':'moon'} s=${20}/></button><button className="btn s" lang=${lang==='en'?'ar':'en'} onClick=${()=>setLang(lang==='en'?'ar':'en')}>${t.lang}</button>
    ${effRole==='guest'?html`<button className="btn p" onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<${AccountMenu} acct=${acct} go=${go} lang=${lang}/>`}</div></div></header>
