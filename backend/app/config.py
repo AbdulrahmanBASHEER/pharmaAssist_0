@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     # Behind a host's proxy, the header with the visitor's address that visitors cannot set themselves. Used for rate limits
     client_ip_header: str = ""
     reset_token_minutes: int = Field(30, ge=5, le=24 * 60)
-    # An https address that sends the email, for hosts that block mail ports (deploy/google-mail.gs). Used before SMTP
+    # A script that sends the email, for hosts that block mail ports (deploy/google-mail.gs). Used before SMTP
     mail_hook_url: str = ""
     smtp_host: str | None = None
     smtp_port: int = 587

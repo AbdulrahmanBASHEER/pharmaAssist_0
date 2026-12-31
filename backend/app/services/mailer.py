@@ -2,6 +2,7 @@
 the message is written to the server log instead."""
 
 import logging
+import secrets
 import smtplib
 import ssl
 from email.message import EmailMessage
@@ -73,16 +74,24 @@ def _connect(settings) -> smtplib.SMTP:
         return smtplib.SMTP_SSL(settings.smtp_host, 465, timeout=timeout, context=context)
 
 
+# Emails the script may collect now, each once, by a name that only this server and the script see
+OUTBOX: dict[str, dict] = {}
+
+
 def _hook(settings, to: str, subject: str, text: str, html: str | None) -> None:
-    """deploy/google-mail.gs answers {"ok": true}, after a redirect to where Google keeps the answer."""
+    """The script gets no email from the request, only the name of one. It collects it from this server's own address
+    (routers/outbox.py), so the address of the script is no secret: nobody else can make it send anything."""
+    name = secrets.token_urlsafe(32)
+    OUTBOX[name] = {"to": to, "subject": subject, "text": text, "html": html or ""}
     try:
-        reply = httpx.post(settings.mail_hook_url, json={"to": to, "subject": subject, "text": text, "html": html or ""},
-                           timeout=max(settings.smtp_timeout_seconds, 25), follow_redirects=True)
+        reply = httpx.post(settings.mail_hook_url, json={"name": name}, timeout=max(settings.smtp_timeout_seconds, 25), follow_redirects=True)
         said = reply.json()
     except httpx.HTTPError as exc:
         raise _failed(to, f"the mail script could not be reached: {type(exc).__name__}", "connect") from exc
     except ValueError as exc:                               # a sign-in page: the script is not open to everyone
         raise _failed(to, f"the mail script did not answer as expected (HTTP {reply.status_code})", "login") from exc
+    finally:
+        OUTBOX.pop(name, None)
     if not (isinstance(said, dict) and said.get("ok")):
         raise _failed(to, f"the mail script refused: {said.get('error') if isinstance(said, dict) else said}")
 

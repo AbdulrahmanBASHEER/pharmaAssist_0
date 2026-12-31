@@ -10,14 +10,14 @@ services:
     envVars:
       - key: DATABASE_URL            # Neon: Connect, then copy the connection string
         sync: false
-      - key: MAIL_HOOK_URL           # Google Apps Script: the address of the web app (deploy/google-mail.gs)
-        sync: false
       - key: GEMINI_API_KEY          # https://aistudio.google.com/apikey
         sync: false
       - key: OWNER_EMAIL             # your email: this account can review box photos
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      - key: MAIL_HOOK_URL           # the address of the web app made from deploy/google-mail.gs. It is no secret
+        value: ""
       - key: SITE_URL
         value: https://abdulrahmanbasheer.github.io/pharmaAssist_0/new/index.html
       - key: CORS_ORIGINS

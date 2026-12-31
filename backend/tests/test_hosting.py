@@ -14,9 +14,9 @@ def hook(monkeypatch):
         sent = []
 
         def post(url, json, timeout, follow_redirects):
-            sent.append((url, json))
             if isinstance(reply, Exception):
                 raise reply
+            sent.append((url, mailer.OUTBOX.get(json["name"]), json))
             return httpx.Response(200, request=httpx.Request("POST", url), **reply)
         monkeypatch.setattr(get_settings(), "mail_hook_url", "https://script.test/secret/exec")
         monkeypatch.setattr(mailer.httpx, "post", post)
@@ -24,11 +24,19 @@ def hook(monkeypatch):
     return start
 
 
-def test_email_goes_to_the_script(hook):
+def test_the_script_is_told_only_a_name(hook):
     sent = hook({"json": {"ok": True}})
     mailer.send("a@example.com", "Hi", "Hello", "<p>Hello</p>")
-    assert sent == [("https://script.test/secret/exec", {"to": "a@example.com", "subject": "Hi", "text": "Hello", "html": "<p>Hello</p>"})]
-    assert get_settings().mail_mode == "smtp"
+    url, waiting, told = sent[0]
+    assert url == "https://script.test/secret/exec" and waiting == {"to": "a@example.com", "subject": "Hi", "text": "Hello", "html": "<p>Hello</p>"}
+    assert list(told) == ["name"] and len(told["name"]) == 43 and "a@example.com" not in str(told)
+    assert not mailer.OUTBOX and get_settings().mail_mode == "smtp"
+
+
+def test_an_email_is_collected_once(client):
+    mailer.OUTBOX["n" * 43] = {"to": "a@example.com"}
+    assert client.get("/api/outbox/" + "n" * 43).json() == {"to": "a@example.com"}
+    assert client.get("/api/outbox/" + "n" * 43).status_code == 404
 
 
 @pytest.mark.parametrize("reply", [{"json": {"ok": False, "error": "quota"}}, {"text": "<html>Sign in</html>"}, httpx.ConnectError("no route")])
@@ -36,7 +44,7 @@ def test_a_script_that_does_not_send_is_an_error_without_its_address(hook, reply
     hook(reply)
     with pytest.raises(mailer.MailError) as failed:
         mailer.send("a@example.com", "Hi", "Hello")
-    assert "secret" not in str(failed.value)
+    assert "secret" not in str(failed.value) and not mailer.OUTBOX
 
 
 @pytest.mark.parametrize("email,role", [("owner@test.example", "pharmacist"), ("other@test.example", None)])
