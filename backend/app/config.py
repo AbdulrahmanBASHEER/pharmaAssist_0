@@ -9,6 +9,9 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BACKEND_DIR.parent
+# The free plan gives the light models about 500 questions a day and an answer in a second or two. The big ones get 20 a
+# day and are often slow or busy, so they only help out
+GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash")
 
 
 class Settings(BaseSettings):
@@ -121,7 +124,7 @@ class Settings(BaseSettings):
             if "openai_base_url" not in given or "api.openai.com" in self.openai_base_url:
                 self.openai_base_url = "https://generativelanguage.googleapis.com/v1beta"
             if "openai_model" not in given or self.openai_model.startswith("gpt-"):
-                self.openai_model = "gemini-3.8-flash"
+                self.openai_model = GEMINI_MODELS[0]
             if not self.openai_reasoning_effort:
                 self.openai_reasoning_effort = "low"
         return self
@@ -136,7 +139,7 @@ class Settings(BaseSettings):
         """The configured model, then its fallbacks."""
         extra = self.openai_fallback_models
         if extra is None:
-            extra = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash" if self.gemini else ""
+            extra = ",".join(GEMINI_MODELS) if self.gemini else ""
         return list(dict.fromkeys([self.openai_model, *(m.strip() for m in extra.split(",") if m.strip())]))
 
     @property

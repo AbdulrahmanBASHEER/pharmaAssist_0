@@ -67,7 +67,7 @@ def test_gemini_is_asked_at_its_own_address(gemini):
     sent = gemini(said({"text": "thinking about it", "thought": True}, {"text": "Rest "}, {"text": "well."}))
     history = [{"role": "assistant", "content": "Hello!"}, {"role": "user", "content": "hi"}, {"role": "assistant", "content": "Yes?"}]
     assert llm.converse("en", history, "I have a headache") == "Rest well."
-    assert sent[0]["url"] == "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"
+    assert sent[0]["url"] == "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
     assert sent[0]["headers"] == {"x-goog-api-key": "AQ.test"}      # not a Bearer token
     body = sent[0]["json"]
     assert [(c["role"], c["parts"][0]["text"]) for c in body["contents"]] == [("user", "hi"), ("model", "Yes?"), ("user", "I have a headache")]
@@ -78,7 +78,7 @@ def test_gemini_is_asked_at_its_own_address(gemini):
 def test_an_older_gemini_address_is_asked_the_same_way(gemini, monkeypatch):
     monkeypatch.setenv("OPENAI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/")
     sent = gemini(said({"text": "Hello"}))
-    assert llm.converse("en", [], "hi") == "Hello" and "/v1beta/models/gemini-3.8-flash:" in sent[0]["url"]
+    assert llm.converse("en", [], "hi") == "Hello" and "/v1beta/models/gemini-3.5-flash-lite:" in sent[0]["url"]
 
 
 @pytest.mark.parametrize("first", [said({"text": "Never take it wi"}, finish="MAX_TOKENS"), {"promptFeedback": {"blockReason": "OTHER"}},
@@ -86,7 +86,7 @@ def test_an_older_gemini_address_is_asked_the_same_way(gemini, monkeypatch):
 def test_gemini_replies_that_cannot_be_used_go_to_the_next_model(gemini, first):
     sent = gemini(first, said({"text": "Hello"}))
     assert llm.converse("en", [], "hi") == "Hello"
-    assert "gemini-3.5-flash-lite" in sent[1]["url"]
+    assert "gemini-3.1-flash-lite" in sent[1]["url"]
 
 
 @pytest.mark.parametrize("answer", [(401, {}), (400, {"error": {"message": "API key not valid. Please pass a valid API key."}})])

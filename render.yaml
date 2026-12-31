@@ -7,6 +7,13 @@ services:
     plan: free
     region: frankfurt
     healthCheckPath: /api/live
+    buildFilter:                     # a change of the page or the documents does not restart the server
+      ignoredPaths:
+        - frontend/**
+        - docs/**
+        - design/**
+        - "**/*.md"
+        - backend/tests/**
     envVars:
       - key: DATABASE_URL            # Neon: Connect, then copy the connection string
         sync: false
