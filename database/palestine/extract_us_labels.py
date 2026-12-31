@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Safety facts for medicines sold here that neither the national formulary nor a Palestinian leaflet covers.
+"""Safety facts for medicines sold here, or on the Israeli price list, that neither the national formulary nor a
+Palestinian leaflet covers.
 
     python database/palestine/extract_us_labels.py
 
@@ -7,7 +8,7 @@ They come from the US labels in `data/openfda` with the same active ingredients,
 other strengths and advice, so the app says "from the US label of the same ingredient". As for the formulary, each
 sentence is only compared with the vocabulary in `terms.csv`; doses are not read. Where an ingredient has several labels,
 a fact is kept when at least half of them have it. What was wrong when the results were read by hand is in
-`us_corrections.csv`. Run it from an environment with the backend's packages."""
+`us_corrections.csv`; `drop` there means the US label is for another form or use, so nothing is taken from it. Run it from an environment with the backend's packages."""
 
 import csv
 import json
@@ -31,7 +32,7 @@ def main() -> None:
     covered = {r["ingredient_key"] for r in table(OUT / "leaflets.csv")} | {r["ingredient"] for r in table(OUT / "ingredients.csv")}
     from app.services.medicine_keys import key_of
     covered |= {key_of(r["name_en"]) for r in table(OUT / "ingredients.csv")}
-    sold = Counter(r["ingredient_key"] for r in table(OUT / "products.csv") if r["ingredient_key"])
+    sold = Counter(r["ingredient_key"] for f in (OUT / "products.csv", ROOT / "data" / "israel" / "products.csv") for r in table(f) if r["ingredient_key"])
     corrections = defaultdict(set)
     for r in table(HERE / "us_corrections.csv"):
         corrections[r["ingredient_key"], r["change"]].add((r["kind"], r["term"]))
@@ -43,7 +44,7 @@ def main() -> None:
     for x in labels.values():
         a = x["annotations"]
         key = key_for_label({"ingredients": a.get("substance_name"), "generic_name": (a.get("generic_name") or [None])[0]})
-        if key in sold and key not in covered:
+        if key in sold and key not in covered and not corrections[key, "drop"]:
             by_key[key].append(x)
     rows, sources = [], []
     for key, group in sorted(by_key.items()):

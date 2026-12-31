@@ -9,16 +9,17 @@ DECLARE
     palestine_key constant text := '04 - Medicines Used in Palestine';
     more_key constant text := '05 - More Medicines Used in Palestine, Part 1';
     rest_key constant text := '06 - More Medicines Used in Palestine, Part 2';
+    israel_key constant text := '07 - Medicines on the Israeli Price List';
     shared_set constant uuid := '05b9b595-05d9-469f-82a3-c2bc94c50be2';
     expected record;
     actual record;
 BEGIN
-    IF (SELECT count(*) FROM pharma.import_batches) <> 6
-       OR (SELECT count(*) FROM pharma.batch_labels) <> 1079
-       OR (SELECT count(DISTINCT label_id) FROM pharma.batch_labels) <> 1073
-       OR (SELECT count(*) FROM pharma.label_versions) <> 1073
-       OR (SELECT count(*) FROM pharma.label_sets) <> 1072 THEN
-        RAISE EXCEPTION 'Expected 6 bundled batches, 1079 memberships, 1073 label versions, and 1072 sets';
+    IF (SELECT count(*) FROM pharma.import_batches) <> 7
+       OR (SELECT count(*) FROM pharma.batch_labels) <> 1321
+       OR (SELECT count(DISTINCT label_id) FROM pharma.batch_labels) <> 1314
+       OR (SELECT count(*) FROM pharma.label_versions) <> 1314
+       OR (SELECT count(*) FROM pharma.label_sets) <> 1313 THEN
+        RAISE EXCEPTION 'Expected 7 bundled batches, 1321 memberships, 1314 label versions, and 1313 sets';
     END IF;
 
     FOR expected IN
@@ -47,7 +48,11 @@ BEGIN
             (rest_key, 245, 245, '2026-12-29T00:07:19+00:00'::timestamptz,
              '16a1ddd43dac493ada7051e62ca649bc492aa0e6b3e94434e48acf9bcca223c2',
              'cb79663fc4d927cd1d2374bd90ffe72ae1b6215c9773d4333b8adb4ec1576854',
-             '18343c2542f5443ddb0a1aa5fb8868aaf5d875d2fff80467eb7d36a674230703')
+             '18343c2542f5443ddb0a1aa5fb8868aaf5d875d2fff80467eb7d36a674230703'),
+            (israel_key, 242, 242, '2026-12-31T13:32:24+00:00'::timestamptz,
+             '5302c203cad160e0e5b0ed491ed095bac881ed250abcd9e610d6e32c2c382df5',
+             '71ca56c5199a00c20bb46ce8eaf1679aaafc4291661d1a8f3fa2248ff81b89ca',
+             'e5df7471beb996eab820578c649b37f10d85f53e9990bc9714e70dee26c5102a')
         ) AS snapshot(dataset_key, label_count, raw_count, fetched_at, raw_sha256, labels_sha256, quality_sha256)
     LOOP
         SELECT count(*) AS labels, max(m.source_order) AS final_position

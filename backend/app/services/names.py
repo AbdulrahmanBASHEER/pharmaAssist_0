@@ -236,7 +236,8 @@ def _by_sound(aliases: dict[str, dict], word: str) -> dict | None:
     pool += [(arabic_terms.sound(k), {"alias": k, "kind": "not_available", "target": v[1], "brand": v[0]})
              for k, v in _missing().items() if " " not in k]
     pool = [(code, row) for code, row in pool if len(code) >= 5 or normalize(row["alias"]) not in _listed_only()]   # Dican is not دكان
-    pool += [(code, {"alias": name, "kind": "catalogue_brand", "target": name}) for code, name in _cache["brands"].items()]
+    pool += [(code, {"alias": name, "kind": "catalogue_brand", "target": name}) for code, name in _cache["brands"].items()
+             if max(arabic_terms.spelled_alike(w, name) for w in [word, *_bare(word)]) >= 0.75]           # Eraxis is not أركوكسيا
     for option in options:
         same = {row["target"]: row for code, row in pool if code == option}
         if len(same) == 1:

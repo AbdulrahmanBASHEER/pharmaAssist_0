@@ -566,7 +566,7 @@ body:not(.moved) .top{background:none;backdrop-filter:none}
 <!-- Framer Motion (optional): page transitions, the sliding nav and tab underline, the accordion, toasts and list reveals.
      If it fails to load, the app keeps its CSS motion. -->
 <script src="https://cdn.jsdelivr.net/npm/framer-motion@11.18.2/dist/framer-motion.js"></script>
-<script src="research.js?13"></script>
+<script src="research.js?14"></script>
 <script src="photo.js?1"></script>
 <script>
 {
@@ -946,7 +946,7 @@ const LocalPic=({p,name})=>{const [bad,setBad]=useState(false);const has=p&&!bad
 const LocalCredits=({d,rows})=>{const seen=[...new Set(rows.map(r=>locPic(d,r.id)).filter(Boolean))];if(!seen.length)return null;const ar=LNG==='ar',bj=seen.some(x=>!x.l),wk=seen.filter(x=>x.l);
  return html`<p className="muted lp-cred"><span>Pictures show the brand. The strength, form and pack you buy can differ.</span> ${bj&&html`<${Out} h="https://beitjalapharma.com/">${ar?'صور شركة بيت جالا لصناعة الأدوية':'Pictures by Beit Jala Pharmaceutical Co.'}</${Out}>`}${wk.length>0&&html`<span>${bj?(ar?'، و':', '):''}${ar?'صور ويكيميديا كومنز: ':'Wikimedia Commons: '}${wk.map((x,i)=>html`<span key=${x.u}>${i?(ar?'، ':', '):''}<${Out} h=${x.p}><bdi>${x.by} (${x.l})</bdi></${Out}></span>`)}</span>`}</p>`};
 /* The public demo has no server. It searches a saved copy of the Palestinian database (k/psdb.json) by the same rules as services/palestine.py. */
-let PSDB=null,psWait=null;const psLoad=()=>PSDB?Promise.resolve(PSDB):psWait||(psWait=fetch('k/psdb.json?12').then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;
+let PSDB=null,psWait=null;const psLoad=()=>PSDB?Promise.resolve(PSDB):psWait||(psWait=fetch('k/psdb.json?13').then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;
   j.R=j.P.map(p=>{const w=psPlain(p[1]).split(' '),f=w.find(x=>x.length>=3&&/^[a-z]+$/.test(x))||'';return{p,plain:w.join(' '),first:f,snd:psSound(f)}});return PSDB=j}).catch(()=>{psWait=null;return null}));
 const usePsDb=on=>{const [d,setD]=useState(PSDB);useEffect(()=>{if(!on||PSDB)return;let go=true;psLoad().then(j=>{if(j&&go)setD(j)});return()=>{go=false}},[on]);return d};
 const PS_BEYOND=/سحب|تشغيل|مزيف|recall|withdrawn|كيف (يعمل|بشتغل)|how does|mechanism|ليش|لماذا|why |الفرق|difference/i;

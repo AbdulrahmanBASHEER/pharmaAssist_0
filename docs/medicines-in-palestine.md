@@ -27,7 +27,7 @@ SELECT kind, information, information_ar, formulary_page
 FROM palestine.medicine_information WHERE medicine = 'warfarin';
 ```
 
-`palestine.leaflet_information` does the same for the leaflets, and `palestine.product_notices` puts each notice next to the products it may concern. The files are in `data/palestine`, and the tables are made by `008_palestine.sql`, `009_leaflets.sql` and `010_notices.sql` in `database/migrations`. The app loads the files when it starts if they changed. By hand: `python -m app.cli load-palestine`.
+`palestine.leaflet_information` does the same for the leaflets, and `palestine.product_notices` puts each notice next to the products it may concern. The files are in `data/palestine` and `data/israel`, and the tables are made by `008_palestine.sql`, `009_leaflets.sql`, `010_notices.sql` and `011_israel.sql` in `database/migrations`. The app loads the files when it starts if they changed. By hand: `python -m app.cli load-palestine`.
 
 ## The national formulary
 
@@ -65,6 +65,16 @@ All come from the public pages of the General Administration of Pharmacy, read o
 - It corrects ingredients that were misread because of spelling mistakes or extra words in the ministry's text ("Ibuprufen", "Iopromide 623mg equiv. to 300mg iodine"). The corrections were written by hand in `key_corrections.csv` and `product_ingredients.csv`. 8 products are left without an ingredient, instead of 104.
 - It makes one row of a product that is in the register and on the list, when the brand, ingredients, form, strength and words such as "plus" or "forte" agree. 1,029 rows were joined this way. 800 products are only in the register and 913 only on the list, so a few may still appear twice.
 
+## Products on the Israeli list
+
+Many medicines in pharmacies and hospitals here come from Israeli companies or through Israeli importers. 471 of the products above do. `data/israel` adds the rest of what the Israeli Ministry of Health lists as prescription medicines, so that a name on a box is recognised. The app marks these products and says that they are not on the lists of the Palestinian ministry.
+
+- **Names and holders.** `price_list.csv` has the 2,604 packs of the ministry's list of 1 January 2026, as printed. The prices were not kept.
+- **Active ingredients.** The list has none. `brand_ingredients.csv` gives them for each trade name, and `confirmed_by` says where each came from: `us-label`, `ema`, `wikipedia`, `pubchem`, `leaflet` (the product's own Israeli leaflet, or a drug guide that quotes it), `palestinian-list`, or `name` when the product is named after its ingredient.
+- **What is not confirmed is not shown.** 70 names have no source yet. For those the app names the product, says that its ingredient must be read on the box, and gives no advice. This matters: of 14 unconfirmed guesses that were first checked, 3 were wrong. To add one, fill `confirmed_by` and run `database/israel/build_products.py`.
+- **Result.** 2,550 products (one for each name, strength and form), 2,450 with a confirmed ingredient. 1,291 of them have a trade name that the Palestinian lists do not have, and the app loads only these.
+- **Limits.** Products sold without a prescription are only here if a Palestinian list has them. The drug registry of the Israeli ministry has every product with its leaflet, but its site does not serve automated readers, so it was not used.
+
 ## Recalls and warnings
 
 The ministry's pharmacy department publishes its letters on [its site](https://pharmacy.moh.ps/), in the parts for recalls, warnings, circulars and medicines. They were read on 30 December 2026; the newest was of 20 May 2025. The letters are scans, so they were read by eye. `database/palestine/notices_checked.txt` has the medicine, the batch numbers and the date of each, and the app links to the letter. `build_notices.py` joins them to the products by trade name and ingredient.
@@ -84,7 +94,7 @@ The list of 33 is on the ministry's page of [dangerous medicines](https://pharma
 
 ## Facts from US labels
 
-For 235 ingredients sold here that no Palestinian source covers, `extract_us_labels.py` reads the US labels in `data/openfda` with the same terms. That adds safety facts for 909 products. When an ingredient has several labels, a fact is kept if at least half of them have it. All the uses, "do not take" facts and cautions were read by hand, and what was wrong is in `us_corrections.csv`. The app says that the facts are from the US label of the same ingredient and links to it. The product here can have other strengths and advice.
+For 440 ingredients sold here or on the Israeli list that no Palestinian source covers, `extract_us_labels.py` reads the US labels in `data/openfda` with the same terms. That adds safety facts for about 1,950 products. When an ingredient has several labels, a fact is kept if at least half of them have it. All the uses, "do not take" facts and cautions were read by hand, and what was wrong is in `us_corrections.csv`. For the 205 ingredients added on 31 December 2026, the uses and "do not take" facts were read by hand, and only the rare cautions and side effects. A label that is for another form or use is left out (`drop`). The app says that the facts are from the US label of the same ingredient and links to it. The product here can have other strengths and advice.
 
 ## Birzeit University's manual
 
@@ -96,7 +106,7 @@ For 235 ingredients sold here that no Palestinian source covers, `extract_us_lab
 
 ## US labels
 
-`data/openfda/04 - Medicines Used in Palestine` has 142 US labels for 49 ingredients that are common here. Folders 05 and 06 have one label for each of 479 more ingredients, everything on the ministry's lists, in the formulary or in the leaflets that openFDA has a label for. They are shown for a brand with the same ingredient, and are not the brand's own leaflet.
+`data/openfda/04 - Medicines Used in Palestine` has 142 US labels for 49 ingredients that are common here. Folders 05 and 06 have one label for each of 479 more ingredients, everything on the ministry's lists, in the formulary or in the leaflets that openFDA has a label for. Folder 07 has 242 more, for medicines on the Israeli list. They are shown for a brand with the same ingredient, and are not the brand's own leaflet.
 
 ## Studies and other sources
 

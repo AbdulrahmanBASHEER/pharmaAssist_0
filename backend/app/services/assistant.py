@@ -473,6 +473,12 @@ def _available_answer(conn: Connection, base: dict, message: str, ar: bool) -> d
     rows = found["products"]
     if found["named"] and not (rows[0]["ingredient_key"] or "").startswith(rows[0]["name"].split()[0].lower()):
         rows = rows[:found["named"]]                       # a brand was asked about, not an ingredient
+    here = [r for r in rows if r["origin"] != "israel"]
+    if rows and not here:
+        text = (f"لم نجد «{name}» في قوائم وزارة الصحة الفلسطينية. وجدناه في قائمة أدوية الوصفات في وزارة الصحة الإسرائيلية:\n{_product_lines(rows, ar)}\nاسأل الصيدلي إن كان متوفرًا عندنا." if ar else
+                f"We did not find “{name}” on the lists of the Palestinian Ministry of Health. It is on the Israeli ministry's list of prescription medicines:\n{_product_lines(rows, ar)}\nAsk a pharmacist whether it is available here.")
+        return {**base, "status": "answered", "mode": "palestine", "confidence": "high", "text": text, "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+    rows = here
     if not rows:
         text = (f"لم نجد «{name}» بين المنتجات في قوائم وزارة الصحة الفلسطينية التي قرأناها. اسأل الصيدلي إن كان متوفرًا." if ar else
                 f"We did not find “{name}” among the products on the Palestinian Ministry of Health lists we read. Ask a pharmacist whether it is available.")
@@ -536,6 +542,8 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
     and register for one the formulary does not have."""
     key, brand = palestine.key_in_text(conn, message)
     info = palestine.medicine(conn, key)
+    if info is None and key:                              # we know what is in it, and nothing more
+        info = palestine.only_named(conn, key)
     if info is None:
         return None
     label, comma = ("name_ar", "، ") if ar else ("name", ", ")
@@ -575,7 +583,10 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
     title = (f"{info['name_ar']} (\u2068{info['name']}\u2069)" if ar else info["name"][:1].upper() + info["name"][1:])
     if brand:
         title = f"\u2068{brand}\u2069، ومادته الفعالة {title}" if ar else f"{brand}, with the active ingredient {info['name']}"
-    if info["basis"] == "register":
+    if info["basis"] == "none":
+        parts = ["لا توجد عندنا نشرة لهذه المادة. اسأل الصيدلي أو اقرأ النشرة داخل العلبة." if ar else "We have no leaflet for this ingredient. Ask a pharmacist, or read the leaflet in the box."]
+        title += "."
+    elif info["basis"] == "register":
         parts = [uses, *(p for p in parts if p and p != uses),
                  "لا توجد لدينا نشرة لهذا الدواء تذكر آثاره وموانعه. اسأل الصيدلي أو اقرأ النشرة داخل العلبة." if ar else
                  "We have no leaflet for it that gives its side effects and warnings. Ask a pharmacist, or read the leaflet in the box."]
@@ -744,7 +755,7 @@ def _completed(conn: Connection, base: dict, own: dict, message: str, language: 
     has = {"uses": info["uses"], "side_effects": info["side_effects"], "warnings": info["avoid"] or info["cautions"], "interactions": info["interactions"], "storage": info["storage"],
            "pregnancy": info["pregnancy_category"] or info["breastfeeding"] or any(f["name"] == "Pregnancy" for f in info["avoid"] + info["cautions"])}
     asked = research.aspects_of(message)
-    missing = [a for a in asked if not has.get(a)] or (["side_effects", "warnings"] if info["basis"] == "register" and not asked else [])
+    missing = [a for a in asked if not has.get(a)] or (["side_effects", "warnings"] if info["basis"] == "register" and not asked else ["uses", "side_effects", "warnings"] if info["basis"] == "none" and not asked else [])
     if not missing or not get_settings().web_lookup:
         return own
     ar = language == "ar"
@@ -769,6 +780,20 @@ def _near_brands(conn: Connection, message: str) -> list[dict]:
     """Trade names here that a short message may have misspelled."""
     words = research.subject(message)
     return palestine.closest(conn, " ".join(words)) if 1 <= len(words) <= 3 and not palestine.key_in_text(conn, message)[0] else []
+
+
+def _unconfirmed(conn: Connection, base: dict, message: str, ar: bool) -> dict | None:
+    """A product we know by name only: its active ingredient has no source yet, so nothing is said about it."""
+    for word in research.subject(message)[:3]:
+        rows = palestine.by_name(conn, word)[0] if len(word) >= 4 else []
+        if rows and not any(r["ingredient_key"] for r in rows):
+            name, maker = rows[0]["_first"].title(), rows[0]["company_ar"] if ar else rows[0]["company"]
+            text = (f"\u2068{name}\u2069 موجود في قائمة أدوية الوصفات في وزارة الصحة الإسرائيلية (\u2068{maker}\u2069). لم نتأكد من مادته الفعالة من مصدر موثوق، لذلك لا نذكر عنه معلومات.\n"
+                    "اقرأ المادة الفعالة على العلبة واكتبها لي، أو اسأل الصيدلي قبل أن تتناوله." if ar else
+                    f"{name} is on the Israeli Ministry of Health's list of prescription medicines ({maker}). We have not confirmed its active ingredient from a source, so we say nothing about it.\n"
+                    "Read the active ingredient on the box and type it here, or ask your pharmacist before you take it.")
+            return {**base, "status": "answered", "mode": "palestine", "confidence": "low", "text": text, "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+    return None
 
 
 def _which_brand(base: dict, names: list[str], ar: bool) -> dict:
@@ -882,6 +907,9 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
         recalled = _recall_answer(conn, base, message, ar, asked=False)
         if recalled:
             return recalled
+        unsure = _unconfirmed(conn, base, message, ar)
+        if unsure:
+            return unsure
         if not get_settings().llm_enabled:
             for pattern, english, arabic in SMALL_TALK:
                 if pattern.search(message):

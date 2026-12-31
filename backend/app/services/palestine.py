@@ -62,7 +62,7 @@ def _tables() -> list[tuple[str, tuple[str, ...], list[tuple]]]:
                                                      r["company"], r["origin"], r["source"]) for r in _rows("brands.csv")}
     arabic = {r["company"]: r["company_ar"] for r in _rows("products.csv") if r["company_ar"]}
     israel = [(r["product"], r["name"], None, r["ingredient_key"], r["company"], r["company_ar"], "Israel", None, None, None, "israel", None, False, r["linked_by"], [], None)
-              for r in _rows("products.csv", ISRAEL)] if ISRAEL.is_dir() else []
+              for r in _rows("products.csv", ISRAEL) if not r["also_here"]] if ISRAEL.is_dir() else []
     leaflets = [(int(r["leaflet"]), r["name"], r["ingredient_key"], r["company"], arabic.get(r["company"], r["company"]), r["source"], r["url"], r["page_url"],
                  (r["languages"] or "").split(), r["revised"]) for r in _rows("leaflets.csv")]
     return [
@@ -382,6 +382,15 @@ def _from_leaflets(conn: Connection, key: str) -> dict | None:
         out["uses"] = [u for u in out["uses"] if not kinds or u["name"] != "Diabetes"]
     out["basis"] = basis if facts else "register"
     return out if facts or out["uses"] else None
+
+
+def only_named(conn: Connection, key: str) -> dict | None:
+    """A medicine whose name is all we have, in the shape `medicine` gives."""
+    name, name_ar = _names_of(conn, key)
+    if not by_key(conn, key):
+        return None
+    return {"id": key, "basis": "none", "name": name, "name_ar": name_ar or name, "essential": False, "birzeit_manual": False, **{x: [] for x in _LISTS.values()},
+            "pages": [], "forms": [], "pregnancy_category": None, "breastfeeding": None, "storage": []}
 
 
 def _by_leaflet(conn: Connection, query: str) -> str | None:

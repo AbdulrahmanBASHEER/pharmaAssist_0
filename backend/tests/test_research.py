@@ -40,6 +40,8 @@ def web(monkeypatch):
             raise httpx.ConnectError("no network", request=request)
         if get.status:
             return httpx.Response(get.status, headers={"retry-after": "24"}, request=request)
+        if "api.fda.gov" in url and "zopiclone" in params["search"].lower():
+            return httpx.Response(200, text=json.dumps({"results": [LABEL]}).replace("Zolpidem", "Zopiclone").replace("ZOLPIDEM TARTRATE", "ZOPICLONE").replace("zolpidem", "zopiclone"), request=request)
         if "api.fda.gov" in url:
             return httpx.Response(200, json={"results": [LABEL]}, request=request) if "zolpidem" in params["search"].lower() else httpx.Response(404, json={}, request=request)
         if "wsearch.nlm.nih.gov" in url:
@@ -79,9 +81,10 @@ def test_a_medicine_we_do_not_have(client, web):
 
 
 def test_what_our_own_data_leaves_out_is_added(client, web):
-    reply = ask(client, "شو آثار زودورم الجانبية")
-    assert reply["mode"] == "web" and "زولبيديم" in reply["text"] and "من خارج بياناتنا" in reply["text"] and "الدوخة" in reply["text"]
-    assert "الوصفة الطبية الموحدة" in reply["text"] and "10" not in reply["text"].split("من خارج بياناتنا")[1].split("[1]")[0]
+    reply = ask(client, "شو آثار نوكتورنو الجانبية")
+    assert reply["mode"] == "web" and "زوبيكلون" in reply["text"] and "من خارج بياناتنا" in reply["text"] and "الدوخة" in reply["text"]
+    assert "الوصفة الطبية الموحدة" in ask(client, "شو آثار زودورم الجانبية")["text"], "the ministry's list of controlled medicines comes with every answer"
+    assert "10" not in reply["text"].split("من خارج بياناتنا")[1].split("[1]")[0]
     assert any(s["site"] == "openFDA" and s["source_url"].endswith(LABEL["set_id"]) for s in reply["sources"])
 
 

@@ -35,8 +35,8 @@ def _terms() -> dict[str, list[tuple[str, str, re.Pattern]]]:
 def _names() -> dict[str, str]:
     from .arabic_leaflets import NAMES_AR
     out = dict(NAMES_AR)
-    for file, english in (("names_ar.csv", "ingredient_key"), ("ingredients.csv", "name_en")):
-        with (DATA / file).open(encoding="utf-8", newline="") as handle:
+    for file, english in ((DATA / "names_ar.csv", "ingredient_key"), (DATA.parent / "israel" / "names_ar.csv", "ingredient_key"), (DATA / "ingredients.csv", "name_en")):
+        with file.open(encoding="utf-8", newline="") as handle:
             for r in csv.DictReader(handle):
                 out.setdefault(key_of(r[english]) or r[english], re.sub(r"\s*\(.*?\)", "", r["name_ar"]))
     return out
@@ -70,7 +70,11 @@ def _found(kind: str, text: str | None, limit: int, size: int = 6000, skip: re.P
 _MORE_USES = [(re.compile(pattern, re.I), name) for pattern, name in (
     (r"glycemic control|diabetes mellitus", "السكري"), (r"glioblastoma|astrocytoma", "السرطان"), (r"proctitis", "التهاب المستقيم"), (r"precocious puberty", "البلوغ المبكر"),
     (r"presbyopia", "ضعف القراءة عن قرب"), (r"methemoglobin", "زيادة الميتهيموغلوبين في الدم"), (r"hepatorenal", "قصور الكلى مع مرض الكبد"), (r"hypophosphat", "نقص الفوسفات"),
-    (r"miosis|mydria", "عمليات العين"), (r"angiograph|angioscop", "تصوير أوعية العين"), (r"replenish|hydration", "تعويض السوائل والأملاح"), (r"musculo-?skeletal", "ألم العضلات"))]
+    (r"miosis|mydria", "عمليات العين"), (r"angiograph|angioscop", "تصوير أوعية العين"), (r"replenish|hydration", "تعويض السوائل والأملاح"), (r"musculo-? ?skeletal", "ألم العضلات"),
+    (r"smoking cessation", "الإقلاع عن التدخين"), (r"strongyloid|onchocerc", "الديدان"), (r"urea cycle|hyperammon", "ارتفاع الأمونيا الوراثي في الدم"), (r"covid", "كوفيد-19"),
+    (r"huntington", "الحركات اللاإرادية في مرض هنتنغتون"), (r"inflammatory conditions of the [a-z ]*conjunctiva", "التهاب العين غير الجرثومي"), (r"central venous access", "فتح القسطرة الوريدية المسدودة"),
+    (r"emphysema", "انتفاخ الرئة الوراثي"), (r"cystin", "داء السيستين"), (r"elevations? in iop|post-?surgical", "ارتفاع ضغط العين بعد عمليات الليزر"), (r"challenge test", "فحص حساسية القصبات"),
+    (r"frostbite", "قضمة الصقيع الشديدة"), (r"claudication", "ألم الساقين عند المشي بسبب ضعف الدورة الدموية"), (r"fibromyalgia", "ألم العضلات الليفي"), (r"triglycerid", "ارتفاع الدهون الثلاثية"))]
 
 
 def _uses(text: str) -> str:

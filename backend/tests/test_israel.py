@@ -50,3 +50,24 @@ def test_the_palestinian_lists_come_first(db):
     assert origins == sorted(origins) and any(origins)
     assert found["ingredient"]["name"]
     assert palestine.key_in_text(db, "augmentin")[0] == "amoxicillin+clavulanate"
+
+
+def ask(client, message):
+    return client.post("/api/chat", json={"message": message, "language": "ar"}).json()
+
+
+def test_the_assistant_says_which_list_a_product_is_on(client):
+    listed = ask(client, "هل نورليب متوفر عنا؟")
+    assert "NORLIP" in listed["text"] and "الإسرائيلية" in listed["text"]
+    both = ask(client, "هل فولتارين متوفر؟")
+    assert "في قوائم وزارة الصحة الفلسطينية كما" in both["text"]
+
+
+def test_the_assistant_gives_the_ingredient_when_it_has_no_leaflet(client):
+    reply = ask(client, "احكيلي عن نوكتورنو")
+    assert "زوبيكلون" in reply["text"] and "لا توجد عندنا نشرة" in reply["text"]
+
+
+def test_the_assistant_says_nothing_about_an_unconfirmed_ingredient(client):
+    reply = ask(client, "شو هو kalsinus")
+    assert "Kalsinus" in reply["text"] and "لم نتأكد من مادته الفعالة" in reply["text"]

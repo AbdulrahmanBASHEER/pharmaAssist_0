@@ -29,6 +29,9 @@ def test_the_files_load_whole(db):
                         ("us_labels", "us_labels"), ("us_facts", "us_label_facts")):
         with (palestine.DATA / f"{file}.csv").open(encoding="utf-8", newline="") as handle:
             expected = len(list(csv.DictReader(handle)))
+        if table in ("products", "ingredient_names"):        # and what only the Israeli list has
+            with (palestine.ISRAEL / f"{file}.csv").open(encoding="utf-8", newline="") as handle:
+                expected += sum(not r.get("also_here") for r in csv.DictReader(handle))
         assert db.execute(f"SELECT count(*) AS n FROM palestine.{table}").fetchone()["n"] == expected > 0, table
     assert db.execute("SELECT count(*) AS n FROM palestine.medicine_information").fetchone()["n"] > 8000
     empty = db.execute("SELECT count(*) AS n FROM palestine.terms WHERE name_en = '' OR name_ar !~ '[ء-ي]'").fetchone()["n"]
@@ -198,7 +201,7 @@ def test_the_us_label_fills_what_no_source_here_covers(client):
 def test_one_row_for_a_product_on_both_lists(db):
     rows = [r for r in palestine.products(db) if r["name"].upper().startswith("CLEXANE")]
     assert len(rows) == 5 and all(r["registered"] and r["listed"] and r["ingredient_key"] == "enoxaparin" and r["company"] for r in rows)
-    assert sum(not r["ingredient_key"] for r in palestine.products(db)) < 10
+    assert sum(not r["ingredient_key"] for r in palestine.products(db) if r["origin"] != "israel") < 10
 
 
 def test_the_assistant_answers_about_recalls(client):

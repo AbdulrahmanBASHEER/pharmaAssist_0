@@ -10,7 +10,8 @@ Reads `data/israel/price_list.csv` (names and holders as printed; the prices wer
 2. the same trade name in the lists of the Palestinian Ministry of Health,
 3. the name itself, when the product is named after its ingredient.
 
-A brand with no confirmed ingredient keeps an empty `ingredient_key`: the site then says that the ingredient must be
+`also_here` marks a trade name that the Palestinian lists have with the same ingredients: the app shows those rows, not
+these. A brand with no confirmed ingredient keeps an empty `ingredient_key`: the site then says that the ingredient must be
 read on the box, and shows no advice. Fill `confirmed_by` after checking one, and run this again."""
 
 import csv
@@ -93,14 +94,15 @@ def main() -> None:
         if (mark := (plain(name), who["company"])) in seen:
             continue
         seen.add(mark)
-        out.append({"product": f"IL{r['code']}", "name": name, "ingredient_key": key, "linked_by": by, "company": who["company"], "company_ar": who["company_ar"]})
+        first = next((w for w in plain(name).split() if len(w) >= 3 and w.isalpha()), "")
+        out.append({"product": f"IL{r['code']}", "name": name, "also_here": "yes" if key and key in here.get(first, ()) else "", "ingredient_key": key, "linked_by": by, "company": who["company"], "company_ar": who["company_ar"]})
     out.sort(key=lambda r: (plain(r["name"]), r["product"]))
     with (DATA / "products.csv").open("w", encoding="utf-8", newline="") as handle:
         sheet = csv.DictWriter(handle, list(out[0]), lineterminator="\n")
         sheet.writeheader()
         sheet.writerows(out)
     left = sorted({plain(r["name"]).split()[0] for r in out if not r["ingredient_key"]})
-    print(f"{len(out)} products, {sum(bool(r['ingredient_key']) for r in out)} with confirmed ingredients; {len(left)} names without: {', '.join(left)}")
+    print(f"{len(out)} products, {sum(bool(r['ingredient_key']) for r in out)} with confirmed ingredients, {sum(not r['also_here'] for r in out)} not on the Palestinian lists; {len(left)} names without: {', '.join(left)}")
 
 
 if __name__ == "__main__":
