@@ -110,7 +110,7 @@ P1387,ALFACAL 1.0 mcg SOFT 30 CAP,ALFACALCIDOL 1 MCG,alfacalcidol,Birzeit Pharma
 P911,ALFU KAL XL,Alfuzosine HCL,alfuzosin,Rivopharm SA,,Switzerland,Beit Hanina Drug Store,tablet,30 TAB,imported,16069,yes,register,prostate,2026-09-09
 P5989,ALIZOL EAR DROP 10 ML,CLOTRIMAZOLE 1%,clotrimazole,Alison Pharmaceuticals,شركة أليسون للأدوية,Palestine,,ear,10 ML,local,20944,yes,list,ear fungal,2031-10-11
 P357,ALLEGRO NASAL SPRAY,fluticasone propionate .05%,fluticasone,Trima Israel Pharmaceutical Products Maabarot Ltd,,Israel,OXYGEN MEDICAL COMPANY,nose,NASAL SPRAY,imported,8317,yes,register,allergy nose-congestion,2028-12-31
-P1022,ALLERGON SYRUP,Chlorpheniramine Maleate 2mg/5ml,chlorpheniramine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,100 ml,local,968,yes,register,allergy eye-infection,2030-01-01
+P1022,ALLERGON SYRUP,Chlorpheniramine Maleate 2mg/5ml,chlorpheniramine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,100 ml,local,968,yes,register,allergy eye-infection,2030-01-01
 R967,ALLERGON SYRUP,Chlorpheneramine Maleate 2mg/ 5ml,chlorpheniramine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,,local,967,,brand,allergy itching,2030-01-01
 P1023,ALLERGON TAB.,Chlorpheniramine Maleate 2mg/tablet,chlorpheniramine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,20 tab,local,968,yes,register,allergy eye-infection,2030-01-01
 P2854,ALLERGYX TAB 10MG,loratidine,loratadine,,,,Teva,tablet,10 tab,imported,,yes,list,,
@@ -131,9 +131,9 @@ R8974,ALPRALID 0.5 TABLET,Alprazolam 0.5 mg/Tablet.,alprazolam,CTS Chemical Indu
 P651,ALPRALID 1 MG TABS/30,Alprazolam,alprazolam,,,,Syam Drug Store,tablet,30 TAB,imported,,yes,list,,
 R8975,ALPRALID 1 TABLET,Alprazolam 1mg/Tablet.,alprazolam,CTS Chemical Industries Ltd,,Israel,,tablet,,imported,8975,,register,anxiety,2026-12-31
 P652,ALPRALID O. 5MG TABS /30,Alprazolam,alprazolam,,,,Syam Drug Store,tablet,30 TAB,imported,,yes,list,,
-P1024,AMARREX 2 TAB,Glimepiride 2 mg/tablet,glimepiride,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,capsule,30 tab,local,971,yes,register,diabetes-2,2031-06-17
+P1024,AMARREX 2 TAB,Glimepiride 2 mg/tablet,glimepiride,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,30 tab,local,971,yes,register,diabetes-2,2031-06-17
 P1025,AMARREX 3 TAB,Glimepiride 3 mg/tablet,glimepiride,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,30 tab,local,972,yes,register,diabetes-2,2025-12-31
-P1026,AMARREX 4 TAB,Glimepiride 4 mg/tablet,glimepiride,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,capsule,30 tab,local,970,yes,register,diabetes-2,2031-06-08
+P1026,AMARREX 4 TAB,Glimepiride 4 mg/tablet,glimepiride,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,30 tab,local,970,yes,register,diabetes-2,2031-06-08
 P1800,AMARYL 2 MG TAB,Glimepride,glimepiride,Sanofi S.r.L,,Italy,MSS,tablet,30 tab,imported,358,yes,register,diabetes-2,2030-08-15
 P1801,AMARYL 3 MG TAB,Glimepride,glimepiride,Sanofi S.r.L,,Italy,MSS,tablet,30 tab,imported,359,yes,register,diabetes-2,
 P1802,AMARYL 4 MG TAB,Glimepride,glimepiride,Sanofi S.r.L,,Italy,MSS,tablet,30 tab,imported,6757,yes,register,diabetes-2,2032-11-01
@@ -201,7 +201,7 @@ P5583,APIXABAN TEVA 5 MG 60 TAB,APIXABAN,apixaban,Teva pharmaceutical industries
 P1943,AQUA BIDIST 10ML.,Distilled Water,water,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,injection,50 AMP.,local,,yes,list,,
 P1944,AQUA BIDIST 2ML.,Distilled Water,water,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,,100AMP.,local,,yes,list,,
 P1945,AQUA BIDIST 5ML. 50 AMP.,Distilled Water,water,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,injection,50 AMP.,local,,yes,list,,
-R1313,AQUA-BIDIST (STERILE WATER FOR INJECTION) AMPOULE,each ampoule contains: 2ml or 5ml or 10ml of sterile water for injection 100% w/v,,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,solution,,local,1313,,register,,2030-01-01
+R1313,AQUA-BIDIST (STERILE WATER FOR INJECTION) AMPOULE,each ampoule contains: 2ml or 5ml or 10ml of sterile water for injection 100% w/v,,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,injection,,local,1313,,register,,2030-01-01
 P5627,ARANESP 150 MCG - 4 SYR,DARBEPOETIN ALFA,darbepoetin alfa,,,,Transcend Drugstore,syrup,4 syringe,imported,,yes,list,,
 R6664,ARANESP 150 MICROGRAMS,Each pre-filled syringe contains: 150 mcg of Darbepoetin alfa in 0.3 ml of solution (Each 1 ml of Aranesp contains 300mcg of darbepoetin alfa),darbepoetin alfa,Amgen Manufacturing Limited LLC/USA & Amgen Technology Unlimited Company,,Ireland,,injection,,imported,6664,,register,anaemia,2032-09-17
 P5626,ARANESP 30 MCG - 4 SYR,DARBEPOETIN ALFA,darbepoetin alfa,,,,Transcend Drugstore,syrup,4 syringe,imported,,yes,list,,
@@ -591,7 +591,7 @@ P1964,"CLAMOXIN BID 875 ,",Amoxicillin875mg (as trihydrate) & 125 mg clavulanic 
 P5898,CLARINASE REPETABS,"LORATADINE 5 MG , PSEUDOEPHEDRINE SULFATE 120 MG",loratadine+pseudoephedrine,Schering-Plough Labo NV/Belgium & SAG Manufacturing SLU,,Spain,Omnipal,tablet,20 TAB,imported,15089,yes,register,allergy itching nose-congestion,2028-12-31
 P1293,CLARINASE REPETABS 5/120MG - 14TAB,"Loratadine 5mg , Psudoephedrine sulfate120mg",loratadine+pseudoephedrine,,,,Omnipal,tablet,14 tab,imported,,yes,list,,
 P1443,CLARISTINE 10MG TAB,LORATADINE 10 MG,loratadine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,10 Tabs,local,,yes,list,,
-P1444,CLARISTINE SYRUP,LORATADINE 5 MG / 5 ML,loratadine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,Bottle,local,690,yes,register,allergy itching nose-congestion,2030-09-17
+P1444,CLARISTINE SYRUP,LORATADINE 5 MG / 5 ML,loratadine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,syrup,Bottle,local,690,yes,register,allergy itching nose-congestion,2030-09-17
 R689,CLARISTINE SYRUP,loratadine 1 mg/ml,loratadine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,syrup,,local,689,,register,allergy itching nose-congestion,2026-12-31
 P541,Clavenir 1gm 10vial/box,AMOXICILLIN CLAVULANIC ACID,amoxicillin+clavulanate,Laboratorio Reig Jofre S.A.,,Spain,BEIT AL- DAWAA DRUG STORE,injection,10 vial / box,imported,10029,yes,list,bacterial nose-congestion ear throat copd pneumonia urine-infection blood-infection skin-infection bone-infection,2026-05-31
 R231,CLEAN AF NASAL DROPS,Sodium chloride 0.9% w/v,sodium chloride,Ben Shimon Floris Ltd,,Israel,,nose,,imported,231,,register,nose-congestion,2029-02-05
@@ -659,7 +659,7 @@ P4035,CONCOR 2.5MG - 30 TAB,Bisoprolol 2.5mg,bisoprolol,Merck KGaA,,Germany,Gran
 P883,CONCOR 5MG - 30TAB,BISOPROLOL FUMARATE 5MG,bisoprolol,Merck Healthcare KGAa,,Germany,Grand Pharm,tablet,30 TAB,imported,8308,yes,list,hypertension heart-failure angina heart-attack,2032-11-20
 P2526,Contalax supp 25supp,Bisacodyle 10 mg /suppository,bisacodyl,Fischer Pharmaceuticals Ltd,,Israel,Albarghouthi,rectal,25 supp,imported,8444,yes,list,constipation,2024-12-31
 P4249,CONTROLOC 20MG - 30TAB,pantoprazole sodium sesquihydrate 20mg,pantoprazole,Takeda GmbH,,Germany,Grand Pharm,tablet,30 TAB,imported,17380,yes,list,pain reflux ulcer,2027-08-16
-P5080,CONTROLOC 40 MG - VIAL,PANTOPRAZOLE 40 mg,pantoprazole,Takeda GmbH,,Germany,Grand Pharm,tablet,1 VIAL,imported,16243,yes,register,ulcer reflux stomach-germ,2031-10-12
+P5080,CONTROLOC 40 MG - VIAL,PANTOPRAZOLE 40 mg,pantoprazole,Takeda GmbH,,Germany,Grand Pharm,injection,1 VIAL,imported,16243,yes,register,ulcer reflux stomach-germ,2031-10-12
 P4380,CONTROLOC 40MG - 28TAB,PANTOPRAZOLE 40 mg,pantoprazole,,,,Grand Pharm,tablet,28 TAB,imported,,yes,list,,
 R18324,CONTROLOC I.V VIAL,Each vial contains: Pantoprazole (as sodium) 40 mg,pantoprazole,Takeda GmbH,,Germany,,injection,,imported,18324,,register,ulcer reflux,2028-08-02
 P1966,COOL OINT 40%,ZINC OXIDE 40%,zinc oxide,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,cream,tube,local,1285,yes,list,nappy-rash,2031-05-08
@@ -699,8 +699,8 @@ R9056,CURATANE 40MG CAPSULE,Each capsule contains: 40mg Isotretinon,isotretinoin
 R9450,CURATANE 5MG CAPSULE,Each capsule contains: Isotretinon 5mg,isotretinoin,Swiss Caps AG/Switzerland and Douglas Pharmaceuticals Ltd.,,New Zealand,,capsule,,imported,9450,,register,acne,2028-12-31
 P2599,CURATANE CAP 40MG 30),Isotretinion 40 mg,isotretinoin,,,,Alram Drug Store,capsule,30 cap,imported,,yes,list,,
 P2588,CURATANE CAP 5MG 30),Isotretinion 5 mg,isotretinoin,,,,Alram Drug Store,capsule,30 cap,imported,,yes,list,,
-P5777,CUROSURF 120MG/1.5ML VIAL,Phospholipid fraction from porcine lung,poractant alfa,Chiesi Farmaceutici S.p.A,,Italy,Teva,syrup,1 VIAL,imported,14156,yes,register,newborn,2028-12-31
-P3973,CUROSURF 240MG/3ML VIAL,Phospholipid fraction from porcine lung,poractant alfa,Chiesi Farmaceutici S.p.A,,Italy,Teva,syrup,3 ml vial,imported,13967,yes,register,newborn,2028-12-31
+P5777,CUROSURF 120MG/1.5ML VIAL,Phospholipid fraction from porcine lung,poractant alfa,Chiesi Farmaceutici S.p.A,,Italy,Teva,,1 VIAL,imported,14156,yes,register,newborn,2028-12-31
+P3973,CUROSURF 240MG/3ML VIAL,Phospholipid fraction from porcine lung,poractant alfa,Chiesi Farmaceutici S.p.A,,Italy,Teva,,3 ml vial,imported,13967,yes,register,newborn,2028-12-31
 P3678,CYCLOLUX,GADOTERIC ACID 5MMOL,gadoterate,Sanochemia Pharmazeutiks AG,,Austria,Medimarket Drug Store,injection,1 vial,imported,13074,yes,list,imaging,2025-12-31
 P1451,CYPRODIN 2 mg 20 TAB.,CYPROHEPTADINE HCl 2 MG,cyproheptadine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,20 Tabs,local,,yes,list,,
 P1450,CYPRODIN SYR 2 MG/5ML,CYPROHEPTADINE HCl 2 mg/5ml,cyproheptadine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,syrup,100 ML SYRUP,local,,yes,list,,
@@ -749,7 +749,7 @@ P1973,DECIDONE1mg TABLETS,Risperidone 1 mg,risperidone,Jerusalem Pharmaceuticals
 R706,DECOMB CREAM,"Each gram contains: Triamcinolone Acetonide 1.0mg, Neomycin (as Sulphate) 2.5mg, Gramicidine 0.25mg, Nystatine 100000IU",gramicidin+neomycin+nystatin+triamcinolone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,,local,706,,brand,itching fungal eczema bacterial,2030-01-01
 P1456,DECOMB CREAM 15 GM,TRIAMCINOLONE & NEOMYCIN & NYSTATIN & GRAMACIDIN,gramicidin+neomycin+nystatin+triamcinolone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,15 GM Tube,local,,yes,list,,
 P1455,DECOMB CREAM10GM,TRIAMCINOLONE & NEOMYCIN & NYSTATIN & GRAMACIDIN,gramicidin+neomycin+nystatin+triamcinolone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,tube,local,,yes,list,,
-P1458,DECONGEX COLD SYRUP,"PARACETAMOL 160 MG, PSEUDOEPHEDRINE HCl 15 MG & CHLORPHENIRAMINE MALEATE 1 MG",acetaminophen+chlorpheniramine+pseudoephedrine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,solution,100 ml SYRUP,local,541,yes,register,fever nose-congestion,2030-01-01
+P1458,DECONGEX COLD SYRUP,"PARACETAMOL 160 MG, PSEUDOEPHEDRINE HCl 15 MG & CHLORPHENIRAMINE MALEATE 1 MG",acetaminophen+chlorpheniramine+pseudoephedrine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,syrup,100 ml SYRUP,local,541,yes,register,fever nose-congestion,2030-01-01
 P1457,DECONGEX S.R 8 CAP,PSEUDOEPHEDRINE HCl 120 MG & CHLORPHENIRAMINE MALEATE 8 MG,chlorpheniramine+pseudoephedrine,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,capsule,8 CAP,local,538,yes,list,allergy nose-congestion eye-infection,2030-01-01
 P1459,DECORT 0.5MG 20 TAB,DEXAMETHASONE BASE,dexamethasone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,20 tab,local,707,yes,list,,2030-01-01
 P1460,DECORT 0.75MG 20 TAB,DEXAMETHASONE BASE,dexamethasone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,20 tab,local,708,yes,list,,2030-01-01
@@ -796,7 +796,7 @@ P677,DEPALEPT SYRUP /110ML,Valproic acid as sodium,valproate,,,,Syam Drug Store,
 P937,DEPO MEDROL 40MG/ML 1ML,Methylprednisolone acetate,methylprednisolone,,,,Beit Hanina Drug Store,,1 ML,imported,,yes,list,,
 P938,DEPO MEDROL 40MG/ML 2ML,Methylprednisolone acetate,methylprednisolone,,,,Beit Hanina Drug Store,,2 ML,imported,,yes,list,,
 P939,DEPO MEDROL 40MG/ML 5ML,Methylprednisolone acetate,methylprednisolone,,,,Beit Hanina Drug Store,,5 ML,imported,,yes,list,,
-R8556,DEPO-MEDROL 40 MG/ML VIAL,Each ml contains: Methylprednisolone Acetate 40 mg/ml.,methylprednisolone,Pfizer Manufacturing Belgium NV/SA,,Belgium,,rectal,,imported,8556,,register,,2031-12-06
+R8556,DEPO-MEDROL 40 MG/ML VIAL,Each ml contains: Methylprednisolone Acetate 40 mg/ml.,methylprednisolone,Pfizer Manufacturing Belgium NV/SA,,Belgium,,injection,,imported,8556,,register,,2031-12-06
 P1977,DEQUABAL 10 ML SOL.,DEQUALINIUM-Cl 125MG & LIGNOCAINE BASE 217 MG,dequalinium+lidocaine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,solution,SOL.,local,1294,yes,list,throat mouth-care,2030-01-01
 P2398,DERMACARE CREAM 30 GM,Each 1 g contains 0.5 mg clobetasol propionate.,clobetasol,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,cream,ONE TUBE OF 30 G / BOX,local,9857,yes,list,,2025-12-31
 R7485,DERMACOMBIN CREAM,"each gram contains: Nystatin 100,000units, Neomycin (as sulphate) 2.5mg, Gramicidin 0.25mg and Triacinolone Acetonide 1mg in an aqueous washable cream base",gramicidin+neomycin+nystatin+triamcinolone,Taro Pharmaceutical Industries Ltd.,,,,cream,,imported,7485,,brand,fungal bacterial,2026-12-31
@@ -897,8 +897,8 @@ P1984,DICLOFEN 100MG.,DICLOFENAC SOD. 100MG,diclofenac,Jerusalem Pharmaceuticals
 P1986,DICLOFEN 12.5 MG.,DICLOFENAC SOD. 12.5MG,diclofenac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,rectal,6 SUPP,local,1308,yes,list,pain arthritis gout,
 P1988,DICLOFEN 50MG TABLETS,DICLOFENAC SOD. 50MG,diclofenac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,30 tabs,local,1310,yes,register,pain arthritis gout,
 P1989,DICLOFEN 75MG SUPPOSITORIES.,DICLOFENAC SOD. 75MG,diclofenac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,rectal,10 SUPP,local,1304,yes,list,pain arthritis gout,
-P1990,DICLOFEN AMP,DICLOFENAC SOD. 75MG & LIDOCAINE 8MG,diclofenac+lidocaine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,solution,5 amp,local,1311,yes,register,pain gout migraine,2030-01-01
-P1987,DICLOFEN Ampoules,DICLOFENAC SOD. 75MG & LIDOCAINE 8MG/3ML,diclofenac+lidocaine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,solution,100 AMP.,local,1311,yes,register,pain gout migraine,2030-01-01
+P1990,DICLOFEN AMP,DICLOFENAC SOD. 75MG & LIDOCAINE 8MG,diclofenac+lidocaine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,injection,5 amp,local,1311,yes,register,pain gout migraine,2030-01-01
+P1987,DICLOFEN Ampoules,DICLOFENAC SOD. 75MG & LIDOCAINE 8MG/3ML,diclofenac+lidocaine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,injection,100 AMP.,local,1311,yes,register,pain gout migraine,2030-01-01
 P3448,DICLOFEN EMULGEL,Diclofenac sodium 1%,diclofenac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,cream,60 gm,local,1305,yes,register,arthritis,2030-01-01
 P1991,DICLOFEN EMULGEL 30GR.,DICLOFENAC SOD. 1% (as diclofenac diethylammonium),diclofenac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,cream,30 g,local,,yes,list,,
 P1995,DICLOFEN50MG10TAB,DICLOFENAC SOD. 50MG,diclofenac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,10TAB,local,,yes,list,,
@@ -1158,7 +1158,7 @@ P2274,Exforge 10/160 mg,VALSARTAN (160mg)AMLODIPINE AS BESYLATE (10mg),amlodipin
 P2275,Exforge 5/160 mg,VALSARTAN (160mg)AMLODIPINE AS BESYLATE (5mg),amlodipine+valsartan,Novartis Pharma S.p.A Torre Annunziata,,Italy,MASROUJI CO.,tablet,28 tab.,imported,127,yes,register,hypertension,2028-09-29
 P2276,Exforge 5/80 mg,VALSARTAN (80mg)AMLODIPINE AS BESYLATE (5mg),amlodipine+valsartan,Novartis Pharma S.p.A Torre Annunziata,,Italy,MASROUJI CO.,tablet,28 tab.,imported,126,yes,register,hypertension,2028-09-29
 P953,EXIDOL 24 TAB,"Acetylsalicylic acid, Paracetamol & Caffeine",acetaminophen+aspirin+caffeine,Perrigo Company,,United States,Beit Hanina Drug Store,tablet,24 TAB,imported,9584,yes,list,pain headache migraine period-pain,2028-12-31
-P5150,EXIDOL CAP 50 CAPLETS,"250mg Paracetamol, 250 mg Acetylsalicylic, 65mg Caffeine",acetaminophen+aspirin+caffeine,Perrigo Company,,United States,Beit Hanina Drug Store,capsule,50 CAPLETS,imported,9584,yes,list,pain headache migraine period-pain,2028-12-31
+P5150,EXIDOL CAP 50 CAPLETS,"250mg Paracetamol, 250 mg Acetylsalicylic, 65mg Caffeine",acetaminophen+aspirin+caffeine,Perrigo Company,,United States,Beit Hanina Drug Store,tablet,50 CAPLETS,imported,9584,yes,list,pain headache migraine period-pain,2028-12-31
 P954,EXIPAN GEL,Piroxicam,piroxicam,Padagis Isreal Pharmaceuticals Ltd,,Israel,Beit Hanina Drug Store,cream,50 GR,imported,12570,yes,register,pain,2038-07-29
 P955,EXIPAN ROLL ON,Piroxicam,piroxicam,,,,Beit Hanina Drug Store,,90 ml,imported,,yes,list,,
 R92,EXJADE 125 MG DISPERSIPLE TABLET,125 mg deferasirox/tablet,deferasirox,Novartis Pharma AG,,,,tablet,,imported,92,,register,thalassaemia,
@@ -1175,7 +1175,7 @@ P5707,EZATOR S.K 10/40 MG 30 FCT,"EZETIMIBE 10 MG , ATORVASTATIN AS CALCIUM TRIH
 P5516,EZATOR S.K 10/80 MG 30 FCT,"EZETIMIBE 10 MG , ATORVASTATIN AS CALCIUM TRIHYDRATE 80 MG",atorvastatin+ezetimibe,,,,Al Bayan Drug Store,tablet,30 FCT,imported,,yes,list,,
 R20227,EZATOR S.K. 10/10MG TABLET,"Each film-coated tablet contains: Atorvastatin 10 mg (as calcium trihydrate), Ezetimibe 10 mg",atorvastatin+ezetimibe,Elpen Pharmaceutical Co. Inc,,Greece,,tablet,,imported,20227,,register,cholesterol stroke,2030-09-02
 R20228,EZATOR S.K. 10/20MG TABLET,"Each film-coated tablet contains: Atorvastatin 20 mg (as calcium trihydrate), Ezetimibe 10 mg",atorvastatin+ezetimibe,Elpen Pharmaceutical Co. Inc,,Greece,,tablet,,imported,20228,,register,cholesterol stroke,2030-09-02
-R20229,EZATOR S.K. 10/40MG TABLET,"Each film-coated tablet contains: Atorvastatin 40 mg (as calcium trihydrate), Ezetimibe 10 mg",atorvastatin+ezetimibe,Elpen Pharmaceutical Co. Inc,,Greece,,capsule,,imported,20229,,register,cholesterol stroke,2030-09-02
+R20229,EZATOR S.K. 10/40MG TABLET,"Each film-coated tablet contains: Atorvastatin 40 mg (as calcium trihydrate), Ezetimibe 10 mg",atorvastatin+ezetimibe,Elpen Pharmaceutical Co. Inc,,Greece,,tablet,,imported,20229,,register,cholesterol stroke,2030-09-02
 R20230,EZATOR S.K. 10/80MG TABLET,"Each film-coated tablet contains: Atorvastatin 80 mg (as calcium trihydrate), Ezetimibe 10 mg",atorvastatin+ezetimibe,Elpen Pharmaceutical Co. Inc,,Greece,,tablet,,imported,20230,,register,cholesterol stroke,2030-09-02
 P5914,EZETIMIBE TEVA 10 MG 30 TAB,EZETIMIBE,ezetimibe,Actavis Ltd,,Malta,Teva,tablet,30 TAB,imported,20774,yes,list,cholesterol,2031-06-03
 P3623,EZOMAX 20 (28 CAPSULES),Esomeprazole,esomeprazole,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,capsule,28 CAPSULES / BOX,local,1552,yes,list,stomach-germ ulcer reflux,2025-12-31
@@ -1253,7 +1253,7 @@ R7994,FLIXOTIDE INHALER CFC FREE 50MCG,Each metered actuation contains: Fluticas
 R11961,FLOURON OPHTHALMIC PRODUCTS,,,Geuder AG,,Germany,,eye,,imported,11961,,,eye-surgery,2023-02-11
 P2010,FLOXIN 500MG TABLETS,CIPROFLOXACIN (AS HCL) 500MG,ciprofloxacin,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,10 tab,local,1333,yes,register,bacterial ear bone-infection low-white-cells,2030-11-07
 P2011,FLOXIN-HC OTIC DROPS,CIPROFLOXACIN (AS HCL) 0.2%& HYDROCORTISONE 1%,ciprofloxacin+hydrocortisone,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,ear,BOTTLE OF 10 ML,local,1335,yes,register,ear,2028-01-26
-P2012,FLU SYRUP,"PYRILAMINE MALEATE 25MG, PARACETAMOL 120MG, PHENYLEPHRENE HCl 2MG",acetaminophen+caffeine+chlorpheniramine+dextromethorphan+phenylephrine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,BOTTLE OF 100 ML,local,1337,yes,register,pain throat headache nose-congestion cough fever,2030-01-01
+P2012,FLU SYRUP,"PYRILAMINE MALEATE 25MG, PARACETAMOL 120MG, PHENYLEPHRENE HCl 2MG",acetaminophen+caffeine+chlorpheniramine+dextromethorphan+phenylephrine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,syrup,BOTTLE OF 100 ML,local,1337,yes,register,pain throat headache nose-congestion cough fever,2030-01-01
 R1336,FLU SYRUP,Each 5 ml contains: Pyrilamine Maleate 25mg & Paracetamol 120mg & Phenylephrene HCl 2mg,acetaminophen+phenylephrine+pyrilamine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,syrup,,local,1336,,register,throat headache nose-congestion cough fever,2030-01-01
 P2013,FLU TABLETS,"PARACETAMOL 350MG, CHLORPHENIRAMINE MALEATE 2MG, PHENYLEPHRINE HCl 10MG, CAFFEINE 30MG, DEXTROMETHORPHAN HBr 5MG",acetaminophen+caffeine+chlorpheniramine+dextromethorphan+phenylephrine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,20 tabs,local,1337,yes,register,pain throat headache nose-congestion cough fever,2030-01-01
 P4463,FluAminic Cough & Congestion,Dextromethorphan HBr (5 mg) and Guaifenesin (100 mg),dextromethorphan+guaifenesin,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,syrup,120 ml,local,16476,yes,register,cough saliva phlegm throat,2026-12-31
@@ -1281,8 +1281,8 @@ P704,FLUTIFORM 125/5 INHALER 120 DOSES,Fluticasone Propionate+Formetrol Fumarate
 P705,FLUTIFORM 250/10 INHALER 120 DOSES,Fluticasone Propionate+Formetrol Fumarate,fluticasone+formoterol,Recipharm HC limited,,United Kingdom,Syam Drug Store,inhaler,120 DOSES,imported,10523,yes,list,asthma,2026-11-23
 P703,FLUTIFORM 50/5 INHALER 120 DOSES,Fluticasone Propionate+Formetrol Fumarate,fluticasone+formoterol,Recipharm HC limited,,United Kingdom,Syam Drug Store,inhaler,120 DOSES,imported,10521,yes,list,asthma,2026-11-23
 P3019,FLUTINE 20MG 30 CAP,Fluoxetine,fluoxetine,Teva pharmaceutical industries ltd,,Israel,Teva,capsule,30 CAP,imported,11457,yes,list,depression ocd,2026-12-31
-R1558,FLUTISONE NASAL SPRAY,fluticasone propionate 50mcg/actuation (0.1 ml),fluticasone,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,syrup,,local,1558,,register,allergy nose-congestion,2025-12-31
-P2413,FLUTISONE NAZAL SPRAY 16 GM,Each dose delivers 50 mcg (0.05 %) fluticasone propionate. The bottle provides 120 actuations.,fluticasone,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,skin,ONE NAZAL SPRAY OF 16 G / BOX,local,,yes,list,,
+R1558,FLUTISONE NASAL SPRAY,fluticasone propionate 50mcg/actuation (0.1 ml),fluticasone,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,nose,,local,1558,,register,allergy nose-congestion,2025-12-31
+P2413,FLUTISONE NAZAL SPRAY 16 GM,Each dose delivers 50 mcg (0.05 %) fluticasone propionate. The bottle provides 120 actuations.,fluticasone,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,nose,ONE NAZAL SPRAY OF 16 G / BOX,local,,yes,list,,
 P1500,FOLIC ACID 5 MG 30 TAB,FOLIC ACID 5MG,folic acid,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,30 tab,local,761,yes,list,anaemia vitamin-lack epilepsy kidney-dialysis neural-tube,
 P220,FOLIC ACID 5 MG REK TAB,FOLIC ACID 5MG,folic acid,Rekah Pharmaceutical Industries Ltd.,,Israel,Alwaleed Drug Store,tablet,30 TAB,imported,9174,yes,list,anaemia vitamin-lack,2024-12-31
 P3613,FOLLITRIN,Urofollitropin(FSH)75 IU,urofollitropin,Instituto Massone S.A,,Argentina,Aljalaa Pharmaceutical Co.,injection,1 VIAL+SOLVENT,imported,12610,yes,list,infertility,2026-12-31
@@ -1527,7 +1527,7 @@ P4033,IBRANCE 75 mg Cap,Palbociclib,palbociclib,Pfizer Manufacturing Deutschland
 R14406,IBRANCE 75MG CAPSULE,Each capsule contains: Palbociclib 75 mg,palbociclib,Pfizer Manufacturing Deutschland GmbH,,Germany,,capsule,,imported,14406,,register,cancer menopause,2028-12-31
 P2629,IBUFEN 400MG 50 CAP,Ibuprofen,ibuprofen,Dexcel Ltd,,Israel,Alram Drug Store,capsule,50 cap,imported,12358,yes,list,pain headache period-pain arthritis,2026-12-31
 P2630,IBUFEN 600MG 30 CAP,Ibuprofen,ibuprofen,Dexcel Ltd,,Israel,Alram Drug Store,capsule,30 cap,imported,12359,yes,list,pain headache arthritis period-pain,2026-12-31
-P4496,Ibumol Tablets,Ibuprofen 200mg and Paracetamol 500mg,acetaminophen+ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,capsule,20 tab,local,16485,yes,register,pain headache migraine fever arthritis period-pain throat,2026-12-23
+P4496,Ibumol Tablets,Ibuprofen 200mg and Paracetamol 500mg,acetaminophen+ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,20 tab,local,16485,yes,register,pain headache migraine fever arthritis period-pain throat,2026-12-23
 R18971,IBUPROFEN B. BRAUN 4MG/ML SOLUTION FOR INFUSION,Each 100 ml bottle contains 400 mg of ibuprofen,ibuprofen,B.Braun Medical S.A,,Spain,,injection,,imported,18971,,register,pain,2029-04-04
 R18972,IBUPROFEN B. BRAUN 6MG/ML SOLUTION FOR INFUSION,Each 100 ml bottle contains 600 mg of ibuprofen,ibuprofen,B.Braun Medical S.A,,Spain,,injection,,imported,18972,,register,pain,2029-04-04
 P5344,IBUPROFEN BBRAUN 4MG /ML (400 MG) 100ML 10 BOTTLE,IBUPROFEN,ibuprofen,,,,MSS,,10 BOTTLE,imported,,yes,list,,
@@ -1535,7 +1535,7 @@ P5343,IBUPROFEN BBRAUN 6MG /ML (600 MG)100ML 10 BOTTLE,IBUPROFEN,ibuprofen,,,,MS
 P605,IBUSAMA 200,Ibuprofen,ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,30 Tablets,local,,yes,list,,
 P4891,IBUSAMA 400 MG 20 TAB,IBUPROFEN,ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,20 TAB,local,9923,yes,list,pain arthritis headache migraine period-pain,2028-01-03
 P606,IBUSAMA 400 tab 30 Tablets,Ibuprofen,ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,30 Tablets,local,,yes,list,,
-R9924,IBUSAMA 600MG TABLET,Each film coated tablet contains 600mg Ibuprofen,ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,capsule,,local,9924,,register,pain arthritis headache migraine period-pain,2030-08-05
+R9924,IBUSAMA 600MG TABLET,Each film coated tablet contains 600mg Ibuprofen,ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,,local,9924,,register,pain arthritis headache migraine period-pain,2030-08-05
 P4313,Ibusama forte Suspension,Ibuprofen 200mg/5ml,ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,syrup,100ml,local,15399,yes,register,pain headache,2026-02-23
 P608,IBUSAMA SUSP,Ibuprofen,ibuprofen,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,syrup,100 ML,local,10126,yes,register,pain,2027-09-08
 P235,ICHTAMOL OINT 14 G,ICHTYOL 10%,ichthammol,,,,Alwaleed Drug Store,cream,14 GR,imported,,yes,list,,
@@ -1571,7 +1571,7 @@ R1052,INDOGEL EMULGEL,indomethacin 1%,indomethacin,Beit Jala Pharmaceutical Comp
 P1521,INDOLIN 100 MG 12 SUPP,INDOMETHACIN,indomethacin,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,rectal,12 supp,local,779,yes,list,arthritis pain period-pain gout,2030-01-01
 P713,INDOVIS CAP 25M3/ 30,Indomethacin,indomethacin,CTS Chemical Industries Ltd,,Israel,Syam Drug Store,capsule,30 CAP,imported,7174,yes,list,pain arthritis gout period-pain,2026-12-31
 P3599,INFASURF 35 mg/ ml,Calfactant as Phospholipid,calfactant,,,,Syam Drug Store,,6 ml,imported,,yes,list,,
-R12492,INFASURF VIAL,Each 1ml contains: 35mg total phospholipids (including 26mg phosphatidylcholine of which 16mg is disaturated phosphatidylcholine) and 0.7mg proteins including 0.26mg of SP-B,calfactant,Rafa Laboratories Ltd,,Israel,,syrup,,imported,12492,,brand,newborn,2026-12-31
+R12492,INFASURF VIAL,Each 1ml contains: 35mg total phospholipids (including 26mg phosphatidylcholine of which 16mg is disaturated phosphatidylcholine) and 0.7mg proteins including 0.26mg of SP-B,calfactant,Rafa Laboratories Ltd,,Israel,,,,imported,12492,,brand,newborn,2026-12-31
 P4347,INFLICTA 10 MG TAB,DAPAGLIFLOZIN 10MG/ TAB,dapagliflozin,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,30 TAB,local,16071,yes,register,diabetes-2,2026-09-07
 R11902,INFLUVAC PREFILLED SYRINGE,"Each dose of 0.5 ml contains: -A/Michigan/45/2015 (H1N1)pdm 09-like strain (A/Singapore/GP1908/2015, IVR-180): 15 micrograms Haemagglutinin - A/Hong Kong/4801/2014 (H3N2)-like strain (A/Hong Kong/4801",influenza vaccine,Abbott Healthcare Products B.V,,Netherlands,,injection,,imported,11902,,brand,influenza,2026-12-31
 P1772,Influvac susp.,"Influanza Vaccine (tri 15,15,15 mcg)",influenza vaccine,,,,MSS,syrup,one Pre-filled syringe,imported,,yes,list,,
@@ -1698,7 +1698,7 @@ R18630,KETAMINE PANPHARMA 50MG/ML VIAL,Each 1 ml contains: Ketamine (as hydrochl
 P5383,KETO-ALISON 30 MG /ML 100 AMP,KETOROLAC TROMETHAMINE,ketorolac,Alison Pharmaceuticals,شركة أليسون للأدوية,Palestine,,injection,100 AMP,local,19969,yes,list,pain,2030-04-27
 P5382,KETO-ALISON 30 MG /ML 5 AMP,KETOROLAC TROMETHAMINE,ketorolac,Alison Pharmaceuticals,شركة أليسون للأدوية,Palestine,,injection,5 AMP,local,19969,yes,list,pain,2030-04-27
 P1107,KETOFEN EYE DROPS,Ketotifen (H-Fumarate) 0.25mg/ml,ketotifen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,eye,5 ml,local,1064,yes,register,allergy,2028-01-23
-P1108,KETOFEN SYRUP,Ketotifen (H-Fumarate) 1mg/5 ml,ketotifen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,100 ml,local,1063,yes,register,asthma allergy nose-congestion,2030-01-01
+P1108,KETOFEN SYRUP,Ketotifen (H-Fumarate) 1mg/5 ml,ketotifen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,100 ml,local,1063,yes,register,asthma allergy nose-congestion,2030-01-01
 R1062,KETOFEN SYRUP,Each teaspoonful 5ml contains: Ketotifen Hydrogen Fumarate equivalent to Ketotifen 1mg1mg/ 5ml,ketotifen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,,local,1062,,brand,asthma allergy nose-congestion,2031-05-11
 P1109,KETOFEN TAB,Ketotifen (H-Fumarate) 1mg/tablet,ketotifen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,20 tab,local,1063,yes,register,asthma allergy nose-congestion,2030-01-01
 P4346,KETOPROF 100 MG/2ML 5 AMP,KETOPROFEN100 MG / 2 ML,ketoprofen,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,injection,5 AMP,local,16072,yes,list,pain gut-spasm,2026-09-07
@@ -1862,7 +1862,7 @@ P1298,LORASTINE 10MG - 10TAB,Loratadine 10mg,loratadine,,,,Omnipal,tablet,10 TAB
 P3729,LORASTINE 10MG - 20TAB,Loratadine,loratadine,,,,Omnipal,tablet,20 TAB,imported,,yes,list,,
 R8381,LORASTINE TABLET,Each tablet contains Loratadine 10 mg.,loratadine,Bayer Bitterfeld GmbH,,Germany,,tablet,,imported,8381,,register,allergy itching nose-congestion,2032-11-08
 P730,LORATADIM 10 MG 10 TAB,Loratidine,loratadine,CTS Chemical Industries Ltd,,Israel,Syam Drug Store,tablet,10 TAB,imported,6763,yes,list,allergy itching nose-congestion,2032-08-27
-P1121,LORAX SYRUP,Loratadine 1mg/ml,loratadine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,120 ml,local,1082,yes,register,allergy itching nose-congestion,2026-12-31
+P1121,LORAX SYRUP,Loratadine 1mg/ml,loratadine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,120 ml,local,1082,yes,register,allergy itching nose-congestion,2026-12-31
 R1081,LORAX SYRUP,loratadine 1 mg/ml,loratadine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,,local,1081,,register,allergy nose-congestion,2026-12-31
 P1122,LORAX TAB 10,Loratadine 10mg/tablet,loratadine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,10 tab,local,,yes,list,,
 P2055,LORIAS 0.5 mg /ml ORAL SOL. 120 ml,Desloratadine 0.5mg,desloratadine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,syrup,ORAL SOL. 120 ml,local,9428,yes,list,allergy nose-congestion,2026-12-31
@@ -1924,8 +1924,8 @@ P3669,MAVENCLAD 10MG - 4 TAB,CLADRIBINE 10MG,cladribine,Merck Serono Europe Limi
 P3668,MAVENCLAD 10MG - 6 TAB,CLADRIBINE 10MG,cladribine,Merck Serono Europe Limited/UK and R-pharm Germany GmbH,,Germany,Grand Pharm,tablet,6 TAB,imported,12921,yes,list,ms,2026-12-31
 R12476,"MAXITROL EYE DROPS, SUSPENSION","Each 1ml of suspension contains: Neomycin sulfate 3500 IU, Polymyxin B sulfate 6000 IU, Dexamethasone 1 mg",dexamethasone+neomycin+polymyxin,Novartis Manufacturing NV,,Belgium,,eye,,imported,12476,,register,bacterial,2026-12-31
 R12344,MAXITROL EYE OINTMENT,"Each gram of ointment contains: Neomycin sulfate 3500 IU, Polymyxin B sulfate 6000 IU, Dexamethasone 1 mg",dexamethasone+neomycin+polymyxin,Novartis Manufacturing NV,,Belgium,,eye,,imported,12344,,register,bacterial,2026-12-31
-P3577,MAXITROL OPHTH . SUSP.,Dexamethasone & Neomycin & Polymyxin B .,dexamethasone+neomycin+polymyxin,,,,MASROUJI CO.,syrup,5ML,imported,,yes,list,,
-P3570,MAXITROL OPHTH. OINT.,Dexamethasone & Neomycin & Polymyxin B .,dexamethasone+neomycin+polymyxin,,,,MASROUJI CO.,cream,3.5 Gm,imported,,yes,list,,
+P3577,MAXITROL OPHTH . SUSP.,Dexamethasone & Neomycin & Polymyxin B .,dexamethasone+neomycin+polymyxin,,,,MASROUJI CO.,eye,5ML,imported,,yes,list,,
+P3570,MAXITROL OPHTH. OINT.,Dexamethasone & Neomycin & Polymyxin B .,dexamethasone+neomycin+polymyxin,,,,MASROUJI CO.,eye,3.5 Gm,imported,,yes,list,,
 P1126,MEBERINE 20 TAB.,Mebeverine 135mg/tab.,mebeverine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,20 tab,local,6691,yes,list,pain constipation diarrhoea gut-spasm phlegm,2026-12-31
 R812,MEDIHIST CREAM,"Each gram contains: Clotrimazole 10mg, Neomycin Sulphate 6.45mg, Dexamethasone acetate 0.44mg",clotrimazole+dexamethasone+neomycin,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,,local,812,,register,skin-infection fungal,2030-01-01
 P1546,MEDIHIST CREAM 15 G,CLOTRIMAZOL & NEOMYCIN & DEXAMETHASONE,clotrimazole+dexamethasone+neomycin,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,tube,local,,yes,list,,
@@ -1986,7 +1986,7 @@ P3706,METRONIDAZOLE Fresenius I.V,Metronidazole,metronidazole,,,,Alrazi Drug Sto
 P4539,METRONIDAZOLE VIOSER 500 MG / 100 ML VIAL,Metronidazole 500 mg,metronidazole,,,,BEIT AL- DAWAA DRUG STORE,injection,10 vial/PACK,imported,,yes,list,,
 R16655,METRONIDAZOLE/VIOSER 500MG/100ML SOLUTION FOR INFUSION,Each ml f solution for infusion contains: Metronidazole 5mg,metronidazole,Vioser S.A. Parenteral Solutions Industry,,Greece,,injection,,imported,16655,,register,bacterial gut-infection,2027-02-01
 R9911,METROTAB 250MG TABLET,Each film coated tablet contains 250mg Metronidazole,metronidazole,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,,local,9911,,register,burns labour std bacterial gut-infection stomach-germ,2026-04-03
-R9912,METROTAB 500MG TABLET,Each film coated tablet contains 500mg Metronidazole,metronidazole,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,capsule,,local,9912,,register,burns labour std bacterial gut-infection stomach-germ,2026-04-03
+R9912,METROTAB 500MG TABLET,Each film coated tablet contains 500mg Metronidazole,metronidazole,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,,local,9912,,register,burns labour std bacterial gut-infection stomach-germ,2026-04-03
 P1552,METROZOLE 125MG/5ML 120 ML SYRUP,METRONIDAZOLE BENZOYL 125MG/5ML,metronidazole,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,syrup,120 ML,local,817,yes,list,std bacterial,2030-01-01
 P1549,METROZOLE 250 MG 20 TAB.,METRONIDAZOLE,metronidazole,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,20 tab,local,818,yes,list,std bacterial,2030-01-01
 P1550,METROZOLE 500 MG CAPLET,METRONIDAZOLE,metronidazole,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,20 tab,local,814,yes,register,std bacterial,2029-06-10
@@ -2000,7 +2000,7 @@ R13279,MICROPIRIN 100 TABLET,\each tablet contains: Acetylsalicylic Acid 100mg,a
 P2659,MICROPIRIN TAB 100MG 30),Acetylsalicylic acid,aspirin,,,,Alram Drug Store,tablet,30 tab,imported,,yes,list,,
 P3922,MIDAZOLAM 5mg/1ml Amp 10 AMP,Midazolam,midazolam,,,,Medimarket Drug Store,injection,10 amp,imported,,yes,list,,
 P4761,MIDAZOLAM KALCEKS 1 MG /ML 5MG AMP.10AMP,MIDAZOLAM AS HYDROCHLORIDE,midazolam,,,,Medimarket Drug Store,injection,10 AMP,imported,,yes,list,,
-R17841,MIDAZOLAM KALCEKS 1 MG/ML AMPOULE,Each 1 ml contains: Midazolam 1 mg,midazolam,HBM Pharma s.r.o,,Slovakia,,rectal,,imported,17841,,register,sedation anaesthesia,2027-12-21
+R17841,MIDAZOLAM KALCEKS 1 MG/ML AMPOULE,Each 1 ml contains: Midazolam 1 mg,midazolam,HBM Pharma s.r.o,,Slovakia,,injection,,imported,17841,,register,sedation anaesthesia,2027-12-21
 P3936,MIDAZOLAM KALCEKS 5 MG/ML 3ML 10 AMP,MIDAZOLAM,midazolam,HBM Pharma s.r.o,,Slovakia,Medimarket Drug Store,injection,10 amp,imported,13653,yes,list,insomnia sedation anaesthesia,2028-12-31
 P3926,MIDOLAM 15 MG /3 ML,Midazolam,midazolam,,,,Syam Drug Store,injection,5 amp.,imported,,yes,list,,
 P3925,MIDOLAM 50 MG/10 ML,Midazolam,midazolam,,,,Syam Drug Store,injection,5 amp.,imported,,yes,list,,
@@ -2155,7 +2155,7 @@ P6011,NEURONTIN 300mg-100CAP,GABAPENTIN,gabapentin,Pfizer Manufacturing Deutschl
 P6012,NEURONTIN 400mg-100CAP,GABAPENTIN,gabapentin,Pfizer Manufacturing Deutschland GmbH,,Germany,Alram Drug Store,capsule,100 CAP,imported,9070,yes,list,epilepsy pain nerve-pain,2031-10-30
 P1146,NEUROVIT TAB,Vitamin B1 Mononitrate 100mg/tabletVitamin B6 250mg/tabletVitamin B12 250mcg/tablet,cyanocobalamin+pyridoxine+thiamine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,20 tab,local,1104,yes,register,nerve-pain anaemia vitamin-lack,2025-12-31
 R12346,"NEVANAC EYE DROPS, SUSPENSION",Nepafenac 0.1% w/v,nepafenac,Novartis Manufacturing NV,,Belgium,,eye,,imported,12346,,register,pain eye-surgery retina,2026-12-31
-P3569,NEVANAC OPHTH. SUSP. 0.1%,NEPAFENAC,nepafenac,,,,MASROUJI CO.,syrup,5 ML,imported,,yes,list,,
+P3569,NEVANAC OPHTH. SUSP. 0.1%,NEPAFENAC,nepafenac,,,,MASROUJI CO.,eye,5 ML,imported,,yes,list,,
 P4968,NEXAVAR 200MG 112 FILM-COATED TAB,SORAFENIB,sorafenib,,,,CEZAR,tablet,112 FCT,imported,,yes,list,,
 R18152,NEXAVAR 200MG TABLET,Each tablet contains: Sorafenib (as tosylate) 200 mg,sorafenib,Bayer AG,,Germany,,tablet,,imported,18152,,register,cancer,2028-05-17
 P1304,NEXIUM 20MG - 28 TAB,Esomeprazole 20mg,esomeprazole,AstraZeneca AB,,Sweden,Omnipal,tablet,28 TAB,imported,482,yes,list,reflux stomach-germ ulcer bleeding,2029-02-17
@@ -2165,11 +2165,11 @@ P757,NIFEDILONG 30 MG TAB 30 TAB,Nifedipine,nifedipine,"Valpharma S.P.A., Republ
 P758,NIFEDILONG 60 mg 30 TAB,Nifedipine,nifedipine,"Valpharma S.P.A., Republic of San Marino",,San Marino,Syam Drug Store,tablet,30 TAB,imported,8388,yes,list,angina hypertension,2026-12-31
 P1569,NIRVIN 0.5% PEDIATRIC NOSE DROPS,XYLOMETAZOLINE HCl,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,DROPS,local,,yes,list,,
 P1567,NIRVIN 1% ADULT NOSE DROPS,XYLOMETAZOLINE HCl,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,DROPS,local,,yes,list,,
-R568,NIRVIN ADULT 0.1% NASAL SPRAY,Each 1ml contains: Xylometazoline HCl 1.0mg,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,solution,,local,568,,register,nose-congestion,2031-02-06
-R567,NIRVIN ADULT 1% NASAL DROPS,Each 1ml contains: Xylometazoline HCl 1.0mg,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,solution,,local,567,,register,nose-congestion,2031-02-06
+R568,NIRVIN ADULT 0.1% NASAL SPRAY,Each 1ml contains: Xylometazoline HCl 1.0mg,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,,local,568,,register,nose-congestion,2031-02-06
+R567,NIRVIN ADULT 1% NASAL DROPS,Each 1ml contains: Xylometazoline HCl 1.0mg,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,,local,567,,register,nose-congestion,2031-02-06
 P1570,NIRVIN ADULT NASAL SPRAY,XYLOMETAZOLINE HCl,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,NASAL SPRAY,local,,yes,list,,
-R570,NIRVIN CHILDREN 0.05% NASAL SPRAY,Each 1ml contains: Xylometazoline HCl 0.5 mg,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,solution,,local,570,,register,nose-congestion,2031-02-06
-R569,NIRVIN CHILDREN 0.5%0 NASAL DROPS,Each 1ml contains: Xylometazoline HCl 0.5 mg,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,solution,,local,569,,register,nose-congestion,2031-02-06
+R570,NIRVIN CHILDREN 0.05% NASAL SPRAY,Each 1ml contains: Xylometazoline HCl 0.5 mg,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,,local,570,,register,nose-congestion,2031-02-06
+R569,NIRVIN CHILDREN 0.5%0 NASAL DROPS,Each 1ml contains: Xylometazoline HCl 0.5 mg,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,,local,569,,register,nose-congestion,2031-02-06
 P3915,NIRVIN COMPLETE Nasal Spray,Ipratropium Br. Xylometazoline HCl,ipratropium+xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,10 ML,local,14506,yes,register,nose-congestion,2026-12-31
 P1568,NIRVIN PEDIATRIC NASAL SPRAY,XYLOMETAZOLINE HCl,xylometazoline,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,SPRAY,local,,yes,list,,
 P4289,NOREPINEPHRINE KALCEKS 1MG/ML 10 AMP,Norepinephrine,norepinephrine,HBM Pharma s.r.o,,Slovakia,Medimarket Drug Store,injection,10 amp,imported,15703,yes,list,low-blood-pressure,2026-05-19
@@ -2179,7 +2179,7 @@ P2600,NORMALAX OTC 240G POWDER,POLYETHYLENE GLYCOL,polyethylene glycol,Taro Phar
 P2636,NORMALOL 100MG 30 TAB,Atenolol,atenolol,Dexcel Ltd,,Israel,Alram Drug Store,tablet,30 tab,imported,9078,yes,list,hypertension angina heart-attack migraine,2024-12-31
 P2640,NORMALOL 25MG 30 TAB,Atenolol,atenolol,Dexcel Ltd,,Israel,Alram Drug Store,tablet,30 tab,imported,9076,yes,list,hypertension angina heart-attack pain,2032-01-16
 P2637,NORMALOL 50MG 30 TAB,Atenolol,atenolol,Dexcel Ltd,,Israel,Alram Drug Store,tablet,30 tab,imported,9077,yes,list,hypertension angina heart-attack pain,2032-01-16
-R9426,NORMASAL METERED DOSE NASAL SPRAY,Sodium Chloride 0.74%,sodium chloride,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,solution,,local,9426,,register,allergy nose-congestion phlegm,2030-07-28
+R9426,NORMASAL METERED DOSE NASAL SPRAY,Sodium Chloride 0.74%,sodium chloride,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,nose,,local,9426,,register,allergy nose-congestion phlegm,2030-07-28
 P2078,NORMASAL NASAL SPRAY,SODIUM CHLORIDE 0.74 %,sodium chloride,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,nose,20 ML,local,,yes,list,,
 P3126,NORMITEN 100 MG TAB 30,Atenolol,atenolol,,,,Teva,tablet,30 tab,imported,,yes,list,,
 P760,NORMOPRESAN 30 TAB,Clonidine HCL,clonidine,Rafa Laboratories Ltd,,Israel,Syam Drug Store,tablet,30 TAB,imported,10033,yes,list,hypertension,2026-06-13
@@ -2193,7 +2193,7 @@ R1603,NOSACARE MENTHO (NO DRIP WITH METERED DOSE PUMP),each 1ml contains: 0.5mg 
 P2455,NOSACARE METHO (15 ML) NASAL SOLUTION,Oxymetazoline HCl 0.05%,oxymetazoline,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,nose,ONE METERED DOSE NASAL SPRAY OF 15 ML / BOX,local,1604,yes,list,allergy nose-congestion,2030-01-01
 P2457,NOSACARE No Drip with Metered Dose Pump (15 ML),Oxymetazoline HCl 0.05%,oxymetazoline,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,inhaler,ONE METERED DOSE NASAL SPRAY OF 15 ML / BOX,local,,yes,list,,
 P1563,NOSATREX NASAL 0.05% SPRAY 10 ML,MOMETASONE FUROATE 0.05% W/W,mometasone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,NASAL SPRAY 10 ML,local,,yes,list,,
-R10887,NOSATREX NASAL SPRAY,Mometasone Furoate (as monohydrate) 50mcg/actuation,mometasone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,syrup,,local,10887,,register,allergy nose-congestion itching,2027-02-28
+R10887,NOSATREX NASAL SPRAY,Mometasone Furoate (as monohydrate) 50mcg/actuation,mometasone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,nose,,local,10887,,register,allergy nose-congestion itching,2027-02-28
 R7178,NOTENSYL TABLET,10mg Dicyclomine HCl/Tablets,dicyclomine,CTS Chemical Industries Ltd,,Palestine,,tablet,,local,7178,,register,gut-spasm,2026-12-31
 P762,NOTENSYL TABS 10 MG /20 TAB,Dicyclomide HCL,dicyclomine,,,,Syam Drug Store,tablet,20 TAB,imported,,yes,list,,
 R9995,NOVASTAT 10 TABLET,Each film coated tablet contains 10mg Rosuvastatin as calcium,rosuvastatin,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,,local,9995,,register,cholesterol,2025-12-31
@@ -2400,7 +2400,7 @@ R11345,PARACETAMOL TARO I.V. 10 MG/ML VIAL,Each 1 ml contains: Paracetamol 10 mg
 P4601,PARACETAMOL‎ ‎S‎.‎A‎.‎L‎.‎F‎ ‎10‎MG/ML 100ml,PARACETAMOL 10 MG / 1 ML,acetaminophen,S.A.L.F. SpA Laboratorio Farmacologico,,Italy,True med,injection,30 vial,imported,17144,yes,list,pain,2027-06-19
 P2459,PARACOD TABLETS (20 TAB),Paracetamol 325 mgand 20 mg Codeine phosphate,acetaminophen+codeine,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,tablet,20 TABLETS / BOX,local,1605,yes,list,pain cough,2025-12-31
 R1113,PARAFLU PEDIATRIC SYRUP,"Chlorpheniramine maleate 1 mg, Phenylephrene 2 mg/ 5 ml",chlorpheniramine+phenylephrine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,,local,1113,,register,itching nose-congestion throat,2030-01-01
-P1153,PARAFLU SYRUP,Chlorpheniramine Maleate 1mg/5mlPhenylephrine HCl 2mg/5ml,acetaminophen+ascorbic+caffeine+chlorpheniramine+phenylephrine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,60 ml,local,1114,yes,register,headache allergy nose-congestion,2025-12-31
+P1153,PARAFLU SYRUP,Chlorpheniramine Maleate 1mg/5mlPhenylephrine HCl 2mg/5ml,acetaminophen+ascorbic+caffeine+chlorpheniramine+phenylephrine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,60 ml,local,1114,yes,register,headache allergy nose-congestion,2025-12-31
 P1154,PARAFLU TAB.,Chlorpheniramine Maleate 2.50mg/tabletPhenylephrine HCl 10mg/tablet Paracetamol 300mg/tabletAscorbic Acid 100mg/tabletCaffeine 30mg/tablet,acetaminophen+ascorbic+caffeine+chlorpheniramine+phenylephrine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,20 tab,local,1114,yes,register,headache allergy nose-congestion,2025-12-31
 P1156,PARAMOL,Paracetamol 500mg/tab.,acetaminophen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,20 tab,local,1120,yes,register,pain headache fever period-pain,2030-01-01
 R1116,PARAMOL 150 SUPPOSITORIES,each suppository contains: Paracetamol 150mg,acetaminophen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,rectal,,local,1116,,register,pain,2030-01-01
@@ -2411,7 +2411,7 @@ R1122,PARAMOL EXTRA 1000 TABLET,Each tablet contains: Paracetamol 1000 mg,acetam
 P1158,PARAMOL EXTRA SUSP 250 MG,Paracetamol 250mg/5ml,acetaminophen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,100 ml,local,,yes,list,,
 P4166,Paramol Extra Suspension (Cherry apricot flavor),Paracetamol 250mg/5ml,acetaminophen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,100 ml,local,14921,yes,register,pain headache throat vaccination,2026-12-31
 P4164,Paramol Extra Suspension (Grape flavor),Paracetamol 250mg/5ml,acetaminophen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,100 ml,local,14922,yes,register,pain headache throat vaccination,2026-12-31
-P1159,PARAMOL EXTRA TAB,Paracetamol 1000mg/tablet,acetaminophen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,7 CAPLETS,local,1123,yes,register,pain headache throat vaccination,2028-07-09
+P1159,PARAMOL EXTRA TAB,Paracetamol 1000mg/tablet,acetaminophen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,7 CAPLETS,local,1123,yes,register,pain headache throat vaccination,2028-07-09
 P4483,Paramol Infant Drops,Paracetamol,acetaminophen,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,solution,20 ml/ Bottle,local,17395,yes,register,pain vaccination headache,2027-09-12
 P1160,PARAMOL PLUS TAB,Paracetamol 500mg/tabletCaffeine 65mg/tablet,acetaminophen+caffeine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,30 TAB,local,1124,yes,register,pain headache migraine period-pain,2029-10-13
 R1125,PARAVOMIN TABLET,"Meclozine HCl 25 mg, Vit.b6 50 mg/tab",meclizine+pyridoxine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,,local,1125,,register,nausea vertigo,2025-12-31
@@ -2454,7 +2454,7 @@ P2315,PERGOVERIS 150/75 IU - VIAL,FOLLITROPIN ALFA + LUTROPIN ALFA,follitropin a
 P1596,PERIDOL 5 MG 20 TAB,HALOPERIDOL,haloperidol,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,tablet,20 tab,local,578,yes,list,psychosis bipolar,2030-03-03
 P3527,PERJETA 420MG - 14ML,Pertuzumab 420mg,pertuzumab,Roche Pharma (Schweiz) AG,,Switzerland,Omnipal,injection,1 vial of 14 ml,imported,12348,yes,list,cancer,2026-12-31
 P1163,Permicide 5 %,Permethrin 5% w/w,permethrin,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,cream,30 g,local,8109,yes,register,scabies-lice,
-P1264,Permixon 160 mg tab,LIPIDOSTEROLIC EXTRACT OF SERENOA REPENS,saw palmetto,Padagis Israel Agencies Ltd,,Israel,CEZAR,capsule,60 Tab,imported,10502,yes,register,,2028-12-31
+P1264,Permixon 160 mg tab,LIPIDOSTEROLIC EXTRACT OF SERENOA REPENS,saw palmetto,Padagis Israel Agencies Ltd,,Israel,CEZAR,tablet,60 Tab,imported,10502,yes,register,,2028-12-31
 R14907,PETHAZINE SYRUP,Each 5ml contains 5mg Promethazine HCl,promethazine,Middle East Pharmaceuticals,شركة الشرق الأوسط للأدوية,Palestine,,syrup,,local,14907,,register,sedation allergy anxiety nausea,2025-08-04
 P4596,PEXITREX 1000,PEMETREXED DISODIUM LIVI,pemetrexed,,,,MASROUJI CO.,injection,1 vial/ pack,imported,,yes,list,,
 R17137,PEXITREX 25 MG/ML VIAL,Each ml contains: Pemetrexed (as disodium hemipentahydrate) 25 mg,pemetrexed,Fareva Unterach,,Austria,,injection,,imported,17137,,register,cancer,2027-05-25
@@ -2619,8 +2619,8 @@ R9315,RAFASSAL 500MG CAPLET,each caplet contains: 500mg Mesalazine (5-aminosalic
 P797,RAFASSAL 500MG CAPLETS/60,Mesalazine,mesalazine,,,,Syam Drug Store,tablet,60 CAPLETS,imported,,yes,list,,
 P800,RAFASSAL ENEMA 4GM/7,Mesalazine,mesalazine,Rafa Laboratories Ltd,,Israel,Syam Drug Store,rectal,7 BOTTLE,imported,9314,yes,list,bowel-inflammation,2032-11-06
 P5025,RALOXIFENE TEVA 60MG 30TAB,RALOXIFENE,raloxifene,Merckle GmbH,,Germany,Teva,tablet,30 TAB,imported,18250,yes,list,bones,2028-07-12
-P1616,RAMACETINE EYE OINT,CHLORAMPHENICOL,chloramphenicol,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,tube,local,877,yes,register,,2025-12-31
-R878,RAMACETINE H.C. EYE OINT,chloramphnicol 50mg hydrocortisone acetate 10 mg/gm,chloramphenicol+hydrocortisone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,,local,878,,register,allergy bacterial,2025-12-31
+P1616,RAMACETINE EYE OINT,CHLORAMPHENICOL,chloramphenicol,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,eye,tube,local,877,yes,register,,2025-12-31
+R878,RAMACETINE H.C. EYE OINT,chloramphnicol 50mg hydrocortisone acetate 10 mg/gm,chloramphenicol+hydrocortisone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,eye,,local,878,,register,allergy bacterial,2025-12-31
 P1617,RAMACETINE H.C. EYE OINT 3.5 G,chloramphnicol 50mg hydrocortisone acetate 10 mg/gm,chloramphenicol+hydrocortisone,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,eye,tube,local,,yes,list,,
 P532,"Rapamune 1mg,",Sirolimus 1mg/tab,sirolimus,Pfizer Ireland Pharmaceuticals,,Ireland,ArabCO,tablet,30 tabs,imported,259,yes,register,transplant,2026-12-31
 P3498,RAXIROX 250 mg Dipersible Tab .,Deferasirox,deferasirox,,,,Pharmacare Store,tablet,30 Tab,imported,,yes,list,,
@@ -2798,8 +2798,8 @@ P5081,SCEMBLIX‎ ‎ ‎40‎MG‎ 60 FILM COATED TAB,ASCIMINIB,asciminib,,,,MA
 P4436,Sclera 120 mg,Dimethyl fumarate,dimethyl,Hikma Pharmaceuticals,,Jordan,Pharmacare Store,capsule,14 Capsules,imported,16642,yes,register,ms,2027-01-25
 P4437,Sclera 240mg,Dimethyl fumarate,dimethyl,Hikma Pharmaceuticals,,Jordan,Pharmacare Store,capsule,56 Capsules,imported,16643,yes,register,ms,2027-01-25
 R1454,SCOBUTYL AMPOULE 20MG/2ML,Each 2ml ampoule contains: 20mg Hyoscine-N-Butyl Bromide,hyoscine butylbromide,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,injection,,local,1454,,register,gut-spasm,2030-01-01
-P2107,SCOBUTYL AMPOULES,HYOSCINE-N-BUTYL BROMIDE 20MG,hyoscine butylbromide,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,100 ampoules,local,1456,yes,register,gut-spasm,2031-01-01
-P2108,Scobutyl AMPOULES,HYOSCINE-N-BUTYL BROMIDE 20MG,hyoscine butylbromide,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,5 ampules,local,1456,yes,register,gut-spasm,2031-01-01
+P2107,SCOBUTYL AMPOULES,HYOSCINE-N-BUTYL BROMIDE 20MG,hyoscine butylbromide,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,injection,100 ampoules,local,1456,yes,register,gut-spasm,2031-01-01
+P2108,Scobutyl AMPOULES,HYOSCINE-N-BUTYL BROMIDE 20MG,hyoscine butylbromide,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,injection,5 ampules,local,1456,yes,register,gut-spasm,2031-01-01
 P2109,SCOBUTYL CO TABLETS,"HYOSCINE-N-BUTYL BROMIDE 10MG, PARACETAMOL 250MG",acetaminophen+hyoscine butylbromide,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,20 tab,local,1455,yes,register,gut-spasm,
 P2106,SCOBUTYL TABLETS,HYOSCINE-N-BUTYL BROMIDE 10MG,hyoscine butylbromide,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,20 tabs,local,1456,yes,register,gut-spasm,2031-01-01
 P2557,SEBOSEL 100 CC,Selenium sulfide 2.5,selenium sulfide,Taro Pharmaceutical Industries Ltd.,,,Alram Drug Store,syrup,SUSP,imported,9132,yes,list,fungal eczema,2032-09-04
@@ -3036,8 +3036,8 @@ P4487,TADACIP 20MG 1 TABLET,Tadalafil 20 mg,tadalafil,Sama Pharmaceuticals,شر�
 P4490,TADACIP 20MG 2 TABLETS,Tadalafil 20MG,tadalafil,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,2 tab,local,17844,yes,list,erection,2027-12-20
 P4486,TADACIP 5 MG 14 TAB,Tadalafil,tadalafil,Sama Pharmaceuticals,شركة سما للأدوية,Palestine,,tablet,14 tab,local,17860,yes,list,prostate erection,2024-01-08
 P5828,TADALIS TEVA 20 MG TABLET 8 TAB,TADALAFIL,tadalafil,Teva Pharma S.L.U Spain,,Spain,Teva,tablet,8 TAB,imported,20663,yes,list,erection,2031-02-01
-P5257,TADOX XL 500 MG TABLETS,ETODOLAC,etodolac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,capsule,30 TAB,local,18938,yes,list,arthritis,2029-03-31
-P5444,TADOX XL 600 MG TABLETS,ETODOLAC,etodolac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,capsule,30 TAB,local,18939,yes,list,arthritis,2029-03-31
+P5257,TADOX XL 500 MG TABLETS,ETODOLAC,etodolac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,30 TAB,local,18938,yes,list,arthritis,2029-03-31
+P5444,TADOX XL 600 MG TABLETS,ETODOLAC,etodolac,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,30 TAB,local,18939,yes,list,arthritis,2029-03-31
 P4875,TAGRISSO 40 MG - 30 TAB,OSIMERTINIB AS MESYLATE 40 MG,osimertinib,AstraZeneca AB,,Sweden,Omnipal,tablet,30 tab,imported,17947,yes,list,cancer,2028-01-30
 P4826,TAGRISSO 80 MG - 30 TAB,OSIMERTINIB AS MESYLATE 80 MG,osimertinib,AstraZeneca AB,,Sweden,Omnipal,tablet,30 TAB,imported,18204,yes,list,cancer,2027-12-07
 P2485,TAILOL 500MG TABLETS (20 AB),Acetaminophen (Paracetamol)500MG / tab,acetaminophen,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,tablet,20 TABLETS / BOX,local,,yes,list,,
@@ -3061,7 +3061,7 @@ P1786,TARGOCID 200 MG INJ.,Teicoplanin,teicoplanin,Sanofi S.r.L,,Italy,MSS,injec
 P1180,TARICIN EYE DROP,Ofloxacin 0.30%,ofloxacin,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,eye,5 ml,local,1152,yes,list,eye-infection,2025-12-31
 P1181,TARICIN TAB.,Ofloxacin 200mg/tab,ofloxacin,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,tablet,10 tab,local,1153,yes,register,pneumonia urine-infection skin-infection bacterial,2028-07-23
 P5981,TARIOL GEL 60 G,CALCIPOTRIO 50MGCG+BETAMETHASONE 0.5MG,betamethasone+calcipotriol,,,,Alram Drug Store,cream,60 gel,imported,,yes,list,,
-R21016,TARIOL TOPICAL GEL,Each 1 gram contains Calcipotriol (as monohydrate) 50mcg & Betamethasone as dipropionate 0.5 mg,betamethasone+calcipotriol,Taro Pharmaceuticals Inc,,Canada,,syrup,,imported,21016,,register,psoriasis,2031-11-22
+R21016,TARIOL TOPICAL GEL,Each 1 gram contains Calcipotriol (as monohydrate) 50mcg & Betamethasone as dipropionate 0.5 mg,betamethasone+calcipotriol,Taro Pharmaceuticals Inc,,Canada,,cream,,imported,21016,,register,psoriasis,2031-11-22
 R15024,TAROCLINDIN GEL,"Clindamycin (as phosphate) 1% w/w, Benzoyl peroxide (as hydrous) 5% w/w",benzoyl peroxide+clindamycin,Taro Pharmaceutical Industries Ltd.,,Canada,,cream,,imported,15024,,register,acne,2028-12-31
 P5314,TaroClindin gel 25 GM,clindamycin(as phosphate) 1% w/w + benzoyl peroxide (as hydrous) 5% w/w,benzoyl peroxide+clindamycin,,,,Alram Drug Store,cream,25 GM,imported,,yes,list,,
 P4201,TAROCLINDIN‎ ‎GEL‎ ‎45 ‎GR,clindamycine phosphate + benzyl peroxide,benzoyl peroxide+clindamycin,,,,Alram Drug Store,cream,45g gel,imported,,yes,list,,
@@ -3088,7 +3088,7 @@ P1898,TEMODAL CAPS 100MG 5'S,TEMOZOLOMIDE,temozolomide,Orion Corporation,,Finlan
 P1900,TEMODAL CAPS 250MG 5'S,TEMOZOLOMIDE,temozolomide,Orion Corporation,,Finland,MSS,capsule,5 CAPS,imported,8376,yes,list,cancer,2032-08-27
 P1901,TEMODAL CAPS 5MG 5'S,TEMOZOLOMIDE,temozolomide,Orion Corporation,,Finland,MSS,capsule,5 CAPS,imported,8373,yes,list,cancer,2032-08-27
 P1657,TEMPYRIN DROPS,BENZOCAIN & CHLORBUTANOL & ANTIPYRINE,antipyrine+benzocaine+chlorobutanol,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,syrup,DROPS,local,,yes,list,,
-R913,TEMPYRINE EAR DROPS,"Each ml contains: 54 mg Antipyrine, 14 mg Benzocaine and 10 mg Chlorbutanol",antipyrine+benzocaine+chlorobutanol,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,solution,,local,913,,register,pain ear,2030-01-01
+R913,TEMPYRINE EAR DROPS,"Each ml contains: 54 mg Antipyrine, 14 mg Benzocaine and 10 mg Chlorbutanol",antipyrine+benzocaine+chlorobutanol,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,ear,,local,913,,register,pain ear,2030-01-01
 P4398,Tenofovir Teva,Tenofovir 245 mg tab,tenofovir,Teva pharmaceutical industries ltd,,Israel,Teva,tablet,box of 30,imported,16282,yes,register,hiv immune-lack hepatitis,2026-10-20
 P3255,TERBINAFINE TEVA 250MG,Terbinafine,terbinafine,Teva pharmaceutical industries ltd,,Israel,Teva,tablet,14 CAP,imported,10320,yes,register,skin-infection fungal,2028-12-31
 P324,TERBULIN SYRUP,TERUTALINE SULFATE 1.5MG / 5ML,terbutaline,Vitamed Pharmaceutical Industries Ltd.,,Israel,Alwaleed Drug Store,syrup,115 ML,imported,13242,yes,list,asthma,2028-12-31
@@ -3169,7 +3169,7 @@ P2495,TRAMAL DROPS (10 ml),Tramadol 100 mg/ ml,tramadol,Pharmacare,شركة دا
 P2496,TRAMAL LONG 100 mg TABLETS (10 TAB),Tramadol HCl 100mg,tramadol,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,tablet,10 TABLETS / BOX,local,1626,yes,list,pain,2028-03-25
 P2497,TRAMAL LONG 150 MG (10 tab),Tramadol HCl 150 mg,tramadol,Pharmacare,شركة دار الشفاء (فارماكير),Palestine,,tablet,10 tab,local,1627,yes,list,pain,2028-03-25
 P4174,TRAMARAZ DROPS 10 ML,Tramadol Hydrochloride,tramadol,ABC Farmaceutici S.p.A,,Italy,Al salameh drug store,syrup,10 ml,imported,14990,yes,list,pain,2028-12-31
-P3637,TRAVATAN 0.004% OPHTH SOL 2.5ML,TRAVOPROST 0.004% W/V,travoprost,,,,MASROUJI CO.,solution,DROPS,imported,,yes,list,,
+P3637,TRAVATAN 0.004% OPHTH SOL 2.5ML,TRAVOPROST 0.004% W/V,travoprost,,,,MASROUJI CO.,eye,DROPS,imported,,yes,list,,
 R12784,TRAVATAN EYE DROPS,Each 1ml of Solution contains: Travoprost 40mcg,travoprost,Novartis Manufacturing NV,,Belgium,,eye,,imported,12784,,register,glaucoma,2026-12-31
 P4938,TRAZIMERA 150 MG 1 VIAL,TRASTUZUMAB,trastuzumab,Pfizer Manufacturing Belgium NV/SA,,Belgium,Beit Hanina Drug Store,injection,1 VIAL,imported,18782,yes,list,cancer,2029-01-28
 P4939,TRAZIMERA 420 MG 1 VIAL,TRASTUZUMAB,trastuzumab,Pfizer Manufacturing Belgium NV/SA,,Belgium,Beit Hanina Drug Store,injection,1 VIAL,imported,18783,yes,list,cancer,2029-01-28
@@ -3201,11 +3201,11 @@ R13978,TRUXIMA 100MG/10ML VIAL,Each 1 ml of concentrate contains: Rituximab 10 m
 P3977,TRUXIMA 500MG/50 ML 1 VIAL,Rituximab,rituximab,,,,CEZAR,injection,1 vial,imported,,yes,list,,
 R13979,TRUXIMA 500MG/50ML VIAL,Each 1 ml of concentrate contains: Rituximab 10 mg,rituximab,Celltrion Inc/Republic of Korea and Baxter Oncology GmbH,,Germany,,injection,,imported,13979,,register,cancer,2028-12-31
 P3355,TUMS ULTRA ASSORTED BERRIES 160 TABLETS,Calcium Carbonate 1000 mg,calcium carbonate,GlaxoSmithkline Consumer Healthcare L.P.,,United States,GSK,tablet,160 tab,imported,11377,yes,list,reflux,2022-01-26
-P1187,TUSSANA MILD SYRUP,Chlorpheniramine Maleate 1.0mg/5mlEphedrine HCl 1.83mg/5mlAmmonium Chloride 50.0mg/5ml,ammonium+chlorpheniramine+ephedrine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,solution,100 ml,local,1160,yes,list,allergy copd cough,2025-12-31
+P1187,TUSSANA MILD SYRUP,Chlorpheniramine Maleate 1.0mg/5mlEphedrine HCl 1.83mg/5mlAmmonium Chloride 50.0mg/5ml,ammonium+chlorpheniramine+ephedrine,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,syrup,100 ml,local,1160,yes,list,allergy copd cough,2025-12-31
 P2129,TUSSIBAL COMPOUND 100 ML.,"PSEUDOEPHEDRENE HCl 30 MG, TRIPROLIDINE HCl 1.25 MG, CODEINE PHOSPHATE 10 MG",codeine+pseudoephedrine+triprolidine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,,100 ml bottle,local,,yes,list,,
 R1481,TUSSIBAL COMPOUND SYRUP,"Each 5ml contains: Pseudoephedrene HCl 30mg, Triprolidine HCl 1.25mg, Codeine phosphate 10 mg/ 5ml",codeine+pseudoephedrine+triprolidine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,syrup,,local,1481,,register,nose-congestion,
 P2130,TUSSIBAL EXPECTOR 100 ML.,"GUAIFENASINE 100 MG,PSEUDOEPHEDRENE HCl 30MG, TRIPROLIDINE HCl 1.25MG",guaifenesin+pseudoephedrine+triprolidine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,,100 ml bottle,local,,yes,list,,
-R1482,TUSSIBAL EXPECTORANT SYRUP,"Each 5 ml contains: 100 mg Guaifenesin, 30 mg Pseudoephedrine hydrochloride 1.25 mg Triprolidine hydrochloride.",guaifenesin+pseudoephedrine+triprolidine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,solution,,local,1482,,register,allergy cough phlegm nose-congestion,
+R1482,TUSSIBAL EXPECTORANT SYRUP,"Each 5 ml contains: 100 mg Guaifenesin, 30 mg Pseudoephedrine hydrochloride 1.25 mg Triprolidine hydrochloride.",guaifenesin+pseudoephedrine+triprolidine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,syrup,,local,1482,,register,allergy cough phlegm nose-congestion,
 P2131,TUSSIBAL HONEY 100 ML.,"DEXTROMETHORPHAN HBr 10MG, PSEUDOEPHEDRENE HCl 30MG,TRIPROLIDINE HCl 1.25MG",dextromethorphan+pseudoephedrine+triprolidine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,,100 ml bottle,local,,yes,list,,
 R1483,TUSSIBAL HONEY SYRUP,"Each 5ml contains: Dextromethorphan HBr 10mg, Pseudoephedrene hydrochloride 30mg, Triprolidine hydrochloride 1.25mg",dextromethorphan+pseudoephedrine+triprolidine,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,syrup,,local,1483,,register,allergy cough nose-congestion,
 P505,TUSSOPHEDRINE SYRUP - NF,Dextromethorphan hydrobromide 5MG / 5 ML ?Ephedrine hydrochloride 6MG / 5 ML Guaiacolsulfonate AS POTASSIUM 120MG / 5 ML ?,benzoate+dextromethorphan+ephedrine+guaiacolsulfonate,Trima Israel Pharmaceutical Products Maabarot Ltd.Israel,,,OXYGEN MEDICAL COMPANY,syrup,115 ML,imported,12209,yes,register,cough,2026-12-31
@@ -3269,7 +3269,7 @@ R11906,V-ZOLINE EYE DROPS,Tetrahydrozoline hydrochloride 0.05 % w/v,tetrahydrozo
 P5005,VABYSMO 120MG/ML,FARICIMAB 120MG,faricimab,,,,Omnipal,injection,1 VIAL,imported,,yes,list,,
 R18153,VABYSMO 6 MG/0.05ML VIAL,One mL of solution contains: Faricimab 120mg,faricimab,F. Hoffman-La Roche Ltd,,Switzerland,,injection,,imported,18153,,register,retina,2028-05-18
 P5249,VALBITRIL 100MG TABLETS,Sacubitril - Valsartan,sacubitril+valsartan,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,60 TAB /BOX,local,19763,yes,register,heart-failure,2030-02-24
-P5251,VALBITRIL 200MG TABLETS,Sacubitril - Valsartan,sacubitril+valsartan,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,capsule,60 TAB /BOX,local,19761,yes,register,heart-failure,2030-02-24
+P5251,VALBITRIL 200MG TABLETS,Sacubitril - Valsartan,sacubitril+valsartan,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,60 TAB /BOX,local,19761,yes,register,heart-failure,2030-02-24
 P5250,VALBITRIL 50 MG TABLETS,Sacubitril - Valsartan,sacubitril+valsartan,Jerusalem Pharmaceuticals (Jepharm),شركة القدس للمستحضرات الطبية,Palestine,,tablet,30 TAB,local,19762,yes,register,heart-failure,2030-02-24
 P5727,VALECORT-G OINTMENT,"Betamethasone (as Valerate) 0.1%, Gentamycin (Sulphate) 0.1%",betamethasone+gentamicin,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,tube,local,938,yes,register,allergy,
 P1682,VALECORT-G.CREAM,"Betamethasone (as Valerate) 0.1%, Gentamycin (Sulphate) 0.1%",betamethasone+gentamicin,Birzeit Pharmaceutical Company,شركة بيرزيت للأدوية,Palestine,,cream,tube,local,938,yes,register,allergy,
@@ -3525,7 +3525,7 @@ P1199,ZYDEX HC CREAM,Fusidic Acid 2%Hydrocortisone Acetate 1%,fusidic acid+hydro
 P1200,ZYDEX OINTMENT,Sodium Fusidate 2%,fusidic acid,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,cream,15 g,local,1163,yes,register,skin-infection eczema,2030-09-17
 P1201,ZYDEX OPHTHALMIC GEL,Fusidic Acid 1%,fusidic acid,Beit Jala Pharmaceutical Company,شركة بيت جالا للأدوية,Palestine,,eye,5 g,local,5786,yes,register,eye-infection,2031-03-14
 P2656,ZYLLERGY 10MG 20 CAP (OTC),Cetirizine Dihydrochloride,cetirizine,Dexcel Ltd,,Israel,Alram Drug Store,capsule,20 cap,imported,16742,yes,list,allergy itching nose-congestion eczema dry-eye,2027-02-24
-P3447,ZYMAXID Ophth. Sol 5%,Gatifloxacin,gatifloxacin,,,,ArabCO,solution,2.5 ml,imported,,yes,list,,
+P3447,ZYMAXID Ophth. Sol 5%,Gatifloxacin,gatifloxacin,,,,ArabCO,eye,2.5 ml,imported,,yes,list,,
 R8921,ZYMAXID OPHTHALMIC SOLUTION,Gatifloxacin 0.5% (5mg/ml),gatifloxacin,Allergan Sales LLC,,United States,,eye,,imported,8921,,register,eye-infection bacterial,2032-11-08
 P5814,ZYPREXA 10 mg VELOTAB,Olanzapine,olanzapine,Catalent UK Swindon Zydis Ltd.,,United Kingdom,TRANSMED PHARMA,tablet,28 Tab,imported,346,yes,list,psychosis bipolar,2030-07-31
 P5813,ZYPREXA 5 mg VELOTAB,Olanzapine,olanzapine,Catalent UK Swindon Zydis Ltd.,,United Kingdom,TRANSMED PHARMA,tablet,28 Tab,imported,9167,yes,list,psychosis bipolar,2030-07-31

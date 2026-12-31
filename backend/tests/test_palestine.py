@@ -234,3 +234,9 @@ def test_new_snapshots_reach_an_existing_demo_database(client, db):
     assert bundled.update(TEST_URL) == len(labels)
     assert db.execute("SELECT count(*) AS n FROM pharma_api.medicines").fetchone()["n"] == before
     assert bundled.update(TEST_URL) == 0
+
+
+def test_the_form_is_the_one_in_the_name(client):
+    for name, form in (("FLUTISONE NASAL SPRAY", "Nasal spray or drops"), ("CLARISTINE SYRUP", "Syrup, suspension or oral drops"), ("TEMPYRINE", "Ear drops")):
+        product = client.get("/api/local/medicines", params={"q": name}).json()["products"][0]
+        assert product["form"] == form, product

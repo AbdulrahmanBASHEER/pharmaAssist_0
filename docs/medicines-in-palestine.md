@@ -11,7 +11,7 @@ The database has a part of its own, the schema `palestine`, for what Palestinian
 | `products` | 3,545 | Trade names with active ingredient, maker, country, form, pack, uses and the end of the registration; 1,253 are made in Palestine | Ministry of Health |
 | `notices` | 196 | Recalls with their batch numbers, safety letters, falsified medicines, and unregistered products the ministry warned about | Ministry of Health |
 | `controlled` | 33 | Narcotic and controlled medicines, given only with the unified prescription | Ministry of Health |
-| `us_labels`, `us_label_facts` | 235, 4,524 | Uses and safety facts of ingredients that neither the formulary nor a local leaflet covers | US labels (openFDA) |
+| `us_labels`, `us_label_facts` | 436, 8,029 | Uses and safety facts of ingredients that neither the formulary nor a local leaflet covers | US labels (openFDA) |
 | `leaflets` | 158 | Leaflets companies publish for their own medicines, with their addresses | Beit Jala, Pharmacare |
 | `leaflet_facts` | 4,161 | Uses, who should not take it, cautions, side effects and interactions | The leaflets |
 | `ingredient_names` | 531 | Arabic names of ingredients the formulary does not have | Written for this project |
@@ -65,6 +65,8 @@ All come from the public pages of the General Administration of Pharmacy, read o
 - It corrects ingredients that were misread because of spelling mistakes or extra words in the ministry's text ("Ibuprufen", "Iopromide 623mg equiv. to 300mg iodine"). The corrections were written by hand in `key_corrections.csv` and `product_ingredients.csv`. 8 products are left without an ingredient, instead of 104.
 - It makes one row of a product that is in the register and on the list, when the brand, ingredients, form, strength and words such as "plus" or "forte" agree. 1,029 rows were joined this way. 800 products are only in the register and 913 only on the list, so a few may still appear twice.
 
+`check_forms.py` runs after it. For 49 products the list gives a form that the product's own name contradicts (a nasal spray under syrups, a syrup under tablets), and there the name decides.
+
 ## Products on the Israeli list
 
 Many medicines in pharmacies and hospitals here come from Israeli companies or through Israeli importers. 471 of the products above do. `data/israel` adds the rest of what the Israeli Ministry of Health lists as prescription medicines, so that a name on a box is recognised. The app marks these products and says that they are not on the lists of the Palestinian ministry.
@@ -94,7 +96,7 @@ The list of 33 is on the ministry's page of [dangerous medicines](https://pharma
 
 ## Facts from US labels
 
-For 440 ingredients sold here or on the Israeli list that no Palestinian source covers, `extract_us_labels.py` reads the US labels in `data/openfda` with the same terms. That adds safety facts for about 1,950 products. When an ingredient has several labels, a fact is kept if at least half of them have it. All the uses, "do not take" facts and cautions were read by hand, and what was wrong is in `us_corrections.csv`. For the 205 ingredients added on 31 December 2026, the uses and "do not take" facts were read by hand, and only the rare cautions and side effects. A label that is for another form or use is left out (`drop`). The app says that the facts are from the US label of the same ingredient and links to it. The product here can have other strengths and advice.
+For 436 ingredients sold here or on the Israeli list that no Palestinian source covers, `extract_us_labels.py` reads the US labels in `data/openfda` with the same terms. That adds safety facts for about 1,560 products. When an ingredient has several labels, a fact is kept if at least half of them have it. All the uses, "do not take" facts and cautions were read by hand, and what was wrong is in `us_corrections.csv`. For the 201 ingredients added on 31 December 2026, the uses and "do not take" facts were read by hand, and only the rare cautions and side effects. A label that is for another form or use is left out (`drop`). The app says that the facts are from the US label of the same ingredient and links to it. The product here can have other strengths and advice.
 
 ## Birzeit University's manual
 

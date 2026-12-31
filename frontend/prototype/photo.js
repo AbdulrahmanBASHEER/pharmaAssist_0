@@ -104,7 +104,7 @@ const bare=w=>['وال','بال','فال','كال','ال','لل','و','ب','ل',
 function same(a,b){                                       /* Python's SequenceMatcher: twice the letters in shared runs */
  const run=(a0,a1,b0,b1)=>{let best=0,x=a0,y=b0,row={};for(let i=a0;i<a1;i++){const next={};for(let j=b0;j<b1;j++)if(a[i]===b[j]){const n=next[j]=(row[j-1]||0)+1;if(n>best){best=n;x=i-n+1;y=j-n+1}}row=next}return best?best+run(a0,x,b0,y)+run(x+best,a1,y+best,b1):0};
  return a.length+b.length?2*run(0,a.length,0,b.length)/(a.length+b.length):1}
-async function names(){if(vocab)return vocab;const v=await fetch(HERE+'names.json?1').then(r=>{if(!r.ok)throw new Error('names '+r.status);return r.json()});
+async function names(){if(vocab)return vocab;const v=await fetch(HERE+'names.json?2').then(r=>{if(!r.ok)throw new Error('names '+r.status);return r.json()});
  v.packaging=new Set(v.packaging);v.never=new Set(v.never);v.rarely=new Set(v.rarely);v.ordinary=new Set(v.ordinary.split(' '));v.brands=new Map(Object.entries(v.brands));v.ingredients=new Map(Object.entries(v.ingredients));
  const ends={};for(const n of v.ingredients.keys())if(!n.includes(' ')&&n.length>=8)ends[n.slice(-5)]=(ends[n.slice(-5)]||0)+1;v.family=new Set(Object.keys(ends).filter(e=>ends[e]>=3));
  v.gram=new Map();for(const w of new Set([...v.brands.keys(),...v.ingredients.keys(),...v.packaging]))if(w.length>=5&&!AR.test(w))for(const g of grams(shape(w))){let l=v.gram.get(g);if(!l)v.gram.set(g,l=new Set());l.add(w)}

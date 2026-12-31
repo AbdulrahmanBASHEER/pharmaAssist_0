@@ -4,43 +4,60 @@ On the Medication search page, **Search by photo** lets someone take or choose a
 
 ```
 photo ──▶ the app shrinks it to 1600 px (JPEG) ──▶ POST /api/medicines/search-by-image
-      ──▶ the recognizer reads the box ──▶ names are matched in the approved catalogue
-      ──▶ the app puts the best name in the search field and shows the normal results
+      ──▶ the reader finds the lines of print ──▶ they are compared with the names we know
+      ──▶ the app puts the name in the search field and shows the normal results
 ```
 
-The photo is only held in memory for the request. Nothing stores it.
+On the demo page there is no server, so the same reader runs in the browser (`frontend/prototype/photo.js`). It also takes over when the server answers `503`. The photo then never leaves the device. The first photo downloads about 15 MB, which the browser keeps.
 
-## How the server reads a photo
+The server only holds the photo in memory for the request. Nothing stores it.
 
-The *recognizer* is the part that looks at the photo. It is chosen with `IMAGE_RECOGNIZER`:
+## How a box is read
+
+1. **The print.** PP-OCRv6 small finds each line and reads it, with its height and how sure it is. A photo turned on its side or upside down is turned back.
+2. **The name.** `backend/app/services/box_text.py` compares the lines with every trade name and ingredient in the Palestinian and Israeli lists and the US catalogue. Bigger print counts more, one or two misread letters are allowed in a long name, and packaging words ("tablets", "pain relief") never count.
+3. **The check.** The ingredients printed on the box are read too. When they are those of the name, the page says that the two agree.
+
+When no name is found, the page says so and asks for a clearer photo or the name in words. It does not guess.
+
+`photo.js` does steps 2 and 3 in the same way. `database/palestine/build_demo.py` writes the names it uses (`photo/names.json`), so run it after a change to the data or to `box_text.py`.
+
+### How well it works
+
+Measured on 31 December 2026:
+
+| Photos | Before (Tesseract) | Server | Browser |
+| --- | --- | --- | --- |
+| 100 pictures of packs changed to look like phone photos (tilt, blur, shadow, background) | 27 right | 95 right, 5 with no answer | 93 right, 6 with no answer |
+| 100 drawn boxes with Palestinian and Israeli names | not measured | 99 right | 97 right, 3 with only the ingredient right |
+
+These are not real phone photos of boxes bought here, so expect less on curved, shiny or worn packs. Handwriting and Arabic or Hebrew print are not read: the Latin name on the box is what counts. The next step is a test on a few dozen real photos.
+
+## Choosing what reads the photo
+
+`IMAGE_RECOGNIZER` decides:
 
 | Value | What reads the photo |
 | --- | --- |
-| `auto` (default) | The trained box classifier, with Tesseract for packs it doesn't know, once `requirements-photo.txt` is installed; Tesseract alone until then |
-| `ocr` | Tesseract OCR reads the print on the box, in English and Arabic. Needs the `tesseract` program on the server |
-| `none` | Photo search is off. The page says it isn't set up |
+| `auto` (default) | The print reader and the trained box classifier together, once `requirements-photo.txt` is installed. Without it, Tesseract |
+| `ocr` | The print reader alone, or Tesseract when `requirements-photo.txt` is not installed |
+| `none` | Photo search is off on the server |
 | `package.module:Name` | **Your model.** See below |
 
-`GET /api/health` reports which one is working in `photo_search` (`ocr`, your model's name, or `off`).
+`GET /api/health` reports which one is working in `photo_search`.
 
-Install Tesseract for the default:
+`pip install -r backend/requirements-photo.txt` installs the reader (rapidocr, onnxruntime, OpenCV, numpy and Pillow). Its networks come inside the package, so nothing more is downloaded. If neither it nor Tesseract is there, the server answers `503` and the page reads the photo in the browser.
 
-- Ubuntu or Debian: `sudo apt install tesseract-ocr tesseract-ocr-ara`
-- macOS: `brew install tesseract tesseract-lang`
-- Windows: the installer from UB Mannheim (github.com/UB-Mannheim/tesseract/wiki), with Arabic ticked, then add its folder to `PATH`
-
-OCR is a baseline. It works well on a flat, sharp photo of the front of the box and less well on curved, shiny or tilted packs. That gap is where your own model comes in.
-
-## The trained box classifier (recommended)
+## The trained box classifier
 
 `model/train_box_classifier.ipynb` trains an EfficientNet-B0 classifier in Google Colab on 3,900 phone photos of 150 packs sold in Egypt (*Mobile-Captured Pharmaceutical Medication Packages*, Cairo University, CC BY 4.0), and exports `model.onnx` and `labels.json`. The trained model is in `backend/models/box-classifier/` (99.1% top-1, 100% top-3 on held-out test photos). To use it:
 
-1. `pip install -r backend/requirements-photo.txt` (onnxruntime, numpy, Pillow).
+1. `pip install -r backend/requirements-photo.txt`.
 2. Restart the API with `IMAGE_RECOGNIZER=auto` (the default). Health shows `box-classifier+ocr`.
 
 To retrain, run the notebook (see [model/README.md](../model/README.md)) and replace the two files with its output.
 
-For each photo the classifier names the pack when it is at least `PHOTO_MIN_CONFIDENCE` sure (0.5). `backend/models/pack_names.json` gives each of the 150 packs the names to search, active ingredients first, so `Brufen` finds ibuprofen even though the US catalogue has no Brufen. It overrides the names in `labels.json`, so a wrong name is fixed by editing that file and restarting the API, without retraining (`model/PACK_NAMES.md` has the same list with sources, for review). Tesseract reads the print of every photo as well, so a pack the classifier was never trained on is still found by its text. The page shows how sure the classifier was. `PHOTO_MODEL_DIR` points at another model folder, and `app.services.photo_models:BoxClassifier` uses the classifier alone.
+The print decides. The classifier knows 150 packs, and on photos of other packs it was at least half sure of a wrong one 30 times in 300. So it names a pack by itself only when it is at least 0.9 sure and the print named nothing. When both name the same medicine, the answer says so (`basis: both`). `backend/models/pack_names.json` gives each of the 150 packs the names to search, active ingredients first. It overrides the names in `labels.json`, so a wrong name is fixed by editing that file and restarting the API, without retraining (`model/PACK_NAMES.md` has the same list with sources, for review). `PHOTO_MODEL_DIR` points at another model folder, and `app.services.photo_models:BoxClassifier` uses the classifier alone.
 
 A classifier only recognises packs it has seen. To add one, give it a folder of 20 or more phone photos in step 2b of the notebook and train again.
 
@@ -150,18 +167,21 @@ class EasyOcr:
 
 ```json
 {
-  "recognizer": "ocr",
+  "recognizer": "box-classifier+ocr",
   "read_text": "TYLENOL\nExtra Strength\nAcetaminophen 500 mg",
   "candidates": [],
-  "query": "TYLENOL Extra Strength",
+  "query": "Tylenol Extra Strength",
+  "basis": "print",
+  "ingredient": "acetaminophen",
+  "ingredients_agree": true,
   "alternatives": ["Acetaminophen"],
   "count": 7,
   "results": [{ "display_name": "Tylenol Extra Strength", "match_kind": "exact_name", "...": "..." }]
 }
 ```
 
-`query` is null when nothing on the photo matched a medicine. `candidates` lists the names a product model returned. Errors: `400` empty body, `413` too large, `415` not a JPEG, PNG or WebP, `422` the recognizer failed on this photo, `429` too many photos, `503` photo search not set up.
+`query` is null when nothing on the photo matched a medicine. `results` can be empty when `query` is not: many products here have no US label, and the page then shows what the Palestinian and Israeli lists have. `basis` says what named it: `print`, `model` or `both`. `candidates` lists the names a product model returned. Errors: `400` empty body, `413` too large, `415` not a JPEG, PNG or WebP, `422` the recognizer failed on this photo, `429` too many photos, `503` photo search not set up.
 
 ## Tests
 
-`backend/tests/test_photo_search.py` runs the whole path with stand-in models from `tests/photo_fakes.py` (a classifier, OCR text, an Arabic box, the classifier with OCR on a known and an unknown pack, a model that crashes and models that fail to load), `tests/test_photo_models.py` checks the ONNX classifier's preprocessing and labels with a stand-in session when `requirements-photo.txt` is installed, plus real Tesseract on `tests/fixtures/box-tylenol-extra-strength.png` when it is installed. To test your model the same way, add a test that sets `IMAGE_RECOGNIZER` to it and posts a few real box photos.
+`backend/tests/test_photo_search.py` runs the whole path with stand-in models from `tests/photo_fakes.py` (a classifier, OCR text, an Arabic box, the classifier with OCR on a known and an unknown pack, a model that crashes and models that fail to load), `tests/test_photo_models.py` checks the ONNX classifier's preprocessing and labels with a stand-in session when `requirements-photo.txt` is installed, `tests/test_box_text.py` checks which medicine the lines of print name, plus the real reader on `tests/fixtures/box-tylenol-extra-strength.png` when it is installed. To test your model the same way, add a test that sets `IMAGE_RECOGNIZER` to it and posts a few real box photos.
