@@ -1,8 +1,12 @@
 """A new account works only after the code sent to its email is typed in."""
 import re
+import smtplib
 
 import pytest
 from conftest import PASSWORD, auth_header
+
+from app.config import get_settings
+from app.services import mailer
 
 
 @pytest.fixture()
@@ -126,3 +130,60 @@ def test_gmail_sends_as_itself():
     base = dict(_env_file=None, jwt_secret="x" * 40, database_url="postgresql://x", smtp_username="shop@gmail.com")
     assert Settings(**base).mail_from == "PharmaAssistant <shop@gmail.com>"
     assert Settings(**base, smtp_from="Us <us@test.example>").mail_from == "Us <us@test.example>"
+
+
+class FakeGmail:
+    """smtplib as Gmail behaves: 587 may be broken on the way, and a wrong password can end in a hang-up."""
+    broken_587 = False
+    used: list = []
+
+    def __init__(self, host, port, timeout=None, context=None):
+        if port == 587 and self.broken_587:
+            raise smtplib.SMTPServerDisconnected("Connection unexpectedly closed")
+        self.used.append(port)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def starttls(self, context=None):
+        pass
+
+    def login(self, user, password):
+        if password == "hang up":
+            raise smtplib.SMTPServerDisconnected("Connection unexpectedly closed")
+        if password != "abcdefghijklmnop":
+            raise smtplib.SMTPAuthenticationError(535, b"5.7.8 Username and Password not accepted")
+
+    def send_message(self, message):
+        self.used.append(message["From"])
+
+
+@pytest.fixture
+def gmail(monkeypatch):
+    def start(password="abcdefghijklmnop", broken_587=False):
+        settings = get_settings()
+        for name, value in (("smtp_host", "smtp.gmail.com"), ("smtp_port", 587), ("smtp_username", "me@gmail.com"), ("smtp_password", password)):
+            monkeypatch.setattr(settings, name, value)
+        monkeypatch.setattr(FakeGmail, "broken_587", broken_587)
+        monkeypatch.setattr(FakeGmail, "used", [])
+        monkeypatch.setattr(mailer.smtplib, "SMTP", FakeGmail)
+        monkeypatch.setattr(mailer.smtplib, "SMTP_SSL", FakeGmail)
+        return FakeGmail
+    return start
+
+
+def test_gmail_is_tried_on_its_other_port(gmail):
+    server = gmail(broken_587=True)
+    mailer.send("a@example.com", "Hi", "Hello")
+    assert server.used[0] == 465 and "me@gmail.com" in server.used[1]
+
+
+@pytest.mark.parametrize("password", ["hang up", "wrong"])
+def test_a_wrong_mail_password_is_said_as_that(gmail, password):
+    gmail(password)
+    with pytest.raises(mailer.MailError, match="did not accept the address and password") as failed:
+        mailer.send("a@example.com", "Hi", "Hello")
+    assert password not in str(failed.value).split(":")[0]

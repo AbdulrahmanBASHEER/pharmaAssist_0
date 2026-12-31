@@ -33,22 +33,47 @@ def send(to: str, subject: str, text: str, html: str | None = None) -> None:
         log.warning("SMTP_HOST is not set, so this email was not sent.\nTo: %s\nSubject: %s\n\n%s", to, subject, text)
         return
 
-    context = ssl.create_default_context()
     try:
-        if settings.smtp_ssl:
-            server = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port,
-                                      timeout=settings.smtp_timeout_seconds, context=context)
-        else:
-            server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=settings.smtp_timeout_seconds)
-        with server:
-            if not settings.smtp_ssl and settings.smtp_starttls:
-                server.starttls(context=context)
+        server = _connect(settings)
+    except (OSError, smtplib.SMTPException) as exc:
+        raise _failed(to, f"the mail server {settings.smtp_host} could not be reached: {exc}") from exc
+    with server:
+        try:
             if settings.smtp_username:
                 server.login(settings.smtp_username, settings.smtp_password or "")
+        except (OSError, smtplib.SMTPException) as exc:
+            # Gmail sometimes just hangs up on a wrong password instead of saying so
+            raise _failed(to, f"the mail server did not accept the address and password: {_said(exc)}") from exc
+        try:
             server.send_message(message)
-    except (OSError, smtplib.SMTPException) as exc:
-        log.error("Email to %s failed: %s", to, exc)
-        raise MailError(str(exc)) from exc
+        except (OSError, smtplib.SMTPException) as exc:
+            raise _failed(to, _said(exc)) from exc
+
+
+def _connect(settings) -> smtplib.SMTP:
+    """An encrypted connection. Some networks and virus scanners break port 587, so Gmail is then tried on 465."""
+    context, timeout = ssl.create_default_context(), settings.smtp_timeout_seconds
+    if settings.smtp_ssl:
+        return smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=timeout, context=context)
+    try:
+        server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=timeout)
+        if settings.smtp_starttls:
+            server.starttls(context=context)
+        return server
+    except (OSError, smtplib.SMTPException):
+        if settings.smtp_host != "smtp.gmail.com":
+            raise
+        return smtplib.SMTP_SSL(settings.smtp_host, 465, timeout=timeout, context=context)
+
+
+def _said(exc: Exception) -> str:
+    said = getattr(exc, "smtp_error", None)
+    return said.decode("utf-8", "replace") if isinstance(said, bytes) else str(said or exc)
+
+
+def _failed(to: str, why: str) -> MailError:
+    log.error("Email to %s failed: %s", to, why)
+    return MailError(why)
 
 
 _CODE = {
