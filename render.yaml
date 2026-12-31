@@ -17,7 +17,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: MAIL_HOOK_URL           # the address of the web app made from deploy/google-mail.gs. It is no secret
-        value: ""
+        value: https://script.google.com/macros/s/AKfycbzALn54cdbgjeD4Di29Dvs22DtVi3iBsYzw8AbVuy-a2sg19UKsKIp3OcNA-WNM7vXu7Q/exec
       - key: SITE_URL
         value: https://abdulrahmanbasheer.github.io/pharmaAssist_0/new/index.html
       - key: CORS_ORIGINS
