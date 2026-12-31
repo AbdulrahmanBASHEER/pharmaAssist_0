@@ -6,13 +6,14 @@ from fastapi.concurrency import run_in_threadpool
 
 from ..config import get_settings
 from ..ratelimit import RateLimiter, client_key
-from ..schemas import (AlternativesResponse, ArabicLeaflet, ImageSearchResponse, InteractionResponse, Language,
-                       LocalInformation, MedicineDetail, OffersResponse, SearchResponse, Suggestion, TranslationResponse)
+from ..schemas import (AlternativesResponse, ArabicLeaflet, BoxPhotoRequest, ImageSearchResponse, InteractionResponse, Language,
+                       LocalInformation, MedicineDetail, MessageResponse, OffersResponse, SearchResponse, Suggestion, TranslationResponse)
 from ..security import Db, OptionalUser
-from ..services import arabic_leaflets, catalogue, image_search, interactions, names, palestine, translate
+from ..services import arabic_leaflets, box_photos, catalogue, image_search, interactions, names, palestine, translate
 
 router = APIRouter(prefix="/api", tags=["catalogue"])
 image_limiter = RateLimiter("image", get_settings().image_rate_per_minute)
+given_limiter = RateLimiter("given-photo", 6)
 
 
 def _medicine_or_404(conn, medicine_id: UUID) -> dict:
@@ -63,7 +64,7 @@ async def search_by_image(request: Request, conn: Db, limit: Annotated[int, Quer
     `image/webp`. The recognizer set by `IMAGE_RECOGNIZER` reads the box (Tesseract OCR by default,
     or your own model), and what it reads is searched in the approved catalogue. `query` is the
     search to show; run `/medicines/search?q=` with it for the full result list. The photo is not
-    stored. 503 means photo search is not set up on this server."""
+    stored; `/medicines/box-photos` takes one that someone agrees to give. 503 means photo search is not set up on this server."""
     image_limiter.check(client_key(request))
     content_type = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
     if content_type not in image_search.IMAGE_TYPES:
@@ -83,6 +84,18 @@ async def search_by_image(request: Request, conn: Db, limit: Annotated[int, Quer
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Photo search is not set up on this server") from exc
     except image_search.RecognizerFailed as exc:
         raise HTTPException(422, "This photo could not be read. Try a sharper photo of the front of the box.") from exc
+
+
+@router.post("/medicines/box-photos", response_model=MessageResponse, status_code=status.HTTP_201_CREATED, summary="Give the photo of a box that was not known")
+def give_box_photo(body: BoxPhotoRequest, request: Request, conn: Db, user: OptionalUser):
+    """Kept for a pharmacist to check, without the place and time a phone writes into a photo. Nothing is learned
+    from it before that. It is deleted with the account of the person who gave it."""
+    given_limiter.check(client_key(request))
+    try:
+        new = box_photos.give(conn, body.photo, body.name, body.ingredient, body.read_text, user and user["user_id"])
+    except box_photos.NotAPhoto as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"detail": "Saved for review" if new else "This photo is here already"}
 
 
 @router.get("/medicines/{medicine_id}", response_model=MedicineDetail, summary="Approved label for a medicine")

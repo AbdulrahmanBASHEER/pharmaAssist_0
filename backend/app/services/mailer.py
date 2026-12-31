@@ -20,7 +20,7 @@ class MailError(Exception):
 def send(to: str, subject: str, text: str, html: str | None = None) -> None:
     settings = get_settings()
     message = EmailMessage()
-    message["From"] = settings.smtp_from
+    message["From"] = settings.mail_from
     message["To"] = to
     message["Subject"] = subject
     message["Date"] = formatdate(localtime=True)
@@ -51,19 +51,43 @@ def send(to: str, subject: str, text: str, html: str | None = None) -> None:
         raise MailError(str(exc)) from exc
 
 
+_CODE = {
+    "en": {
+        "subject": "{code} is your PharmaAssistant code",
+        "body": ("Hi {name},\n\nType this code in PharmaAssistant to finish creating your account:\n\n{code}\n\n"
+                 "It works for {minutes} minutes. If you did not ask for an account, ignore this email and no account is made.\n\nPharmaAssistant"),
+    },
+    "ar": {
+        "subject": "{code} رمز تأكيد حسابك في فارما أسيستنت",
+        "body": ("مرحبًا {name}،\n\nاكتب هذا الرمز في فارما أسيستنت لإتمام إنشاء حسابك:\n\n{code}\n\n"
+                 "يعمل الرمز لمدة {minutes} دقيقة. إذا لم تطلب إنشاء حساب فتجاهل هذه الرسالة، ولن يُنشأ أي حساب.\n\nفارما أسيستنت"),
+    },
+}
+
+
+def send_code(email: str, name: str, language: str, code: str, minutes: int) -> None:
+    copy = _CODE.get(language, _CODE["en"])
+    text = copy["body"].format(name=name, minutes=minutes, code=code)
+    direction = "rtl" if language == "ar" else "ltr"
+    parts = "".join(f'<p dir="ltr" style="font-size:34px;font-weight:bold;letter-spacing:8px;margin:18px 0;text-align:{"right" if language == "ar" else "left"}">{code}</p>'
+                    if p == code else f"<p>{escape(p)}</p>" for p in text.split("\n\n"))
+    send(email, copy["subject"].format(code=code), text,
+         f'<div dir="{direction}" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#102B3F">{parts}</div>')
+
+
 _RESET = {
     "en": {
-        "subject": "Reset your PharmaAssist password",
-        "body": ("Hi {name},\n\nSomeone asked to reset the password for your PharmaAssist account. "
+        "subject": "Reset your PharmaAssistant password",
+        "body": ("Hi {name},\n\nSomeone asked to reset the password for your PharmaAssistant account. "
                  "Open this link within {minutes} minutes to choose a new password:\n\n{link}\n\n"
-                 "If it wasn't you, ignore this email. Your password stays the same.\n\nPharmaAssist"),
+                 "If it wasn't you, ignore this email. Your password stays the same.\n\nPharmaAssistant"),
         "button": "Choose a new password",
     },
     "ar": {
-        "subject": "إعادة تعيين كلمة مرور PharmaAssist",
-        "body": ("مرحبًا {name}،\n\nطلب أحدهم إعادة تعيين كلمة مرور حسابك في PharmaAssist. "
+        "subject": "إعادة تعيين كلمة مرور PharmaAssistant",
+        "body": ("مرحبًا {name}،\n\nطلب أحدهم إعادة تعيين كلمة مرور حسابك في PharmaAssistant. "
                  "افتح هذا الرابط خلال {minutes} دقيقة لاختيار كلمة مرور جديدة:\n\n{link}\n\n"
-                 "إذا لم تطلب ذلك فتجاهل هذه الرسالة، وستبقى كلمة المرور كما هي.\n\nPharmaAssist"),
+                 "إذا لم تطلب ذلك فتجاهل هذه الرسالة، وستبقى كلمة المرور كما هي.\n\nPharmaAssistant"),
         "button": "اختر كلمة مرور جديدة",
     },
 }

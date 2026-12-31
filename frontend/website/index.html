@@ -10,8 +10,8 @@
 <meta property="og:description" content="Medicines explained in Arabic and English, with their warnings and sources.">
 <meta property="og:image" content="share.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<!-- The app's own home page is the landing page. The earlier landing page is in frontend/old/website. -->
-<script>location.replace('../prototype/index.html'+location.search+(location.hash||'#home'))</script>
+<!-- The app opens the pill's journey first, then its own home page, which is the landing page. The earlier landing page is in frontend/old/website. -->
+<script>location.replace('../prototype/index.html'+location.search+location.hash)</script>
 <noscript><meta http-equiv="refresh" content="0; url=../prototype/index.html"></noscript>
 </head>
 <body><p><a href="../prototype/index.html">PharmaAssistant</a></p></body>

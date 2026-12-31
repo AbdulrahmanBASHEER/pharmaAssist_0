@@ -11,8 +11,8 @@ from psycopg import Connection
 
 from ..config import get_settings
 from . import arabic_leaflets, arabic_terms, catalogue, interactions, label_facts, llm, palestine, research, translate
-from .medicine_keys import key_for_label
-from .names import _filler, by_need, missing_in, normalize, ordinary, target_of, terms_in_text
+from .medicine_keys import key_for_label, key_of
+from .names import _filler, by_need, missing_in, normalize, ordinary, search, target_of, terms_in_text
 
 GROUP_PATTERNS = {
     "pregnancy": re.compile(r"pregnan|trimester|expecting a baby|breast[- ]?feed|nursing|حامل|الحمل|حمل|رضاعة|مرضع", re.I),
@@ -477,7 +477,12 @@ def _available_answer(conn: Connection, base: dict, message: str, ar: bool) -> d
     rows = found["products"]
     if found["named"] and not (rows[0]["ingredient_key"] or "").startswith(rows[0]["name"].split()[0].lower()):
         rows = rows[:found["named"]]                       # a brand was asked about, not an ingredient
-    here = [r for r in rows if r["origin"] != "israel"]
+    if rows and all(r["origin"] == "learned" for r in rows):
+        text = (f"«{name}» ليس في قوائم وزارة الصحة. نعرفه من صورة علبة أرسلها أحد المستخدمين وراجعها فريقنا:\n{_product_lines(rows, ar)}\nاسأل الصيدلي إن كان متوفرًا." if ar else
+                f"“{name}” is not on the ministry's lists. We know it from a photo of a box that someone sent and our team checked:\n{_product_lines(rows, ar)}\nAsk a pharmacist whether it is available.")
+        return {**base, "status": "answered", "mode": "palestine", "confidence": "medium", "text": text, "disclaimer": PALESTINE_DISCLAIMER["ar" if ar else "en"]}
+    here = [r for r in rows if r["origin"] in ("local", "imported")]
+    rows = [r for r in rows if r["origin"] != "learned"]
     if rows and not here:
         text = (f"لم نجد «{name}» في قوائم وزارة الصحة الفلسطينية. وجدناه في قائمة أدوية الوصفات في وزارة الصحة الإسرائيلية:\n{_product_lines(rows, ar)}\nاسأل الصيدلي إن كان متوفرًا عندنا." if ar else
                 f"We did not find “{name}” on the lists of the Palestinian Ministry of Health. It is on the Israeli ministry's list of prescription medicines:\n{_product_lines(rows, ar)}\nAsk a pharmacist whether it is available here.")
@@ -541,10 +546,32 @@ def _recall_answer(conn: Connection, base: dict, message: str, ar: bool, asked: 
                           "From the letters of the Palestinian Ministry of Health's pharmacy department, read on 2026-12-30. Not medical advice."}
 
 
-def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, groups: list[str], intents: list[str]) -> dict | None:
+def label_on_pregnancy(conn: Connection, key: str) -> tuple[str | None, str | None] | None:
+    """What a US label of these ingredients says about pregnancy, in English and Arabic. The formulary is from 2013 and
+    gives only a letter for many medicines; the labels carry later warnings, such as ibuprofen from week 20."""
+    rows, _ = search(conn, key.replace("+", " "), 12)
+    for found in rows:
+        row = catalogue.get_medicine(conn, found["medicine_id"])
+        summary = catalogue.summarize(row) if row else None
+        if not summary or key_for_label(summary) != key or not summary["safety"]["pregnancy"]["excerpts"]:
+            continue
+        said = row["sections"].get("pregnancy_or_breast_feeding") or [e["text"] for e in summary["safety"]["pregnancy"]["excerpts"]]
+        clean = [re.sub(r"\s*\[\s*see [^\]]*\]|\(\s*see [^)]*\)", "", re.sub(r"^\s*\d+(\.\d+)*\s+", "", t), flags=re.I) for t in said]
+        clean = [re.sub(r"\s*\.(\s*\.)+", ".", re.sub(r"\s+\.", ".", t)) for t in clean]
+        clean = [t for t in clean if re.search(r"pregnan|f(o)?etal|f(o)?etus|birth defect|breast", t, re.I) and not re.search(r"full prescribing information", t, re.I)]
+        english = research.sentences("\n".join(dict.fromkeys(clean)), 2, 420) or None
+        arabic = ((arabic_leaflets.for_label(summary) or {}).get("safety") or {}).get("pregnancy")
+        if english or arabic:
+            return english, arabic
+    return None
+
+
+def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, groups: list[str], intents: list[str], read_as: dict | None = None) -> dict | None:
     """A medicine without a label here, explained from the Palestinian national formulary, or from the leaflets
-    and register for one the formulary does not have."""
+    and register for one the formulary does not have. `read_as` is a trade name the search knows, when it is one."""
     key, brand = palestine.key_in_text(conn, message)
+    if key is None and read_as:
+        key, brand = key_of(read_as["target"]), read_as["alias"] if ARABIC.search(read_as["alias"]) else read_as["alias"].title()
     info = palestine.medicine(conn, key)
     if info is None and key:                              # we know what is in it, and nothing more
         info = palestine.only_named(conn, key)
@@ -573,6 +600,9 @@ def _formulary_answer(conn: Connection, base: dict, message: str, ar: bool, grou
         if info["pregnancy_category"]:
             parts.append(f"• {'فئة الحمل في الدليل (التصنيف الأمريكي القديم)' if ar else 'Pregnancy category in the formulary (the old US letters)'}: {info['pregnancy_category']}")
         parts += [feeding]
+        later = label_on_pregnancy(conn, key)
+        if later and later[ar]:
+            parts.append(f"• {'النشرة الأمريكية للمادة نفسها' if ar else 'The US label of the same ingredient'}: {later[ar]}")
         parts.append("لا تأخذي أي دواء أثناء الحمل أو الرضاعة قبل سؤال الطبيب." if ar else "Ask your doctor before taking any medicine while pregnant or breastfeeding.")
     if "side_effects" in intents:
         parts.append(line("آثاره الجانبية المحتملة", "Possible side effects", info["side_effects"], 12))
@@ -762,7 +792,10 @@ def _completed(conn: Connection, base: dict, own: dict, message: str, language: 
            "pregnancy": info["pregnancy_category"] or info["breastfeeding"] or any(f["name"] == "Pregnancy" for f in info["avoid"] + info["cautions"])}
     asked = research.aspects_of(message)
     missing = [a for a in asked if not has.get(a)] or (["side_effects", "warnings"] if info["basis"] == "register" and not asked else ["uses", "side_effects", "warnings"] if info["basis"] == "none" and not asked else [])
-    if not missing or not get_settings().web_lookup:
+    named = {normalize(w) for w in re.findall(r"[^\W\d_]+", own["text"].split("\n")[0])}
+    # "Brufen with coffee": the lists we have do not answer that by themselves, a model with them in hand does
+    open_question = get_settings().llm_enabled and any(normalize(w) not in named and normalize(w).removeprefix("ال") not in named for w in research.subject(message))
+    if not (missing or open_question) or not get_settings().web_lookup:
         return own
     ar = language == "ar"
     plan = research.Plan(medicine=key.replace("+", " and "), topic=info["name"], arabic=re.sub(r"\s*\(.*?\)", "", info["name_ar"]))
@@ -771,7 +804,11 @@ def _completed(conn: Connection, base: dict, own: dict, message: str, language: 
     more = _web_answer(conn, base, message, language, history, groups, intents, plan, [ours], missing)
     if more is None:
         return own
-    if more["mode"] != "web" or not any(s["n"] == 1 and s["section"] == "palestine" or s["section"] != "palestine" for s in more["sources"]):
+    if more["mode"] == "general":                                    # nothing to cite: what the model knows, marked as that
+        heading = "من المعرفة الطبية العامة، كتبها الذكاء الاصطناعي:" if ar else "From general medical knowledge, written by AI:"
+        text = re.sub(r"^\s*(من المعرفة الطبية العامة|General medical knowledge):\s*", "", more["text"])
+        return {**own, "mode": "general", "confidence": "low", "text": f"{own['text']}\n\n{heading}\n{text}", "disclaimer": GENERAL_DISCLAIMER["ar" if ar else "en"]}
+    if not open_question and not any(s["n"] == 1 and s["section"] == "palestine" or s["section"] != "palestine" for s in more["sources"]):
         return own
     if more.get("ai_busy") or not get_settings().llm_enabled:      # quoted, so it goes under our own answer
         heading = "من خارج بياناتنا:" if ar else "From outside our own data:"
@@ -891,6 +928,16 @@ def answer(conn: Connection, *, message: str, language: str, medicine_id: UUID |
                         f"I read “{typed}” as {meant['name']}. If it is another medicine, type the name as it is on the pack.")
                 return {**own, "text": f"{note}\n\n{own['text']}"}
         if how == "ambiguous":
+            # a name used here (Brufen, Acamol): Palestinian sources answer it, before a choice among US packs
+            sold_here = next((t for t in terms_in_text(conn, message) if t["kind"] == "regional_brand"), None)
+            local = _formulary_answer(conn, base, message, ar, groups, intents, sold_here) if sold_here else None
+            if local and local["_info"]["basis"] in ("formulary", "leaflet"):
+                local = _completed(conn, base, local, message, language, history, groups, intents)
+                typed, name = sold_here["typed"], sold_here["alias"] if ARABIC.search(sold_here["alias"]) else sold_here["alias"].title()
+                if arabic_terms.closeness(normalize(typed), normalize(name)) < 1 and ARABIC.search(typed + name) is None or ARABIC.search(typed) and arabic_terms.closeness(normalize(typed), normalize(name)) < 0.75:
+                    local["text"] = (f"فهمت «{typed}» على أنه \u2068{name}\u2069. إن كان غيره فاكتب الاسم كما هو على العلبة.\n\n" if ar else
+                                     f"I read “{typed}” as {name}. If it is another medicine, type the name as it is on the pack.\n\n") + local["text"]
+                return local
             text = ("وجدت أكثر من منتج بهذا الاسم. اختر المنتج الموجود على علبتك حتى أشرح نشرته." if ar else
                     "I found more than one product with that name. Pick the one on your pack and I'll explain its label.")
             brand = next((t for t in terms_in_text(conn, message) if t["kind"] == "regional_brand"), None)

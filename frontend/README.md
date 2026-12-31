@@ -16,7 +16,8 @@ In `prototype/`:
 | `research.js` | The assistant of the public demo: it reads a question, looks in the Palestinian data, then in openFDA and Wikipedia. The same rules as `backend/app/services/research.py` |
 | `k/psdb.json` | The Palestinian data and the assistant's rules for the demo. Written by `database/palestine/build_demo.py`: run it after either changes |
 | `k/local.json`, `b/`, `k/` | Pictures of the packs, and where each one comes from |
-| `journey.html`, `m/` | A pill's journey: from the pharmacy shelf through the body, drawn with WebGL 2 while the page scrolls. Arabic and English (`?lang=`). `mix.html` is its old address |
+| `journey.html`, `m/` | A pill's journey: from the pharmacy shelf through the body, drawn with WebGL 2 while the page scrolls. Arabic and English (`?lang=`). The app opens it first, once in a visit, when its address has no page (`#search`); its end leads to the home page. `mix.html` is its old address |
+| `review.html` | Where a pharmacist checks the photos of boxes that were not known |
 | `photo.js`, `photo/` | Reads medicine boxes in the browser ([docs/photo-search.md](../docs/photo-search.md)) |
 | `i/`, `p/` | Icons and photographs |
 

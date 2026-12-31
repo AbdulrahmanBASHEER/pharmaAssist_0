@@ -33,6 +33,23 @@ Measured on 31 December 2026:
 
 These are not real phone photos of boxes bought here, so expect less on curved, shiny or worn packs. Handwriting and Arabic or Hebrew print are not read: the Latin name on the box is what counts. The next step is a test on a few dozen real photos.
 
+## Learning a box that was not known
+
+When no name is found, or the person says that the name is wrong, the page asks for the name on the box. If they also tick that they agree, the photo is kept:
+
+```
+photo + name + consent ──▶ app.box_photos (waiting) ──▶ review.html: someone with a pharmacist account checks it
+      ──▶ the name and its ingredient go to app.learned_names: the search, the assistant and the box reader know them
+      ──▶ the photo is remembered: the same box is suggested next time, also when its print cannot be read
+```
+
+- **Nothing is kept without consent**, and nothing is learned without a review: a wrong name on a medicine can harm someone. A refused photo is deleted. A photo goes with the account of the person who gave it. The place and time that a phone writes into a photo are taken out first.
+- **The review page** is `prototype/review.html`, also in the account menu of a pharmacist or admin. It uses `/api/staff/box-photos`.
+- **Knowing the box again.** The box classifier turns a photo into 150 numbers, and photos of one box give nearly the same numbers, also a box it was not trained on. Measured on 31 December 2026 with changed pictures of 200 packs, from one photo each: 45% were known again and none was named wrongly, and none of 200 other packs was taken for one of them. So the page shows it as a suggestion to compare with the box, never as an answer. It needs `requirements-photo.txt`.
+- **Training with the photos.** `python -m app.cli export-photos --to photos` writes the approved photos in one folder for each name, as step 2b of `model/train_box_classifier.ipynb` takes them. Train again after 20 or more photos of a box.
+
+The public demo has no server, so it cannot keep photos.
+
 ## Choosing what reads the photo
 
 `IMAGE_RECOGNIZER` decides:

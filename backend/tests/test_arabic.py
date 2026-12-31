@@ -36,8 +36,8 @@ def test_unknown_arabic_word_finds_nothing(client):
 
 def test_assistant_understands_arabic_names(client):
     body = client.post("/api/chat", json={"message": "هل بروفين آمن أثناء الحمل؟", "language": "ar"}).json()
-    assert body["status"] == "needs_selection"
-    assert all("IBUPROFEN" in " ".join(c["ingredients"]).upper() for c in body["candidates"])
+    assert body["status"] == "answered" and body["mode"] == "palestine", "a name used here is answered from sources here"
+    assert "ibuprofen" in body["text"] and "الأسبوع 20" in body["text"], "with the later warning of the US label"
 
 
 def fake_translations(monkeypatch, calls):
@@ -191,8 +191,8 @@ def test_one_slip_in_a_regional_brand_is_understood(client):
     assert body["interpreted_as"]["query"] == "acetaminophen" and body["results"]
     assert client.get("/api/medicines/search", params={"q": "lasix"}).json()["interpreted_as"]["query"] == "furosemide", "not Losec"
     chat = client.post("/api/chat", json={"message": "pandol", "language": "ar"}).json()
-    assert chat["status"] == "needs_selection" and chat["candidates"]
-    assert "panadol" in chat["text"] and "acetaminophen" in chat["text"]
+    assert chat["status"] == "answered" and "pandol" in chat["text"], "says how it read the name"
+    assert "Panadol" in chat["text"] and "paracetamol" in chat["text"]
 
 
 def test_a_label_without_a_written_summary_lists_its_own_terms(client):
@@ -250,7 +250,7 @@ def test_assistant_answers_a_need_without_choosing(client):
     body = client.post("/api/chat", json={"message": "بدي اشي للحموضة", "language": "ar"}).json()
     assert body["status"] == "needs_selection" and "ليست توصية" in body["text"]
     body = client.post("/api/chat", json={"message": "نيكسيوم", "language": "ar"}).json()
-    assert body["status"] == "needs_selection" and "esomeprazole" in body["text"]
+    assert body["status"] == "answered" and body["mode"] == "palestine" and "esomeprazole" in body["text"]
 
 
 def results(client, q):

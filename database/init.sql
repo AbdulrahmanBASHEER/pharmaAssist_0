@@ -11,4 +11,5 @@ BEGIN;
 \ir migrations/009_leaflets.sql
 \ir migrations/010_notices.sql
 \ir migrations/011_israel.sql
+\ir migrations/012_accounts_and_photos.sql
 COMMIT;

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>صور العلب للمراجعة | فارما أسيستنت</title><link rel="icon" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F5F1,#110D0A);--surf:light-dark(#fff,#221A15);--ink:light-dark(#1F1712,#F6EDE6);--soft:light-dark(#5E4F46,#CDBEB3);--line:light-dark(#E3DAD1,#43362E);--act:#C2410C;--ok:light-dark(#00695F,#7DF0E2)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.75 "Readex Pro",system-ui,sans-serif}main{max-width:1120px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 80px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;justify-content:space-between}h1{font-size:clamp(26px,3.4vw,40px);line-height:1.4;margin:0;font-weight:600}p{margin:8px 0 0;max-width:44em;color:var(--soft)}a{color:var(--act);text-underline-offset:4px}[data-theme=dark] a{color:#FFB068}
+.tabs{display:flex;gap:8px;margin:26px 0 18px}.tabs button{min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:inherit;font:inherit;cursor:pointer}.tabs button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:#fff}
+.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);background:var(--surf);border-radius:26px;padding:clamp(16px,2.4vw,28px);margin-bottom:20px}.box img{width:100%;max-height:520px;object-fit:contain;border-radius:16px;background:var(--bg)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dt{color:var(--soft)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}details{margin-bottom:14px}summary{cursor:pointer;min-height:40px}pre{white-space:pre-wrap;font:inherit;font-size:15px;margin:0;max-height:160px;overflow:auto;color:var(--soft)}
+label{display:block;font-weight:500;margin-bottom:14px}input{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:inherit;font:inherit}:focus-visible{outline:3px solid #FF8A3D;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.btn{min-height:50px;padding:0 26px;border-radius:999px;border:0;background:var(--act);color:#fff;font:inherit;font-weight:600;cursor:pointer}.btn.no{background:none;color:var(--ink);border:1.5px solid var(--line)}.btn:disabled{opacity:.6}
+.say{padding:14px 18px;border-radius:16px;border:1.5px dashed var(--line);margin-top:20px}.bad{color:light-dark(#B42318,#FF9A8D);font-weight:500}.good{color:var(--ok);font-weight:500}
+@media(max-width:760px){.box{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><h1>صور العلب للمراجعة</h1><a href="index.html#home">العودة إلى الموقع</a></header>
+<p>هذه صور علب لم يتعرف عليها الموقع، وافق أصحابها على حفظها. اكتب الاسم والمادة الفعالة كما هما مكتوبان على العلبة. بعد الموافقة يتعرف الموقع على العلبة في البحث والمساعد والتصوير.</p>
+<div class="tabs"><button data-s="pending" aria-pressed="true">بانتظار المراجعة</button><button data-s="approved" aria-pressed="false">تعلّمها الموقع</button></div>
+<div id="list" aria-live="polite"></div></main>
+<script>
+const API='',kept=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){return null}},T=kept('pa.token'),list=document.getElementById('list');
+{const t=kept('pa.theme')||'light';document.documentElement.style.colorScheme=t;document.documentElement.dataset.theme=t}
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e};
+const call=async(path,o={})=>{const r=await fetch(API+'/api/staff/box-photos'+path,{...o,headers:{Authorization:'Bearer '+T,...(o.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=Error(r.status);e.status=r.status;throw e}return r};
+const say=(text,cls='')=>list.replaceChildren(el('div',{className:'say '+cls,textContent:text}));
+const why=e=>e.status===401?'سجّل الدخول أولًا بحساب صيدلي.':e.status===403?'هذه الصفحة لحسابات الصيادلة فقط.':'لم نصل إلى الخادم. تأكد من أنه يعمل ثم حاول مرة أخرى.';
+async function show(status){for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.dataset.s===status);
+ if(!T){say('سجّل الدخول أولًا بحساب صيدلي.');list.firstChild.append(' ',el('a',{href:'index.html#auth',textContent:'تسجيل الدخول'}));return}
+ let rows;try{rows=await(await call('?status='+status+'&limit=100')).json()}catch(e){say(why(e),'bad');return}
+ if(!rows.length){say(status==='pending'?'لا توجد صور بانتظار المراجعة.':'لم يتعلم الموقع أي علبة بعد.');return}
+ list.replaceChildren(...rows.map(card))}
+function card(r){const img=el('img',{alt:'صورة العلبة'});call('/'+r.photo_id+'/image').then(x=>x.blob()).then(b=>{img.src=URL.createObjectURL(b)}).catch(()=>{img.alt='تعذر فتح الصورة'});
+ const note=el('p',{role:'status'}),facts=el('dl',{},el('dt',{textContent:'كتب صاحب الصورة'}),el('dd',{},el('bdi',{textContent:r.said_name})),...(r.said_ingredient?[el('dt',{textContent:'المادة الفعالة'}),el('dd',{},el('bdi',{textContent:r.said_ingredient}))]:[]),el('dt',{textContent:'التاريخ'}),el('dd',{textContent:new Date(r.sent_at).toLocaleDateString('ar-PS-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}));
+ const read=r.read_text?el('details',{},el('summary',{textContent:'ما قرأه الموقع عن العلبة'}),el('pre',{dir:'auto',textContent:r.read_text})):null,done=r.status==='approved';
+ const field=(name,label,value,must)=>el('label',{},label,el('input',{name,dir:'auto',maxLength:name==='ingredient'?160:80,required:!!must,value:value||''}));
+ const drop=el('button',{type:'button',className:'btn no',textContent:'احذف الصورة'}),ok=el('button',{className:'btn',textContent:'وافق وعلّم الموقع'});
+ const form=done?el('div',{},el('dl',{},el('dt',{textContent:'الاسم'}),el('dd',{},el('bdi',{textContent:r.name})),el('dt',{textContent:'المادة الفعالة'}),el('dd',{},el('bdi',{textContent:r.ingredient_key||'غير مكتوبة'}))),el('div',{className:'row'},drop),note)
+  :el('form',{},field('name','الاسم التجاري كما هو على العلبة',r.said_name,true),field('ingredient','المادة الفعالة بالإنجليزية (بين كل مادتين +)',r.said_ingredient),field('company','الشركة'),el('div',{className:'row'},ok,drop),note);
+ const box=el('article',{className:'box'},img,el('div',{},done?null:facts,read,form));
+ const act=async(f,text)=>{ok.disabled=drop.disabled=true;note.className='';note.textContent='';try{await f();box.replaceChildren(el('p',{className:'good',textContent:text}))}catch(e){ok.disabled=drop.disabled=false;note.className='bad';note.textContent=e.status===422?'تأكد من الاسم والمادة الفعالة.':why(e)}};
+ form.onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(form));act(()=>call('/'+r.photo_id+'/approve',{method:'POST',body:JSON.stringify({name:f.name.trim(),ingredient:f.ingredient.trim()||null,company:f.company.trim()||null})}),'تعلّم الموقع هذه العلبة: '+f.name.trim())};
+ let sure=false;drop.onclick=()=>{if(!sure){sure=true;drop.textContent='متأكد؟ اضغط مرة أخرى للحذف';setTimeout(()=>{sure=false;drop.textContent='احذف الصورة'},5000);return}act(()=>call('/'+r.photo_id,{method:'DELETE'}),'حُذفت الصورة.')};
+ return box}
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>show(b.dataset.s);show('pending');
+</script></body></html>

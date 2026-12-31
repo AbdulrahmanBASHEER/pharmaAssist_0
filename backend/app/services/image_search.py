@@ -12,7 +12,7 @@ A *recognizer* looks at the photo and says what is on the box. It can answer in 
 brands and the US labels, and checks it against the active ingredients printed on the box. A recognizer
 never has to know the catalogue's identifiers. A classifier's name is used when the print agrees with it,
 or when it is very sure and the print names nothing. The photo is only held in memory for the request;
-nothing is stored.
+nothing is stored here. Someone can give the photo of a box that was not known (``box_photos``).
 
 Pick the recognizer with ``IMAGE_RECOGNIZER``:
 
@@ -363,5 +363,10 @@ def search(conn: Connection, image: bytes, content_type: str, limit: int = 20) -
     except Exception as exc:
         logger.exception("The photo model raised while reading a photo")
         raise RecognizerFailed("The photo model could not read this photo") from exc
+    found = recognised(conn, recognition.lines, recognition.names, limit)
+    if found["query"] is None and hasattr(recognizer, "signature"):
+        from . import box_photos                             # it reads photos through this module
+
+        found["resembles"] = box_photos.alike(conn, recognizer.signature(image))
     return {"recognizer": str(getattr(recognizer, "name", None) or get_settings().image_recognizer),
-            "read_text": recognition.text.strip() or None, **recognised(conn, recognition.lines, recognition.names, limit)}
+            "read_text": recognition.text.strip() or None, "resembles": None, **found}

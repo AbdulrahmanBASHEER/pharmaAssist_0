@@ -67,9 +67,38 @@ class ImageSearchResponse(BaseModel):
     basis: Literal["print", "model", "both"] | None = Field(None, description="What named it: the print on the box, the box classifier, or both")
     ingredient: str | None = Field(None, description="Active ingredients of that name, joined with +")
     ingredients_agree: bool = Field(False, description="The active ingredients printed on the box are those of the name")
+    resembles: str | None = Field(None, description="When nothing was found: a box learned from an earlier photo that looks the same. A suggestion to compare with the box")
     alternatives: list[str] = Field(description="Other names from the photo that also find medicines")
     count: int
     results: list[SearchResult]
+
+
+class BoxPhotoRequest(BaseModel):
+    """The photo of a box that was not known, given by the person who took it."""
+    photo: str = Field(max_length=4_100_000, description="A JPEG in base64")
+    name: str = Field(min_length=2, max_length=80, description="The name on the box, as the person typed it")
+    ingredient: str | None = Field(None, max_length=160)
+    read_text: str | None = Field(None, max_length=4000)
+    agreed: Literal[True] = Field(description="The person agreed that the photo is kept and used to teach the search")
+
+
+class BoxPhoto(BaseModel):
+    photo_id: UUID
+    sent_at: datetime
+    status: Literal["pending", "approved"]
+    said_name: str
+    said_ingredient: str | None
+    read_text: str | None
+    name: str | None
+    ingredient_key: str | None
+    company: str | None
+    reviewed_at: datetime | None
+
+
+class BoxPhotoReview(BaseModel):
+    name: str = Field(min_length=2, max_length=80, description="The trade name as printed on the box")
+    ingredient: str | None = Field(None, max_length=160, description="Active ingredients, joined by +. Leave it out when the box does not say")
+    company: str | None = Field(None, max_length=120)
 
 
 class MedicineBrief(BaseModel):
@@ -175,7 +204,8 @@ class LocalProduct(BaseModel):
     form: str | None
     form_ar: str | None
     pack: str | None
-    origin: Literal["local", "imported", "israel"] = Field(description="israel: only on the Israeli ministry's price list, not on the lists of the Palestinian ministry")
+    origin: Literal["local", "imported", "israel", "learned"] = Field(description="israel: only on the Israeli ministry's price list, not on the lists of the Palestinian ministry. "
+                                                                            "learned: from a photo someone gave, checked with a pharmacist account")
     registered: bool = Field(description="Found in the ministry's register of medicines")
     listed: bool = Field(description="On the ministry's list of medicines on the market")
     registered_until: str | None = Field(None, description="When its registration ends or ended, as the register showed it")
@@ -356,6 +386,11 @@ class RegisterRequest(BaseModel):
     language: Language = "en"
 
 
+class ConfirmEmailRequest(BaseModel):
+    email: EmailStr
+    code: str = Field(pattern=r"^\s*\d(\s?\d){5}\s*$", max_length=20, description="The six digits from the email")
+
+
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
 
@@ -384,6 +419,17 @@ class User(BaseModel):
     notify_feedback_replies: bool
     staff_role: Literal["pharmacist", "admin"] | None
     created_at: datetime
+
+
+class RegisterResponse(BaseModel):
+    """A new account: signed in at once, or waiting for the code sent to its email."""
+    status: Literal["confirm_email", "signed_in"]
+    email: str
+    code_minutes: int | None = Field(None, description="How long the code works")
+    access_token: str | None = None
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int | None = None
+    user: User | None = None
 
 
 class TokenResponse(BaseModel):

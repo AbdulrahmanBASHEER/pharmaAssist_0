@@ -70,6 +70,8 @@ def medicine(c, key: str, term: Index) -> dict:
         for name in LISTS:
             if m[name]:
                 d["m"][name] = [[term([f["name"], f["name_ar"]]), *f.get("pages", [])] for f in m[name]]
+        if later := assistant.label_on_pregnancy(c, key):
+            d["m"]["on_label"] = [later[0], later[1]]
         if m["breastfeeding"]:
             d["m"]["breastfeeding"] = term([m["breastfeeding"]["name"], m["breastfeeding"]["name_ar"]])
         if m["birzeit_manual"]:
@@ -99,7 +101,7 @@ def box_names(c) -> dict:
 def main() -> None:
     c = psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
     term, company, agent, form = Index(), Index(), Index(), Index()
-    products = ps.products(c)
+    products = [p for p in ps.products(c) if p["origin"] != "learned"]      # those are in the server's own database
     keys = sorted({p["ingredient_key"] for p in products if p["ingredient_key"]}
                   | {r["ingredient_key"] for t in ("ingredients", "leaflets") for r in c.execute(f"SELECT ingredient_key FROM palestine.{t}").fetchall()})
     place = {k: i for i, k in enumerate(keys)}

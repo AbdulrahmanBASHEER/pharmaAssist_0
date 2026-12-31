@@ -170,6 +170,10 @@ def products(conn: Connection) -> tuple[dict, ...]:
                                   t.name_en AS form, t.name_ar AS form_ar, p.pack, p.origin, p.registered IS NOT NULL AS registered, p.listed,
                                   p.registered_until::text
                            FROM palestine.products p LEFT JOIN palestine.terms t ON t.kind = 'form' AND t.term = p.form""").fetchall()
+    if conn.execute("SELECT to_regclass('app.learned_names') IS NOT NULL AS ok").fetchone()["ok"]:      # from photos people gave (box_photos.py)
+        rows += [{**dict.fromkeys(rows[0] if rows else ()), "id": f"learned-{r['name'].lower()}", "name": r["name"], "ingredient_key": r["ingredient_key"], "company": r["company"],
+                  "company_ar": r["company"], "origin": "learned", "registered": False, "listed": False}
+                 for r in conn.execute("SELECT name, ingredient_key, company FROM app.learned_names ORDER BY name").fetchall()]
     out = []
     for row in rows:
         words = _plain(row["name"]).split()

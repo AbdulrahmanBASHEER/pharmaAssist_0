@@ -4,7 +4,9 @@
     python -m app.cli grant --email pharmacist@example.com --role pharmacist
     python -m app.cli dev-publish --pharmacist dev-pharmacist@example.com --admin dev-admin@example.com
     python -m app.cli import-offers --file offers.csv --by pharmacist@example.com
+    python -m app.cli test-email --to you@example.com
     python -m app.cli load-palestine
+    python -m app.cli export-photos --to photos
     python -m app.cli propose-curation --file interactions.csv --by pharmacist@example.com
 
 `dev-publish` is for development and demo databases only: it records an "accepted" review and a
@@ -15,8 +17,10 @@ not a clinical review.
 import argparse
 import csv
 import getpass
+import re
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
@@ -44,7 +48,7 @@ def create_user(args) -> None:
         if _user_id(conn, args.email):
             sys.exit(f"An account already exists for {args.email}")
         user_id = conn.execute(
-            "INSERT INTO app.users (email, password_hash, display_name) VALUES (%s, %s, %s) RETURNING user_id",
+            "INSERT INTO app.users (email, password_hash, display_name, email_verified_at) VALUES (%s, %s, %s, now()) RETURNING user_id",
             (args.email.lower(), hash_password(password), args.name),
         ).fetchone()["user_id"]
         if args.role:
@@ -167,6 +171,30 @@ def load_palestine(args) -> None:
     palestine.clear_cache()
 
 
+def export_photos(args) -> None:
+    """Approved box photos in one folder for each name, as `model/train_box_classifier.ipynb` takes them."""
+    root, count = Path(args.to), 0
+    with _connect() as conn:
+        for row in conn.execute("SELECT photo_id, name, image FROM app.box_photos WHERE status = 'approved' ORDER BY name").fetchall():
+            folder = root / (re.sub(r'[<>:"/\\|?*\x00-\x1f]+', " ", row["name"]).strip(" .") or "unnamed")
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f"{row['photo_id']}.jpg").write_bytes(row["image"])
+            count += 1
+    print(f"{count} photos in {root}")
+
+
+def test_email(args) -> None:
+    """Send one email, to see whether SMTP_HOST, SMTP_USERNAME and SMTP_PASSWORD are right."""
+    from .services import mailer
+    if get_settings().mail_mode == "log":
+        sys.exit("SMTP_HOST is not set in backend/.env, so no email can be sent")
+    try:
+        mailer.send(args.to, "PharmaAssistant can send email", "This is a test. New accounts get their code from this address.\n\nPharmaAssistant")
+    except mailer.MailError as exc:
+        sys.exit(f"The email was not sent: {exc}")
+    print(f"Sent a test email to {args.to}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="PharmaAssist administration")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -191,6 +219,14 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("load-palestine", help="Fill the tables about medicines in Palestine from data/palestine")
     p.set_defaults(func=load_palestine)
+
+    p = sub.add_parser("test-email", help="Send one email to check the mail settings")
+    p.add_argument("--to", required=True)
+    p.set_defaults(func=test_email)
+
+    p = sub.add_parser("export-photos", help="Approved box photos, one folder for each name, to train the classifier")
+    p.add_argument("--to", required=True, help="Folder to write to")
+    p.set_defaults(func=export_photos)
 
     p = sub.add_parser("import-offers", help="Record pharmacy offers from a CSV file")
     p.add_argument("--file", required=True)

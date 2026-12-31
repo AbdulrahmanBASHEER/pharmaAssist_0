@@ -67,7 +67,7 @@ def test_arabic_email_and_rate_limit(client, outbox):
     register(client, email="sami@test.example", language="ar")
     for _ in range(3):
         assert client.post("/api/auth/forgot-password", json={"email": "sami@test.example"}).status_code == 202
-    assert outbox[0]["subject"] == "إعادة تعيين كلمة مرور PharmaAssist"
+    assert outbox[0]["subject"] == "إعادة تعيين كلمة مرور PharmaAssistant"
     assert 'dir="rtl"' in outbox[0]["html"]
     blocked = client.post("/api/auth/forgot-password", json={"email": "sami@test.example"})
     assert blocked.status_code == 429 and "Retry-After" in blocked.headers
@@ -113,7 +113,7 @@ def test_smtp_sending(client):
         _SmtpSink.received.clear()
         assert client.post("/api/auth/forgot-password", json={"email": "mail@test.example"}).status_code == 202
         assert _SmtpSink.received, "the message reached the SMTP server"
-        assert "Subject: Reset your PharmaAssist password" in _SmtpSink.received[0]
+        assert "Subject: Reset your PharmaAssistant password" in _SmtpSink.received[0]
         assert "To: mail@test.example" in _SmtpSink.received[0]
     finally:
         server.shutdown()

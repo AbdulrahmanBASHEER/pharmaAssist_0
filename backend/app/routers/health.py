@@ -27,6 +27,7 @@ def health(conn: Db):
         "assistant_mode": "llm" if settings.llm_enabled else "label_excerpt",
         "translation_mode": settings.translation_mode,
         "mail_mode": settings.mail_mode,
+        "confirm_email": settings.confirm_email,
         "rate_limit_store": settings.rate_limit_store,
         "photo_search": image_search.recognizer_status(),
         **counts,

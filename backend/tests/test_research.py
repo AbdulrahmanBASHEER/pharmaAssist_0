@@ -212,3 +212,21 @@ def test_without_an_answer_from_the_model_the_references_are_quoted(client, web,
     model(llm.LLMUnavailable("busy"))
     reply = ask(client, "ما هي أعراض فقر الدم؟")
     assert reply["mode"] == "web" and reply["ai_busy"] and "التعب" in reply["text"]
+
+
+def test_a_question_our_lists_do_not_answer_goes_to_the_model_with_them(client, web, model):
+    sent = model("القهوة قد تزيد تهيج المعدة [1].")
+    reply = ask(client, "فيني اشرب قهوة مع بروفين؟")
+    assert reply["text"].startswith("القهوة قد تزيد") and len(sent) == 1
+    assert "إيبوبروفين" in sent[0][0]["content"] or "ibuprofen" in sent[0][0]["content"].lower()
+
+
+def test_what_nobody_wrote_down_is_marked_as_written_by_ai(client, web, model):
+    model("من المعرفة الطبية العامة: دواء للنوم. اسأل الصيدلي.")
+    reply = ask(client, "احكيلي عن نوكتورنو")
+    assert reply["mode"] == "general" and "زوبيكلون" in reply["text"] and "كتبها الذكاء الاصطناعي:\nدواء للنوم" in reply["text"] and "الذكاء الاصطناعي" in reply["disclaimer"]
+
+
+def test_a_plain_question_about_our_data_needs_no_model(client, web, model):
+    sent = model()
+    assert "إيبوبروفين" in ask(client, "شو آثار بروفين الجانبية؟")["text"] and sent == []

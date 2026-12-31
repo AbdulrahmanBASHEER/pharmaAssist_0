@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60 * 24
 
+    # Google Gemini: the key alone is enough (https://aistudio.google.com/apikey). OPENAI_API_KEY is for another provider
+    gemini_api_key: str | None = None
     openai_api_key: str | None = None
     openai_model: str = "gpt-4o-mini"
     openai_base_url: str = "https://api.openai.com/v1"
@@ -47,14 +49,18 @@ class Settings(BaseSettings):
     auth_rate_per_minute: int = 10
     rate_limit_store: Literal["memory", "database"] = "memory"
 
-    # Password reset email
+    # A new account works after the code sent to its email is typed in
+    confirm_email: bool = True
+    email_code_minutes: int = Field(15, ge=5, le=60)
+
+    # Email: account codes and password resets
     app_base_url: str = "http://localhost:8000"
     reset_token_minutes: int = Field(30, ge=5, le=24 * 60)
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
     smtp_password: str | None = None
-    smtp_from: str = "PharmaAssist <no-reply@pharmaassist.example>"
+    smtp_from: str = "PharmaAssistant <no-reply@pharmaassist.example>"
     smtp_starttls: bool = True
     smtp_ssl: bool = False
     smtp_timeout_seconds: float = 15.0
@@ -93,6 +99,20 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
+    @model_validator(mode="after")
+    def use_gemini(self):
+        """GEMINI_API_KEY fills in the rest: Google serves its models under an OpenAI-compatible address."""
+        if self.gemini_api_key and not self.openai_api_key:
+            given = self.model_fields_set
+            self.openai_api_key = self.gemini_api_key
+            if "openai_base_url" not in given or "api.openai.com" in self.openai_base_url:
+                self.openai_base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+            if "openai_model" not in given or self.openai_model.startswith("gpt-"):
+                self.openai_model = "gemini-3.8-flash"
+            if not self.openai_reasoning_effort:
+                self.openai_reasoning_effort = "low"
+        return self
+
     @property
     def llm_models(self) -> list[str]:
         """The configured model, then its fallbacks."""
@@ -105,6 +125,13 @@ class Settings(BaseSettings):
     @property
     def llm_enabled(self) -> bool:
         return bool(self.openai_api_key)
+
+    @property
+    def mail_from(self) -> str:
+        """The sender. A mailbox such as Gmail only sends as itself, so its address is the default."""
+        if "smtp_from" not in self.model_fields_set and self.smtp_username and "@" in self.smtp_username:
+            return f"PharmaAssistant <{self.smtp_username}>"
+        return self.smtp_from
 
     @property
     def mail_mode(self) -> str:

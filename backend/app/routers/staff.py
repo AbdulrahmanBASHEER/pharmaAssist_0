@@ -5,16 +5,16 @@ the actor from the signed-in account, and the database functions enforce the rol
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from psycopg import Connection
 from psycopg.errors import InsufficientPrivilege, IntegrityError, RaiseException
 
 from ..db import get_staff_db
-from ..schemas import (CurationDecisionRequest, CurationProposal, CurationRequest, Feedback, FeedbackReplyRequest,
+from ..schemas import (BoxPhoto, BoxPhotoReview, CurationDecisionRequest, CurationProposal, CurationRequest, Feedback, FeedbackReplyRequest,
                        NotesRequest, OfferRequest, PublishRequest, ReviewQueueItem, ReviewRequest,
                        StaffMemberRequest, StaffOffer)
 from ..security import require_staff
-from ..services import catalogue
+from ..services import box_photos, catalogue
 
 router = APIRouter(prefix="/api/staff", tags=["staff"])
 StaffDb = Annotated[Connection, Depends(get_staff_db, scope="function")]
@@ -238,3 +238,39 @@ def remove_offer(offer_id: int, staff: AnyStaff, conn: StaffDb):
     row = _call(conn, "SELECT pharma.remove_offer(%s, %s) AS removed", (str(staff["user_id"]), offer_id))
     if not row["removed"]:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Offer not found, or entered by someone else")
+
+
+# Photos of boxes the search did not know ------------------------------------------------------------------
+
+@router.get("/box-photos", response_model=list[BoxPhoto], summary="Photos given for boxes that were not known")
+def list_box_photos(staff: AnyStaff, conn: StaffDb, status_filter: Annotated[Literal["pending", "approved"], Query(alias="status")] = "pending",
+                    limit: Annotated[int, Query(ge=1, le=200)] = 50):
+    return box_photos.waiting(conn, status_filter, limit)
+
+
+@router.get("/box-photos/{photo_id}/image", summary="The photo itself")
+def box_photo_image(photo_id: UUID, staff: AnyStaff, conn: StaffDb):
+    image = box_photos.picture(conn, photo_id)
+    if image is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
+    return Response(image, media_type="image/jpeg", headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@router.post("/box-photos/{photo_id}/approve", response_model=BoxPhoto, summary="Teach the search a box")
+def approve_box_photo(photo_id: UUID, body: BoxPhotoReview, staff: Pharmacist, conn: StaffDb):
+    """The name, with its active ingredient, is then found by the search, the assistant and the photo search."""
+    row = box_photos.approve(conn, photo_id, body.name, body.ingredient, body.company, str(staff["user_id"]))
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
+    conn.commit()                                           # the names are read again from what is saved
+    box_photos.forget_cache()
+    return row
+
+
+@router.delete("/box-photos/{photo_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete a photo")
+def refuse_box_photo(photo_id: UUID, staff: Pharmacist, conn: StaffDb):
+    """For a photo that is not of a box, or that shows someone's name. A name learned from it stays."""
+    if not box_photos.refuse(conn, photo_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
+    conn.commit()
+    box_photos.forget_cache()

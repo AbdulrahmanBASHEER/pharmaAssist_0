@@ -21,6 +21,7 @@ os.environ.pop("STAFF_DATABASE_URL", None)
 os.environ["JWT_SECRET"] = "test-secret-test-secret-test-secret-0123"
 os.environ["OPENAI_API_KEY"] = ""
 os.environ["SERVE_FRONTEND"] = "true"
+os.environ["CONFIRM_EMAIL"] = "false"                      # test_confirm_email.py turns it on
 os.environ["BUNDLED_UPDATES"] = "false"
 os.environ["WEB_LOOKUP"] = "false"                       # tests that need it turn it on and answer the requests themselves
 os.environ["CHAT_RATE_PER_MINUTE"] = "1000"
@@ -71,6 +72,7 @@ def db(app):
 def client(app, db):
     db.execute("""DELETE FROM app.feedback; DELETE FROM app.messages; DELETE FROM app.conversations;
                   DELETE FROM app.search_history; DELETE FROM app.saved_medicines; DELETE FROM app.password_resets;
+                  DELETE FROM app.box_photos; DELETE FROM app.learned_names;
                   DELETE FROM app.rate_limits; DELETE FROM app.translations; DELETE FROM pharma.market_offers;
                   DELETE FROM pharma.curated_interactions; DELETE FROM pharma.curated_alternatives;
                   DELETE FROM pharma.curation_proposals;
@@ -82,6 +84,7 @@ def client(app, db):
     from app.services import names
     auth.auth_limiter.reset()
     auth.reset_limiter.reset()
+    auth.code_limiter.reset()
     chat.chat_limiter.reset()
     names.clear_cache()
     settings = get_settings()

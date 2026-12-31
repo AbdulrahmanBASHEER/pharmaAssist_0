@@ -136,9 +136,18 @@ class BoxClassifier:
         x = (np.asarray(picture, dtype=np.float32) / 255.0 - np.array(self.mean, np.float32)) / np.array(self.std, np.float32)
         return x.transpose(2, 0, 1)[None].astype(np.float32)
 
+    def signature(self, image: bytes) -> list[float]:
+        """The scores as a direction: photos of one box point nearly the same way, also a box the model was not taught."""
+        scores = self._scores(image)
+        scores = scores - scores.mean()
+        return [round(float(v), 5) for v in scores / (self._np.linalg.norm(scores) or 1.0)]
+
+    def _scores(self, image: bytes):
+        return self._np.asarray(self.session.run(None, {self.input_name: self._tensor(image)})[0], dtype=self._np.float64).reshape(-1)
+
     def predict(self, image: bytes, top: int = 3) -> list[tuple[dict, float]]:
         np = self._np
-        scores = np.asarray(self.session.run(None, {self.input_name: self._tensor(image)})[0], dtype=np.float64).reshape(-1)
+        scores = self._scores(image)
         if scores.shape[0] != len(self.classes):
             raise RecognizerFailed(f"The model gives {scores.shape[0]} scores for {len(self.classes)} labels")
         p = np.exp(scores - scores.max())
@@ -218,6 +227,9 @@ class ClassifierWithOcr:
         except NotConfigured:
             logger.warning("Photo search: nothing here reads print, so packs the classifier doesn't know can't be found")
             self.ocr = None
+
+    def signature(self, image: bytes) -> list[float]:
+        return self.classifier.signature(image)
 
     def recognize(self, image: bytes, content_type: str) -> Recognition:
         names = self.classifier.names(image)

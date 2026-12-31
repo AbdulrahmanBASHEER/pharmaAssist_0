@@ -54,7 +54,8 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `STAFF_DATABASE_URL` | `DATABASE_URL` | Separate connection for the staff routes |
 | `JWT_SECRET` | required | At least 32 random characters; signs access tokens |
 | `ACCESS_TOKEN_MINUTES` | `1440` | Token lifetime |
-| `OPENAI_API_KEY` | empty | Turns on language-model answers. Without it, answers quote the label |
+| `GEMINI_API_KEY` | empty | Turns on answers by Google Gemini; nothing else is needed for it |
+| `OPENAI_API_KEY` | empty | The same with another provider. Without it, answers quote the label |
 | `OPENAI_MODEL`, `OPENAI_BASE_URL` | `gpt-4o-mini`, OpenAI | Any OpenAI-compatible chat completions endpoint, such as Google Gemini (example in `.env.example`) |
 | `OPENAI_MAX_TOKENS`, `OPENAI_REASONING_EFFORT` | `2500`, not sent | Limit on the answer plus a reasoning model's thinking. An answer cut off by the limit is dropped and the label is quoted instead |
 | `OPENAI_FALLBACK_MODELS` | light Gemini models on Gemini, else none | Comma-separated models tried in order when the first is overloaded, slow (12 seconds) or out of quota. A model that failed is tried last for the next two minutes |
@@ -64,7 +65,8 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `CHAT_RATE_PER_MINUTE`, `AUTH_RATE_PER_MINUTE` | `20`, `10` | Per user or IP address |
 | `RATE_LIMIT_STORE` | `memory` | `database` shares the limits between every worker through `app.rate_limits` |
 | `APP_BASE_URL`, `RESET_TOKEN_MINUTES` | localhost:8000, `30` | Where reset links point, and how long they work |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`, `SMTP_SSL` | empty, `587` | Mail server for reset emails. Empty host: the email is written to the server log |
+| `CONFIRM_EMAIL`, `EMAIL_CODE_MINUTES` | `true`, `15` | A new account works after the code sent to its email is typed in, and how long the code lasts |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`, `SMTP_SSL` | empty, `587` | Mail server for account codes and reset emails. Empty host: the email is written to the server log |
 | `TRANSLATION_PROVIDER`, `LIBRETRANSLATE_URL`, `LIBRETRANSLATE_API_KEY` | `auto`, empty | Machine translation of label text into Arabic (below) |
 | `OFFER_MAX_AGE_DAYS` | `30` | Older pharmacy offers are hidden |
 | `IMAGE_RECOGNIZER` | `auto` | What reads photos for search by photo: `auto` (the print on the box, with the box classifier beside it, once `requirements-photo.txt` is installed, else Tesseract), `ocr` (the print alone), `none`, or `package.module:Name` for your own model ([docs/photo-search.md](../docs/photo-search.md)) |
@@ -80,6 +82,7 @@ All routes are under `/api`. Signed-in routes take `Authorization: Bearer <acces
 | `GET /health` | Service status, database status, assistant mode and published label count |
 | `GET /medicines/search?q=&limit=` | Ranked search: exact name, normalized name, brand variant, ingredient, then similar names. Returns `level` 1–3, `approximate_only` and `did_you_mean`. Saved to history when signed in |
 | `POST /medicines/search-by-image` | Search by photo: send a JPEG, PNG or WebP of the box as the body. Returns what was read, the best catalogue search (`query`) and its results; `503` when photo search is not set up ([docs/photo-search.md](../docs/photo-search.md)) |
+| `POST /medicines/box-photos` | Keeps the photo of a box that was not known, with the name the person typed and their consent, for review |
 | `GET /medicines/{medicine_id}` | The published label: attributes, sections, and a patient `summary` with uses, warnings and safety excerpts for pregnancy, children, older adults and chronic conditions. `404` when not published |
 | `GET /medicines/{medicine_id}/alternatives` | Pharmacist-verified alternatives, plus other published products with the same active ingredients, marked unverified |
 | `GET /medicines/{medicine_id}/offers` | Pharmacy availability: the latest report from each pharmacy in the last `OFFER_MAX_AGE_DAYS`, in stock first, then cheapest. `status` is `listed` or `none` |
@@ -88,7 +91,9 @@ All routes are under `/api`. Signed-in routes take `Authorization: Bearer <acces
 | `GET /medicines/{medicine_id}/translation?language=ar` | Machine translation of the label: the start of every section and all safety excerpts, or one whole section with `&field=warnings`; `503` when no translation provider is set |
 | `GET /interactions?first=&second=` | Two-medicine check: pharmacist-reviewed records, shared active ingredients, and label passages that name the other medicine, its ingredient or its drug class. `status` is `reviewed`, `label_mentions` or `none_found` |
 | `POST /chat` | The assistant (below) |
-| `POST /auth/register`, `POST /auth/login` | Create an account or sign in; both return an access token and the user |
+| `POST /auth/register` | Creates an account that waits for its email (`status: confirm_email`), or signs in at once with `CONFIRM_EMAIL=false` |
+| `POST /auth/confirm-email`, `POST /auth/resend-code` | The six digits from the email turn the account on and return an access token; or send new ones |
+| `POST /auth/login` | Signs in and returns an access token and the user; `403` and a new code when the email is not confirmed |
 | `POST /auth/forgot-password` | Emails a reset link. Always answers `202` with the same text, so it never shows whether an account exists |
 | `POST /auth/reset-password` | Sets a new password with the link's token, signs out every other session and returns a new access token |
 | `GET`, `PATCH`, `DELETE /me`; `POST /me/password` | Profile, language, history and notification preferences, password change (returns a new token and signs out other sessions), account deletion (needs the password) |
@@ -104,6 +109,7 @@ All routes are under `/api`. Signed-in routes take `Authorization: Bearer <acces
 | `PUT /staff/members` | Admin: grant, change or deactivate a staff role |
 | `GET /staff/feedback`, `PATCH /staff/feedback/{id}` | Staff: the feedback queue, status and reply |
 | `POST`, `GET /staff/curation`; `POST /staff/curation/{id}/decision`; `DELETE /staff/curation/{kind}/{first}/{second}` | A pharmacist proposes a reviewed interaction (with severity) or a verified alternative, with an https evidence link; a different admin approves or rejects it, or removes a live one |
+| `GET /staff/box-photos`, `…/{id}/image`; `POST …/{id}/approve`; `DELETE …/{id}` | Photos of boxes that were not known: staff look at them; a pharmacist teaches the box to the search, or deletes the photo |
 | `POST`, `GET /staff/offers`; `DELETE /staff/offers/{id}` | Staff record a pharmacy's price or stock with the page where it was seen; admins remove any offer, pharmacists their own |
 
 Errors use FastAPI's shape, `{"detail": "..."}`, with `401`, `403`, `404`, `409`, `422`, `429` (with `Retry-After`) and `503` when the database is unreachable.
@@ -135,6 +141,12 @@ The labels are US openFDA text in English. Arabic answers put Arabic headings an
 
 Each passage comes with its label, section and source link. `none_found` says plainly that nothing found does not mean the pair is safe.
 
+## Accounts
+
+`POST /api/auth/register` makes an account that waits. A six-digit code goes to its email, and `POST /api/auth/confirm-email` turns it on and signs in. A code lasts 15 minutes and stops after five wrong tries; only a keyed hash of it is stored. `POST /api/auth/resend-code` sends another. Signing in before that answers 403 and sends a new code. An address that was never confirmed can be registered again, so nobody can hold someone else's address, and unconfirmed accounts are removed after two days. Accounts made before this was added, and those made with `app.cli create-user`, are valid.
+
+Tables that were added later (`012_accounts_and_photos.sql`) are created when the app starts (`services/schema.py`). If the API's login may not create tables, run that file once as the owner, and `database/backend_roles.sql` after it.
+
 ## Pharmacy offers
 
 Offers are reports entered by staff through `POST /api/staff/offers` or `python -m app.cli import-offers --file offers.csv --by pharmacist@example.com`, each with the https page where the price or stock was seen. Nothing is invented: a medicine with no recent report shows "No pharmacy has reported this medicine". The CSV needs `medicine_id`, `pharmacy_name` and `source_url`, and can add `city`, `country_code`, `availability`, `price`, `currency` and `observed_at`. Reviewed pairs can be loaded the same way with `propose-curation` (columns `kind`, `first_medicine_id`, `second_medicine_id`, `severity`, `statement`, `evidence_url`); an admin still approves each one. These commands use `DATABASE_URL`, so run them with a login that may call the staff functions.
@@ -164,6 +176,8 @@ For the label text itself, set a translation provider. LibreTranslate is free an
 - Access tokens are signed JWTs (HS256) carrying only the user ID. Staff roles are read from `pharma.staff_members` on every request, so a removed role takes effect at once.
 - The API reads only published labels through `pharma_api`. Staff changes go through the database's `SECURITY DEFINER` workflow functions, which check the actor's role again.
 - Turning history off stops new conversations and searches from being stored. Deleting the account removes all of the user's data. Active staff must be removed from the staff list before deleting their account.
+- A photo of a box is kept only when the person agreed to it, without the place and time in it, and is deleted with their account.
+- With a language model set up, the question and the last messages of the conversation go to its provider. The privacy page says so.
 - `database/backend_roles.sql` creates least-privilege roles for the API and staff logins. Run it as the migration owner and grant the roles to your service logins.
 
 ## Tests
@@ -177,12 +191,12 @@ export PHARMA_TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pharma
 .venv/bin/python -m pytest
 ```
 
-213 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, which medicine the lines of print name, and the real reader when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, password reset (including real SMTP delivery to a local test server), session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the Palestinian database, the products on the Israeli list, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
+238 tests cover search ranking and misspellings, search by photo (stand-in models, an Arabic box, the box classifier with OCR fallback, the names file for the 150 dataset packs, which medicine the lines of print name, and the real reader when installed; the 5 ONNX classifier tests need `requirements-photo.txt`), Arabic and regional names, label details and safety excerpts, alternatives, accounts, email confirmation, password reset (including real SMTP delivery to a local test server), photos of boxes that were not known and what is learned from them, session invalidation, every assistant status (including a mocked language model and its fallback), two-medicine checks, machine translation and its cache, saved conversations, history settings, saved medicines and label-change notices, feedback ownership, pharmacy offers, the Palestinian database, the products on the Israeli list, the shared rate limiter, and the staff review, publish, withdraw and curation rules.
 
 ## Still needs real-world input
 
 - Pharmacy offers and reviewed interactions are empty until pharmacies and pharmacists enter them. The routes, rules and imports are ready.
-- Reset emails need a mail server (`SMTP_HOST`); until then the link is in the server log.
+- Account codes and reset emails need a mail server (`SMTP_HOST`); until then the code or link is in the server log.
 - Arabic translation of label text needs LibreTranslate or a language model.
 - Search by photo needs `pip install -r requirements-photo.txt` to read boxes well; until then the server uses Tesseract, and without that the page reads the photo in the browser ([docs/photo-search.md](../docs/photo-search.md)). It was measured on changed pictures and drawn boxes, not yet on real phone photos of boxes bought here. Arabic and Hebrew print is not read.
 - Pharmacist and admin screens in the frontend, left out on purpose for now. Their work goes through `/docs` or the CLI.
