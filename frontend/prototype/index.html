@@ -500,6 +500,7 @@ section.results{background:none;padding:0}/* the list still shows the name befor
 .guest-strip{--mint:var(--surf)}footer{color:var(--ink)}
 @media(max-width:1240px){.nav a{padding-inline:8px 12px!important;gap:6px}}
 @media(max-width:900px){
+ html{scroll-padding-bottom:120px}.nav.away{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s}/* a form needs the whole window: the bar covered its button */
  .top{position:relative;background:none;backdrop-filter:none}.nav{padding:6px;background:light-dark(rgba(255,255,255,.92),rgba(34,26,21,.94));backdrop-filter:blur(16px);box-shadow:0 18px 44px -12px rgba(0,0,0,.55),0 0 0 1px var(--line);border-radius:26px}.nav a,[dir=rtl] .nav a{min-height:62px;padding:0 2px!important;font-size:11.5px;gap:2px;color:var(--ink);text-shadow:none!important}body:has(.home2):not(.scrolled) .nav a:not([aria-current=page]){color:var(--ink)}.nav a[aria-current=page]{color:var(--ink)}.nav a>.nav-ul{border-radius:20px;background:var(--sunk);box-shadow:none}
  .ways ul{grid-template-columns:1fr 1fr}.feat,.feat.alt{grid-template-columns:1fr;padding-inline:0;gap:22px;margin-block:64px}.feat>div,.feat.alt>div{padding-inline:18px}.feat.alt .shot{order:0}.shot,.feat.alt .shot{border-radius:0}.empty-shot{border-radius:18px}
  #shop{height:430px}#shop img{width:100%;-webkit-mask-image:linear-gradient(to top,transparent,#000 85%);mask-image:linear-gradient(to top,transparent,#000 85%);opacity:0}#shop img.on,[data-theme=dark] #shop img.on{opacity:.34}
@@ -1911,6 +1912,8 @@ function Auth({mode,go,setRole,setDemoUser,chats}){
  const [phase,setPhase]=useState('');const [show,setShow]=useState(false);const timer=useRef(0),title=useRef(null),moved=useRef(false);
  useEffect(()=>()=>clearTimeout(timer.current),[]);
  useEffect(()=>{if(moved.current&&title.current)title.current.focus({preventScroll:true})},[m]);
+ useEffect(()=>{if(!err)return;const e=document.querySelector('.auth-error');if(e)e.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})},[err]);/* what is wrong is always in view */
+ useEffect(()=>{if(busy){const w=document.querySelector('.gx-form [role=status]');if(w)w.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}},[busy,waking]);
  /* cover: the pane sweeps over the card. fade: same side, only the form changes (forgot password) */
  const changeMode=x=>{if(phase||x===m)return;moved.current=true;
   const swap=()=>{setM(x);setErr('');setSent(false);setShow(false);setPhase('')};
@@ -2114,7 +2117,7 @@ function App(){
  else page=html`<${Dashboard} role=${effRole} go=${go} chats=${chats} saved=${saved} searches=${searches} name=${demoUser.display_name} setQ=${setQ}/>`;
  return html`<${Ctx.Provider} value=${ctx}><header className="top"><div className="wrap">
   <a className="logo" href="#home" onClick=${e=>{e.preventDefault();go('home');scrollTo(0,0)}} aria-label=${lang==='ar'?'فارما أسيستنت، الرئيسية':'PharmaAssistant home'}><${Logo} lang=${lang}/></a>
-  <nav className="nav" aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}><${Ic} n=${navIc[i]} s=${21}/><span>${t.nav[i]}</span>${route===r&&FM&&html`<${FM.motion.span} layoutId="nav-ul" className="nav-ul" transition=${SPRING}/>`}</a>`)}</nav>
+  <nav className=${'nav'+(route==='auth'||route==='reset'?' away':'')} aria-label="Main">${navR.map((r,i)=>html`<a key=${r} href=${'#'+r} aria-current=${route===r?'page':undefined} onClick=${e=>{e.preventDefault();go(r)}}><${Ic} n=${navIc[i]} s=${21}/><span>${t.nav[i]}</span>${route===r&&FM&&html`<${FM.motion.span} layoutId="nav-ul" className="nav-ul" transition=${SPRING}/>`}</a>`)}</nav>
   <div className="tools"><button className="btn s icon-btn theme-btn" aria-label=${dark?'Light mode':'Dark mode'} title=${dark?'Light mode':'Dark mode'} onClick=${e=>setDark(!dark,e)}><${Ic} n=${dark?'sun':'moon'} s=${20}/></button><button className="btn s" lang=${lang==='en'?'ar':'en'} onClick=${()=>setLang(lang==='en'?'ar':'en')}>${t.lang}</button>
    ${effRole==='guest'?html`<button className="btn p" onClick=${()=>go('auth',{mode:'login'})}>${t.signin}</button>`:html`<${AccountMenu} acct=${acct} go=${go} lang=${lang}/>`}</div></div></header>
   <p className="demo">${isLive?t.live:t.demo}</p>
