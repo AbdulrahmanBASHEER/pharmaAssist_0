@@ -106,55 +106,82 @@ def _failed(to: str, why: str, stage: str = "send") -> MailError:
     return MailError(why, stage)
 
 
+_BRAND = {"en": "PharmaAssistant", "ar": "فارما أسيستنت"}
+_FOOT = {"en": "PharmaAssistant gives general medicine information. It does not replace a pharmacist or a doctor.",
+         "ar": "فارما أسيستنت يقدّم معلومات دوائية عامة، ولا يغني عن الصيدلي أو الطبيب."}
+
+
+def _letter(language: str, title: str, parts: list[str]) -> str:
+    """The look of every email: one column that any mail app can show, without pictures or outside files."""
+    right = language == "ar"
+    return f"""<!doctype html><html lang="{language}" dir="{'rtl' if right else 'ltr'}"><body style="margin:0;background:#F7F5F1">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="{'rtl' if right else 'ltr'}" style="background:#F7F5F1"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;font-family:Tahoma,Arial,sans-serif;color:#1F1712;text-align:{'right' if right else 'left'}">
+<tr><td style="padding:0 6px 14px;font-size:18px;font-weight:bold;color:#00695F">{_BRAND[language]}</td></tr>
+<tr><td style="background:#FFFFFF;border-radius:18px;padding:28px 26px;font-size:16px;line-height:1.75"><h1 style="margin:0 0 10px;font-size:23px;line-height:1.45">{escape(title)}</h1>{"".join(parts)}</td></tr>
+<tr><td style="padding:16px 6px 0;font-size:13px;line-height:1.7;color:#5E4F46">{_FOOT[language]}</td></tr></table></td></tr></table></body></html>"""
+
+
+def _p(text: str) -> str:
+    return f'<p style="margin:0 0 14px">{escape(text)}</p>'
+
+
+def _button(label: str, link: str) -> str:
+    return (f'<p style="margin:20px 0"><a href="{escape(link)}" style="display:inline-block;background:#C2410C;color:#FFFFFF;'
+            f'padding:13px 26px;border-radius:999px;font-weight:bold;text-decoration:none">{escape(label)}</a></p>')
+
+
 _CODE = {
     "en": {
-        "subject": "{code} is your PharmaAssistant code",
-        "body": ("Hi {name},\n\nType this code in PharmaAssistant to finish creating your account:\n\n{code}\n\n"
-                 "It works for {minutes} minutes. If you did not ask for an account, ignore this email and no account is made.\n\nPharmaAssistant"),
+        "subject": "{code} is your PharmaAssistant code", "title": "Confirm your email", "hello": "Hi {name},",
+        "ask": "Type this code on the page to finish creating your account:",
+        "note": "It works for {minutes} minutes. If you did not ask for an account, ignore this email and no account is made.",
     },
     "ar": {
-        "subject": "{code} رمز تأكيد حسابك في فارما أسيستنت",
-        "body": ("مرحبًا {name}،\n\nاكتب هذا الرمز في فارما أسيستنت لإتمام إنشاء حسابك:\n\n{code}\n\n"
-                 "يعمل الرمز لمدة {minutes} دقيقة. إذا لم تطلب إنشاء حساب فتجاهل هذه الرسالة، ولن يُنشأ أي حساب.\n\nفارما أسيستنت"),
+        "subject": "{code} رمز تأكيد حسابك في فارما أسيستنت", "title": "أكّد بريدك", "hello": "مرحبًا {name}،",
+        "ask": "اكتب هذا الرمز في الصفحة لإتمام إنشاء حسابك:",
+        "note": "يعمل الرمز لمدة {minutes} دقيقة. إذا لم تطلب إنشاء حساب فتجاهل هذه الرسالة، ولن يُنشأ أي حساب.",
     },
 }
 
 
+def _language(language: str) -> str:
+    return language if language in _BRAND else "en"
+
+
 def send_code(email: str, name: str, language: str, code: str, minutes: int) -> None:
-    copy = _CODE.get(language, _CODE["en"])
-    text = copy["body"].format(name=name, minutes=minutes, code=code)
-    direction = "rtl" if language == "ar" else "ltr"
-    parts = "".join(f'<p dir="ltr" style="font-size:34px;font-weight:bold;letter-spacing:8px;margin:18px 0;text-align:{"right" if language == "ar" else "left"}">{code}</p>'
-                    if p == code else f"<p>{escape(p)}</p>" for p in text.split("\n\n"))
-    send(email, copy["subject"].format(code=code), text,
-         f'<div dir="{direction}" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#102B3F">{parts}</div>')
+    language = _language(language)
+    copy = {key: value.format(name=name, code=code, minutes=minutes) for key, value in _CODE[language].items()}
+    box = (f'<p dir="ltr" style="margin:18px 0;padding:16px 10px;background:#F7F5F1;border-radius:14px;text-align:center;'
+           f'font-size:34px;font-weight:bold;letter-spacing:8px">{code}</p>')
+    send(email, copy["subject"], "\n\n".join([copy["hello"], copy["ask"], code, copy["note"], _BRAND[language]]),
+         _letter(language, copy["title"], [_p(copy["hello"]), _p(copy["ask"]), box, _p(copy["note"])]))
 
 
 _RESET = {
     "en": {
-        "subject": "Reset your PharmaAssistant password",
-        "body": ("Hi {name},\n\nSomeone asked to reset the password for your PharmaAssistant account. "
-                 "Open this link within {minutes} minutes to choose a new password:\n\n{link}\n\n"
-                 "If it wasn't you, ignore this email. Your password stays the same.\n\nPharmaAssistant"),
-        "button": "Choose a new password",
+        "subject": "Reset your PharmaAssistant password", "title": "Choose a new password", "hello": "Hi {name},",
+        "ask": "Someone asked to reset the password of your account. Open this link within {minutes} minutes to choose a new one:",
+        "button": "Choose a new password", "note": "If it wasn't you, ignore this email. Your password stays the same.",
     },
     "ar": {
-        "subject": "إعادة تعيين كلمة مرور PharmaAssistant",
-        "body": ("مرحبًا {name}،\n\nطلب أحدهم إعادة تعيين كلمة مرور حسابك في PharmaAssistant. "
-                 "افتح هذا الرابط خلال {minutes} دقيقة لاختيار كلمة مرور جديدة:\n\n{link}\n\n"
-                 "إذا لم تطلب ذلك فتجاهل هذه الرسالة، وستبقى كلمة المرور كما هي.\n\nPharmaAssistant"),
-        "button": "اختر كلمة مرور جديدة",
+        "subject": "إعادة تعيين كلمة مرور فارما أسيستنت", "title": "اختر كلمة مرور جديدة", "hello": "مرحبًا {name}،",
+        "ask": "طلب أحدهم إعادة تعيين كلمة مرور حسابك. افتح هذا الرابط خلال {minutes} دقيقة لاختيار كلمة جديدة:",
+        "button": "اختر كلمة مرور جديدة", "note": "إذا لم تطلب ذلك فتجاهل هذه الرسالة، وستبقى كلمة المرور كما هي.",
     },
 }
 
 
 def send_password_reset(email: str, name: str, language: str, link: str, minutes: int) -> None:
-    copy = _RESET.get(language, _RESET["en"])
-    text = copy["body"].format(name=name, minutes=minutes, link=link)
-    direction = "rtl" if language == "ar" else "ltr"
-    paragraphs = "".join(f"<p>{escape(p)}</p>" for p in text.split("\n\n") if p != link)
-    html = (f'<div dir="{direction}" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#102B3F">'
-            f"{paragraphs}"
-            f'<p><a href="{escape(link)}" style="display:inline-block;background:#007A70;color:#fff;padding:12px 20px;'
-            f'border-radius:10px;text-decoration:none">{escape(copy["button"])}</a></p></div>')
-    send(email, copy["subject"], text, html)
+    language = _language(language)
+    copy = {key: value.format(name=name, minutes=minutes) for key, value in _RESET[language].items()}
+    send(email, copy["subject"], "\n\n".join([copy["hello"], copy["ask"], link, copy["note"], _BRAND[language]]),
+         _letter(language, copy["title"], [_p(copy["hello"]), _p(copy["ask"]), _button(copy["button"], link), _p(copy["note"])]))
+
+
+def send_online(email: str, link: str) -> None:
+    """To the owner, once (services/notices.py)."""
+    say = ["الموقع يعمل على الإنترنت، ورسائل البريد تصل. هذه الرسالة هي الدليل.",
+           "أنشئ حسابك بهذا البريد نفسه، وسيصير حساب الصيدلي الذي يراجع صور العلب بعد تأكيده بالرمز."]
+    send(email, "موقع فارما أسيستنت يعمل الآن", "\n\n".join([say[0], link, say[1], _BRAND["ar"]]),
+         _letter("ar", "موقعك يعمل الآن", [_p(say[0]), _button("افتح الموقع", link), _p(say[1])]))

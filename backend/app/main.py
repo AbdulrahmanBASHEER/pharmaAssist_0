@@ -10,8 +10,9 @@ from psycopg import OperationalError
 from . import __version__
 from .config import get_settings
 from .db import close_pools
+from .middleware import ApiAnswers, QuietChecks
 from .routers import auth, chat, health, me, medicines, outbox, setup, staff
-from .services import bundled, schema
+from .services import bundled, notices, schema
 
 DESCRIPTION = """
 The PharmaAssist API. It serves approved medicine labels from the PostgreSQL catalogue, explains them
@@ -31,6 +32,7 @@ General information only. Never a diagnosis, a prescription or a personal dose.
 async def lifespan(_: FastAPI):
     schema.ensure()
     bundled.start()
+    notices.start()
     yield
     close_pools()
 
@@ -44,6 +46,8 @@ def create_app() -> FastAPI:
         logger.setLevel(logging.INFO)
     settings = get_settings()
     app = FastAPI(title="PharmaAssist API", version=__version__, description=DESCRIPTION, lifespan=lifespan)
+    logging.getLogger("uvicorn.access").addFilter(QuietChecks())
+    app.add_middleware(ApiAnswers)           # inside CORS, so that the page can also read an error
     app.add_middleware(
         CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"], allow_headers=["Authorization", "Content-Type"],

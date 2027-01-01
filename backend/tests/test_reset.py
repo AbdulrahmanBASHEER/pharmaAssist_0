@@ -67,7 +67,7 @@ def test_arabic_email_and_rate_limit(client, outbox):
     register(client, email="sami@test.example", language="ar")
     for _ in range(3):
         assert client.post("/api/auth/forgot-password", json={"email": "sami@test.example"}).status_code == 202
-    assert outbox[0]["subject"] == "إعادة تعيين كلمة مرور PharmaAssistant"
+    assert outbox[0]["subject"] == "إعادة تعيين كلمة مرور فارما أسيستنت"
     assert 'dir="rtl"' in outbox[0]["html"]
     blocked = client.post("/api/auth/forgot-password", json={"email": "sami@test.example"})
     assert blocked.status_code == 429 and "Retry-After" in blocked.headers

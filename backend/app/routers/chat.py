@@ -4,7 +4,7 @@ from ..config import get_settings
 from ..ratelimit import RateLimiter, client_key
 from ..schemas import ChatRequest, ChatResponse
 from ..security import Db, OptionalUser
-from ..services import assistant
+from ..services import answer_cache, assistant
 
 router = APIRouter(prefix="/api", tags=["assistant"])
 chat_limiter = RateLimiter("chat", get_settings().chat_rate_per_minute)
@@ -46,10 +46,16 @@ def chat(body: ChatRequest, conn: Db, user: OptionalUser, request: Request):
         if context_medicine_id is None:
             context_medicine_id = next((r["medicine_id"] for r in rows if r["medicine_id"]), None)
 
-    result = assistant.answer(
-        conn, message=body.message.strip(), language=body.language, medicine_id=body.medicine_id,
-        context_medicine_id=context_medicine_id, history=history, with_medicine_id=body.with_medicine_id,
-    )
+    question = body.message.strip()
+    first = not (history or context_medicine_id or body.medicine_id or body.with_medicine_id)
+    result = answer_cache.find(question, body.language) if first else None
+    if result is None:
+        result = assistant.answer(
+            conn, message=question, language=body.language, medicine_id=body.medicine_id,
+            context_medicine_id=context_medicine_id, history=history, with_medicine_id=body.with_medicine_id,
+        )
+        if first:
+            answer_cache.keep(question, body.language, result)
 
     if store:
         if conversation is None:

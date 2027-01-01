@@ -81,12 +81,13 @@ def client(app, db):
                   DELETE FROM app.users WHERE email NOT IN ('pharmacist@test.example', 'admin@test.example')""")
     from app.config import get_settings
     from app.routers import auth, chat
-    from app.services import names
+    from app.services import answer_cache, names
     auth.auth_limiter.reset()
     auth.reset_limiter.reset()
     auth.code_limiter.reset()
     chat.chat_limiter.reset()
     names.clear_cache()
+    answer_cache.clear()
     settings = get_settings()
     saved = {k: getattr(settings, k) for k in ("rate_limit_store", "translation_provider", "libretranslate_url",
                                                 "smtp_host", "smtp_port", "smtp_starttls")}

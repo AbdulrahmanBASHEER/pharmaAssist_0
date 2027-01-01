@@ -78,6 +78,8 @@ class Settings(BaseSettings):
     smtp_ssl: bool = False
     smtp_timeout_seconds: float = 15.0
 
+    # How long the answer to a first question is kept in memory for the next person who asks the same. 0 turns it off
+    answer_cache_minutes: int = Field(default=360, ge=0)
     # Turns on the setup page (routers/setup.py). The launcher makes a new one at every start; never set it on a public server
     setup_token: str = ""
 

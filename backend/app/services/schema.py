@@ -10,8 +10,8 @@ import psycopg
 from ..config import REPO_DIR, get_settings
 
 logger = logging.getLogger("pharmaassist")
-NEWEST = "app.learned_names"                             # the last table of the last file
-FILES = [REPO_DIR / "database" / "migrations" / "012_accounts_and_photos.sql"]
+NEWEST = "app.owner_notices"                             # the last table of the last file
+FILES = [REPO_DIR / "database" / "migrations" / name for name in ("012_accounts_and_photos.sql", "013_owner_notices.sql")]
 
 
 def ensure() -> bool:
@@ -23,7 +23,7 @@ def ensure() -> bool:
             if app and not newest:
                 for file in FILES:
                     conn.execute(file.read_text(encoding="utf-8"))
-                logger.info("Added the tables for email confirmation and box photos")
+                logger.info("Added the newest tables of accounts")
             return app
     except psycopg.Error as exc:
         logger.warning("Could not check the tables of accounts: %s", exc)

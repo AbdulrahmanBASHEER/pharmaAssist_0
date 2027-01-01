@@ -55,6 +55,7 @@ Settings come from environment variables or `backend/.env` (git-ignored). `.env.
 | `JWT_SECRET` | required | At least 32 random characters; signs access tokens |
 | `ACCESS_TOKEN_MINUTES` | `1440` | Token lifetime |
 | `SITE_URL`, `OWNER_EMAIL`, `CLIENT_IP_HEADER`, `MAIL_HOOK_URL` | empty | For a public server ([docs/hosting.md](../docs/hosting.md)): where the page is, the account that becomes a pharmacist when its email is confirmed, the proxy header with the visitor's address, and an https address that sends the email |
+| `ANSWER_CACHE_MINUTES` | `360` | How long the answer to a first question is kept in memory for the next person who asks the same. It saves waiting and free AI requests. `0` turns it off |
 | `SETUP_TOKEN` | empty | Turns on `/prototype/setup.html`, which takes the Gemini key and the Gmail app password, tries them and writes them to `backend/.env`. It answers only to the same computer, with this token. A launcher sets a new one at every start; leave it empty on a public server |
 | `GEMINI_API_KEY` | empty | Turns on answers by Google Gemini; nothing else is needed for it |
 | `OPENAI_API_KEY` | empty | The same with another provider. Without it, answers quote the label |
@@ -180,6 +181,7 @@ For the label text itself, set a translation provider. LibreTranslate is free an
 - Turning history off stops new conversations and searches from being stored. Deleting the account removes all of the user's data. Active staff must be removed from the staff list before deleting their account.
 - A photo of a box is kept only when the person agreed to it, without the place and time in it, and is deleted with their account.
 - With a language model set up, the question and the last messages of the conversation go to its provider. The privacy page says so.
+- Every API answer carries security headers and an `X-Request-ID`. An unexpected error shows only that reference, and the reason is in the log under it. Answers of the published catalogue may be kept for five minutes; everything else is `no-store`.
 - `database/backend_roles.sql` creates least-privilege roles for the API and staff logins. Run it as the migration owner and grant the roles to your service logins.
 
 ## Tests

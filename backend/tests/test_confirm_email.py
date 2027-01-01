@@ -108,7 +108,7 @@ def test_accounts_made_before_stay_valid(app, db):
     from app.services import schema
 
     db.execute("DELETE FROM app.users WHERE email = 'old@test.example'")
-    db.execute("DROP TABLE app.learned_names, app.box_photos, app.email_codes")
+    db.execute("DROP TABLE app.owner_notices, app.learned_names, app.box_photos, app.email_codes")
     db.execute("ALTER TABLE app.users DROP COLUMN email_verified_at")
     db.execute("INSERT INTO app.users (email, password_hash, display_name) VALUES ('old@test.example', 'x', 'Old')")
     assert schema.ensure()
